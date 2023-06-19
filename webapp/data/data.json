@@ -1,0 +1,45 @@
+[
+  {
+    "productionOrder": 1100000001,
+    "ProductName": "Product Desc #1",
+    "Product": "Product Code",
+    "TotalQty": 1000,
+    "TotalQtyUnit": "KG",
+    "Delivery": 0,
+    "DeliveryUnit": "KG",
+    "BatchNo": "BL-2318002",
+    "SaleOrder": "",
+    "CustomerName": "",
+    "CombinedOrder": "",
+    "Item": [
+      {
+        "ItemNo": "RA00001",
+        "ItemDes": "ItemDes",
+        "RequiQty": "500.000",
+        "Unit": "KG",
+        "RequiDate": "01.05.2023",
+        "StorageLocation": "T-NNN",
+        "FinalIssue": "No"
+      },
+      {
+        "ItemNo": "RA00001",
+        "ItemDes": "ItemDes",
+        "RequiQty": "10",
+        "Unit": "PC",
+        "RequiDate": "01.05.2023",
+        "StorageLocation": "W01",
+        "FinalIssue": "Yes"
+      }
+    ]
+  },
+  {
+    "productionOrder": 1100000002,
+    "ProductName": "Product Desc #2",
+    "Product": "Product Code",
+    "TotalQty": "0 KG",
+    "BatchNo": "BL-2318002",
+    "SaleOrder": "NNNNNNNNN",
+    "CustomerName": "Name#1",
+    "CombinedOrder": "XXXXXXXXX"
+  }
+]
