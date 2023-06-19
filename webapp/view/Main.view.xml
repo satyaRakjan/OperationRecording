@@ -1,0 +1,55 @@
+<mvc:View controllerName="zppe0021.controller.Main" xmlns:mvc="sap.ui.core.mvc" displayBlock="true"
+    xmlns:l="sap.ui.layout" xmlns:f="sap.ui.layout.form" xmlns:core="sap.ui.core" xmlns="sap.m" xmlns:ndc="sap.ndc">
+    <Page id="page" title="{i18n>title}">
+        <content>
+            <f:Form id="FormChange354" editable="true">
+                <!-- <f:title>
+                    <core:Title id="_IDGenTitle1" text="Address" />
+                </f:title> -->
+                <f:layout>
+                    <f:ResponsiveGridLayout id="_IDGenResponsiveGridLayout1" labelSpanXL="3" labelSpanL="3"
+                        labelSpanM="3" labelSpanS="3" adjustLabelSpan="false" emptySpanXL="4" emptySpanL="4"
+                        emptySpanM="4" emptySpanS="0" columnsXL="1" columnsL="1" columnsM="1"
+                        singleContainerFullSize="false" />
+                </f:layout>
+                <f:formContainers>
+                    <f:FormContainer id="_IDGenFormContainer1">
+                        <f:formElements>
+                            <f:FormElement id="_IDGenFormElement1" label="Scheduled Date">
+                                <f:fields>
+                                    <DatePicker id="DP1" placeholder="Enter Date" change="handleChange"
+                                        class="sapUiSmallMarginBottom" />
+                                </f:fields>
+                            </f:FormElement>
+                            <f:FormElement id="_IDGenFormElement2" label="Plant">
+                                <f:fields>
+                                    <Input id="_IDGenInput1" value="{Street}" />
+                                </f:fields>
+                            </f:FormElement>
+                            <f:FormElement id="_IDGenFormElement3" label="Work Center">
+                                <f:fields>
+                                    <Input id="_IDGenInput3" value="{ZIPCode}" />
+                                </f:fields>
+                            </f:FormElement>
+                        </f:formElements>
+                    </f:FormContainer>
+                </f:formContainers>
+            </f:Form>
+            <VBox id="_IDGenVBox1" class="sapUiSmallMargin">
+                <FlexBox id="_IDGenFlexBox1" height="100px" alignItems="Center" justifyContent="Center">
+                    <Button id="btn" press="onScan" text="SCAN" icon="sap-icon://bar-code" iconDensityAware="false"
+                        iconFirst="false" />
+                </FlexBox>
+
+                <!-- <Button id="btnExcute" type="Emphasized" text="Excute" press="onExcutePress" /> -->
+            </VBox>
+
+        </content>
+        <footer>
+            <Toolbar id="toolbar">
+                <ToolbarSpacer id="toobarSpace1" />
+                <Button id="btnExcute" type="Emphasized" text="Excute" press="onExcutePress" />
+            </Toolbar>
+        </footer>
+    </Page>
+</mvc:View>
