@@ -6,60 +6,84 @@
 	 <uxap:ObjectPageLayout id="GR"  upperCaseAnchorBar="false">
         <uxap:headerTitle>
             <uxap:ObjectPageHeader id="headerForTest" objectTitle="{Product>productionOrder}" showTitleSelector="true"
-                titleSelectorPress="handleTitleSelectorPress" objectSubtitle="{Product>ProductName}"
+                titleSelectorPress="handleTitleSelectorPress" objectSubtitle="Production Order"
                 titleSelectorTooltip="Custom Tooltip">
             </uxap:ObjectPageHeader>
         </uxap:headerTitle>
         <uxap:headerContent>
-            <layout:VerticalLayout id="_IDGenVerticalLayout1">
-                <ObjectStatus id="_IDGenObjectStatus1" title="User ID" text="{Product>productionOrder}" />
-                <ObjectStatus id="_IDGenObjectStatus2" title="Functional Area" text="{productionOrder}" />
-                <ObjectStatus id="_IDGenObjectStatus3" title="Cost Center" text="{Product>/productionOrder}" />
-                <ObjectStatus id="_IDGenObjectStatus4" title="Email" text="email@address.com" />
-            </layout:VerticalLayout>
-            <Text id="_IDGenText1" width="200px"
-                text="Hi, I'm Denise. I am passionate about what I do and I'll go the extra mile to make the customer win." />
-
-            <ObjectStatus id="_IDGenObjectStatus5" text="In Stock" state="Error" />
-            <ObjectStatus id="_IDGenObjectStatus6" title="Label" text="In Stock" state="Warning" />
-            <ObjectNumber id="_IDGenObjectNumber1" number="1000" unit="SOOK" emphasized="false" state="Success" />
-            <ProgressIndicator id="_IDGenProgressIndicator1" percentValue="30" displayValue="30%" showValue="true"
-                state="None" />
-            <layout:VerticalLayout id="_IDGenVerticalLayout2">
-                <Label id="_IDGenLabel1" text="PC, Unrestricted-Use Stock" />
-                <ObjectNumber id="_IDGenObjectNumber2" class="sapMObjectNumberLarge" number="219" unit="K" />
-            </layout:VerticalLayout>
-            <layout:VerticalLayout id="_IDGenVerticalLayout3">
-                <layout:layoutData>
-                    <uxap:ObjectPageHeaderLayoutData id="_IDGenObjectPageHeaderLayoutData1" visibleS="false" />
-                </layout:layoutData>
-                <Label id="_IDGenLabel2" text="PC, Not in Small Size" />
-                <ObjectNumber id="_IDGenObjectNumber3" class="sapMObjectNumberLarge" number="220" unit="K" />
-            </layout:VerticalLayout>
-            <layout:VerticalLayout id="_IDGenVerticalLayout4">
-                <layout:layoutData>
-                    <uxap:ObjectPageHeaderLayoutData id="_IDGenObjectPageHeaderLayoutData2" visibleM="false" />
-                </layout:layoutData>
-                <Label id="_IDGenLabel3" text="PC, Not in Medium Size" />
-                <ObjectNumber id="_IDGenObjectNumber4" class="sapMObjectNumberLarge" number="221" unit="K" />
-            </layout:VerticalLayout>
-            <layout:VerticalLayout id="_IDGenVerticalLayout5">
-                <layout:layoutData>
-                    <uxap:ObjectPageHeaderLayoutData id="_IDGenObjectPageHeaderLayoutData3" visibleL="false" />
-                </layout:layoutData>
-                <Label id="_IDGenLabel4" text="PC, Not in Large Size" />
-                <ObjectNumber id="_IDGenObjectNumber5" class="sapMObjectNumberLarge" number="219" unit="K" />
-            </layout:VerticalLayout>
-
-
-
+            <Text id="text" class="sapThemeBrand-asColor textColorBlue" text="Good Receipt" />
         </uxap:headerContent>
         <uxap:sections>
-            <uxap:ObjectPageSection id="_IDGenObjectPageSection1" titleUppercase="false" title="">
+            <uxap:ObjectPageSection id="_IDGenObjectPageSection1" titleUppercase="false"
+                title="Components({= ${Product>Item}.length})">
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
                         <uxap:blocks>
-                  
+                            <Table id="table" inset="false"  items="{path: 'Product>Item'}"
+                                itemPress=".onItemPress">
+                                <!-- <headerToolbar>
+                                    <OverflowToolbar id="_IDGenOverflowToolbar1">
+                                        <ToolbarSpacer id="_IDGenToolbarSpacer1" />
+                                        <Button id="_IDGenButton1" tooltip="Add" icon="sap-icon://add" press="handleAdd" />
+                                        <Button id="_IDGenButton2" tooltip="Delete" icon="sap-icon://delete" press="handleDelete" />
+                                    </OverflowToolbar>
+                                </headerToolbar> -->
+                                <columns>
+                                    <Column id="_IDGenColumn1" demandPopin="true">
+                                        <Text id="_IDGenText1" text="Item No" />
+                                    </Column>
+                                    <Column id="_IDGenColumn2" hAlign="End">
+                                        <Text id="_IDGenText2" text="Item Description" />
+                                    </Column>
+                                    <Column id="_IDGenColumn3" popinDisplay="Inline" minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenText3" text="Requirement Qty" />
+                                    </Column>
+                                    <Column id="_IDGenColumn4" popinDisplay="Inline" minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenText4" text="Withdrawal Qty" />
+                                    </Column>
+                                    <Column id="_IDGenColumn5" popinDisplay="Inline" minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenText5" text="Requirement Date" />
+                                    </Column>
+                                    <Column id="_IDGenColumn6" popinDisplay="Inline" minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenText6" text="Stroage Location" />
+                                    </Column>
+                                    <Column id="_IDGenColumn7" popinDisplay="Inline" minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenText7" text="Final Issue" />
+                                    </Column>
+
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Navigation"
+                                        press="onPOPress">
+                                        <cells>
+                                            <ObjectIdentifier id="_IDGenTextDisplay1" title="{Product>ItemNo}" />
+                                            <Text id="_IDGenTextDisplay2" class="sapThemeBrand-asColor textColorBlue"
+                                                text="{Product>ItemDes}" />
+                                            <ObjectNumber id="_IDGenTextDisplay4" number="{
+                                    parts:[{path:'Product>RequiQty'},{path:'Product>Unit'}],
+                                    type: 'sap.ui.model.type.Currency',
+                                    formatOptions: {showMeasure: false}
+                                }" unit="{Product>Unit}" />
+                                            <ObjectNumber id="_IDGenTextDisplay5" number="{
+                                    parts:[{path:'Product>WitdrawQTY'},{path:'Product>WitdrawUnit'}],
+                                    type: 'sap.ui.model.type.Currency',
+                                    formatOptions: {showMeasure: false}
+                                }" unit="{Product>WitdrawUnit}" />
+                                            <Text id="_IDGenTextDisplay6" text="{Product>RequiDate}" />
+                                            <Text id="_IDGenTextDisplay7" class="sapThemeBrand-asColor textColorBlue"
+                                                text="{Product>StorageLocation}" />
+                                            <Text id="_IDGenTextDisplay9" class="sapThemeBrand-asColor textColorBlue"
+                                                text="{Product>FinalIssue}" />
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
                         </uxap:blocks>
                     </uxap:ObjectPageSubSection>
                 </uxap:subSections>

@@ -14,18 +14,22 @@
     "Item": [
       {
         "ItemNo": "RA00001",
-        "ItemDes": "ItemDes",
-        "RequiQty": "500.000",
+        "ItemDes": "ItemDes #1",
+        "RequiQty": 500.0,
         "Unit": "KG",
+        "WitdrawQTY": 100.0,
+        "WitdrawUnit": "KG",
         "RequiDate": "01.05.2023",
         "StorageLocation": "T-NNN",
         "FinalIssue": "No"
       },
       {
         "ItemNo": "RA00001",
-        "ItemDes": "ItemDes",
-        "RequiQty": "10",
+        "ItemDes": "ItemDes #2",
+        "RequiQty": 10,
         "Unit": "PC",
+        "WitdrawQTY": 10,
+        "WitdrawUnit": "PC",
         "RequiDate": "01.05.2023",
         "StorageLocation": "W01",
         "FinalIssue": "Yes"
@@ -40,6 +44,30 @@
     "BatchNo": "BL-2318002",
     "SaleOrder": "NNNNNNNNN",
     "CustomerName": "Name#1",
-    "CombinedOrder": "XXXXXXXXX"
+    "CombinedOrder": "XXXXXXXXX",
+    "Item": [
+      {
+        "ItemNo": "RA00002",
+        "ItemDes": "ItemDes #1",
+        "RequiQty": 500.0,
+        "Unit": "KG",
+        "WitdrawQTY": 100.0,
+        "WitdrawUnit": "KG",
+        "RequiDate": "01.05.2023",
+        "StorageLocation": "T-NNN",
+        "FinalIssue": "No"
+      },
+      {
+        "ItemNo": "RA00002",
+        "ItemDes": "ItemDes #2",
+        "RequiQty": 10,
+        "Unit": "PC",
+        "WitdrawQTY": 10,
+        "WitdrawUnit": "PC",
+        "RequiDate": "01.05.2023",
+        "StorageLocation": "W01",
+        "FinalIssue": "Yes"
+      }
+    ]
   }
 ]

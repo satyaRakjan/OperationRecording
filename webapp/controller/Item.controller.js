@@ -61,6 +61,7 @@ sap.ui.define(
         }).then(function (oNestedView) {
           oContainerLayout.removeAllContent();
           oContainerLayout.addContent(oNestedView);
+          // oNestedView.byId("table").bindItems("Product>/" + foundID + "/Item");
           oNestedView.bindElement("Product>/" + foundID);
         });
         // this.getView().bindElement("Product>/" + foundID);
