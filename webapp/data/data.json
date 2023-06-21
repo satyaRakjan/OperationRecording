@@ -8,8 +8,11 @@
     "Delivery": 0,
     "DeliveryUnit": "KG",
     "BatchNo": "BL-2318002",
-    "SaleOrder": "",
-    "CustomerName": "",
+    "AlterBOM": "",
+    "AlterTex": "",
+    "Family": "XX",
+    "SaleOrder": "NNNNNNNNN",
+    "CustomerName": "Name#1",
     "CombinedOrder": "",
     "Item": [
       {
@@ -42,6 +45,7 @@
     "Product": "Product Code",
     "TotalQty": "0 KG",
     "BatchNo": "BL-2318002",
+    "Family": "XX",
     "SaleOrder": "NNNNNNNNN",
     "CustomerName": "Name#1",
     "CombinedOrder": "XXXXXXXXX",

@@ -3,51 +3,34 @@
     <uxap:ObjectPageLayout id="DetailPO" upperCaseAnchorBar="false">
         <uxap:headerTitle>
             <uxap:ObjectPageHeader id="headerForTest" objectTitle="{Product>productionOrder}" showTitleSelector="true"
-                titleSelectorPress="handleTitleSelectorPress" objectSubtitle="{Product>ProductName}"
-                titleSelectorTooltip="Custom Tooltip">
+                titleSelectorPress="handleTitleSelectorPress" >
             </uxap:ObjectPageHeader>
         </uxap:headerTitle>
         <uxap:headerContent>
-            <layout:VerticalLayout id="_IDGenVerticalLayout1">
-                <ObjectStatus id="_IDGenObjectStatus1" title="User ID" text="{Product>productionOrder}" />
-                <ObjectStatus id="_IDGenObjectStatus2" title="Functional Area" text="{productionOrder}" />
-                <ObjectStatus id="_IDGenObjectStatus3" title="Cost Center" text="{Product>/productionOrder}" />
-                <ObjectStatus id="_IDGenObjectStatus4" title="Email" text="email@address.com" />
-            </layout:VerticalLayout>
-            <Text id="_IDGenText1" width="200px"
-                text="Hi, I'm Denise. I am passionate about what I do and I'll go the extra mile to make the customer win." />
+        	<FlexBox id="_IDGenFlexBox1" wrap="Wrap" fitContainer="true">			
+            <layout:VerticalLayout id="_IDGenVerticalLayout1" class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
+                <Text id="_IDGenTextDisplay9" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"  text="Blending Process" />
+                <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize"  text="Product Code" />
+                <Text id="_IDGenText2" class="sapThemeFontSize secondHeaderSize" text="{Product>ProductName}" />
+                <!-- <ObjectIdentifier id="_IDGenObjectIdentifier1" title="Product Code" text="{Product>ProductName}" /> -->
+                <ObjectStatus id="_IDGenObjectStatus1" title="Batch No" text="{Product>BatchNo}" />
+                <ObjectStatus id="_IDGenObjectStatus2" title="Total Qty" text="{Product>TotalQty} {Product>TotalQtyUnit}" />
+                <ObjectStatus id="_IDGenObjectStatus3" title="Delivery Qty" state="Success" text="{Product>Delivery} {Product>DeliveryUnit}" />
+            </layout:VerticalLayout>  
 
-            <ObjectStatus id="_IDGenObjectStatus5" text="In Stock" state="Error" />
-            <ObjectStatus id="_IDGenObjectStatus6" title="Label" text="In Stock" state="Warning" />
-            <ObjectNumber id="_IDGenObjectNumber1" number="1000" unit="SOOK" emphasized="false" state="Success" />
-            <ProgressIndicator id="_IDGenProgressIndicator1" percentValue="30" displayValue="30%" showValue="true"
-                state="None" />
-            <layout:VerticalLayout id="_IDGenVerticalLayout2">
-                <Label id="_IDGenLabel1" text="PC, Unrestricted-Use Stock" />
-                <ObjectNumber id="_IDGenObjectNumber2" class="sapMObjectNumberLarge" number="219" unit="K" />
-            </layout:VerticalLayout>
-            <layout:VerticalLayout id="_IDGenVerticalLayout3">
-                <layout:layoutData>
-                    <uxap:ObjectPageHeaderLayoutData id="_IDGenObjectPageHeaderLayoutData1" visibleS="false" />
-                </layout:layoutData>
-                <Label id="_IDGenLabel2" text="PC, Not in Small Size" />
-                <ObjectNumber id="_IDGenObjectNumber3" class="sapMObjectNumberLarge" number="220" unit="K" />
-            </layout:VerticalLayout>
-            <layout:VerticalLayout id="_IDGenVerticalLayout4">
-                <layout:layoutData>
-                    <uxap:ObjectPageHeaderLayoutData id="_IDGenObjectPageHeaderLayoutData2" visibleM="false" />
-                </layout:layoutData>
-                <Label id="_IDGenLabel3" text="PC, Not in Medium Size" />
-                <ObjectNumber id="_IDGenObjectNumber4" class="sapMObjectNumberLarge" number="221" unit="K" />
-            </layout:VerticalLayout>
-            <layout:VerticalLayout id="_IDGenVerticalLayout5">
-                <layout:layoutData>
-                    <uxap:ObjectPageHeaderLayoutData id="_IDGenObjectPageHeaderLayoutData3" visibleL="false" />
-                </layout:layoutData>
-                <Label id="_IDGenLabel4" text="PC, Not in Large Size" />
-                <ObjectNumber id="_IDGenObjectNumber5" class="sapMObjectNumberLarge" number="219" unit="K" />
-            </layout:VerticalLayout>
+            <layout:VerticalLayout id="_IDGenVerticalLayout2" class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
+                <Text id="_IDGenText3" class="sapThemeFontSize HeadetTextSize"  text="Production Order Infomation" />
+                <ObjectStatus id="_IDGenObjectStatus4"  title="BOM Version" text="{Product>AlterBOM} {Product>AlterTex}" />
+                <ObjectStatus id="_IDGenObjectStatus5"  title="Family" text="{Product>Family}" />
+                <ObjectStatus id="_IDGenObjectStatus6"  title="Sales Order"  text="{Product>SaleOrder}" />
+                <ObjectStatus id="_IDGenObjectStatus7"  title="Customer Name"  text="{Product>CustomerName}" />
 
+            </layout:VerticalLayout>      
+            </FlexBox>
+
+
+       
+          
 
 
         </uxap:headerContent>
@@ -56,7 +39,7 @@
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
                         <uxap:blocks>
-                            <List id="_IDGenList1">
+                            <List id="_IDGenList1" >
                                 <DisplayListItem id="listGI" label="GI" value="" type="Navigation"
                                     press="onListPress" />
                                 <DisplayListItem id="listGR" label="GR" value="" type="Navigation"

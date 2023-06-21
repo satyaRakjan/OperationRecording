@@ -2,3 +2,10 @@
 .textColorBlue {
   color: rgb(0, 112, 242) !important;
 }
+.HeadetTextSize {
+  font-size: 16px !important;
+  font-weight: bold;
+}
+.secondHeaderSize {
+  font-size: 16px !important;
+}
