@@ -19,11 +19,12 @@ sap.ui.define(
       _handleAdd: function () {
         if (!this.oMPDialog) {
           this.oMPDialog = this.loadFragment({
-            id: "addPoFragment",
+            id: this.createId("addPoFragment"),
             name: "zppe0021.view.fragment.addPo",
             autoPrefixId: false,
           });
         }
+        console.log(this.oMPDialog);
         this.oMPDialog.then(
           function (oDialog) {
             this.oDialog = oDialog;
@@ -45,10 +46,9 @@ sap.ui.define(
 
         // update list binding
         var oElementTable = sap.ui.core.Fragment.byId(
-          "addPoFragment",
+          this.createId("addPoFragment"),
           "_addPotable"
         );
-        console.log(aFilters);
         var oBinding = oElementTable.getBinding("items");
         oBinding.filter(aFilters);
       },
