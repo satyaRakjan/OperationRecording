@@ -13,13 +13,16 @@ sap.ui.define(
         this.oRouter
           .getRoute("RouteItem")
           .attachPatternMatched(this._onProductMatched, this);
+
+        var oEventBus = sap.ui.getCore().getEventBus();
+        oEventBus.subscribe("SubItem", "getItem", this._onItemPress, this);
       },
       _onProductMatched: function (oEvent) {
         this._para = oEvent.getParameter("arguments").para;
         this._POId = oEvent.getParameter("arguments").PO;
         this._Item = oEvent.getParameter("arguments").Item;
-        this.Product = this.getOwnerComponent().getModel("Product").oData;
-        const foundID = this.Product.findIndex(
+        this.Product = this.getOwnerComponent().getModel("Product");
+        const foundID = this.Product.oData.findIndex(
           (element) => element.productionOrder == this._POId
         );
         // this.getView().bindElement("Product>/" + foundID);
@@ -48,29 +51,30 @@ sap.ui.define(
             setTiltle = "Time Confirmation";
             break;
         }
-
-        // var getViewName = this.getView().byId("ItemView");
-        // getViewName.setViewName(viewName);
-        // console.log(getViewName.getViewName());
-
         var oContainerLayout = this.getView().byId("containerLayout");
         var sNestedViewName = viewName;
-
         XMLView.create({
           viewName: sNestedViewName,
         }).then(function (oNestedView) {
           oContainerLayout.removeAllContent();
           oContainerLayout.addContent(oNestedView);
-          // oNestedView.byId("table").bindItems("Product>/" + foundID + "/Item");
           oNestedView.bindElement("Product>/" + foundID);
         });
-        // this.getView().bindElement("Product>/" + foundID);
 
         var oModel = new JSONModel({
           title: setTiltle,
         });
 
         this.getView().setModel(oModel, "setName");
+      },
+
+      _onItemPress: function (sChanel, sEvent, oData) {
+        this.oRouter.navTo("RouteDetailItem", {
+          PO: this._POId,
+          para: this._para,
+          Item: this._Item,
+          ItemNo: oData.ItemNo,
+        });
       },
     });
   }

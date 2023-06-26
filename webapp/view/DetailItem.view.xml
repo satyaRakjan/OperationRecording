@@ -1,0 +1,9 @@
+<mvc:View controllerName="zppe0021.controller.DetailItem" xmlns:mvc="sap.ui.core.mvc" displayBlock="true"
+	xmlns:l="sap.ui.layout" xmlns:uxap="sap.uxap" xmlns:f="sap.ui.layout.form"
+	xmlns:core="sap.ui.core" xmlns="sap.m" xmlns:ndc="sap.ndc">
+	<Page id="containerLayoutDetail"  title="{setName>/title}">
+	
+	</Page>
+
+
+</mvc:View>

@@ -1,5 +1,5 @@
 <mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout"
-    controllerName="zppe0021.controller.Items.GI">
+    controllerName="zppe0021.controller.SubItem">
     <uxap:ObjectPageLayout id="GI" upperCaseAnchorBar="false">
         <uxap:headerTitle>
             <uxap:ObjectPageHeader id="headerForTest" objectTitle="{Product>productionOrder}" showTitleSelector="true"
@@ -16,13 +16,12 @@
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
                         <uxap:blocks>
-                            <Table id="table" inset="false" mode="MultiSelect" items="{path: 'Product>Item'}"
-                                itemPress=".onItemPress">
+                            <Table id="table" inset="false" mode="MultiSelect" items="{path: 'Product>Item'}">
                                 <headerToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
-                                        <Button id="_IDGenButton1" tooltip="Add" icon="sap-icon://add" press="handleAdd" />
-                                        <Button id="_IDGenButton2" tooltip="Delete" icon="sap-icon://delete" press="handleDelete" />
+                                        <Button ariaHasPopup="Dialog" id="_IDGenButton1" tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
+                                        <Button id="_IDGenButton2" tooltip="Delete" icon="sap-icon://delete" press="_handleDelete" />
                                     </OverflowToolbar>
                                 </headerToolbar>
                                 <columns>
@@ -57,7 +56,7 @@
 
                                 <items>
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Navigation"
-                                        press="onPOPress">
+                                        press="_onItemPress">
                                         <cells>
                                             <ObjectIdentifier id="_IDGenTextDisplay1" title="{Product>ItemNo}" />
                                             <Text id="_IDGenTextDisplay2" class="sapThemeBrand-asColor textColorBlue"

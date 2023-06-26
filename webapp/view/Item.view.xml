@@ -1,6 +1,5 @@
 <mvc:View controllerName="zppe0021.controller.Item" xmlns:mvc="sap.ui.core.mvc" displayBlock="true"
-	xmlns:l="sap.ui.layout" xmlns:uxap="sap.uxap" xmlns:f="sap.ui.layout.form" xmlns:GI="zppe0021.view"
-	xmlns:core="sap.ui.core" xmlns="sap.m" xmlns:ndc="sap.ndc">
+	xmlns:l="sap.ui.layout" xmlns:uxap="sap.uxap" xmlns:f="sap.ui.layout.form" xmlns:core="sap.ui.core" xmlns="sap.m" xmlns:ndc="sap.ndc">
 	  <!-- <l:VerticalLayout xmlns:l="sap.ui.layout" id="containerLayout" /> -->
 
 	<!-- <Text id="tx" text="a:{setName>/viewName}"></Text> -->

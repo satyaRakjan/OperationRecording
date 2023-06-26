@@ -1,0 +1,45 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:f="sap.ui.layout.form" xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core">
+	<Dialog id="mainDialog" title="Add Components">
+		<content>
+			<VBox class="sapUiSmallMargin"  id="addPoformContainer">
+				<Label id="_addPoIIDGenLabel1" labelFor="_IDGenSearchField1" text="Product Code" />
+				<SearchField id="_IDGenSearchField1" liveChange="_onSearchTable" width="100%" />
+				<Table id="_addPotable" inset="false" mode="SingleSelect" items="{path: 'Product>/'}">
+					<columns>
+						<Column id="_addPoIDGenColumn1" demandPopin="true">
+							<Text id="_addPoIDGenText1" text="Product Code" />
+						</Column>
+						<Column id="_addPoIDGenColumn2" hAlign="End">
+							<Text id="_addPoIDGenText2" text="Description" />
+						</Column>
+					</columns>
+
+					<items>
+						<ColumnListItem id="_addPoIDGenColumnListItem1" vAlign="Middle">
+							<cells>
+								<Text id="_addPoIDGenTextDisplay1" text="{Product>productionOrder}" class="sapThemeFontSize HeadetTextSize" />
+								<Text id="_addPoIDGenTextDisplay2" class="sapThemeBrand-asColor textColorBlue"
+									text="{Product>ProductName}" />
+							</cells>
+						</ColumnListItem>
+					</items>
+				</Table>
+			</VBox>
+
+		</content>
+		<footer>
+			<Toolbar id="_addPoIIDGenToolbar1">
+				<content>
+					<Button id="messagePopoverBtn" icon="{ path: '/', formatter: '.buttonIconFormatter' }"
+						type="{ path: '/', formatter: '.buttonTypeFormatter' }"
+						text="{path: '/', formatter: '.highestSeverityMessages' }" press=".handleMessagePopoverPress"
+						ariaHasPopup="Dialog" />
+					<ToolbarSpacer id="_addPoIIDGenToolbarSpacer1" />
+					<Button id="_addPoIIDGenButton1" type="Emphasized" text="Add" press="_onAddComponent" />
+					<Button id="_addPoCancel" text="Cancel" type="Default" press="_onCloseDialog" ariaHasPopup="Dialog" />
+				</content>
+			</Toolbar>
+		</footer>
+	</Dialog>
+</core:FragmentDefinition>

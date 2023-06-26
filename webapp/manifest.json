@@ -72,6 +72,7 @@
         }
       ]
     },
+
     "routing": {
       "config": {
         "routerClass": "sap.m.routing.Router",
@@ -102,6 +103,11 @@
           "name": "RouteItem",
           "pattern": "{para}/{PO}/{Item}",
           "target": ["TargetItem"]
+        },
+        {
+          "name": "RouteDetailItem",
+          "pattern": "{para}/{PO}/{Item}/{ItemNo}",
+          "target": ["TargetDetailItem"]
         }
       ],
       "targets": {
@@ -136,6 +142,14 @@
           "viewId": "Item",
           "viewName": "Item",
           "level": 4
+        },
+        "TargetDetailItem": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "DetailItem",
+          "viewName": "DetailItem",
+          "level": 5
         }
       }
     },

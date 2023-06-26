@@ -1,6 +1,6 @@
 [
   {
-    "productionOrder": 1100000001,
+    "productionOrder": "1100000001",
     "ProductName": "Product Desc #1",
     "Product": "Product Code",
     "TotalQty": 1000,
@@ -19,28 +19,71 @@
         "ItemNo": "RA00001",
         "ItemDes": "ItemDes #1",
         "RequiQty": 500.0,
-        "Unit": "KG",
         "WitdrawQTY": 100.0,
-        "WitdrawUnit": "KG",
+        "EntryQty": 400.0,
+        "Unit": "Lts",
         "RequiDate": "01.05.2023",
         "StorageLocation": "T-NNN",
-        "FinalIssue": "No"
+        "StorageUnit": "Unit",
+        "FinalIssue": "No",
+        "BatchNo": "XXXXXX",
+        "Remark": "no Remark",
+        "Plan": false,
+        "Actual": false,
+        "Meter": false
       },
       {
-        "ItemNo": "RA00001",
+        "ItemNo": "RA00002",
         "ItemDes": "ItemDes #2",
+        "RequiQty": 500.0,
+        "WitdrawQTY": 100.0,
+        "EntryQty": 400.0,
+        "Unit": "Lts",
+        "RequiDate": "01.05.2023",
+        "StorageLocation": "T-NNN",
+        "StorageUnit": "Unit",
+        "FinalIssue": "No",
+        "BatchNo": "XXXXXX",
+        "Remark": "no Remark",
+        "Plan": {
+          "litres30C": 1,
+          "litresObserve": 1
+        },
+        "Actual": {
+          "litres30C": 2,
+          "litresObserve": 2
+        },
+        "Meter": false
+      },
+      {
+        "ItemNo": "RA00003",
+        "ItemDes": "ItemDes #3",
         "RequiQty": 10,
+        "WitdrawQTY": 8,
+        "EntryQty": 2,
         "Unit": "PC",
-        "WitdrawQTY": 10,
-        "WitdrawUnit": "PC",
         "RequiDate": "01.05.2023",
         "StorageLocation": "W01",
-        "FinalIssue": "Yes"
+        "StorageUnit": "Unit",
+        "FinalIssue": "Yes",
+        "BatchNo": "XXXXXX",
+        "Remark": "",
+        "Plan": false,
+        "Actual": false,
+        "Meter": {
+          "BeforeUsed": 3,
+          "AfterUsed": 4,
+          "QtyObserve": 1,
+          "TempObserve": 30,
+          "QtyL30": 2,
+          "Unit": "Unit",
+          "TempUnit": "C"
+        }
       }
     ]
   },
   {
-    "productionOrder": 1100000002,
+    "productionOrder": "1100000002",
     "ProductName": "Product Desc #2",
     "Product": "Product Code",
     "TotalQty": "0 KG",
@@ -51,26 +94,44 @@
     "CombinedOrder": "XXXXXXXXX",
     "Item": [
       {
-        "ItemNo": "RA00002",
+        "ItemNo": "RA00001",
         "ItemDes": "ItemDes #1",
         "RequiQty": 500.0,
-        "Unit": "KG",
         "WitdrawQTY": 100.0,
-        "WitdrawUnit": "KG",
+        "EntryQty": 400.0,
+        "Unit": "Lts",
         "RequiDate": "01.05.2023",
         "StorageLocation": "T-NNN",
-        "FinalIssue": "No"
+        "StorageUnit": "Unit",
+        "FinalIssue": "No",
+        "BatchNo": "XXXXXX",
+        "Plan": false,
+        "Actual": false,
+        "Meter": false
       },
       {
         "ItemNo": "RA00002",
         "ItemDes": "ItemDes #2",
         "RequiQty": 10,
+        "WitdrawQTY": 8,
+        "EntryQty": 2,
         "Unit": "PC",
-        "WitdrawQTY": 10,
-        "WitdrawUnit": "PC",
         "RequiDate": "01.05.2023",
         "StorageLocation": "W01",
-        "FinalIssue": "Yes"
+        "StorageUnit": "Unit",
+        "FinalIssue": "Yes",
+        "BatchNo": "XXXXXX",
+        "Plan": false,
+        "Actual": false,
+        "Meter": {
+          "BeforeUsed": 2,
+          "AfterUsed": 2,
+          "QtyObserve": 2,
+          "TempObserve": 3,
+          "QtyL30": 20,
+          "Unit": "Unit",
+          "TempUnit": "C"
+        }
       }
     ]
   }

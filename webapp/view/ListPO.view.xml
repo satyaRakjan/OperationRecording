@@ -57,7 +57,7 @@
         <f:content>
             <Table id="table" inset="false" items="{
 						path: 'Product>/'
-					}" itemPress=".onItemPress">
+					}">
                 <columns>
                     <Column id="_IDGenColumn1" demandPopin="true">
                         <Text id="_IDGenText1" text="Production Order" />
