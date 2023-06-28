@@ -4,6 +4,4 @@
 	<Page id="containerLayoutDetail"  title="{setName>/title}">
 	
 	</Page>
-
-
 </mvc:View>

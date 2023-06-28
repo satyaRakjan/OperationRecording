@@ -51,6 +51,7 @@ sap.ui.define(
             setTiltle = "Time Confirmation";
             break;
         }
+
         var oContainerLayout = this.getView().byId("containerLayout");
         var sNestedViewName = viewName;
         XMLView.create({

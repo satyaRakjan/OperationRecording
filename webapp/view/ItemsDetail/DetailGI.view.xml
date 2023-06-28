@@ -42,9 +42,8 @@
         <uxap:footer>
             <OverflowToolbar id="_IDGenOverflowToolbar1">
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" text="Save" press="_onSavePress" />
+                <Button id="_IDGenButton3" type="Emphasized" text="Save" press="_onSavePress" />
                 <Button id="_IDGenButton5" text="Cancel" press="_onCancelPress" />
-
             </OverflowToolbar>
         </uxap:footer>
     </uxap:ObjectPageLayout>

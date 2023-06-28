@@ -24,7 +24,6 @@ sap.ui.define(
             autoPrefixId: false,
           });
         }
-        console.log(this.oMPDialog);
         this.oMPDialog.then(
           function (oDialog) {
             this.oDialog = oDialog;

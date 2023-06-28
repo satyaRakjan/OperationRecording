@@ -28,18 +28,9 @@
 			</VBox>
 
 		</content>
-		<footer>
-			<Toolbar id="_addPoIIDGenToolbar1">
-				<content>
-					<Button id="messagePopoverBtn" icon="{ path: '/', formatter: '.buttonIconFormatter' }"
-						type="{ path: '/', formatter: '.buttonTypeFormatter' }"
-						text="{path: '/', formatter: '.highestSeverityMessages' }" press=".handleMessagePopoverPress"
-						ariaHasPopup="Dialog" />
-					<ToolbarSpacer id="_addPoIIDGenToolbarSpacer1" />
-					<Button id="_addPoIIDGenButton1" type="Emphasized" text="Add" press="_onAddComponent" />
-					<Button id="_addPoCancel" text="Cancel" type="Default" press="_onCloseDialog" ariaHasPopup="Dialog" />
-				</content>
-			</Toolbar>
-		</footer>
+	   <buttons>
+	   	<Button id="_addPoIDGenButtonSave" type="Emphasized" text="Save" press="_onOKButtonPress" ariaHasPopup="Dialog"/>
+		<Button id="_addPoIDGenButtonCancel" text="Cancel" press="_onCancelButtonPress" 	ariaHasPopup="Dialog"/>
+       </buttons>
 	</Dialog>
 </core:FragmentDefinition>
