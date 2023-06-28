@@ -51,6 +51,9 @@ sap.ui.define(
         var oBinding = oElementTable.getBinding("items");
         oBinding.filter(aFilters);
       },
+      _onCancelButtonPress: function () {
+        this.oDialog.close();
+      },
       _onAddComponent: function () {
         this.oDialog.close();
       },

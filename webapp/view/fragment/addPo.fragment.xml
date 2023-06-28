@@ -29,7 +29,7 @@
 
 		</content>
 	   <buttons>
-	   	<Button id="_addPoIDGenButtonSave" type="Emphasized" text="Save" press="_onOKButtonPress" ariaHasPopup="Dialog"/>
+	   	<Button id="_addPoIDGenButtonSave" type="Emphasized" text="Save" press="_onSaveButtonPress" ariaHasPopup="Dialog"/>
 		<Button id="_addPoIDGenButtonCancel" text="Cancel" press="_onCancelButtonPress" 	ariaHasPopup="Dialog"/>
        </buttons>
 	</Dialog>
