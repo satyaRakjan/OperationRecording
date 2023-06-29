@@ -20,6 +20,10 @@
     "Total_Min": "30",
     "times_I": [{
       "ItemNo": "1",
+      "Date_Sta": "01.05.2023",
+      "Time_Sta": "12.05.00",
+      "Date_End": "01.05.2023",
+      "Time_End": "12.05.00",
       "H": "12",
       "Min": "30"
 
