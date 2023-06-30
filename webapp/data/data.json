@@ -1,5 +1,4 @@
-[
-  {
+[{
     "productionOrder": "1100000001",
     "ProductName": "Product Desc #1",
     "Product": "Product Code",
@@ -14,8 +13,23 @@
     "SaleOrder": "NNNNNNNNN",
     "CustomerName": "Name#1",
     "CombinedOrder": "",
-    "Item": [
-      {
+
+    "Work_Center": "w01",
+    "Operation": "po01",
+    "Total_Time": "15",
+    "Total_Min": "30",
+    "times_I": [{
+      "ItemNo": "1",
+      "Date_Sta": "01.05.2023",
+      "Time_Sta": "12.05.00",
+      "Date_End": "01.05.2023",
+      "Time_End": "12.05.00",
+      "H": "12",
+      "Min": "30"
+
+    }],
+
+    "Item": [{
         "ItemNo": "RA00001",
         "ItemDes": "ItemDes #1",
         "RequiQty": 500.0,
@@ -122,8 +136,34 @@
     "SaleOrder": "NNNNNNNNN",
     "CustomerName": "Name#1",
     "CombinedOrder": "XXXXXXXXX",
-    "Item": [
+
+    "Work_Center": "w02",
+    "Operation": "po02",
+    "Total_Time": "20",
+    "Total_Min": "10",
+    "times_I": [{
+        "ItemNo": "1",
+        "Date_Sta": "01.05.2023",
+        "Time_Sta": "12.05.00",
+        "Date_End": "01.05.2023",
+        "Time_End": "12.05.00",
+        "H": "13",
+        "Min": "10"
+
+      },
       {
+        "ItemNo": "2",
+        "Date_Sta": "01.05.2023",
+        "Time_Sta": "12.05.00",
+        "Date_End": "01.05.2023",
+        "Time_End": "12.05.00",
+        "H": "14",
+        "Min": "13"
+
+      }
+    ],
+
+    "Item": [{
         "ItemNo": "RA00001",
         "ItemDes": "ItemDes #1",
         "RequiQty": 500.0,
