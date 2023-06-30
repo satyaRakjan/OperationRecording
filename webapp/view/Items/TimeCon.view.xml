@@ -1,12 +1,7 @@
-<mvc:View xmlns="sap.m"
-    xmlns:mvc="sap.ui.core.mvc"
-    xmlns:uxap="sap.uxap"
-    xmlns:layout="sap.ui.layout"
-    xmlns:form="sap.ui.layout.form" controllerName="zppe0021.controller.Items.TimeCon">
+<mvc:View xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout"
+    xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" controllerName="zppe0021.controller.Items.TimeCon">
 
-
-
-    <uxap:ObjectPageLayout id="TimeCon" showTitleInHeaderContent="true" upperCaseAnchorBar="false">
+    <uxap:ObjectPageLayout id="TimeCon" showTitleInHeaderContent="true" upperCaseAnchorBar="false" showFooter="true">
         <uxap:headerTitle>
             <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{Product>productionOrder}" showTitleSelector="true" titleSelectorPress="handleTitleSelectorPress" objectSubtitle="{Product>ProductName}" titleSelectorTooltip="Custom Tooltip">
 
@@ -14,25 +9,27 @@
 
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
-                    <Title text="{Product>productionOrder}" wrapping="true"/>
+                    <Title text="{Product>productionOrder}" wrapping="true" />
                 </uxap:expandedHeading>
 
 
 
                 <uxap:snappedHeading>
                     <FlexBox fitContainer="true" alignItems="Center">
-                        <Title text="{Product>productionOrder}" wrapping="true"/>
+                        <Title text="{Product>productionOrder}" wrapping="true" />
                     </FlexBox>
                 </uxap:snappedHeading>
 
 
                 <uxap:expandedContent>
-                    <Text class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="Blending Process" />
+                    <Text class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+                        text="Blending Process" />
                 </uxap:expandedContent>
 
 
                 <uxap:snappedContent>
-                    <Text class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="Blending Process" />
+                    <Text class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+                        text="Blending Process" />
                 </uxap:snappedContent>
 
                 <!-- 
@@ -41,8 +38,9 @@
 					</uxap:snappedTitleOnMobile> -->
 
                 <uxap:actions>
-                    <Button type="Emphasized" text="Add" press="_handleAdd" />
-                    <Button type="Reject" text="Delete"  press="_handleDel"/>
+
+                    <Button id="_IDGenButton1" icon="sap-icon://edit" text="Edit" press="_handleEdit" />
+                    <Button icon="sap-icon://delete" type="Reject" text="Delete" press="_handleDel" />
                 </uxap:actions>
             </uxap:ObjectPageDynamicHeaderTitle>
 
@@ -61,23 +59,27 @@
                 </layout:VerticalLayout>
             </FlexBox>
 
-            <FlexBox >
+            <FlexBox>
                 <layout:VerticalLayout id="_IDGenVerticalLayout3" class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
-                    <ObjectStatus id="_IDGenObjectStatus1s" class="sapThemeFontSize HeadetTextSize" title="Work Center" text="{Product>Work_Center}" />
-                    <ObjectStatus id="_IDGenObjectStatuss2" class="sapThemeFontSize HeadetTextSize" title="Operation" text="{Product>Operation}" />
+                    <ObjectStatus id="_IDGenObjectStatus1s" class="sapThemeFontSize HeadetTextSize" title="Work Center"
+                        text="{Product>Work_Center}" />
+                    <ObjectStatus id="_IDGenObjectStatuss2" class="sapThemeFontSize HeadetTextSize" title="Operation"
+                        text="{Product>Operation}" />
 
                 </layout:VerticalLayout>
             </FlexBox>
-            <FlexBox >
+            <FlexBox>
                 <layout:VerticalLayout id="_IDGenVerticalLayout2" class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
-                    
-                    <Text id="_IDGenTextDispsd" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="Processing Time" />
+
+                    <Text id="_IDGenTextDispsd"
+                        class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+                        text="Processing Time" />
 
 
 
-                    <Table id="table" inset="false" mode="None" items="{path: 'Product>times_I'}">
+                    <Table id="tb_time" inset="false" mode="SingleSelectLeft" items="{path: 'Product>times_I'}">
 
-                        <columns >
+                        <columns>
                             <Column id="_IDGenColumn1" hAlign="Begin">
                                 <Text id="_IDGenText1" text="รายการ" />
                             </Column>
@@ -92,18 +94,15 @@
                         <items>
                             <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
                                 <cells>
-
                                     <Text id="_IDGenTextDisplay6" text="{Product>ItemNo}" />
-                                    <Text id="_IDGenTextDisplay7" class="sapThemeBrand-asColor textColorBlue" text="{Product>H}" />
-                                    <Text id="_IDGenTextDisplay9" class="sapThemeBrand-asColor textColorBlue" text="{Product>Min}" />
+                                    <Text id="_IDGenTextDisplay7" class="sapThemeBrand-asColor textColorBlue"
+                                        text="{Product>H}" />
+                                    <Text id="_IDGenTextDisplay9" class="sapThemeBrand-asColor textColorBlue"
+                                        text="{Product>Min}" />
                                 </cells>
                             </ColumnListItem>
                         </items>
                     </Table>
-
-
-
-
 
                 </layout:VerticalLayout>
             </FlexBox>
@@ -113,60 +112,63 @@
 
 
 
-        <uxap:sections >
+        <uxap:sections>
             <uxap:ObjectPageSection titleUppercase="false" title="Processing Time">
-
-                <!-- <uxap:subSections>
-                    <uxap:ObjectPageSubSection titleUppercase="false">
-
-                        <uxap:blocks>
-                            <FlexBox wrap="Wrap" justifyContent="End">
-                                <Button type="Emphasized" text="Add" />
-                                <Button type="Reject" text="Delete"/>
-
-                            </FlexBox >
-
-                        </uxap:blocks>
-                    </uxap:ObjectPageSubSection>
-                </uxap:subSections> -->
-
-
-
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection titleUppercase="false">
                         <uxap:blocks>
 
-                            <FlexBox wrap="Wrap">
-                                <form:SimpleForm id="_f_Start" width="auto" class="sapUiResponsiveMargin" title="Start Date/ Time" layout="ResponsiveGridLayout" editable="true" labelSpanL="3" labelSpanM="3" labelSpanS="3" columnsL="3" columnsM="3" emptySpanL="4" emptySpanM="4" emptySpanS="1">
+                                <form:SimpleForm id="_f_Start" width="auto" class="sapUiResponsiveMargin"
+                                    layout="ResponsiveGridLayout" editable="true" labelSpanL="3" labelSpanM="3"
+                                    labelSpanS="3" columnsL="3" columnsM="3" emptySpanL="4" emptySpanM="4"
+                                    emptySpanS="1">
+                                    <form:toolbar>
+                                        <Toolbar id="TB1">
+                                            <ToolbarSpacer id="_IDGenToolbarSpacer1" />
+                                            <Button type="Emphasized" icon="sap-icon://add" text="Add"
+                                                press="_handleAdd" />
+                                        </Toolbar>
+                                    </form:toolbar>
+
+
                                     <form:content>
                                         <!-- <Text id="_IDGenTextDispsds" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="Processing Time" /> -->
 
+                                        <core:Title text="Start Date/ Time" />
                                         <Label text="Date" />
                                         <DatePicker id="dp_sta" value="{    path: '/date',
 				                                                type: 'sap.ui.model.type.Date'}" />
                                         <Label text="Time" />
                                         <TimePicker id="tp_sta" value="{    path: '/time',
 				                                                type: 'sap.ui.model.type.Time'}" />
-                                    </form:content>
-                                </form:SimpleForm>
-                            </FlexBox>
-                            <FlexBox wrap="Wrap">
-                                <form:SimpleForm id="_f_End" width="auto" class="sapUiResponsiveMargin" title="Finished Date/ Time" layout="ResponsiveGridLayout" editable="true" labelSpanL="3" labelSpanM="3" labelSpanS="3" columnsL="3" columnsM="3" emptySpanL="4" emptySpanM="4" emptySpanS="1">
-                                    <form:content>
-                                        <!-- <Text id="_IDGenTextDispsds" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="Processing Time" /> -->
-
+                                        <core:Title text="Finished Date/ Time" />
                                         <Label text="Date" />
                                         <DatePicker id="dp_end" value="{    path: '/date',
-				                                                type: 'sap.ui.model.type.Date'}" />
+				                                                            type: 'sap.ui.model.type.Date'}" />
                                         <Label text="Time" />
                                         <TimePicker id="tp_end" value="{    path: '/time',
-				                                                type: 'sap.ui.model.type.Time'}" />
+				                                                            type: 'sap.ui.model.type.Time'}" />
+                                    </form:content>
+                                </form:SimpleForm>
+
+                            <!-- <FlexBox wrap="Wrap">
+                                <form:SimpleForm id="_f_End" width="auto" class="sapUiResponsiveMargin" title="Finished Date/ Time" layout="ResponsiveGridLayout" editable="true" labelSpanL="3" labelSpanM="3" labelSpanS="3" columnsL="3" columnsM="3" emptySpanL="4" emptySpanM="4" emptySpanS="1">
+                                    <form:content>
+                                       
+                                        <Label text="Date" />
+                                        <DatePicker id="dp_end" value="{    path: '/date',
+				                                                            type: 'sap.ui.model.type.Date'}" />
+                                        <Label text="Time" />
+                                        <TimePicker id="tp_end" value="{    path: '/time',
+				                                                            type: 'sap.ui.model.type.Time'}" />
 
                                     </form:content>
                                 </form:SimpleForm>
 
 
-                            </FlexBox>
+                            </FlexBox> -->
+
+
                         </uxap:blocks>
                     </uxap:ObjectPageSubSection>
                 </uxap:subSections>
@@ -174,7 +176,9 @@
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection titleUppercase="false">
                         <uxap:blocks>
-                            <ObjectStatus title="Total Processing Time" text="{Product>Total_Time} H {Product>Total_Min} Min" class="sapThemeFontSize HeadetTextSize" />
+                            <ObjectStatus title="Total Processing Time"
+                                text="{ path: 'Product>times_I',formatter: '.FormatterTimeCount'}"
+                                class="sapThemeFontSize HeadetTextSize" />
 
                         </uxap:blocks>
                     </uxap:ObjectPageSubSection>
@@ -183,6 +187,15 @@
 
             </uxap:ObjectPageSection>
         </uxap:sections>
+
+
+        <uxap:footer>
+            <OverflowToolbar id="_IDGenOverflowToolbar1">
+                <ToolbarSpacer id="_IDGenToolbarSpacer2" />
+                <Button id="_IDGenButton3" type="Emphasized" text="Save" press="_onSavePress" />
+                <Button id="_IDGenButton5" text="Cancel" press="_onCancelPress" />
+            </OverflowToolbar>
+        </uxap:footer>
     </uxap:ObjectPageLayout>
 
     <!-- https://sapui5.hana.ondemand.com/#/entity/sap.uxap.ObjectPageHeaderContent/sample/sap.uxap.sample.ObjectPageHeaderContentPriorities/code -->
