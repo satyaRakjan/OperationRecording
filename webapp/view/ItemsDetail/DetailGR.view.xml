@@ -7,7 +7,7 @@
             </uxap:ObjectPageHeader>
         </uxap:headerTitle>
         <uxap:headerContent>
-            <Text id="text" class="sapThemeBrand-asColor textColorBlue" text="Good Receipt" />
+            <Text id="text" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="Good Receipt" />
         </uxap:headerContent>
         <uxap:sections>
             <uxap:ObjectPageSection id="_IDGenObjectPageSection1" titleUppercase="false" title="Order Components">

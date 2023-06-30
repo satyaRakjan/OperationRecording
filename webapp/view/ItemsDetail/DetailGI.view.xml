@@ -8,7 +8,7 @@
             </uxap:ObjectPageHeader>
         </uxap:headerTitle>
         <uxap:headerContent>
-            <Text id="text" class="sapThemeBrand-asColor textColorBlue" text="Order Components" />
+            <Text id="text" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="Order Components" />
         </uxap:headerContent>
         <uxap:sections>
             <uxap:ObjectPageSection id="_IDGenObjectPageSection1" titleUppercase="false" title="{Product>ItemNo}">
@@ -25,7 +25,7 @@
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
                                         <Button id="_IDGenButton" icon="sap-icon://add" />
                                         <Button id="_IDGenButton1" icon="sap-icon://edit" press="_onEditForm" />
-                                        <Button id="_IDGenButton2" icon="sap-icon://detail-view" press="_onViewForm" />
+                                        <Button id="_IDGenButton2" icon="sap-icon://detail-view" press="_onViewForm" visible="false" />
                                     </Toolbar>
                                 </f:toolbar>
 

@@ -30,7 +30,37 @@
         "Remark": "no Remark",
         "Plan": false,
         "Actual": false,
-        "Meter": false
+        "Meter": false,
+        "PackageType": "CAN",
+        "DefectPSP": [
+          {
+            "DefectName": "A001",
+            "DefectDes": "DamageText #1",
+            "DefectCount": 1
+          },
+          {
+            "DefectName": "A005",
+            "DefectDes": "DamageText #2",
+            "DefectCount": 0
+          },
+          {
+            "DefectName": "A006",
+            "DefectDes": "DamageText #6",
+            "DefectCount": 0
+          },
+          {
+            "DefectName": "A008",
+            "DefectDes": "DamageText #8",
+            "DefectCount": 1
+          }
+        ],
+        "DefectSupplier": [
+          {
+            "DefectName": "A001",
+            "DefectDes": "DamageText #1",
+            "DefectCount": 1
+          }
+        ]
       },
       {
         "ItemNo": "RA00002",
