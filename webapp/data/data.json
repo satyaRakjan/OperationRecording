@@ -13,6 +13,8 @@
     "SaleOrder": "NNNNNNNNN",
     "CustomerName": "Name#1",
     "CombinedOrder": "",
+    "Cost_Center": "Cost#1",
+    "Cost_Center_desc": "Desciption#1",
     "Work_Center": "w01",
     "Operation": "po01",
     "Total_Time": "15",

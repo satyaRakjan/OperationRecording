@@ -48,21 +48,21 @@
         </uxap:headerTitle>
 
         <uxap:headerContent>
-            <!-- <FlexBox id="_IDGenFlexBox1" wrap="Wrap" fitContainer="true"> -->
+            <!-- <FlexBox id="_IDGenFlexBox1" wrap="Wrap" fitContainer="true"> 
             <FlexBox>
                 <layout:VerticalLayout id="_IDGenVerticalLayout1" class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
-                    <!-- <Text id="_IDGenTextDisplayd9" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="Blending Process" /> -->
+                    
                     <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code" />
                     <Text id="_IDGenText2" class="sapThemeFontSize secondHeaderSize" text="{Product>ProductName}" />
 
 
                 </layout:VerticalLayout>
-            </FlexBox>
+            </FlexBox> -->
 
             <FlexBox >
                 <layout:VerticalLayout id="_IDGenVerticalLayout3" class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
-                    <ObjectStatus id="_IDGenObjectStatus1s" class="sapThemeFontSize HeadetTextSize" title="Work Center" text="{Product>Work_Center}" />
-                    <ObjectStatus id="_IDGenObjectStatuss2" class="sapThemeFontSize HeadetTextSize" title="Operation" text="{Product>Operation}" />
+                    <ObjectStatus id="_IDGenObjectStatus1s" class="sapThemeFontSize HeadetTextSize" title="Cost Center" text="{Product>Cost_Center}" />
+                    <ObjectStatus id="_IDGenObjectStatuss2" class="sapThemeFontSize HeadetTextSize" title="Desciption" text="{Product>Cost_Center_desc}" />
 
                 </layout:VerticalLayout>
             </FlexBox>
