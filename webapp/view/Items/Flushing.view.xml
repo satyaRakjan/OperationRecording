@@ -103,6 +103,10 @@
                                         demandPopin="true">
                                         <Text id="_IDGenText5" text="Withdrawal Qty" />
                                     </Column>
+                                    <Column id="hc_unit" popinDisplay="Inline" minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenText7"  text="Unit" />
+                                    </Column>
                                     <Column id="hc_remark" popinDisplay="Inline" minScreenWidth="Tablet"
                                         demandPopin="true">
                                         <Text id="_IDGenText6" text="Remark" />
@@ -150,6 +154,9 @@
                                                     type: 'sap.ui.model.type.Currency',
                                                     formatOptions: {showMeasure: false}}"
                                                              unit="{Product>Unit}" />
+
+                                                <Text id="txt_unit" class="sapThemeBrand-asColor textColorBlue"
+                                                text="{Product>Unit}" />
                                             
                                                 <Input id="_IDGenInput4"
                                                             placeholder="Enter Remark"
