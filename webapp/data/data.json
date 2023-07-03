@@ -21,10 +21,10 @@
     "Total_Min": "30",
     "times_I": [{
       "ItemNo": 1,
-      "Date_Sta": "01.05.2023",
-      "Time_Sta": "12.05.00",
-      "Date_End": "01.05.2023",
-      "Time_End": "12.05.00",
+      "Date_Sta": "01/05/23",
+      "Time_Sta": "1:17:26 PM",
+      "Date_End": "01/05/23",
+      "Time_End": "8:17:26 PM",
       "H": 12,
       "Min": 30
 
@@ -47,8 +47,7 @@
         "Actual": false,
         "Meter": false,
         "PackageType": "CAN",
-        "DefectPSP": [
-          {
+        "DefectPSP": [{
             "DefectName": "A001",
             "DefectDes": "DamageText #1",
             "DefectCount": 1
@@ -69,13 +68,11 @@
             "DefectCount": 1
           }
         ],
-        "DefectSupplier": [
-          {
-            "DefectName": "A001",
-            "DefectDes": "DamageText #1",
-            "DefectCount": 1
-          }
-        ]
+        "DefectSupplier": [{
+          "DefectName": "A001",
+          "DefectDes": "DamageText #1",
+          "DefectCount": 1
+        }]
       },
       {
         "ItemNo": "RA00002",
@@ -144,20 +141,20 @@
     "Total_Min": "10",
     "times_I": [{
         "ItemNo": "1",
-        "Date_Sta": "01.05.2023",
-        "Time_Sta": "12.05.00",
-        "Date_End": "01.05.2023",
-        "Time_End": "12.05.00",
+        "Date_Sta": "01/05/23",
+        "Time_Sta": "1:17:26 PM",
+        "Date_End": "01/05/23",
+        "Time_End": "8:17:26 PM",
         "H": 13,
         "Min": 10
 
       },
       {
         "ItemNo": "2",
-        "Date_Sta": "01.05.2023",
-        "Time_Sta": "12.05.00",
-        "Date_End": "01.05.2023",
-        "Time_End": "12.05.00",
+        "Date_Sta": "04/05/23",
+        "Time_Sta": "5:22:26 PM",
+        "Date_End": "05/05/23",
+        "Time_End": "7:44:26 PM",
         "H": 14,
         "Min": 13
 
