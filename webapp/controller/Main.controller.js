@@ -12,7 +12,7 @@ sap.ui.define(
       },
       onExcutePress: function () {
         console.log(this.getView().getModel("ZPPE002_Product"));
-
+        console.log(2);
         this.oRouter.navTo("RouteListPO", {
           para: "1",
         });
