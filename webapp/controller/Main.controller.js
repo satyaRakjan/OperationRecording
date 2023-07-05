@@ -11,6 +11,8 @@ sap.ui.define(
         this.oRouter = this.getOwnerComponent().getRouter();
       },
       onExcutePress: function () {
+        console.log(this.getView().getModel("ZPPE002_Product"));
+
         this.oRouter.navTo("RouteListPO", {
           para: "1",
         });
