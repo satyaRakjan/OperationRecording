@@ -12,7 +12,13 @@ sap.ui.define(
       },
       onExcutePress: function () {
         console.log(this.getView().getModel("ZPPE002_Product"));
+
         console.log(1);
+
+
+
+        console.log(1);
+
         this.oRouter.navTo("RouteListPO", {
           para: "1",
         });
@@ -37,6 +43,7 @@ sap.ui.define(
           },
           function (mParams) {
             alert("Value entered: " + mParams.newValue);
+
             //testsetsetset
           },
           "Enter Product Barcode",
