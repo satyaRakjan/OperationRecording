@@ -1,5 +1,5 @@
 <mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout"
-    controllerName="zppe0021.controller.SubItemDetail" xmlns:f="sap.ui.layout.form">
+    controllerName="zppe0021.controller.Items.GR" xmlns:f="sap.ui.layout.form">
     <uxap:ObjectPageLayout id="GR" upperCaseAnchorBar="false" showFooter="false">
         <uxap:headerTitle>
             <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/header}" showTitleSelector="true"
