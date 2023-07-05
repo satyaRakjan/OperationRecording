@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="1.0" xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:sap="http://www.sap.com/Protocols/SAPData">
+    <edmx:DataServices m:DataServiceVersion="2.0">
+        <Schema Namespace="ZPPE002_SRV" xml:lang="en" sap:schema-version="1" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+            <Annotation Term="Core.SchemaVersion" String="1.0.0" xmlns="http://docs.oasis-open.org/odata/ns/edm"/>
+            <EntityType Name="ProductionOrderList" sap:label="Production Order List" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="ProductionOrder"/>
+                </Key>
+                <Property Name="ScheduledDate" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Scheduled Date" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="Plant" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="WorkCenter" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Work Center" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ProductionOrder" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Production Order" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ProductCode" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Product Code" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ProductName" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Product Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Quantity" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Total Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Unit" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="DeliveryQty" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Delivery Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="BatchNo" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Batch No." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="SalesOrder" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Sales Order" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="CustomerName" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Customer Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="CombinationOrder" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Combined Order" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="PlantInit" sap:label="Plant" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Plant"/>
+                </Key>
+                <Property Name="Plant" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Name" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="WorkCenterInit" sap:label="Work Center" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Plant"/>
+                    <PropertyRef Name="WorkCenter"/>
+                </Key>
+                <Property Name="Plant" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="WorkCenter" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Work Center" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Description" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="InitData" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="field1"/>
+                </Key>
+                <Property Name="field1" Type="Edm.String" Nullable="false" sap:unicode="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <NavigationProperty Name="NAVWORKCENTER" Relationship="ZPPE002_SRV.Init_WorkCenter" FromRole="FromRole_Init_WorkCenter" ToRole="ToRole_Init_WorkCenter"/>
+                <NavigationProperty Name="NAVPLANT" Relationship="ZPPE002_SRV.Init_Plant" FromRole="FromRole_Init_Plant" ToRole="ToRole_Init_Plant"/>
+            </EntityType>
+            <Association Name="Init_WorkCenter" sap:content-version="1">
+                <End Type="ZPPE002_SRV.InitData" Multiplicity="1" Role="FromRole_Init_WorkCenter"/>
+                <End Type="ZPPE002_SRV.WorkCenterInit" Multiplicity="*" Role="ToRole_Init_WorkCenter"/>
+                <ReferentialConstraint>
+                    <Principal Role="FromRole_Init_WorkCenter">
+                        <PropertyRef Name="field1"/>
+                    </Principal>
+                    <Dependent Role="ToRole_Init_WorkCenter">
+                        <PropertyRef Name="WorkCenter"/>
+                    </Dependent>
+                </ReferentialConstraint>
+            </Association>
+            <Association Name="Init_Plant" sap:content-version="1">
+                <End Type="ZPPE002_SRV.InitData" Multiplicity="1" Role="FromRole_Init_Plant"/>
+                <End Type="ZPPE002_SRV.PlantInit" Multiplicity="*" Role="ToRole_Init_Plant"/>
+                <ReferentialConstraint>
+                    <Principal Role="FromRole_Init_Plant">
+                        <PropertyRef Name="field1"/>
+                    </Principal>
+                    <Dependent Role="ToRole_Init_Plant">
+                        <PropertyRef Name="Plant"/>
+                    </Dependent>
+                </ReferentialConstraint>
+            </Association>
+            <EntityContainer Name="ZPPE002_SRV_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
+                <EntitySet Name="ProductionOrderListSet" EntityType="ZPPE002_SRV.ProductionOrderList" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="PlantInitSet" EntityType="ZPPE002_SRV.PlantInit" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="WorkCenterInitSet" EntityType="ZPPE002_SRV.WorkCenterInit" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="InitDataSet" EntityType="ZPPE002_SRV.InitData" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <AssociationSet Name="Init_PlantSet" Association="ZPPE002_SRV.Init_Plant" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+                    <End EntitySet="InitDataSet" Role="FromRole_Init_Plant"/>
+                    <End EntitySet="PlantInitSet" Role="ToRole_Init_Plant"/>
+                </AssociationSet>
+                <AssociationSet Name="Init_WorkCenterSet" Association="ZPPE002_SRV.Init_WorkCenter" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+                    <End EntitySet="InitDataSet" Role="FromRole_Init_WorkCenter"/>
+                    <End EntitySet="WorkCenterInitSet" Role="ToRole_Init_WorkCenter"/>
+                </AssociationSet>
+            </EntityContainer>
+            <atom:link rel="self" href="https://vhpppds4ci.sap.psp.co.th:44300/sap/opu/odata/sap/ZPPE002_SRV/$metadata" xmlns:atom="http://www.w3.org/2005/Atom"/>
+            <atom:link rel="latest-version" href="https://vhpppds4ci.sap.psp.co.th:44300/sap/opu/odata/sap/ZPPE002_SRV/$metadata" xmlns:atom="http://www.w3.org/2005/Atom"/>
+        </Schema>
+    </edmx:DataServices>
+</edmx:Edmx>

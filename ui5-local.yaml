@@ -28,7 +28,15 @@ server:
     - name: fiori-tools-proxy
       afterMiddleware: compression
       configuration:
+<<<<<<< HEAD
         ignoreCertError: true # If set to true, certificate errors will be ignored. E.g. self-signed certificates will be accepted
+=======
+        ignoreCertError: false # If set to true, certificate errors will be ignored. E.g. self-signed certificates will be accepted
+        backend:
+          - path: /sap
+            url: "https://vhpppds4ci.sap.psp.co.th:44300/ "
+            client: "300"
+>>>>>>> eef3839289c0c4a7fbb929c2d9d1451f71195048
     - name: fiori-tools-preview
       afterMiddleware: fiori-tools-appreload
       configuration:
