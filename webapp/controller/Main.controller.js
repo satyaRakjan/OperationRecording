@@ -12,7 +12,7 @@ sap.ui.define(
       },
       onExcutePress: function () {
         console.log(this.getView().getModel("ZPPE002_Product"));
-
+        console.log(1);
         this.oRouter.navTo("RouteListPO", {
           para: "1",
         });
@@ -22,14 +22,14 @@ sap.ui.define(
           function (mResult) {
             alert(
               "We got a barcode\n" +
-                "Result: " +
-                mResult.text +
-                "\n" +
-                "Format: " +
-                mResult.format +
-                "\n" +
-                "Cancelled: " +
-                mResult.cancelled
+              "Result: " +
+              mResult.text +
+              "\n" +
+              "Format: " +
+              mResult.format +
+              "\n" +
+              "Cancelled: " +
+              mResult.cancelled
             );
           },
           function (Error) {
@@ -37,6 +37,7 @@ sap.ui.define(
           },
           function (mParams) {
             alert("Value entered: " + mParams.newValue);
+            //testsetsetset
           },
           "Enter Product Barcode",
           false,
