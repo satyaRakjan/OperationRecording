@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://sap.github.io/ui5-tooling/schema/ui5.yaml.json
+
+specVersion: "2.6"
+metadata:
+  name: zppe0021
+type: application
+builder:
+  resources:
+    excludes:
+      - /test/**
+      - /localService/**
+  customTasks:
+    - name: deploy-to-abap
+      afterTask: generateCachebusterInfo
+      configuration:
+        ignoreCertError: true
+        target:
+          url: env:fiori_url
+          scp: false
+          client: "100"
+          auth: basic
+        credentials:
+          username: env:USER_ID
+          password: env:USER_KEY
+        app:
+          name: ZPPE002_1
+          description: Daily Production Operation
+          package: Z001
+          transport: env:fioti_TR
+        exclude:
+          - /test/

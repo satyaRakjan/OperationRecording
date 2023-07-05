@@ -1,0 +1,192 @@
+{
+    "_version": "1.49.0",
+    "sap.app": {
+        "id": "zppe0021",
+        "type": "application",
+        "i18n": "i18n/i18n.properties",
+        "applicationVersion": {
+            "version": "0.0.1"
+        },
+        "title": "{{appTitle}}",
+        "description": "{{appDescription}}",
+        "resources": "resources.json",
+        "sourceTemplate": {
+            "id": "@sap/generator-fiori:basic",
+            "version": "1.10.0",
+            "toolsId": "b9347917-237c-4b7b-b2ab-c71269cc0c50"
+        },
+        "dataSources": {
+            "ZPPE002_SRV": {
+                "uri": "/sap/opu/odata/sap/ZPPE002_SRV",
+                "type": "OData",
+                "settings": {
+                    "annotations": [],
+                    "localUri": "localService/metadata.xml",
+                    "odataVersion": "2.0"
+                }
+            }
+        }
+    },
+    "sap.ui": {
+        "technology": "UI5",
+        "icons": {
+            "icon": "",
+            "favIcon": "",
+            "phone": "",
+            "phone@2": "",
+            "tablet": "",
+            "tablet@2": ""
+        },
+        "deviceTypes": {
+            "desktop": true,
+            "tablet": true,
+            "phone": true
+        }
+    },
+    "sap.ui5": {
+        "flexEnabled": true,
+        "dependencies": {
+            "minUI5Version": "1.115.0",
+            "libs": {
+                "sap.m": {},
+                "sap.ui.core": {},
+                "sap.f": {},
+                "sap.suite.ui.generic.template": {},
+                "sap.ui.comp": {},
+                "sap.ui.generic.app": {},
+                "sap.ui.table": {},
+                "sap.ushell": {}
+            }
+        },
+        "contentDensities": {
+            "compact": true,
+            "cozy": true
+        },
+        "models": {
+            "i18n": {
+                "type": "sap.ui.model.resource.ResourceModel",
+                "settings": {
+                    "bundleName": "zppe0021.i18n.i18n"
+                }
+            },
+            "Product": {
+                "type": "sap.ui.model.json.JSONModel",
+                "settings": {},
+                "preload": false,
+                "uri": "data/data.json"
+            },
+            "ZPPE002_Product": {
+                "preload": true,
+                "dataSource": "ZPPE002_SRV",
+                "settings": {
+                    "defaultBindingMode": "TwoWay",
+                    "defaultCountMode": "Inline",
+                    "refreshAfterChange": false,
+                    "metadataUrlParams": {
+                        "sap-value-list": "none"
+                    }
+                }
+            }
+        },
+        "resources": {
+            "css": [{
+                "uri": "css/style.css"
+            }]
+        },
+        "routing": {
+            "config": {
+                "routerClass": "sap.m.routing.Router",
+                "viewType": "XML",
+                "async": true,
+                "viewPath": "zppe0021.view",
+                "controlAggregation": "pages",
+                "controlId": "app",
+                "clearControlAggregation": false
+            },
+            "routes": [{
+                    "name": "RouteMain",
+                    "pattern": ":?query:",
+                    "target": [
+                        "TargetMain"
+                    ]
+                },
+                {
+                    "name": "RouteListPO",
+                    "pattern": "{para}",
+                    "target": [
+                        "TargetListPO"
+                    ]
+                },
+                {
+                    "name": "RouteDetailPO",
+                    "pattern": "{para}/{PO}",
+                    "target": [
+                        "TargetDetailPO"
+                    ]
+                },
+                {
+                    "name": "RouteItem",
+                    "pattern": "{para}/{PO}/{Item}",
+                    "target": [
+                        "TargetItem"
+                    ]
+                },
+                {
+                    "name": "RouteDetailItem",
+                    "pattern": "{para}/{PO}/{Item}/{ItemNo}",
+                    "target": [
+                        "TargetDetailItem"
+                    ]
+                }
+            ],
+            "targets": {
+                "TargetMain": {
+                    "viewType": "XML",
+                    "transition": "slide",
+                    "clearControlAggregation": false,
+                    "viewId": "Main",
+                    "viewName": "Main",
+                    "level": 1
+                },
+                "TargetListPO": {
+                    "viewType": "XML",
+                    "transition": "slide",
+                    "clearControlAggregation": false,
+                    "viewId": "ListPO",
+                    "viewName": "ListPO",
+                    "level": 2
+                },
+                "TargetDetailPO": {
+                    "viewType": "XML",
+                    "transition": "slide",
+                    "clearControlAggregation": false,
+                    "viewId": "DetailPO",
+                    "viewName": "DetailPO",
+                    "level": 3
+                },
+                "TargetItem": {
+                    "viewType": "XML",
+                    "transition": "slide",
+                    "clearControlAggregation": false,
+                    "viewId": "Item",
+                    "viewName": "Item",
+                    "level": 4
+                },
+                "TargetDetailItem": {
+                    "viewType": "XML",
+                    "transition": "slide",
+                    "clearControlAggregation": false,
+                    "viewId": "DetailItem",
+                    "viewName": "DetailItem",
+                    "level": 5
+                }
+            }
+        },
+        "rootView": {
+            "viewName": "zppe0021.view.App",
+            "type": "XML",
+            "async": true,
+            "id": "App"
+        }
+    }
+}

@@ -1,0 +1,193 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout"
+    controllerName="zppe0021.controller.Items.DamageP" xmlns:f="sap.ui.layout.form" xmlns:core="sap.ui.core">
+    <uxap:ObjectPageLayout id="DamageP" headerContentPinned="true" showTitleInHeaderContent="true"
+        upperCaseAnchorBar="false" showFooter="false">
+        <uxap:headerTitle>
+            <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/header}" showTitleSelector="true"
+                titleSelectorPress="handleTitleSelectorPress" objectSubtitle="" titleSelectorTooltip="Custom Tooltip">
+            </uxap:ObjectPageHeader> -->
+            <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
+                <uxap:expandedHeading>
+                   <VBox id="_IDGenVBoxexpanded">
+                        <Title id="_IDGenexpandedTitle" text="{setName>/header}"></Title>
+                        <Text id="_IDGenText7" text="Production Order" />
+                    </VBox>
+                </uxap:expandedHeading>
+
+                <uxap:snappedHeading>
+                    <VBox id="_IDGenVBoxsnappedTitle">
+                        <Title id="_IDGensnappedTitle" text="{setName>/header}"></Title>
+                        <Text id="_IDGenTextsnapped" text="Production Order" />
+                    </VBox>
+                </uxap:snappedHeading>
+
+                <uxap:expandedContent>
+                
+                </uxap:expandedContent>
+
+                <uxap:snappedContent>
+                </uxap:snappedContent>
+
+                <uxap:snappedTitleOnMobile>
+                    <Title id="_IDGenOnMobileTitle" text="{setName>/header}"></Title>
+                </uxap:snappedTitleOnMobile>
+
+
+            </uxap:ObjectPageDynamicHeaderTitle>
+
+        </uxap:headerTitle>
+        <uxap:headerContent>
+            <layout:VerticalLayout id="_IDGenVerticalLayout1">
+                <Text id="text" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+                    text="Components" />
+                <Text id="text2" class="sapThemeFontSize HeadetTextSize" text="{Product>ItemNo}" />
+                <ObjectStatus id='_IDGenObjectStatus1'  title="Product Name" text="{Product>ItemDes}"
+                    state="Information" />
+                <ObjectStatus id="_IDGenObjectStatus2" title="Package Type" text="{Product>PackageType}" />
+            </layout:VerticalLayout>
+
+            <FlexBox id="_IDGenFlexBox" alignItems="Center" justifyContent="SpaceBetween">
+                <Text id="textReason" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+                    text="Reason of Defective" />
+                <ObjectNumber id="_IDGenObjectDefect" class="sapMObjectNumberLarge" unit="{path: 'Product>Unit'}"
+                    number="{= ${ path: 'Product>DefectPSP',formatter: '.FormatterDefect'}  + ${ path: 'Product>DefectSupplier',formatter: '.FormatterDefect'}}" />
+            </FlexBox>
+
+
+        </uxap:headerContent>
+        <uxap:sections>
+            <uxap:ObjectPageSection id="_IDGenObjectPageSection1" titleUppercase="false">
+                <uxap:subSections>
+                    <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
+                        <!-- <uxap:actions>
+							<Button id="_IDGenButton6" icon="sap-icon://synchronize"/>
+						</uxap:actions> -->
+                        <uxap:blocks>
+                     
+                            <VBox id="_IDGenVBox3">
+                                <OverflowToolbar id="otb1">
+                                    <ToolbarSpacer id="_IDGenToolbarSpacer3" />
+                                    <Button id="_IDGenButton6" icon="sap-icon://edit" type="Transparent"
+                                        press="_onEditList" />
+                                </OverflowToolbar>
+                                <List id="_IDGenListPSP" mode="None">
+                                    <items>
+                                        <CustomListItem id="_IDGenCustomListItemPSP">
+                                            <FlexBox id="_IDGenFlexBoxPSP" alignItems="Center"
+                                                justifyContent="SpaceBetween">
+                                                <HBox id="_IDGenVBox1" alignItems="Center">
+                                                    <CheckBox id="_IDGenCheckBoxPSP" />
+                                                    <Text id="_IDGenTextPSP"
+                                                        class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+                                                        text="PSP({ path: 'Product>DefectPSP',formatter: '.FormatterDefect'})" />
+                                                </HBox>
+                                                <Button id="_IDGenButtonPSP" icon="sap-icon://slim-arrow-right"
+                                                    type="Transparent" press="_onDrillDown($event ,'PSP')" />
+                                            </FlexBox>
+                                        </CustomListItem>
+                                    </items>
+                                </List>
+                                <List id="_IDGenListDefectPSP" mode="None" items="{path: 'Product>DefectPSP'}"
+                                    visible="false">
+                                    <CustomListItem id="_IDGenCustomListItemDefectPSP">
+                                        <FlexBox id="_IDGenFlexBoxDefectPSP" class="sapUiLargeMarginBegin"
+                                            alignItems="Center" justifyContent="SpaceBetween">
+                                            <HBox id="_IDGenVBoxDefectPSP" class="sapUiSmallMarginTopBottom">
+                                                <Text id="_IDGenTextDefectPSP1"
+                                                    class="sapUiSmallMarginEnd sapThemeFontSize HeadetTextSize"
+                                                    text="{Product>DefectName}">
+                                                </Text>
+                                                <Text id="_IDGenTextDefectPSP2" text="{Product>DefectDes}">
+                                                </Text>
+                                            </HBox>
+                                            <StepInput id="_IDGenStepInputPSP" value="{Product>DefectCount}"
+                                                width="120px" textAlign="Center" min="0" enabled="true" editable="false"
+                                                description="" validationMode="{validationMode}" change="onChange">
+
+                                            </StepInput>
+                                        </FlexBox>
+                                    </CustomListItem>
+                                </List>
+                                <List id="_IDGenListSupplier" mode="None">
+                                    <items>
+                                        <CustomListItem id="_IDGenCustomListItemSupplier">
+                                            <FlexBox id="_IDGenFlexBoxSupplier" alignItems="Center"
+                                                justifyContent="SpaceBetween">
+                                                <HBox id="_IDGenVBox2" alignItems="Center">
+                                                    <CheckBox id="_IDGenCheckBoxSupplier" />
+                                                    <Text id="_IDGenTextSuppiler"
+                                                        class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+                                                        text="Supplier({ path: 'Product>DefectSupplier',formatter: '.FormatterDefect'})" />
+                                                </HBox>
+                                                <Button id="_IDGenButtonSupplier" icon="sap-icon://slim-arrow-right"
+                                                    type="Transparent" press="_onDrillDown($event ,'Supplier')" />
+                                            </FlexBox>
+                                        </CustomListItem>
+                                    </items>
+                                </List>
+                                <List id="_IDGenListDefectSupplier" mode="None" visible="false"
+                                    items="{path: 'Product>DefectSupplier'}">
+                                    <CustomListItem id="_IDGenCustomListItemDefectSupplier">
+                                        <FlexBox id="_IDGenFlexBoxDefectSupplier" class="sapUiLargeMarginBegin"
+                                            alignItems="Center" justifyContent="SpaceBetween">
+                                            <HBox id="_IDGenVBoxDefectSupplier" class="sapUiSmallMarginTopBottom">
+                                                <Text id="_IDGenTextDefectSupplier1"
+                                                    class="sapUiSmallMarginEnd sapThemeFontSize HeadetTextSize"
+                                                    text="{Product>DefectName}">
+                                                </Text>
+                                                <Text id="_IDGenTextDefectSupplier2" text="{Product>DefectDes}">
+                                                </Text>
+                                            </HBox>
+                                            <StepInput id="_IDGenStepInputSupplier" value="{Product>DefectCount}"
+                                                width="120px" textAlign="Center" min="0" enabled="true" editable="false"
+                                                description="" validationMode="{validationMode}" change="onChange">
+
+                                            </StepInput>
+                                        </FlexBox>
+                                    </CustomListItem>
+                                </List>
+                            </VBox>
+
+                            <!-- <Tree id="Tree" items="{path: 'Product>Defect'}" mode="MultiSelect">
+                                <CustomTreeItem id="_IDGenCustomTreeItem1">
+                                    <FlexBox id="_IDGenFlexBox1" alignItems="Start" width="100%">
+                                        <items>
+                                            <FlexBox id="_IDGenFlexBox2" alignItems="Start" direction="Column"
+                                                justifyContent="SpaceBetween" renderType="Bare">
+                                                <ObjectIdentifier id="_IDGenObjectIdentifier1" title="{Product>text}"
+                                                    text="{Product>DefectDes}">
+                                                    <layoutData>
+                                                        <FlexItemData id="_IDGenFlexItemData1" growFactor="3" />
+                                                    </layoutData>
+                                                </ObjectIdentifier>
+                                                <StepInput id="_IDGenStepInput1" value="{Product>DefectCount}"
+                                                    width="120px" step="{step}" textAlign="Center" min="0"
+                                                    largerStep="{largerStep}" stepMode="{stepMode}" enabled="{enabled}"
+                                                    editable="{editable}" description="" fieldWidth="{fieldWidth}"
+                                                    validationMode="{validationMode}" change="onChange">
+                                                    <layoutData>
+                                                        <FlexItemData id="_IDGenFlexItemData2" growFactor="1" />
+                                                    </layoutData>
+                                                </StepInput>
+                                            </FlexBox>
+                                        </items>
+                                    </FlexBox>
+                                </CustomTreeItem>
+                            </Tree> -->
+                        </uxap:blocks>
+                    </uxap:ObjectPageSubSection>
+                </uxap:subSections>
+            </uxap:ObjectPageSection>
+        </uxap:sections>
+        <uxap:footer>
+            <OverflowToolbar id="_IDGenOverflowToolbar1">
+                <ToolbarSpacer id="_IDGenToolbarSpacer2" />
+                <Button id="_IDGenButton3" text="Save" press="_onSavePress" />
+                <Button id="_IDGenButton5" text="Cancel" press="_onCancelPress" />
+            </OverflowToolbar>
+        </uxap:footer>
+    </uxap:ObjectPageLayout>
+
+
+
+</mvc:View>

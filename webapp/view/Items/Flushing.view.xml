@@ -1,0 +1,187 @@
+<mvc:View xmlns="sap.m"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:uxap="sap.uxap"
+    xmlns:layout="sap.ui.layout"
+    xmlns:form="sap.ui.layout.form" 
+    controllerName="zppe0021.controller.Items.Flushing">
+
+
+
+    <uxap:ObjectPageLayout id="ojp_Flushing" showTitleInHeaderContent="true" upperCaseAnchorBar="false" 
+     showFooter="true">
+        <uxap:headerTitle>
+            <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{Product>productionOrder}" showTitleSelector="true" titleSelectorPress="handleTitleSelectorPress" objectSubtitle="{Product>ProductName}" titleSelectorTooltip="Custom Tooltip">
+
+            </uxap:ObjectPageHeader> -->
+
+            <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
+                <uxap:expandedHeading>
+                    <Title text="{Product>productionOrder}" wrapping="true"/>
+                </uxap:expandedHeading>
+
+
+
+                <uxap:snappedHeading>
+                    <FlexBox fitContainer="true" alignItems="Center">
+                        <Title text="{Product>productionOrder}" wrapping="true"/>
+                    </FlexBox>
+                </uxap:snappedHeading>
+
+
+                <uxap:expandedContent>
+                    <Text class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="Blending Process" />
+                </uxap:expandedContent>
+
+
+                <uxap:snappedContent>
+                    <Text class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="Blending Process" />
+                </uxap:snappedContent>
+
+                <!-- 
+					<uxap:snappedTitleOnMobile>
+						<Text class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="Blending Process" />
+					</uxap:snappedTitleOnMobile> -->
+                
+            </uxap:ObjectPageDynamicHeaderTitle>
+
+
+        </uxap:headerTitle>
+
+        <uxap:headerContent>
+            <!-- <FlexBox id="_IDGenFlexBox1" wrap="Wrap" fitContainer="true"> 
+            <FlexBox>
+                <layout:VerticalLayout id="_IDGenVerticalLayout1" class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
+                    
+                    <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code" />
+                    <Text id="_IDGenText2" class="sapThemeFontSize secondHeaderSize" text="{Product>ProductName}" />
+
+
+                </layout:VerticalLayout>
+            </FlexBox> -->
+
+            <FlexBox >
+                <layout:VerticalLayout id="_IDGenVerticalLayout3" class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
+                    <ObjectStatus id="_IDGenObjectStatus1s" class="sapThemeFontSize HeadetTextSize" title="Cost Center" text="{Product>Cost_Center}" />
+                    <ObjectStatus id="_IDGenObjectStatuss2" class="sapThemeFontSize HeadetTextSize" title="Desciption" text="{Product>Cost_Center_desc}" />
+
+                </layout:VerticalLayout>
+            </FlexBox>
+            
+
+        </uxap:headerContent>
+
+
+
+        <uxap:sections >
+            <uxap:ObjectPageSection id="_IDGenObjectPageSection1" titleUppercase="false" title="Flushing">
+
+                <uxap:subSections>
+                    <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
+                        <uxap:blocks>
+                            <Table id="table" inset="false" mode="MultiSelect" items="{path: 'Product>Item'}">
+                                <headerToolbar>
+                                    <OverflowToolbar id="_IDGenOverflowToolbar1">
+                                        <ToolbarSpacer id="_IDGenToolbarSpacer1" />
+                                        <Button ariaHasPopup="Dialog" id="btn_add" tooltip="Add" icon="sap-icon://add" text="ADD" press="_handleAdd" />
+                                        <Button id="btn_detele" tooltip="Delete" icon="sap-icon://delete"  text="DELETE" press="_handleDelete" />
+                                    </OverflowToolbar>
+                                </headerToolbar>
+                                <columns>
+                                    <Column id="hc_itemno" demandPopin="true">
+                                        <Text id="_IDGenText1" text="Item No" />
+                                    </Column>
+                                    
+                                    <Column id="hc_desc" popinDisplay="Inline" minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenText3" text="Item Description" />
+                                    </Column>
+                                    <Column id="hc_sloc" popinDisplay="Inline" minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenText4" text="Storage Location" />
+                                    </Column>
+                                    <Column id="hc_withqty" popinDisplay="Inline" minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenText5" text="Withdrawal Qty" />
+                                    </Column>
+                                    <Column id="hc_unit" popinDisplay="Inline" minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenText7"  text="Unit" />
+                                    </Column>
+                                    <Column id="hc_remark" popinDisplay="Inline" minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenText6" text="Remark" />
+                                    </Column>
+                                    <Column id="hc_sw" hAlign="End" importance="High">
+                                        <!-- <Text id="_IDGenText22" text="Switch" /> -->
+                                    </Column>
+
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Active"
+                                        
+                                        >
+                                        <!-- press="_onItemPress" -->
+                                        <cells>
+                                            <ObjectIdentifier id="_IDGenTextDisplay1" title="{Product>ItemNo}" />
+                                            <Text id="_IDGenTextDisplay2" class="sapThemeBrand-asColor textColorBlue"
+                                                text="{Product>ItemDes}" />
+                                                <Input id="_IDGenInput1"
+                                                            placeholder="Storage Location"
+                                                             type="Text" value="{Product>StorageLocation}"
+                                                             >
+                                                            <!-- showSuggestion="true"
+                                                            showValueHelp="true" 
+                                                           > -->
+                                                            <!-- valueHelpRequest=".onValueHelpRequest"
+                                                            suggestionItems="{/ProductCollection}"> -->
+                                                            <!-- <suggestionItems>
+                                                                <core:Item text="{Product>StorageLocation}" />
+                                                            </suggestionItems> -->
+                                                        </Input>
+                                            <!-- <Text id="_IDGenTextDisplay7" class="sapThemeBrand-asColor textColorBlue"
+                                                text="{Product>StorageLocation}" /> -->
+                                            <!-- <ObjectNumber id="_IDGenTextDisplay5" number="{
+                                                    parts:[{path:'Product>WitdrawQTY'},{path:'Product>Unit'}],
+                                                    type: 'sap.ui.model.type.Currency',
+                                                    formatOptions: {showMeasure: false}
+                                                }" unit="{Product>Unit}" /> -->
+
+                                                <Input id="_IDGenInput3"
+                                                            placeholder="Enter Withdrawal Qty"
+                                                             type="Text" value="{
+                                                    parts:[{path:'Product>WitdrawQTY'},{path:'Product>Unit'}],
+                                                    type: 'sap.ui.model.type.Currency',
+                                                    formatOptions: {showMeasure: false}}"
+                                                             unit="{Product>Unit}" />
+
+                                                <Text id="txt_unit" class="sapThemeBrand-asColor textColorBlue"
+                                                text="{Product>Unit}" />
+                                            
+                                                <Input id="_IDGenInput4"
+                                                            placeholder="Enter Remark"
+                                                             type="Text" value="{Product>Remark}"
+                                                             />
+                                                <Switch id="sw_inout" customTextOn="IN" customTextOff="OUT" state="true"  />
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </uxap:blocks>
+                    </uxap:ObjectPageSubSection>
+                </uxap:subSections>
+            </uxap:ObjectPageSection>
+        </uxap:sections>
+
+        <uxap:footer>
+            <OverflowToolbar id="_IDGenOverflowToolbar2" >
+                <ToolbarSpacer id="_IDGenToolbarSpacer2" />
+                <Button id="btn_save" type="Emphasized" text="Save" press="_onSavePress" />
+                <Button id="btn_cancel" text="Cancel" press="_onCancelPress" />
+            </OverflowToolbar>
+        </uxap:footer>
+    </uxap:ObjectPageLayout>
+
+    <!-- https://sapui5.hana.ondemand.com/#/entity/sap.uxap.ObjectPageHeaderContent/sample/sap.uxap.sample.ObjectPageHeaderContentPriorities/code -->
+
+</mvc:View>

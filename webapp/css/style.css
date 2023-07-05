@@ -1,0 +1,18 @@
+/* Enter your custom styles here */
+.textColorBlue {
+  color: rgb(0, 112, 242) !important;
+}
+.textColorGray {
+  color: gray !important;
+}
+.HeadetTextSize {
+  font-size: 16px !important;
+  font-weight: bold;
+}
+.secondHeaderSize {
+  font-size: 16px !important;
+}
+
+.TextBold {
+  font-weight: bold;
+}
