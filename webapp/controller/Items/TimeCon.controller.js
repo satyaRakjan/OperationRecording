@@ -9,15 +9,11 @@ sap.ui.define(
 
     return BaseController.extend("zppe0021.controller.Items.TimeCon", {
       onInit() {
-        //   var oEventBus = sap.ui.getCore().getEventBus();
-        //  var BindingItem = oEventBus.subscribe("Item", "get_param", this._get_param, this);
-        //   console.log("TimeCon _DEV" , BindingItem);
-      },
-      // _get_param: function (sChanel, sEvent, oData) {
-      //   this.BindingItem = oData.Item ;
+        this.setID = 'TimeCon';
+        this.objPage = this.getView().byId(this.setID);
 
-      //   console.log("_get_param item" ,this.BindingItem );
-      // },
+
+      },
       _data: {
         date: UI5Date.getInstance(),
         time: UI5Date.getInstance(),
@@ -55,11 +51,6 @@ sap.ui.define(
         // console.log("oModel:", oModel);
 
         var oModel_I = oModel[inx_Binding];
-
-        // convert To JSONModel
-        // var oModel_ti = new sap.ui.model.json.JSONModel();
-        // oModel_ti.setData(oModel_I.times_I);
-
         // GET the maximum value
         var max = oModel_I.times_I[0].ItemNo;
 
@@ -90,18 +81,95 @@ sap.ui.define(
         // set Binding Data --------------------------------
         this.getView().getModel("Product").setData(oModel);
         this.getView().getModel("Product").refresh(true);
+
+
+
+        // Clear Data Textbox
+        this.clear_textbox();
       },
+
+      _onSavePress() {
+        console.log("--------- Save Click -----------");
+
+
+        // console.log(this.editBinding);
+        // console.log(this.Editindex);
+
+        var oModel = this.getView().getModel("Product").getData();
+
+        var oModel_I = oModel[this.Editindex];
+
+        var item_select = oModel_I.times_I[this.Editindex];
+
+        item_select.Date_Sta = this.getView().byId("dp_sta").getValue();
+        item_select.Time_Sta = this.getView().byId("tp_sta").getValue();
+        item_select.Date_End = this.getView().byId("dp_end").getValue();
+        item_select.Time_End = this.getView().byId("tp_end").getValue();
+        oModel_I.times_I[this.Editindex] = item_select
+
+        oModel[this.editBinding] = oModel_I;
+
+        // set Binding Data --------------------------------
+        this.getView().getModel("Product").setData(oModel);
+        this.getView().getModel("Product").refresh(true);
+
+
+        // Clear Data Textbox
+        this.objPage.setShowFooter(false);
+        this.clear_textbox();
+
+      },
+
+
+      clear_textbox() {
+
+        this.getView().byId("dp_sta").setValue("");
+        this.getView().byId("tp_sta").setValue("");
+        this.getView().byId("dp_end").setValue("");
+        this.getView().byId("tp_end").setValue("");
+      },
+
       _handleEdit() {
         console.log("--------- Edit Click -----------");
 
+        this.objPage.setShowFooter(true);
+
+
         const tb_time = this.getView().byId("tb_time");
         var itemSelect = tb_time.getSelectedContextPaths();
+
         if (itemSelect.length > 0) {
-          console.log(tb_time.getSelectedContextPaths()[0]);
-          var indexToEdit = parseInt(
-            tb_time.getSelectedContextPaths()[0].replace(/\D/g, "")
-          );
-          console.log(indexToEdit);
+
+          var splitData = itemSelect[0].split('/');
+          var indexToEdit = splitData[splitData.length - 1];
+
+
+          // -- Get Data index Of Selection
+          var getmodel = this.getView();
+          var v_part = getmodel.getElementBinding("Product").getPath();
+
+          var inx_Binding = parseInt(v_part.replace(/\D/g, "")); // 0 = Index Binding data form PO Detail
+
+          // Get Model For Add Item in table    --------------
+
+          var oModel = this.getView().getModel("Product").getData();
+
+          var oModel_I = oModel[inx_Binding];
+          var item_select = oModel_I.times_I[indexToEdit];
+
+
+          this.getView().byId("dp_sta").setValue(item_select.Date_Sta);
+          this.getView().byId("tp_sta").setValue(item_select.Time_Sta);
+          this.getView().byId("dp_end").setValue(item_select.Date_End);
+          this.getView().byId("tp_end").setValue(item_select.Time_End);
+          //this.getView().getModel("Product").refresh(true);
+
+
+          this.editBinding = inx_Binding;
+          this.Editindex = indexToEdit;
+
+          console.log("item_select", item_select);
+          console.log("item_select", this.getView().byId("dp_sta").getValue());
         }
       },
       _handleDel() {
@@ -109,27 +177,27 @@ sap.ui.define(
 
         const tb_time = this.getView().byId("tb_time");
         var itemSelect = tb_time.getSelectedContextPaths();
+
         if (itemSelect.length > 0) {
-          var indexToDelete = parseInt(
-            itemSelect[0].replace(/\D/g, "")
-          );
-          // console.log(indexToDelete);
+
+          var splitData = itemSelect[0].split('/');
+          var indexToDelete = splitData[splitData.length - 1];
+
+          console.log('indexToDelete', indexToDelete);
 
           // ----------------------------------------------------
           // ----- Get Model ------------------------------------
 
           var getmodel = this.getView();
           var v_part = getmodel.getElementBinding("Product").getPath();
-
+          console.log("v_part", v_part);
           var inx_Binding = parseInt(v_part.replace(/\D/g, "")); // 0 = Index Binding data form PO Detail
 
+          console.log("inx_Binding", inx_Binding)
           // Get Model For Add Item in table    --------------
           var oModel = this.getView().getModel("Product").getData();
 
           var oModel_I = oModel[inx_Binding];
-
-          // console.log("oModel_ti", oModel_I.times_I)
-          // console.log(oModel_ti)
 
           // -- Delete Item ---------------------------
           oModel_I.times_I.splice(indexToDelete, 1);
@@ -189,7 +257,10 @@ sap.ui.define(
         var totalMinutes = h1 * 60 + min1 + (h2 * 60 + min2);
         var resultHours = Math.floor(totalMinutes / 60);
         var resultMinutes = totalMinutes % 60;
-        return { hours: resultHours, minutes: resultMinutes };
+        return {
+          hours: resultHours,
+          minutes: resultMinutes
+        };
       },
     });
   }
