@@ -11,7 +11,9 @@ sap.ui.define(
       onInit() {
         this.setID = 'TimeCon';
         this.objPage = this.getView().byId(this.setID);
-
+        this.obj_btn_add = this.getView().byId('TB1');
+        this.obj_btn_edit = this.getView().byId('btn_edit');
+        this.obj_btn_delete = this.getView().byId('btn_delete');
 
       },
       _data: {
@@ -91,13 +93,14 @@ sap.ui.define(
       _onSavePress() {
         console.log("--------- Save Click -----------");
 
+        // this.editBinding = inx_Binding;
+        // this.Editindex = indexToEdit;
+        debugger
 
-        // console.log(this.editBinding);
-        // console.log(this.Editindex);
 
         var oModel = this.getView().getModel("Product").getData();
 
-        var oModel_I = oModel[this.Editindex];
+        var oModel_I = oModel[this.editBinding];
 
         var item_select = oModel_I.times_I[this.Editindex];
 
@@ -114,12 +117,25 @@ sap.ui.define(
         this.getView().getModel("Product").refresh(true);
 
 
-        // Clear Data Textbox
+        // Clear Data Textbox -----------------------------
         this.objPage.setShowFooter(false);
         this.clear_textbox();
 
+
+        this.obj_btn_add.setVisible(true);
+        this.obj_btn_edit.setVisible(true);
+        this.obj_btn_delete.setVisible(true);
+
       },
 
+      _onCancelPress: function () {
+        this.objPage.setShowFooter(false);
+        this.clear_textbox();
+
+        this.obj_btn_add.setVisible(true);
+        this.obj_btn_edit.setVisible(true);
+        this.obj_btn_delete.setVisible(true);
+      },
 
       clear_textbox() {
 
@@ -127,14 +143,20 @@ sap.ui.define(
         this.getView().byId("tp_sta").setValue("");
         this.getView().byId("dp_end").setValue("");
         this.getView().byId("tp_end").setValue("");
+
       },
 
       _handleEdit() {
         console.log("--------- Edit Click -----------");
 
+        // -- Set Button  Visible
         this.objPage.setShowFooter(true);
+        this.obj_btn_add.setVisible(false);
+        this.obj_btn_edit.setVisible(false);
+        this.obj_btn_delete.setVisible(false);
 
 
+        //------------------------------------------------
         const tb_time = this.getView().byId("tb_time");
         var itemSelect = tb_time.getSelectedContextPaths();
 
@@ -201,7 +223,15 @@ sap.ui.define(
 
           // -- Delete Item ---------------------------
           oModel_I.times_I.splice(indexToDelete, 1);
+
+          debugger
+          //-- Re set Item Number 
+          for (var i = 0; i < oModel_I.times_I.length; i++) {
+            oModel_I.times_I[i].ItemNo = i + 1;
+          }
+
           oModel[inx_Binding] = oModel_I;
+
 
           // set Binding Data --------------------------------
           this.getView().getModel("Product").setData(oModel);
@@ -226,22 +256,56 @@ sap.ui.define(
         };
       },
 
+      FormatterTimeCalhours: function (ts_times) {
+        // console.log(ts_times);
+
+        const timeDifference = this.calculateTimeDifference(
+          ts_times.Date_Sta,
+          ts_times.Time_Sta,
+          ts_times.Date_End,
+          ts_times.Time_End
+        );
+        return timeDifference.hours;
+      },
+
+
+      FormatterTimeCalMin: function (ts_times) {
+        console.log(ts_times);
+
+        const timeDifference = this.calculateTimeDifference(
+          ts_times.Date_Sta,
+          ts_times.Time_Sta,
+          ts_times.Date_End,
+          ts_times.Time_End
+        );
+        return timeDifference.minutes;
+      },
+
       FormatterTimeCount: function (t_times) {
         if (t_times !== null) {
           console.log(t_times);
           // GET the maximum value
           var v_count_H = 0; // -- H
-          var v_count_M = 0; // -- Min
+          var v_count_M = 0; // -- Min 
 
           // Iterate over the JSON array to find the maximum value
           for (var i = 0; i < t_times.length; i++) {
             console.log("s_time" + t_times[i]);
 
+
+            const timeDifference = this.calculateTimeDifference(
+              t_times[i].Date_Sta,
+              t_times[i].Time_Sta,
+              t_times[i].Date_End,
+              t_times[i].Time_End
+            );
+
+
             var addedTime = this.addTimes(
               v_count_H,
               v_count_M,
-              t_times[i].H,
-              t_times[i].Min
+              timeDifference.hours,
+              timeDifference.minutes
             );
 
             v_count_H = addedTime.hours;
