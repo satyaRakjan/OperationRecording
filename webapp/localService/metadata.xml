@@ -20,6 +20,11 @@
                 <Property Name="SalesOrder" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Sales Order" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="CustomerName" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Customer Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="CombinationOrder" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Combined Order" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="OrderType" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Order Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="OrderTypeDesc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Order Type Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="AlterBOM" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Alternative BOM" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="AlterText" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Alternative Text" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Family" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Family" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="PlantInit" sap:label="Plant" sap:content-version="1">
                 <Key>

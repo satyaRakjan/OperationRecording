@@ -9,10 +9,8 @@ sap.ui.define(
 
     return BaseController.extend("zppe0021.controller.Items.TimeCon", {
       onInit() {
-        this.setID = 'TimeCon';
+        this.setID = "TimeCon";
         this.objPage = this.getView().byId(this.setID);
-
-
       },
       _data: {
         date: UI5Date.getInstance(),
@@ -82,15 +80,12 @@ sap.ui.define(
         this.getView().getModel("Product").setData(oModel);
         this.getView().getModel("Product").refresh(true);
 
-
-
         // Clear Data Textbox
         this.clear_textbox();
       },
 
       _onSavePress() {
         console.log("--------- Save Click -----------");
-
 
         // console.log(this.editBinding);
         // console.log(this.Editindex);
@@ -105,7 +100,7 @@ sap.ui.define(
         item_select.Time_Sta = this.getView().byId("tp_sta").getValue();
         item_select.Date_End = this.getView().byId("dp_end").getValue();
         item_select.Time_End = this.getView().byId("tp_end").getValue();
-        oModel_I.times_I[this.Editindex] = item_select
+        oModel_I.times_I[this.Editindex] = item_select;
 
         oModel[this.editBinding] = oModel_I;
 
@@ -113,16 +108,12 @@ sap.ui.define(
         this.getView().getModel("Product").setData(oModel);
         this.getView().getModel("Product").refresh(true);
 
-
         // Clear Data Textbox
         this.objPage.setShowFooter(false);
         this.clear_textbox();
-
       },
 
-
       clear_textbox() {
-
         this.getView().byId("dp_sta").setValue("");
         this.getView().byId("tp_sta").setValue("");
         this.getView().byId("dp_end").setValue("");
@@ -134,15 +125,12 @@ sap.ui.define(
 
         this.objPage.setShowFooter(true);
 
-
         const tb_time = this.getView().byId("tb_time");
         var itemSelect = tb_time.getSelectedContextPaths();
 
         if (itemSelect.length > 0) {
-
-          var splitData = itemSelect[0].split('/');
+          var splitData = itemSelect[0].split("/");
           var indexToEdit = splitData[splitData.length - 1];
-
 
           // -- Get Data index Of Selection
           var getmodel = this.getView();
@@ -157,13 +145,11 @@ sap.ui.define(
           var oModel_I = oModel[inx_Binding];
           var item_select = oModel_I.times_I[indexToEdit];
 
-
           this.getView().byId("dp_sta").setValue(item_select.Date_Sta);
           this.getView().byId("tp_sta").setValue(item_select.Time_Sta);
           this.getView().byId("dp_end").setValue(item_select.Date_End);
           this.getView().byId("tp_end").setValue(item_select.Time_End);
           //this.getView().getModel("Product").refresh(true);
-
 
           this.editBinding = inx_Binding;
           this.Editindex = indexToEdit;
@@ -179,11 +165,10 @@ sap.ui.define(
         var itemSelect = tb_time.getSelectedContextPaths();
 
         if (itemSelect.length > 0) {
-
-          var splitData = itemSelect[0].split('/');
+          var splitData = itemSelect[0].split("/");
           var indexToDelete = splitData[splitData.length - 1];
 
-          console.log('indexToDelete', indexToDelete);
+          console.log("indexToDelete", indexToDelete);
 
           // ----------------------------------------------------
           // ----- Get Model ------------------------------------
@@ -193,7 +178,7 @@ sap.ui.define(
           console.log("v_part", v_part);
           var inx_Binding = parseInt(v_part.replace(/\D/g, "")); // 0 = Index Binding data form PO Detail
 
-          console.log("inx_Binding", inx_Binding)
+          console.log("inx_Binding", inx_Binding);
           // Get Model For Add Item in table    --------------
           var oModel = this.getView().getModel("Product").getData();
 
@@ -259,7 +244,7 @@ sap.ui.define(
         var resultMinutes = totalMinutes % 60;
         return {
           hours: resultHours,
-          minutes: resultMinutes
+          minutes: resultMinutes,
         };
       },
     });

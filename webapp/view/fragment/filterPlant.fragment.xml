@@ -1,0 +1,15 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<SelectDialog
+		id="selectDialog"
+		title="Plant"
+		items="{path:'filter>/NAVPLANT/results'}"
+		search="_onValueHelpSearch($event ,'Plant')"
+		confirm="_onValueHelpClose($event ,'Plant')"
+		cancel="_onValueHelpClose($event ,'Plant')">
+		<StandardListItem id="_IDGenStandardListItem1"
+			iconDensityAware="true"
+			iconInset="true"
+			title="{filter>Plant}"
+			description="{filter>Name}" />
+	</SelectDialog>
+</core:FragmentDefinition>
