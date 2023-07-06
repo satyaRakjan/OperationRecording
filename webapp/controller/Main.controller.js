@@ -166,6 +166,7 @@ sap.ui.define(
           },
           function (mParams) {
             alert("Value entered: " + mParams.newValue);
+            //testsetsetset
           },
           "Enter Product Barcode",
           false,
