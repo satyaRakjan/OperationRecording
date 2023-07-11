@@ -8,6 +8,8 @@ sap.ui.define(
 
     return Controller.extend("zppe0021.controller.DetailPO", {
       onInit: function () {
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
         this.oRouter
           .getRoute("RouteDetailPO")
@@ -16,11 +18,15 @@ sap.ui.define(
       _onProductMatched: function (oEvent) {
         this._para = oEvent.getParameter("arguments").para;
         this._POId = oEvent.getParameter("arguments").PO;
+
         this.Product = this.getOwnerComponent().getModel("Product").oData;
         const foundID = this.Product.findIndex(
           (element) => element.productionOrder == this._POId
         );
-        this.getView().bindElement("Product>/" + foundID);
+        // this.getView().bindElement("Product>/" + foundID);
+        this.getView().bindElement(
+          "/ProductionOrderListSet('" + this._POId + "')"
+        );
       },
       onListPress: function (oEvent) {
         const label = oEvent.getSource().getLabel();

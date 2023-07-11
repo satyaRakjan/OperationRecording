@@ -96,15 +96,12 @@
                 </f:content>
             </f:DynamicPageHeader>
         </f:header>
-
+        <!-- {/ProductionOrderListSet}  Product>/-->
         <f:content>
-            <Table
-                id="table"
-                inset="false"
-                items="{
-						path: 'Product>/'
-					}"
-            >
+        
+            <Table id="tablePO" inset="false" items="{
+						path: '/ProductionOrderListSet'
+					}">
                 <columns>
                     <Column
                         id="_IDGenColumn1"
@@ -211,59 +208,25 @@
                         press="onPOPress"
                     >
                         <cells>
-                            <ObjectIdentifier
-                                id="_IDGenTextDisplay1"
-                                title="{Product>productionOrder}"
-                            />
-                            <Text
-                                id="_IDGenTextDisplay2"
-                                class="sapThemeBrand-asColor textColorBlue"
-                                text="{Product>ProductName}"
-                            />
-                            <Text
-                                id="_IDGenTextDisplay3"
-                                class="sapThemeBrand-asColor textColorBlue"
-                                text="{Product>Product}"
-                            />
-                            <ObjectNumber
-                                id="_IDGenTextDisplay4"
-                                number="{
-                                    parts:[{path:'Product>TotalQty'},{path:'Product>TotalQtyUnit'}],
+                            <ObjectIdentifier id="_IDGenTextDisplay1" title="{ProductionOrder}" />
+                            <Text id="_IDGenTextDisplay2" class="sapThemeBrand-asColor textColorBlue"  text="{ProductName}" />
+                             <Text id="_IDGenTextDisplay3" class="sapThemeBrand-asColor textColorBlue"  text="{ProductCode}" />
+                            <ObjectNumber id="_IDGenTextDisplay4" number="{
+                                    parts:[{path:'Quantity'},{path:'Quantity'}],
                                     type: 'sap.ui.model.type.Currency',
                                     formatOptions: {showMeasure: false}
-                                }"
-                                unit="{Product>TotalQtyUnit}"
-                            />
+                                }" unit="{Unit}" />
                             <!-- <Text id="_IDGenTextDisplay4" text="{Product>Delivery}" /> -->
-                            <ObjectNumber
-                                id="_IDGenTextDisplay5"
-                                number="{
-                                    parts:[{path:'Product>Delivery'},{path:'Product>DeliveryUnit'}],
+                            <ObjectNumber id="_IDGenTextDisplay5" number="{
+                                    parts:[{path:'DeliveryQty'},{path:'DeliveryQty'}],
                                     type: 'sap.ui.model.type.Currency',
                                     formatOptions: {showMeasure: false}
-                                }"
-                                unit="{Product>DeliveryUnit}"
-                            />
-                            <Text
-                                id="_IDGenTextDisplay6"
-                                class="sapThemeBrand-asColor textColorBlue"
-                                text="{Product>BatchNo}"
-                            />
+                                }" unit="{Unit}" />
+                             <Text id="_IDGenTextDisplay6" class="sapThemeBrand-asColor textColorBlue"  text="{BatchNo}" />
 
-                            <Text
-                                id="_IDGenTextDisplay7"
-                                text="{Product>SaleOrder}"
-                            />
-                            <Text
-                                id="_IDGenTextDisplay8"
-                                class="sapThemeBrand-asColor textColorBlue"
-                                text="{Product>CustomerName}"
-                            />
-                            <Text
-                                id="_IDGenTextDisplay9"
-                                class="sapThemeBrand-asColor textColorBlue"
-                                text="{Product>CombinedOrder}"
-                            />
+                            <Text id="_IDGenTextDisplay7" text="{SalesOrder}" />
+                            <Text id="_IDGenTextDisplay8" class="sapThemeBrand-asColor textColorBlue"  text="{CustomerName}" />
+                            <Text id="_IDGenTextDisplay9" class="sapThemeBrand-asColor textColorBlue"  text="{CombinationOrder}" />
 
                             <!-- <FormattedText id="_IDGenTextDisplay8" class="sapThemeBrand-asColor textColorBlue" htmlText="{Product>CustomerName}" /> -->
                             <!-- <FormattedText id="_IDGenTextDisplay9" class="sapThemeBrand-asColor textColorBlue" htmlText="{Product>CombinedOrder}" /> -->

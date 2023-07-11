@@ -6,6 +6,7 @@ sap.ui.define(
     "sap/ui/core/Fragment",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
+    "sap/ui/core/format/DateFormat",
   ],
   /**
    * @param {typeof sap.ui.core.mvc.Controller} Controller
@@ -16,31 +17,37 @@ sap.ui.define(
     JSONModel,
     Fragment,
     Filter,
-    FilterOperator
+    FilterOperator,
+    DateFormat
   ) {
     "use strict";
-
+    var oDateFormat = DateFormat.getDateTimeInstance({
+      pattern: "yyyyMMdd",
+      calendarType: "Gregorian",
+    });
     return Controller.extend("zppe0021.controller.Main", {
       onInit: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-      
+        this.getView().setModel(this._oModel);
+
         this.oRouter = this.getOwnerComponent().getRouter();
         var filterbar = this.fetchOdata(
           "InitDataSet",
-          "NAVPLANT,NAVWORKCENTER"
+          "NAVPLANT,NAVWORKCENTER",
+          false
         );
         filterbar
           .then(
             function (data) {
               var ofilterModel = new JSONModel(data.results[0]);
-              console.log(ofilterModel);
+              this.getView().setModel(this._oModel);
               this.getView().setModel(ofilterModel, "filter");
             }.bind(this)
           )
           .catch(function (oError) {
             alert(oError);
           });
-
+        console.log(this._oModel);
         var oView = this.getView();
         this._PlantDialog = Fragment.load({
           id: this.createId("filterPlant"),
@@ -60,15 +67,26 @@ sap.ui.define(
           return oDialog;
         });
       },
-      fetchOdata: function (EntityName, expand) {
+      fetchOdata: function (EntityName, oExpand, oFilter) {
+        var setFilter = [],
+          setExpand = {
+            $format: "json",
+          };
+        if (oFilter !== false) {
+          setFilter = oFilter;
+        }
+        if (oExpand !== false) {
+          setExpand = {
+            $expand: oExpand,
+            $format: "json",
+          };
+        }
         var that = this;
         return new Promise(function (resolve, reject) {
           that._oModel.read("/" + EntityName + "?", {
+            filters: setFilter,
             method: "GET",
-            urlParameters: {
-              $expand: expand,
-              $format: "json",
-            },
+            urlParameters: setExpand,
             success: (oData) => {
               resolve(oData);
             },
@@ -142,10 +160,43 @@ sap.ui.define(
       },
 
       onExcutePress: function () {
-        console.log(this.getView().getModel("ZPPE002_Product"));
-        this.oRouter.navTo("RouteListPO", {
-          para: "1",
-        });
+        var getPlantValue = this.getView().byId("PlantInput").getValue(),
+          getWCValue = this.getView().byId("WCInput").getValue(),
+          getDateValue = this.getView().byId("Date").getDateValue(),
+          formatDate = oDateFormat.format(getDateValue),
+          setFilter = [
+            new Filter("ScheduledDate", "EQ", formatDate),
+            new Filter("Plant", "EQ", getPlantValue),
+            new Filter("WorkCenter", "EQ", getWCValue),
+          ];
+
+        var getOdata = this.fetchOdata(
+          "ProductionOrderListSet",
+          false,
+          setFilter
+        );
+        getOdata
+          .then(
+            function (data) {
+              // var oModel1 = new sap.ui.model.json.JSONModel(oData);
+
+              sap.ui.getCore().setModel(setFilter, "goabalFilter");
+
+              this.oRouter.navTo("RouteListPO", {
+                para: 1,
+              });
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            console.log(oError);
+            // alert(oError);
+          });
+
+        ///sap/opu/odata/sap/ZPPE002_SRV/ProductionOrderListSet?$filter=(ScheduledDate eq '20230613' and Plant eq '2001')&$format=json
+        // console.log(this.getView().getModel("ZPPE002_Product"));
+        // this.oRouter.navTo("RouteListPO", {
+        //   para: "1",
+        // });
       },
       onScan: function () {
         BarcodeScanner.scan(

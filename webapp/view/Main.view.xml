@@ -1,6 +1,6 @@
 <mvc:View controllerName="zppe0021.controller.Main" xmlns:mvc="sap.ui.core.mvc" displayBlock="true"
     xmlns:l="sap.ui.layout" xmlns:f="sap.ui.layout.form" xmlns:core="sap.ui.core" xmlns="sap.m" xmlns:ndc="sap.ndc">
-    <Page id="page" title="{i18n>title} {filter>/NAVPLANT/results/0/Plant}">
+    <Page id="page" title="{i18n>title} ">
         <content>
             <f:Form id="FormChange354" editable="true">
                 <!-- <f:title>
@@ -17,35 +17,47 @@
                         <f:formElements>
                             <f:FormElement id="_IDGenFormElement1" label="Scheduled Date">
                                 <f:fields>
-                                    <DatePicker id="DP1" placeholder="Enter Date" change="handleChange"
+                                    <DatePicker id="Date" placeholder="Enter Date" change="handleChange"
                                         class="sapUiSmallMarginBottom" />
                                 </f:fields>
                             </f:FormElement>
                             <f:FormElement id="_IDGenFormElement2" label="Plant">
                                 <f:fields>
-                                    <Input id="PlantInput" showSuggestion="true" 
-                                        valueHelpRequest="_onValueHelpRequest($event ,'Plant')" showValueHelp="true" 
-                                        suggestionItems="{path:'filter>/NAVPLANT/results'}">
-                                    <suggestionItems >
-                                        <core:Item id="_IDGenListItemPlant"  text="{filter>Plant}" />
+                                    <!-- {path:'filter>/NAVPLANT/results'} -->
+                                     <Input id="PlantInput" showSuggestion="true"
+                                        valueHelpRequest="_onValueHelpRequest($event ,'Plant')" showValueHelp="true"
+                                        suggestionItems="{path:'filter>/NAVPLANT/results', parameters: {
+           expand: 'NAVPLANT',
+           select: 'Plant,Name'
+         } }">
+                                    <suggestionItems>
+                                        <!-- {filter>Plant} -->
+                                        <core:Item id="_IDGenListItemPlant" text="{filter>Plant}" />
                                     </suggestionItems>
                                     </Input>
+
+                                    <!-- <Input id="PlantInput" showSuggestion="true"
+                                        valueHelpRequest="_onValueHelpRequest($event ,'Plant')" showValueHelp="true"
+                                        suggestionItems="{path:'filter>/NAVPLANT/results'}">
+                                    <suggestionItems>
+                                        <core:Item id="_IDGenListItemPlant" text="{filter>Plant}" />
+                                    </suggestionItems>
+                                    </Input> -->
                                 </f:fields>
                             </f:FormElement>
                             <f:FormElement id="_IDGenFormElement3" label="Work Center">
                                 <f:fields>
-                                     <Input id="WCInput" showSuggestion="true" 
+                                    <Input id="WCInput" showSuggestion="true" 
                                         valueHelpRequest="_onValueHelpRequest($event ,'WC')" showValueHelp="true"
                                         suggestionItems="{path:'filter>/NAVWORKCENTER/results'}">
                                     <suggestionItems >
                                         <core:Item id="_IDGenListItemWC"  text="{filter>WorkCenter}" />
                                     </suggestionItems>
                                     </Input>
-                                    <!-- <Select id="_IDGenSelect1" forceSelection="false" items="{
-						path: '{filter>/NAVPLANT/results}'
-					}">
+                                    <!-- <Select id="_IDGenSelect1" forceSelection="false" items="{/PlantInitSet}">
                                         <core:Item id="_IDGenItem1" key="{Plant}" text="{Plant}" />
                                     </Select> -->
+                                   
                                 </f:fields>
                             </f:FormElement>
                         </f:formElements>
@@ -60,7 +72,6 @@
 
                 <!-- <Button id="btnExcute" type="Emphasized" text="Excute" press="onExcutePress" /> -->
             </VBox>
-
         </content>
         <footer>
             <Toolbar id="toolbar">
