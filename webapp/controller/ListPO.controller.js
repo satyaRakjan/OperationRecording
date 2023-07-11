@@ -28,7 +28,7 @@ sap.ui.define(
         var getTabel = this.getView().byId("tablePO");
 
         var oBinding = getTabel.getBinding("items");
-        oBinding.filter(getFilter);
+        // oBinding.filter(getFilter);
 
         // this.Product = this.getOwnerComponent().getModel("Procuct");
         // var oModel = new JSONModel(this.Product);oEvent.getParameter("arguments")

@@ -18,6 +18,7 @@ sap.ui.define(
         oEventBus.subscribe("SubItemDetail", "getForm", this._onEditForm, this);
       },
       _onProductMatched: function (oEvent) {
+        debugger
         this._para = oEvent.getParameter("arguments").para;
         this._POId = oEvent.getParameter("arguments").PO;
         this._Item = oEvent.getParameter("arguments").Item;

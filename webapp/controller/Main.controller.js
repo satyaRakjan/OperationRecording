@@ -30,6 +30,11 @@ sap.ui.define(
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getView().setModel(this._oModel);
 
+        this._oModel_tem = this.getOwnerComponent().getModel("Product");
+        console.log("_oModel_tem",this._oModel_tem);
+        sap.ui.getCore().setModel(this._oModel_tem, "Product_tem");
+        console.log("s_oModel_tem",sap.ui.getCore().getModel("Product_tem"));
+
         this.oRouter = this.getOwnerComponent().getRouter();
         var filterbar = this.fetchOdata(
           "InitDataSet",

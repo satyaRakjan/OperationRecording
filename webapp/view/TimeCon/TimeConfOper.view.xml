@@ -87,7 +87,7 @@
                     <Text
                         id="_IDGenText2"
                         class="sapThemeFontSize secondHeaderSize"
-                        text="{Product>ProductName}"
+                        text="{Product>/BatchNo}"
                     />
                 </layout:VerticalLayout>
             </FlexBox>
@@ -122,7 +122,7 @@
                                 id="tb_time"
                                 inset="false"
                                 mode="None"
-                                items="{path: 'Product>times_oper'}"
+                                items="{path: 'Product>/times_oper'}"
                             >
                                 <columns>
                                     <Column hAlign="Begin" id="col1_Center">

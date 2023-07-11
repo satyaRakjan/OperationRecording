@@ -4,7 +4,7 @@ sap.ui.define(["sap/ui/core/mvc/Controller"], function (BaseController) {
   return BaseController.extend("zppe0021.controller.TimeCon.TimeConfWork", {
     onInit() {
       debugger
-
+      
       
     },
 

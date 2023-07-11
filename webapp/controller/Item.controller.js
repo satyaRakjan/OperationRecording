@@ -97,7 +97,7 @@ sap.ui.define(
           //   oBinding.filter(setfilter);
 
           // }
-          // oNestedView.bindElement("Product>/" + foundID);
+          oNestedView.bindElement("Product>/" + foundID);
         });
 
         var oModel = new JSONModel({
@@ -109,11 +109,12 @@ sap.ui.define(
 
       _onItemPress: function (sChanel, sEvent, oData) {
         console.log(oData)
+        
         this.oRouter.navTo("RouteDetailItem", {
           PO: this._POId,
           para: this._para,
           Item: this._Item,
-          ItemNo: oData.ItemNo,
+          ItemNo: 0,
         });
       },
     });
