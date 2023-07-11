@@ -3,12 +3,17 @@ sap.ui.define(
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/mvc/XMLView",
+    "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",
   ],
-  function (BaseController, JSONModel, XMLView) {
+  function (BaseController, JSONModel, XMLView, Filter, FilterOperator) {
     "use strict";
 
     return BaseController.extend("zppe0021.controller.Item", {
       onInit: function () {
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        this.getView().setModel(this._oModel);
+        console.log(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
         this.oRouter
           .getRoute("RouteItem")
@@ -25,10 +30,24 @@ sap.ui.define(
         const foundID = this.Product.oData.findIndex(
           (element) => element.productionOrder == this._POId
         );
+        // var oFilter = [];
+        // oFilter.push(
+        //   new Filter("ProductionOrder", FilterOperator.EQ, this._POId)
+        // );
+        // this._oModel.read("/" + "ComponentListReserSet" + "?", {
+        //   filters: oFilter,
+        //   method: "GET",
+        //   success: (oData, respon) => {
+        //     console.log(oData);
+        //     console.log(respon);
+        //   },
+        //   error: (oError) => {
+        //     console.log(oError);
+        //   },
+        // });
         // this.getView().bindElement("Product>/" + foundID);
 
-        let viewName;
-        let setTiltle;
+        var viewName, setTiltle, getTable, oBinding, setfilter;
         switch (this._Item) {
           case "GI":
             viewName = "zppe0021.view.Items.GI";
@@ -54,12 +73,30 @@ sap.ui.define(
 
         var oContainerLayout = this.getView().byId("containerLayout");
         var sNestedViewName = viewName;
+        var that = this;
         XMLView.create({
           viewName: sNestedViewName,
         }).then(function (oNestedView) {
           oContainerLayout.removeAllContent();
           oContainerLayout.addContent(oNestedView);
-          oNestedView.bindElement("Product>/" + foundID);
+          if (that._Item == "GI") {
+            var getTable = oNestedView.byId("tableGI");
+            var oBinding = getTable.getBinding("items");
+            var setfilter = new Filter(
+              "ProductionOrder",
+              FilterOperator.EQ,
+              that._POId
+            );
+            oBinding.filter(setfilter);
+            // console.log(oBinding.getKeys());
+          }
+          // if (getTable) {
+          //   getTable = this.getView().byId("tableGI");
+          //   oBinding = getTable.getBinding("items");
+          //   oBinding.filter(setfilter);
+
+          // }
+          // oNestedView.bindElement("Product>/" + foundID);
         });
 
         var oModel = new JSONModel({
