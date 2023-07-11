@@ -51,7 +51,7 @@ sap.ui.define(
             setTiltle = "Damaged Package";
             break;
           case "TimeCon":
-            viewName = "zppe0021.view.ItemsDetail.DetailTimeCon";
+            viewName = "zppe0021.view.TimeCon.TimeConfWork";
             setTiltle = "Time Confirmation";
             break;
         }
@@ -64,15 +64,40 @@ sap.ui.define(
         }).then(function (oNestedView) {
           oContainerLayout.removeAllContent();
           oContainerLayout.addContent(oNestedView);
-          oNestedView.bindElement(
-            "Product>/" + that.foundID + "/Item/" + that.foundItemID
-          );
+      
           var edit = false;
           if (that._Item == "GI") {
             that._bidingForm(oNestedView.byId("formGI"), edit);
+            oNestedView.bindElement(
+              "Product>/" + that.foundID + "/Item/" + that.foundItemID
+            );
           }
           if (that._Item == "GR") {
             that._bidingForm(oNestedView.byId("formGR"), edit);
+            oNestedView.bindElement(
+              "Product>/" + that.foundID + "/Item/" + that.foundItemID
+            );
+          }
+          if(that._Item =="Flushing"){
+            oNestedView.bindElement(
+              "Product>/" + that.foundID + "/Item/" + that.foundItemID
+            );
+          }
+          if(that._Item =="DamageP"){
+            oNestedView.bindElement(
+              "Product>/" + that.foundID + "/Item/" + that.foundItemID
+            );
+          }
+          if(that._Item == "TimeCon"){
+            
+            that.foundItemID = that.Product[that.foundID].times_oper.findIndex(
+              (element) => element.Operation_ID == that._ItemNo
+            );
+
+
+            oNestedView.bindElement(
+              "Product>/" + that.foundID + "/times_oper/" + that.foundItemID
+            );
           }
         });
 

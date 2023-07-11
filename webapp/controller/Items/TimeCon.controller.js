@@ -1,10 +1,8 @@
 sap.ui.define(
   [
-    "sap/ui/core/mvc/Controller",
-    "sap/ui/core/date/UI5Date",
-    "sap/ui/core/Core",
+    "sap/ui/core/mvc/Controller", 
   ],
-  function (BaseController, UI5Date, Core) {
+  function (BaseController ) {
     "use strict";
 
     return BaseController.extend("zppe0021.controller.Items.TimeCon", {
@@ -15,10 +13,10 @@ sap.ui.define(
         this.obj_btn_edit = this.getView().byId("btn_edit");
         this.obj_btn_delete = this.getView().byId("btn_delete");
       },
-      _data: {
-        date: UI5Date.getInstance(),
-        time: UI5Date.getInstance(),
-      },
+      // _data: {
+      //   date: UI5Date.getInstance(),
+      //   time: UI5Date.getInstance(),
+      // },
 
       _handleAdd() {
         console.log("--------- Add Click -----------");

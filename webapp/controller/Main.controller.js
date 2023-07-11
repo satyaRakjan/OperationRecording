@@ -23,6 +23,7 @@ sap.ui.define(
     return Controller.extend("zppe0021.controller.Main", {
       onInit: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+      
         this.oRouter = this.getOwnerComponent().getRouter();
         var filterbar = this.fetchOdata(
           "InitDataSet",

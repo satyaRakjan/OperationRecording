@@ -47,7 +47,8 @@ sap.ui.define(
             setTiltle = "Damaged Package";
             break;
           case "TimeCon":
-            viewName = "zppe0021.view.Items.TimeCon";
+            // viewName = "zppe0021.view.Items.TimeCon";
+            viewName = "zppe0021.view.TimeCon.TimeConfOper";
             setTiltle = "Time Confirmation";
             break;
         }
@@ -70,6 +71,7 @@ sap.ui.define(
       },
 
       _onItemPress: function (sChanel, sEvent, oData) {
+        console.log(oData)
         this.oRouter.navTo("RouteDetailItem", {
           PO: this._POId,
           para: this._para,

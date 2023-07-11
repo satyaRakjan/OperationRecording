@@ -140,6 +140,20 @@
                     "target": [
                         "TargetDetailItem"
                     ]
+                },
+                {
+                    "name": "RouteTimeConfOper",
+                    "pattern": "{para}/{PO}/{Item}/{ItemNo}",
+                    "target": [
+                        "TargetTimeConfOper"
+                    ]
+                },
+                {
+                    "name": "RouteTimeConfWork",
+                    "pattern": "{para}/{PO}/{PO_OperId}",
+                    "target": [
+                        "TargetDetailPO"
+                    ]
                 }
             ],
             "targets": {
@@ -182,6 +196,23 @@
                     "viewId": "DetailItem",
                     "viewName": "DetailItem",
                     "level": 5
+                },
+                "TargetTimeConfOper": {
+                    "viewType": "XML",
+                    "transition": "slide",
+                    "clearControlAggregation": false,
+                    "viewId": "TimeConfOper",
+                    "viewName": "TimeConfOper",
+                    "level": 6 
+                },
+                "TargetTimeConfWork":{
+                    "viewType": "XML",
+                    "transition": "slide",
+                    "clearControlAggregation": false,
+                    "viewId": "TimeConfWork",
+                    "viewName": "TimeConfWork",
+                    "level": 7 
+
                 }
             }
         },

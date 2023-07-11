@@ -1,0 +1,53 @@
+sap.ui.define(["sap/ui/core/mvc/Controller"], function (BaseController) {
+  "use strict";
+
+  return BaseController.extend("zppe0021.controller.TimeCon.TimeConfOper", {
+    onInit() {},
+    onPOPress: function (oEvent) {
+     
+      var getmodel = this.getView();
+      var v_part = getmodel.getElementBinding("Product").getPath();
+
+      console.log(oEvent);
+      var oCell = oEvent.getSource().getBindingContext("Product");
+      // var oCell = oEvent.getSource().getBindingContext("Product").getProperty();
+
+      var getItem = oCell.getModel().getProperty(oCell.getPath());
+      // console.log(getItem)
+      var oEventBus = sap.ui.getCore().getEventBus();
+      oEventBus.publish("SubItem", "getItem", {
+        
+        ItemNo: getItem.Operation_ID,
+      });
+
+      // var oEntry = [
+      //   {
+      //     Order : "1234567890",
+      //     ItemNo : "00001"
+      //   },
+      //   {
+      //     Order : "1234567890",
+      //     ItemNo : "00002"
+      //   }
+      // ];
+
+      // var oDataModel = this.getView().getModel("ZPPE002_Product");
+
+      // debugger
+      // var oEntry_item = {};
+      // oEntry_item.Order = "1234567890";
+      // oEntry_item.ItemNo = "00001";
+
+      // console.log(oEntry_item);
+
+      //  oDataModel.create("/ZPPE002LogSet", oEntry_item, {
+      //    success: function(oData, response) {
+      //      console.log("response",element.ItemNo, response)
+      //    },
+      //    error: function(oError) {
+      //    console.log("oError",element.ItemNo,oError);
+      //    }
+      //  });
+    },
+  });
+});
