@@ -23,6 +23,13 @@ sap.ui.define(
 
         // enable routing
         this.getRouter().initialize();
+         this.g_router = this.getRouter().initialize();
+         console.log( "this.g_router",this.g_router)
+        sap.ui.getCore().setModel( this.g_router, "G_Router");
+       
+
+
+
 
         // set the device model
         this.setModel(models.createDeviceModel(), "device");

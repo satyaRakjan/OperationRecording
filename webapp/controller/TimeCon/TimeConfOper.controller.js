@@ -25,10 +25,27 @@ sap.ui.define(["sap/ui/core/mvc/Controller",
 
       var getItem = oCell.getModel().getProperty(oCell.getPath());
       // console.log(getItem)
-      var oEventBus = sap.ui.getCore().getEventBus();
-      oEventBus.publish("SubItem", "getItem", {
-        ItemNo: 0,
-      });
+
+
+
+        
+        
+      console.log("s_G_Router",sap.ui.getCore().getModel("G_Router"));
+
+      
+      // sap.ui.getCore().getModel("G_Router").navTo("RouteTimeConfOper",{PO:1,
+      sap.ui.getCore().getModel("G_Router").navTo("RouteDetailItem",{
+        PO:1,
+        para: 2,
+        Item: 'TimeCon',
+        ItemNo: 4, })
+
+// debugger
+
+      // var oEventBus = sap.ui.getCore().getEventBus();
+      // oEventBus.publish("SubItem", "getItem", {
+      //   ItemNo: 0,
+      // });
 
       // var oEntry = [
       //   {
