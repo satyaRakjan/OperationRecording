@@ -18,6 +18,7 @@ sap.ui.define(
         oEventBus.subscribe("SubItemDetail", "getForm", this._onEditForm, this);
       },
       _onProductMatched: function (oEvent) {
+
         this._para = oEvent.getParameter("arguments").para;
         this._POId = oEvent.getParameter("arguments").PO;
         this._Item = oEvent.getParameter("arguments").Item;
@@ -54,6 +55,11 @@ sap.ui.define(
             break;
           case "TimeCon":
             viewName = "zppe0021.view.TimeCon.TimeConfWork";
+            setTiltle = "Time Confirmation";
+            break;
+
+          case "TimeConDetail":
+            viewName = "zppe0021.view.TimeCon.TimeCon";
             setTiltle = "Time Confirmation";
             break;
         }
@@ -94,9 +100,10 @@ sap.ui.define(
             // that.foundItemID = that.Product[that.foundID].times_oper.findIndex(
             //   (element) => element.Operation_ID == that._ItemNo
             // );
-            // oNestedView.bindElement(
-            //   "Product>/" + that.foundID + "/times_oper/" + that.foundItemID
-            // );
+            oNestedView.bindElement(
+              "Product>/0/times_oper/0"
+              // "Product>/" + that.foundID + "/times_oper/" + that.foundItemID
+            );
           }
         });
 

@@ -1,5 +1,6 @@
 sap.ui.define(["sap/ui/core/mvc/Controller",
-"sap/ui/model/json/JSONModel"], function (BaseController,JSONModel) {
+  "sap/ui/model/json/JSONModel"
+], function (BaseController, JSONModel) {
   "use strict";
 
   return BaseController.extend("zppe0021.controller.TimeCon.TimeConfOper", {
@@ -8,7 +9,7 @@ sap.ui.define(["sap/ui/core/mvc/Controller",
 
       console.log("ss_oModel_tem", sap.ui.getCore().getModel("Product_tem"));
       var oDataModel = sap.ui.getCore().getModel("Product_tem");
-      
+
       var omodel = new JSONModel(oDataModel.oData[1])
 
       // var Model = oDataModel.getModel().getProperty(oDataModel.getPath())
@@ -26,39 +27,15 @@ sap.ui.define(["sap/ui/core/mvc/Controller",
       var getItem = oCell.getModel().getProperty(oCell.getPath());
       // console.log(getItem)
 
+      console.log("s_G_Router", sap.ui.getCore().getModel("G_Router"));
 
-
-        
-        
-      console.log("s_G_Router",sap.ui.getCore().getModel("G_Router"));
-
-      
       // sap.ui.getCore().getModel("G_Router").navTo("RouteTimeConfOper",{PO:1,
-      sap.ui.getCore().getModel("G_Router").navTo("RouteDetailItem",{
-        PO:1,
+      sap.ui.getCore().getModel("G_Router").navTo("RouteDetailItem", {
+        PO: 1,
         para: 2,
         Item: 'TimeCon',
-        ItemNo: 4, })
-
-// debugger
-
-      // var oEventBus = sap.ui.getCore().getEventBus();
-      // oEventBus.publish("SubItem", "getItem", {
-      //   ItemNo: 0,
-      // });
-
-      // var oEntry = [
-      //   {
-      //     Order : "1234567890",
-      //     ItemNo : "00001"
-      //   },
-      //   {
-      //     Order : "1234567890",
-      //     ItemNo : "00002"
-      //   }
-      // ];
-
-      // var oDataModel = this.getView().getModel("ZPPE002_Product");
+        ItemNo: 4,
+      })
 
       // debugger
       // var oEntry_item = {};
@@ -69,10 +46,10 @@ sap.ui.define(["sap/ui/core/mvc/Controller",
 
       //  oDataModel.create("/ZPPE002LogSet", oEntry_item, {
       //    success: function(oData, response) {
-      //      console.log("response",element.ItemNo, response)
+      //      console.log("response",  response)
       //    },
       //    error: function(oError) {
-      //    console.log("oError",element.ItemNo,oError);
+      //    console.log("oError", oError);
       //    }
       //  });
     },

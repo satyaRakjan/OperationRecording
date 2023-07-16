@@ -26,7 +26,7 @@
                 }
             }
         }
-        
+
     },
     "sap.ui": {
         "technology": "UI5",
@@ -90,11 +90,9 @@
             }
         },
         "resources": {
-            "css": [
-                {
-                    "uri": "css/style.css"
-                }
-            ]
+            "css": [{
+                "uri": "css/style.css"
+            }]
         },
         "routing": {
             "config": {
@@ -106,8 +104,7 @@
                 "controlId": "app",
                 "clearControlAggregation": false
             },
-            "routes": [
-                {
+            "routes": [{
                     "name": "RouteMain",
                     "pattern": ":?query:",
                     "target": [
@@ -154,6 +151,13 @@
                     "pattern": "{para}/{PO}/{PO_OperId}",
                     "target": [
                         "TargetTimeConfWork"
+                    ]
+                },
+                {
+                    "name": "RouteTimeConfDetail",
+                    "pattern": "{para}",
+                    "target": [
+                        "TargetTimeConfDetail"
                     ]
                 }
             ],
@@ -204,15 +208,24 @@
                     "clearControlAggregation": false,
                     "viewId": "TimeConfOper",
                     "viewName": "TimeConfOper",
-                    "level": 6 
+                    "level": 6
                 },
-                "TargetTimeConfWork":{
+                "TargetTimeConfWork": {
                     "viewType": "XML",
                     "transition": "slide",
                     "clearControlAggregation": false,
                     "viewId": "TimeConfWork",
                     "viewName": "TimeConfWork",
-                    "level": 7 
+                    "level": 7
+
+                },
+                "TargetTimeConfDetail": {
+                    "viewType": "XML",
+                    "transition": "slide",
+                    "clearControlAggregation": false,
+                    "viewId": "TimeCon",
+                    "viewName": "TimeCon",
+                    "level": 8
 
                 }
             }

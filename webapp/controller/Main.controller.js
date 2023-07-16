@@ -31,9 +31,10 @@ sap.ui.define(
         this.getView().setModel(this._oModel);
 
         this._oModel_tem = this.getOwnerComponent().getModel("Product");
-        console.log("_oModel_tem",this._oModel_tem);
+        console.log("_oModel_tem", this._oModel_tem);
         sap.ui.getCore().setModel(this._oModel_tem, "Product_tem");
-        console.log("s_oModel_tem",sap.ui.getCore().getModel("Product_tem"));
+        // sap.ui.getCore().setModel(this._oModel, "ZPPE002_Product");
+        console.log("s_oModel_tem", sap.ui.getCore().getModel("Product_tem"));
 
         this.oRouter = this.getOwnerComponent().getRouter();
         var filterbar = this.fetchOdata(
@@ -208,14 +209,14 @@ sap.ui.define(
           function (mResult) {
             alert(
               "We got a barcode\n" +
-                "Result: " +
-                mResult.text +
-                "\n" +
-                "Format: " +
-                mResult.format +
-                "\n" +
-                "Cancelled: " +
-                mResult.cancelled
+              "Result: " +
+              mResult.text +
+              "\n" +
+              "Format: " +
+              mResult.format +
+              "\n" +
+              "Cancelled: " +
+              mResult.cancelled
             );
           },
           function (Error) {
