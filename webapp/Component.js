@@ -29,7 +29,10 @@ sap.ui.define(
         this.g_router = this.getRouter().initialize();
         console.log("this.g_router", this.g_router)
         sap.ui.getCore().setModel(this.g_router, "G_Router");
-        sap.ui.getCore().setModel(this.getModel('ZPPE002_Product'), "G_ZPPE002_Product");
+
+
+        // this.model = this.getModel('ZPPE002_Product');
+        sap.ui.getCore().setModel(this.getModel('ZPPE002_Product') , "G_ZPPE002_Product");
 
         // set the device model
         this.setModel(models.createDeviceModel(), "device");

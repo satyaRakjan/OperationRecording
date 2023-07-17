@@ -1,4 +1,5 @@
-sap.ui.define([
+sap.ui.define(
+  [
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
@@ -10,43 +11,42 @@ sap.ui.define([
 
     return BaseController.extend("zppe0021.controller.Items.Flushing", {
       onInit() {
-
-
         console.log("Flushing");
         var oModel = sap.ui.getCore().getModel("G_ZPPE002_Product"); //sap.ui.getCore().getModel("ZPPE002_Product")
         this.getView().setModel(oModel, "mFlushing");
-
-        var oFilter = new Filter("TransType", FilterOperator.EQ, "03");
+        var oFilter = [];
+         oFilter.push(new Filter("TransType", FilterOperator.EQ, "03")) ;
 
         // Read data with filter
         oModel.read("/ZPPE002LogSet", {
-          filters: [oFilter],
+          filters: oFilter,
           success: function (data, response) {
             // Handle the data received in the success callback
-            // console.log(data); // You can process the data or perform any other operations
-            // console.log('data.results', data.results);
 
-
-            this.dFlushing = data.results;
             // Set the filtered data in the view's model
-            this.getView().getModel("mFlushing").setProperty("/ZPPE002LogSet", data.results);
 
+            var oJSOmodel = new JSONModel();
+            oJSOmodel.setData(data.results);
+            this.getView().setModel(oJSOmodel, "mFlushing_COPY");
+
+            
+            // this.getView()
+            //   .getModel("mFlushing")
+            //   .setProperty("/ZPPE002LogSet", data.results);
 
             //--- Set Filter Binding in Table in XML
-            var getTabel = this.getView().byId("tb_Flushing");
+            // var getTabel = this.getView().byId("tb_Flushing");
 
-            var oBinding = getTabel.getBinding("items");
-            oBinding.filter(oFilter);
-
+            // var oBinding = getTabel.getBinding("items");
+            // oBinding.filter(oFilter);
 
             // Replace "/filteredData" with the desired property path in your view's model
           }.bind(this),
           error: function (error) {
-            // Handle errors in the error callback
+            // Handle errors in the error callback 
             console.error("Error:", error);
-          }
+          },
         });
-
       },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("Product");
@@ -54,107 +54,59 @@ sap.ui.define([
 
         var oEventBus = sap.ui.getCore().getEventBus();
         oEventBus.publish("SubItem", "getItem", {
-          ItemNo: getItem.ItemNo
+          ItemNo: getItem.ItemNo,
         });
       },
       _handleAdd: function () {
-        debugger
-
+        
         console.log(this.dFlushing);
-        var oModel = this.getView().getModel("mFlushing");
-
-
-        var oJSOmodel = new JSONModel(oModel)
-
-
-
-        var aData = oModel.getProperty("/ZPPE002LogSet") || [];
-
         var oNewData = {
           Order: "110000000001",
           ItemNo: "00002",
           TransType: "03",
-          Material: "J000000001",
-          ItemText: "J000000001 Description"
+          Material: "K000000001",
+          ItemText: "K000000001 Description",
         };
 
-        this.dFlushing.push(oNewData);
+        // set Binding Data --------------------------------
+        this.getView().getModel("mFlushing_COPY").getData().push(oNewData);
+        this.getView().getModel("mFlushing_COPY").refresh(true);
 
-
-        oModel.setProperty("/ZPPE002LogSet", this.dFlushing);
-
-
-        // this.getView().getModel("mFlushing").refresh(true);
-
-
-
-
-
-
-
-        // if (!this.oMPDialog) {
-        //   this.oMPDialog = this.loadFragment({
-        //     id: this.createId("addPoFragment"),
-        //     name: "zppe0021.view.fragment.addFlushing",
-        //     autoPrefixId: false,
-        //   });
-        // }
-        // this.oMPDialog.then(
-        //   function (oDialog) {
-        //     this.oDialog = oDialog;
-        //     this.oDialog.open();
-        //   }.bind(this)
-        // );
       },
-
 
       _handleDelete: function (oEvent) {
-
         debugger;
         var lt_items = oEvent.getSource().getBindingContext("ZPPE002Log");
-
-
-
-
-
-
-
-
-
-
       },
 
-
       _onSavePress: function (oEvent) {
+        // -- Test Data
+        var oDataModel = this.getView().getModel("ZPPE002_Product");
+        // -- - Post Data Odata
+        var oEntry_item = {};
+        oEntry_item.Order = "110000000001";
+        oEntry_item.ItemNo = "00004";
+        oEntry_item.TransType = "03";
+        oEntry_item.Material = "L000000001";
+        oEntry_item.ItemText = "L000000001 Description";
+        oEntry_item.Location = "1001";
+        oEntry_item.Qty = "50";
+        oEntry_item.Unit = "L"; 
 
-          // -- Test Data 
-          var oDataModel = this.getView().getModel("ZPPE002_Product");
-          // -- - Post Data Odata
-          var oEntry_item = {};
-          oEntry_item.Order = "110000000001";
-          oEntry_item.ItemNo = "00001";
-          oEntry_item.TransType = "03";
-          oEntry_item.Material = "J000000001";
-          oEntry_item.ItemText = "J000000001 Description";
-          oEntry_item.Location = "1001";
-          oEntry_item.Qty = "50";
-          oEntry_item.Unit = "L";
+        console.log(oEntry_item);
 
-          console.log(oEntry_item);
+        oDataModel.create("/ZPPE002LogSet", oEntry_item, {
+          success: function (oData, response) {
+            console.log("response", response);
+            oDataModel.refresh(true);
+            this.onInit();
+          },
+          error: function (oError) {
+            console.log("oError", oError);
+          },
+        });
+      },
 
-          oDataModel.create("/ZPPE002LogSet", oEntry_item, {
-            success: function (oData, response) {
-              console.log("response", response)
-              oDataModel.refresh(true);
-            },
-            error: function (oError) {
-              console.log("oError", oError);
-            }
-          });
-
-        }
-
-        ,
       _onSearchTable: function (oEvent) {
         var aFilters = [];
         var sQuery = oEvent.getSource().getValue();
@@ -185,27 +137,25 @@ sap.ui.define([
         this.oDialog.close();
       },
 
-
       onDetailPass: function (oEvent) {
-        console.log(oEvent);
+        console.log(oEvent.getSource());
 
+        //------------ Visible Detail ------------------
+        var form_visible = oEvent
+          .getSource()
+          .getParent()
+          .mAggregations.cells[4].getVisible();
+        oEvent
+          .getSource()
+          .getParent()
+          .mAggregations.cells[4].setVisible(!form_visible);
 
-        var lt_cloumn = this.getView().byId("tb_Flushing").getColumns()
-
-        for (var i = 2; i < lt_cloumn.length - 2; i++) {
-          this.getView().byId("tb_Flushing").getColumns()[i].setVisible(!lt_cloumn[i].getVisible());
-
-        };
-
-
-        if (oEvent.getSource().getIcon() == 'sap-icon://slim-arrow-down') {
-          oEvent.getSource().setIcon('sap-icon://slim-arrow-right');
+        if (oEvent.getSource().getIcon() == "sap-icon://slim-arrow-down") {
+          oEvent.getSource().setIcon("sap-icon://slim-arrow-right");
         } else {
-          oEvent.getSource().setIcon('sap-icon://slim-arrow-down');
+          oEvent.getSource().setIcon("sap-icon://slim-arrow-down");
         }
-
-
       },
-
     });
-  });
+  }
+);
