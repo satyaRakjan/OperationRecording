@@ -2,7 +2,7 @@
     controllerName="zppe0021.controller.Items.GI">
     <uxap:ObjectPageLayout id="GI" upperCaseAnchorBar="false">
         <uxap:headerTitle>
-            <uxap:ObjectPageHeader id="headerForTest" objectTitle="{Product>productionOrder}" showTitleSelector="true"
+            <uxap:ObjectPageHeader id="headerForTest" objectTitle="{Product>PO}" showTitleSelector="true"
                 titleSelectorPress="handleTitleSelectorPress" objectSubtitle="Production Order"
                 titleSelectorTooltip="Custom Tooltip">
             </uxap:ObjectPageHeader>

@@ -16,7 +16,7 @@ sap.ui.define(
           .attachPatternMatched(this._onProductMatched, this);
       },
       _onProductMatched: function (oEvent) {
-        this._para = oEvent.getParameter("arguments").para;
+        this._Plant = oEvent.getParameter("arguments").Plant;
         var getFilter = sap.ui.getCore().getModel("goabalFilter");
         if (getFilter == undefined) {
           getFilter = [
@@ -28,12 +28,13 @@ sap.ui.define(
         var getTabel = this.getView().byId("tablePO");
 
         var oBinding = getTabel.getBinding("items");
-        oBinding.filter(getFilter);
-
+        // oBinding.filter(getFilter);
+        // console.log(this._oModel);
         // this.Product = this.getOwnerComponent().getModel("Procuct");
         // var oModel = new JSONModel(this.Product);oEvent.getParameter("arguments")
         // this.getView().setModel(this.Product, "Product");
       },
+
       titleClicked: function () {},
       onPOPress: function (oEvent) {
         // var oCell = oEvent.getSource().getBindingContext("Product");
@@ -50,7 +51,7 @@ sap.ui.define(
         }
         this.oRouter.navTo("RouteDetailPO", {
           PO: PO,
-          para: this._para,
+          Plant: this._Plant,
         });
       },
     });

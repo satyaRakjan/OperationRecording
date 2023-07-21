@@ -1,5 +1,6 @@
-[{
-    "productionOrder": "1100000001",
+[
+  {
+    "productionOrder": "120000000008",
     "ProductName": "Product Desc #1",
     "Product": "Product Code",
     "TotalQty": 1000,
@@ -19,18 +20,20 @@
     "Operation": "po01",
     "Total_Time": "15",
     "Total_Min": "30",
-    "times_I": [{
-      "ItemNo": 1,
-      "Date_Sta": "01/05/23",
-      "Time_Sta": "1:17:26 PM",
-      "Date_End": "01/05/23",
-      "Time_End": "8:17:26 PM",
-      "H": 12,
-      "Min": 30
+    "times_I": [
+      {
+        "ItemNo": 1,
+        "Date_Sta": "01/05/23",
+        "Time_Sta": "1:17:26 PM",
+        "Date_End": "01/05/23",
+        "Time_End": "8:17:26 PM",
+        "H": 12,
+        "Min": 30
+      }
+    ],
 
-    }],
-
-    "Item": [{
+    "Item": [
+      {
         "ItemNo": "RA00001",
         "ItemDes": "ItemDes #1",
         "RequiQty": 500.0,
@@ -47,7 +50,8 @@
         "Actual": false,
         "Meter": false,
         "PackageType": "CAN",
-        "DefectPSP": [{
+        "DefectPSP": [
+          {
             "DefectName": "A001",
             "DefectDes": "DamageText #1",
             "DefectCount": 1
@@ -68,11 +72,13 @@
             "DefectCount": 1
           }
         ],
-        "DefectSupplier": [{
-          "DefectName": "A001",
-          "DefectDes": "DamageText #1",
-          "DefectCount": 1
-        }]
+        "DefectSupplier": [
+          {
+            "DefectName": "A001",
+            "DefectDes": "DamageText #1",
+            "DefectCount": 1
+          }
+        ]
       },
       {
         "ItemNo": "RA00002",
@@ -139,7 +145,8 @@
     "Operation": "po02",
     "Total_Time": "20",
     "Total_Min": "10",
-    "times_I": [{
+    "times_I": [
+      {
         "ItemNo": "1",
         "Date_Sta": "01/05/23",
         "Time_Sta": "1:17:26 PM",
@@ -147,7 +154,6 @@
         "Time_End": "8:17:26 PM",
         "H": 13,
         "Min": 10
-
       },
       {
         "ItemNo": "2",
@@ -157,11 +163,11 @@
         "Time_End": "7:44:26 PM",
         "H": 14,
         "Min": 13
-
       }
     ],
 
-    "Item": [{
+    "Item": [
+      {
         "ItemNo": "RA00001",
         "ItemDes": "ItemDes #1",
         "RequiQty": 500.0,

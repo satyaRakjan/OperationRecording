@@ -29,8 +29,48 @@ sap.ui.define(
       onInit: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getView().setModel(this._oModel);
-
+        sap.ui.getCore().setModel(this._oModel, "Odata");
         this.oRouter = this.getOwnerComponent().getRouter();
+
+        // var oFilter = [];
+        //ProductListSet, Plant ,addComponent BTN
+        //SlocHelpSet, Werks ,add batch
+        // oFilter.push(new Filter("Plant", FilterOperator.EQ, "2001"));
+        // this._oModel.read("/" + "ProductListSet" + "?", {
+        //   filters: oFilter,
+        //   method: "GET",
+        //   success: (oData, respon) => {
+        //     console.log(oData);
+        //     console.log(respon);
+        //   },
+        //   error: (oError) => {
+        //     console.log(oError);
+        //   },
+        // });
+
+        //post batch
+        // var oEntry_item = {};
+        // oEntry_item.TransType = "1";
+        // oEntry_item.Order = "110000000001";
+        // oEntry_item.ItemNo = "1";
+
+        // this._oModel.create("/ZPPE002LogSet", oEntry_item, {
+        //   success: function (oData, response) {
+        //     console.log("response", response);
+        //   },
+        //   error: function (oError) {
+        //     console.log("oError", oError);
+        //   },
+        // });
+
+        //    this._oModel.create("/ZPPE002LogSet", oEntry_item, {
+        //   success: function (oData, response) {
+        //     console.log("response", response);
+        //   },
+        //   error: function (oError) {
+        //     console.log("oError", oError);
+        //   },
+        // });
         var filterbar = this.fetchOdata(
           "InitDataSet",
           "NAVPLANT,NAVWORKCENTER",
@@ -47,7 +87,6 @@ sap.ui.define(
           .catch(function (oError) {
             alert(oError);
           });
-        console.log(this._oModel);
         var oView = this.getView();
         this._PlantDialog = Fragment.load({
           id: this.createId("filterPlant"),
@@ -183,7 +222,8 @@ sap.ui.define(
               sap.ui.getCore().setModel(setFilter, "goabalFilter");
 
               this.oRouter.navTo("RouteListPO", {
-                para: 1,
+                Plant: 2001,
+                // Plant: getPlantValue,
               });
             }.bind(this)
           )

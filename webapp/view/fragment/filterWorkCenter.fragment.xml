@@ -5,7 +5,7 @@
 		items="{path:'filter>/NAVWORKCENTER/results'}"
 		search="_onValueHelpSearch($event ,'WC')"
 		confirm="_onValueHelpClose($event ,'WC')"
-		cancel="._nValueHelpClose($event ,'WC')">
+		cancel="._onValueHelpClose($event ,'WC')">
 		<StandardListItem id="_IDGenStandardListItem1"
 			iconDensityAware="true"
 			iconInset="true"

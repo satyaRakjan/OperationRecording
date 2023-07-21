@@ -16,13 +16,12 @@ sap.ui.define(
           .attachPatternMatched(this._onProductMatched, this);
       },
       _onProductMatched: function (oEvent) {
-        this._para = oEvent.getParameter("arguments").para;
         this._POId = oEvent.getParameter("arguments").PO;
-
-        this.Product = this.getOwnerComponent().getModel("Product").oData;
-        const foundID = this.Product.findIndex(
-          (element) => element.productionOrder == this._POId
-        );
+        this._Plant = oEvent.getParameter("arguments").Plant;
+        // this.Product = this.getOwnerComponent().getModel("Product").oData;
+        // const foundID = this.Product.findIndex(
+        //   (element) => element.productionOrder == this._POId
+        // );
         // this.getView().bindElement("Product>/" + foundID);
         this.getView().bindElement(
           "/ProductionOrderListSet('" + this._POId + "')"
@@ -30,29 +29,48 @@ sap.ui.define(
       },
       onListPress: function (oEvent) {
         const label = oEvent.getSource().getLabel();
-        let route;
+        let route, routeName;
         switch (label) {
           case "GI":
-            route = "GI";
+            // route = "GI";
+            routeName = "RouteGI";
+
             break;
           case "GR":
-            route = "GR";
+            // route = "GR";
+            routeName = "RouteGR";
             break;
           case "Flushing":
             route = "Flushing";
             break;
           case "Damaged Package":
-            route = "DamageP";
+            routeName = "RouteDamageP";
+            // route = "DamageP";
             break;
           case "Time Confirmation":
             route = "TimeCon";
             break;
         }
-        this.oRouter.navTo("RouteItem", {
-          para: this._para,
+
+        // var oTargetOptions = {
+        //   name: tragetName,
+        //   viewId: viewId,
+        //   viewName: viewName,
+        // };
+        // this.oRouter.getTargets().addTarget(tragetName, oTargetOptions);
+        // this.oRouter._oRoutes["RouteItem"]._oConfig.target = [];
+        // this.oRouter._oRoutes["RouteItem"]._oConfig.target.push(tragetName);
+        var oRouter = this.getOwnerComponent().getRouter();
+        oRouter.navTo(routeName, {
           PO: this._POId,
-          Item: route,
+          Plant: this._Plant,
+          // Item: route,
         });
+        // this.oRouter.navTo("RouteItem", {
+        //   para: this._para,
+        //   PO: this._POId,
+        //   Item: route,
+        // });
 
         // var oCell = oEvent.getSource().getBindingContext("Product");
         // var PO = oCell.getProperty("productionOrder");
