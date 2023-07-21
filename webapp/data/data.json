@@ -20,6 +20,24 @@
     "Operation": "po01",
     "Total_Time": "15",
     "Total_Min": "30",
+    "times_oper": [
+      {
+        "Work_Center": "w01",
+        "Work_Center_desc": "w01-Desc",
+        "Operation_ID": "0010",
+        "Plan_Confirm": 15,
+        "Date_Confirm": "01/05/23",
+        "Confirm": true
+      },
+      {
+        "Work_Center": "w02",
+        "Work_Center_desc": "w02-Desc",
+        "Operation_ID": "0020",
+        "Plan_Confirm": 12,
+        "Date_Confirm": "02/05/23",
+        "Confirm": true
+      }
+    ],
     "times_I": [
       {
         "ItemNo": 1,
@@ -31,7 +49,6 @@
         "Min": 30
       }
     ],
-
     "Item": [
       {
         "ItemNo": "RA00001",
@@ -140,11 +157,27 @@
     "SaleOrder": "NNNNNNNNN",
     "CustomerName": "Name#1",
     "CombinedOrder": "XXXXXXXXX",
-
-    "Work_Center": "w02",
     "Operation": "po02",
     "Total_Time": "20",
     "Total_Min": "10",
+    "times_oper": [
+      {
+        "Work_Center": "w01",
+        "Work_Center_desc": "w01-Desc",
+        "Operation_ID": "0010",
+        "Plan_Confirm": 15,
+        "Date_Confirm": "01/05/23",
+        "Confirm": true
+      },
+      {
+        "Work_Center": "w01",
+        "Work_Center_desc": "w01-Desc",
+        "Operation_ID": "0020",
+        "Plan_Confirm": 12,
+        "Date_Confirm": "02/05/23",
+        "Confirm": true
+      }
+    ],
     "times_I": [
       {
         "ItemNo": "1",
@@ -165,7 +198,6 @@
         "Min": 13
       }
     ],
-
     "Item": [
       {
         "ItemNo": "RA00001",

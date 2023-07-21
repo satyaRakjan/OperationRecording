@@ -18,6 +18,7 @@ sap.ui.define(
         oEventBus.subscribe("SubItemDetail", "getForm", this._onEditForm, this);
       },
       _onProductMatched: function (oEvent) {
+
         this._para = oEvent.getParameter("arguments").para;
         this._POId = oEvent.getParameter("arguments").PO;
         this._Item = oEvent.getParameter("arguments").Item;
@@ -26,9 +27,11 @@ sap.ui.define(
         this.foundID = this.Product.findIndex(
           (element) => element.productionOrder == this._POId
         );
-        this.foundItemID = this.Product[this.foundID].Item.findIndex(
-          (element) => element.ItemNo == this._ItemNo
-        );
+        if (this.foundID > 0) {
+          this.foundItemID = this.Product[this.foundID].Item.findIndex(
+            (element) => element.ItemNo == this._ItemNo
+          );
+        }
         let viewName;
         let setTiltle;
         switch (this._Item) {
@@ -51,7 +54,12 @@ sap.ui.define(
             setTiltle = "Damaged Package";
             break;
           case "TimeCon":
-            viewName = "zppe0021.view.ItemsDetail.DetailTimeCon";
+            viewName = "zppe0021.view.TimeCon.TimeConfWork";
+            setTiltle = "Time Confirmation";
+            break;
+
+          case "TimeConDetail":
+            viewName = "zppe0021.view.TimeCon.TimeCon";
             setTiltle = "Time Confirmation";
             break;
         }
@@ -64,15 +72,38 @@ sap.ui.define(
         }).then(function (oNestedView) {
           oContainerLayout.removeAllContent();
           oContainerLayout.addContent(oNestedView);
-          oNestedView.bindElement(
-            "Product>/" + that.foundID + "/Item/" + that.foundItemID
-          );
+
           var edit = false;
           if (that._Item == "GI") {
             that._bidingForm(oNestedView.byId("formGI"), edit);
+            oNestedView.bindElement(
+              "Product>/" + that.foundID + "/Item/" + that.foundItemID
+            );
           }
           if (that._Item == "GR") {
             that._bidingForm(oNestedView.byId("formGR"), edit);
+            oNestedView.bindElement(
+              "Product>/" + that.foundID + "/Item/" + that.foundItemID
+            );
+          }
+          if (that._Item == "Flushing") {
+            oNestedView.bindElement(
+              "Product>/" + that.foundID + "/Item/" + that.foundItemID
+            );
+          }
+          if (that._Item == "DamageP") {
+            oNestedView.bindElement(
+              "Product>/" + that.foundID + "/Item/" + that.foundItemID
+            );
+          }
+          if (that._Item == "TimeCon") {
+            // that.foundItemID = that.Product[that.foundID].times_oper.findIndex(
+            //   (element) => element.Operation_ID == that._ItemNo
+            // );
+            oNestedView.bindElement(
+              "Product>/0/times_oper/0"
+              // "Product>/" + that.foundID + "/times_oper/" + that.foundItemID
+            );
           }
         });
 

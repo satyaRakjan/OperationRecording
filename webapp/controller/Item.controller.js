@@ -96,7 +96,8 @@ sap.ui.define(
             setTiltle = "Damaged Package";
             break;
           case "TimeCon":
-            viewName = "zppe0021.view.Items.TimeCon";
+            // viewName = "zppe0021.view.Items.TimeCon";
+            viewName = "zppe0021.view.TimeCon.TimeConfOper";
             setTiltle = "Time Confirmation";
             break;
         }
@@ -126,7 +127,7 @@ sap.ui.define(
           //   oBinding.filter(setfilter);
 
           // }
-          // oNestedView.bindElement("Product>/" + foundID);
+          oNestedView.bindElement("Product>/" + foundID);
         });
 
         var oModel = new JSONModel({
@@ -246,7 +247,7 @@ sap.ui.define(
           PO: this._POId,
           para: this._para,
           Item: this._Item,
-          ItemNo: oData.ItemNo,
+          ItemNo: 0,
         });
       },
     });
