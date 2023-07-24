@@ -218,9 +218,7 @@ sap.ui.define(
             new FormContainer({
               formElements: [
                 new FormElement({
-                  title: new sap.ui.core.Title({ text: "sName" }),
                   label: new Label({ text: sName }),
-                  fields: [new Text({ value: sValue })],
                 }),
               ],
             }),
