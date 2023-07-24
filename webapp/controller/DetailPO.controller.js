@@ -9,7 +9,7 @@ sap.ui.define(
     return Controller.extend("zppe0021.controller.DetailPO", {
       onInit: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-        this.getView().setModel(this._oModel);
+        // this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
         this.oRouter
           .getRoute("RouteDetailPO")

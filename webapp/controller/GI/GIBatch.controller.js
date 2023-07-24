@@ -6,10 +6,12 @@ sap.ui.define(
     "sap/ui/model/FilterOperator",
     "sap/m/Label",
     "sap/m/Text",
+    "sap/m/Input",
     "sap/ui/layout/form/Form",
     "sap/ui/layout/form/FormContainer",
     "sap/ui/layout/form/FormElement",
     "sap/m/CustomListItem",
+    "sap/ui/core/Fragment",
     "zppe0021/controller/GI/component/GIForm",
   ],
   function (
@@ -19,10 +21,12 @@ sap.ui.define(
     FilterOperator,
     Label,
     Text,
+    Input,
     Form,
     FormContainer,
     FormElement,
     CustomListItem,
+    Fragment,
     GIForm
   ) {
     "use strict";
@@ -35,12 +39,13 @@ sap.ui.define(
           .attachPatternMatched(this._onProductMatched, this);
       },
       _onProductMatched: function (oEvent) {
+        this._PlantId = oEvent.getParameter("arguments").Plant;
         this._POId = oEvent.getParameter("arguments").PO;
         this._PCId = oEvent.getParameter("arguments").PC;
+        // this._StroLoId = oEvent.getParameter("arguments").StroLo;
         this._PassDB = this.getOwnerComponent()
           .getModel("GIModel")
           .getProperty("/component");
-
         this._refreshView();
         // this.foundID = this.Product.findIndex(
         //   (element) => element.productionOrder == this._POId
@@ -97,7 +102,7 @@ sap.ui.define(
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-        this.getView().setModel(this._oModel);
+        // this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
         var oFilter = [
           new Filter("Order", "EQ", this._POId),
@@ -109,35 +114,46 @@ sap.ui.define(
         getOdata
           .then(
             function (data) {
-              if (data.results.length > 0) {
-                console.log(data.results);
-                oDataCopie = [...data.results];
+              console.log(data.results);
 
-                // console.log(data.results);
-                var oModel = new JSONModel({
-                  title: "Batch",
-                  header: this._POId,
-                  ProductCode: this._PCId,
-                  ComponentList: oDataCopie,
-                });
+              oDataCopie = [...data.results];
 
-                this.getView().setModel(oModel, "GIBatch");
-                // oData["ComponentListReserSet(ProductionOrder='110000000001',ProductCode='J000000001',StorageLocation='1001')"]
+              // console.log(data.results);
+              var oModel = new JSONModel({
+                title: "Batch",
+                header: this._POId,
+                ProductCode: this._PCId,
+                ComponentList: oDataCopie,
+                // StroageSlot: [],
+              });
 
-                var setPathDB =
-                  "ProductionOrder='" +
-                  this._POId +
-                  "',ProductCode='" +
-                  this._PCId +
-                  "',StorageLocation='" +
-                  this._PassDB.StorLo +
-                  "'";
+              this.getView().setModel(oModel, "GIBatch");
+              // oData["ComponentListReserSet(ProductionOrder='110000000001',ProductCode='J000000001',StorageLocation='1001')"]
 
-                this.getView().bindElement(
-                  "/ComponentListReserSet(" + setPathDB + ")"
-                );
-                this._setBidingForm();
-              }
+              var setPathDB =
+                "ProductionOrder='" +
+                this._POId +
+                "',ProductCode='" +
+                this._PCId +
+                "',StorageLocation='" +
+                this._PassDB.StorageLocation +
+                "'";
+
+              this.getView().bindElement(
+                "/ComponentListReserSet(" + setPathDB + ")"
+              );
+
+              var oView = this.getView();
+              this._StroageDialog = Fragment.load({
+                id: this.createId("filterStroage"),
+                name: "zppe0021.view.fragment.filterStorageLocation",
+                controller: this,
+              }).then(function (oDialog) {
+                oView.addDependent(oDialog);
+                return oDialog;
+              });
+
+              this._setBidingForm();
             }.bind(this)
           )
           .catch(function (oError) {
@@ -190,7 +206,24 @@ sap.ui.define(
       },
       _setBidingForm: function () {
         var BatchList = this.getView().byId("BatchList");
-        var formBatch = this.getView().byId("formBatch");
+        var oFilter = [
+          new Filter("ProductCode", "EQ", this._PassDB.ProductCode),
+          new Filter("Plant", "EQ", this._PlantId),
+        ];
+        var getWorkCenter = this.fetchOdata("BatchHelpSet", oFilter);
+        getWorkCenter
+          .then(
+            function (data) {
+              console.log(data.results);
+              // var oSlot = {
+              //   StroageSlot: data.results,
+              // };
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            alert(oError);
+          });
+        // var formBatch = this.getView().byId("formBatch");
 
         //#application-zppe0021-display-component---GIBatch--formBatch-application-zppe0021-display-component---GIBatch--BatchList-0
         // debugger;
@@ -199,6 +232,7 @@ sap.ui.define(
         //   text: "oHeader",
         // });
         // formBatch.addContent(header);
+        BatchList.unbindAggregation("items");
         BatchList.bindItems({
           path: "GIBatch>/ComponentList",
           factory: this.createCustomListItem.bind(this),
@@ -206,23 +240,44 @@ sap.ui.define(
       },
       createCustomListItem: function (sId, oContext) {
         var getFormat = this._setFormatForm(oContext);
-        console.log(getFormat);
+        // console.log(getFormat);
         // Get the name and value from the context
         var sName = oContext.getProperty("DocDate");
         var sValue = oContext.getProperty("DocDate");
-
+        var oLayout = new sap.ui.layout.form.ResponsiveGridLayout({
+          labelSpanXL: 3,
+          labelSpanL: 3,
+          labelSpanM: 3,
+          labelSpanS: 5,
+          adjustLabelSpan: false,
+          emptySpanXL: 4,
+          emptySpanL: 4,
+          emptySpanM: 4,
+          emptySpanS: 0,
+          columnsXL: 1,
+          columnsL: 1,
+          columnsM: 1,
+        });
         // Create a Form control for each item
         var oForm = new Form({
-          layout: new sap.ui.layout.form.ResponsiveGridLayout(),
-          formContainers: [
-            new FormContainer({
-              formElements: [
-                new FormElement({
-                  label: new Label({ text: sName }),
-                }),
-              ],
-            }),
-          ],
+          layout: oLayout,
+          formContainers: getFormat,
+          // [
+          //   new FormContainer({
+          //     title: new sap.ui.core.Title({ text: "Form Container Title" }),
+          //     formElements: [
+          //       new FormElement({
+          //         label: new Label({ text: sName }),
+          //         fields: [new Text({ text: sName })],
+          //       }),
+          //       new FormElement({
+          //         label: new Label({ text: sName }),
+          //         fields: [new Text({ text: sName })],
+          //       }),
+          //     ],
+          //   }),
+          //   getFormat,
+          // ],
         });
 
         // Create a CustomListItem and set the form as its content
@@ -233,59 +288,236 @@ sap.ui.define(
         return oCustomListItem;
       },
       _setFormatForm: function (oContext) {
-        console.log(oContext);
+        // console.log(oContext);
         var that = this;
-        var checkMRP = that._PassDB.MRP;
+        var MRPController = that._PassDB.MRPController;
+        // var RequirementQty = that._PassDB.RequirementQty;
+        // var WithdrawalQty = that._PassDB.WithdrawalQty;
+        // var StorageLocation = that._PassDB.StorageLocation;
+        // console.log(RequirementQty);
+        var result = GIForm.findFormName(MRPController);
+        var fElements = [];
+        var fContainer, element;
 
-        var result = GIForm.findFormName(checkMRP);
-        var fElement = [];
+        // console.log(result);
         Object.entries(result).forEach(([key, value]) => {
-          if (value.header !== "") {
-          } else {
-            var header = new FormElement({
-              label: sap.ui.core.Title({
-                text: value.header,
-              }),
+          if (value.header == "") {
+            var FormEML = [];
+            Object.entries(value.form).forEach(([keyForm, valueForm]) => {
+              element = this._detectBidingID(valueForm, oContext);
+              FormEML.push(element);
+              // FormEML.push(
+              //   new FormElement({
+              //     label: new Label({ text: valueForm.label }),
+              //     fields: [new Text({ text: valueForm.valueID })],
+              //   })
+              // );
+
+              // fContainer = new FormContainer({
+              //   formElements: [
+              //     new FormElement({
+              //       label: new Label({ text: valueForm.label }),
+              //       fields: [new Text({ text: "sName" })],
+              //     }),
+              //     new FormElement({
+              //       label: new Label({ text: "sName" }),
+              //       fields: [new Text({ text: "sName" })],
+              //     }),
+              //   ],
+              // });
             });
-            fElement.push(header);
+            fContainer = new FormContainer({
+              formElements: FormEML,
+            });
+            // fElement.push(fContainer);
+          } else {
+            fContainer = new FormContainer({
+              title: new sap.ui.core.Title({ text: value.header }),
+              formElements: [
+                new FormElement({
+                  label: new Label({ text: "sName" }),
+                  fields: [new Text({ text: "sName" })],
+                }),
+                new FormElement({
+                  label: new Label({ text: "sName" }),
+                  fields: [new Text({ text: "sName" })],
+                }),
+              ],
+            });
           }
+          fElements.push(fContainer);
         });
         // new FormElement({
         //   label: new Label({ text: sName }),
         //   fields: [new Text({ value: sValue })],
         // }),
-        console.log(result);
 
-        return 0;
+        return fElements;
       },
-      _onSearchTable: function (oEvent) {
-        var aFilters = [];
-        var sQuery = oEvent.getSource().getValue();
-        if (sQuery && sQuery.length > 0) {
-          var filter = new Filter(
-            "productionOrder",
-            FilterOperator.Contains,
-            sQuery
-          );
-          aFilters.push(filter);
+      _detectBidingID: function (oValForm, oContext) {
+        var result;
+        // var that = this;
+        switch (oValForm.valueID) {
+          case "StorageLocation":
+            var oInputHelp;
+            var oInputHelp = new Input({
+              showValueHelp: true,
+              showSuggestion: true,
+              suggestionItems: {
+                path: "/SlocHelpSet",
+                template: new sap.ui.core.Item({
+                  text: "{StorageLocation}",
+                }),
+              },
+              valueHelpRequest: this.onValueHelpRequest.bind(this),
+              value: this._PassDB.StorageLocation,
+            });
+
+            result = new FormElement({
+              label: new Label({ text: oValForm.label }),
+              fields: [oInputHelp],
+            });
+            break;
+          case "Batch":
+            var getBatch = oContext.getProperty("Batch");
+            if (getBatch.length == 0) {
+              console.log(false);
+              // console.log(that._PlantId);
+              // var oFilter2 = [new Filter("Plant", "EQ", that._PlantId)];
+              // var getStroage = that.fetchOdata("SlocHelpSet", oFilter2);
+              // getStroage
+              //   .then(
+              //     function (data) {
+              //       console.log(data);
+              //     }.bind(that)
+              //   )
+              //   .catch(function (oError) {
+              //     alert(oError);
+              //   });
+            } else {
+              // console.log(that._PlantId);
+              // var oFilter2 = [new Filter("Plant", "EQ", that._PlantId)];
+              // var getStroage = that.fetchOdata("SlocHelpSet", oFilter2);
+              // getStroage
+              //   .then(
+              //     function (data) {
+              //       console.log(data);
+              //     }.bind(that)
+              //   )
+              //   .catch(function (oError) {
+              //     alert(oError);
+              //   });
+
+              console.log(true);
+              // var oFilter = [new Filter("Plant", "EQ", this._PlantId)];
+              // var getStroage = this.fetchOdata("SlocHelpSet", oFilter);
+              // getStroage
+              //   .then(
+              //     function (data) {
+              //       console.log(data);
+              //     }.bind(this)
+              //   )
+              //   .catch(function (oError) {
+              //     alert(oError);
+              //   });
+            }
+            // result = new FormElement({
+            //   label: new Label({ text: oValForm.label }),
+            //   fields: [new Text({ text: this._PassDB.StorageLocation })],
+            // })
+            break;
+          case "RequirementQty":
+            result = new FormElement({
+              label: new Label({ text: oValForm.label }),
+              fields: [
+                new Input({
+                  value: this._PassDB.RequirementQty,
+                  editable: false,
+                  description: this._PassDB.Unit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+
+            break;
+          case "WithdrawalQty":
+            result = new FormElement({
+              label: new Label({ text: oValForm.label }),
+              fields: [
+                new Input({
+                  value: this._PassDB.WithdrawalQty,
+                  editable: false,
+                  description: this._PassDB.Unit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+
+            break;
+          case "EntryQty":
+            result = new FormElement({
+              label: new Label({ text: oValForm.label }),
+              fields: [
+                new Input({
+                  value: "",
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "Remark":
+            result = new FormElement({
+              label: new Label({ text: oValForm.label }),
+              fields: [
+                new Input({
+                  value: "",
+                  editable: true,
+                }),
+              ],
+            });
+            break;
         }
-
-        // update list binding
-        var oElementTable = sap.ui.core.Fragment.byId(
-          this.createId("addPoFragment"),
-          "_addPotable"
+        return result;
+      },
+      onValueHelpRequest: function (oEvent) {
+        this.setInputbyID = oEvent.getSource();
+        var sInputValue = oEvent.getSource().getValue();
+        var that = this;
+        this._StroageDialog.then(function (oDialog) {
+          oDialog
+            .getBinding("items")
+            .filter([new Filter("Plant", FilterOperator.EQ, that._PlantId)]);
+          oDialog.open(sInputValue);
+        });
+      },
+      _onLocationSearch: function (oEvent) {
+        var sValue = oEvent.getParameter("value");
+        var oFilter = new Filter(
+          "StorageLocation",
+          FilterOperator.Contains,
+          sValue
         );
-        var oBinding = oElementTable.getBinding("items");
-        oBinding.filter(aFilters);
+        var oBinding = oEvent.getParameter("itemsBinding");
+        oBinding.filter([oFilter]);
       },
-      _onCancelButtonPress: function () {
-        this.oDialog.close();
-      },
-      _onAddComponent: function () {
-        this.oDialog.close();
-      },
-      _onCloseDialog: function () {
-        this.oDialog.close();
+
+      _onLocationConfirm: function (oEvent) {
+        var oSelectedItem = oEvent.getParameter("selectedContexts")[0];
+        oEvent.getSource().getBinding("items").filter([]);
+        if (!oSelectedItem) {
+          return;
+        }
+        this.setInputbyID.setValue(
+          oSelectedItem.getProperty("StorageLocation")
+        );
+        // Fragment.byId(
+        //   this.createId("addPoFragment"),
+        //   "ProductCodeIuput"
+        // ).setValue(oSelectedItem.getProperty("ProductCode"));
+        // console.log(this.setInputID);
+        // this.getView()
+        //   .byId(this.setInputID)
+        //   .setValue(oSelectedItem.getProperty("StorageLocation"));
       },
     });
   }

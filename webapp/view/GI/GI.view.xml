@@ -97,7 +97,7 @@
                                     formatOptions: {showMeasure: false}
                                 }" unit="{GI>Unit}" />
                                             <ObjectNumber id="_IDGenTextDisplay5" number="{
-                                    parts:[{path:'GI>Product>WitdrawQTY'},{path:'GI>WithdrawalQty'}],
+                                    parts:[{path:'GI>WithdrawalQty'},{path:'GI>WithdrawalQty'}],
                                     type: 'sap.ui.model.type.Currency',
                                     formatOptions: {showMeasure: false}
                                 }" unit="{GI>Unit}" />

@@ -6,6 +6,7 @@
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
                         <Title id="_IDGenexpandedTitle" text="{GIBatch>/header}"></Title>
+                        <!-- <Text id="RequirementQty" text="{RequirementQty}" visible="false"/> -->
                     </VBox>
                 </uxap:expandedHeading>
 
@@ -36,6 +37,7 @@
         </uxap:headerTitle>
         <uxap:headerContent>
             <VBox id="_IDGenVBox2">
+               
                 <Text id="text" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
                     text="Order Components" />
                 <Text id="text2" class="sapThemeFontSize HeadetTextSize" text="{GIBatch>/ProductCode}" />
@@ -53,11 +55,11 @@
                                 selectionChange="onListItemPress">
                                 <items>
                                     <CustomListItem id="customListItem">
-                                    <f:SimpleForm id="formBatch" editable="false" layout="ResponsiveGridLayout"
+                                    <!-- <f:SimpleForm id="formBatch" editable="false" layout="ResponsiveGridLayout"
                                         labelSpanXL="3" labelSpanL="3" labelSpanM="3" labelSpanS="6"
                                         adjustLabelSpan="false" emptySpanXL="4" emptySpanL="4" emptySpanM="4"
                                         emptySpanS="0" columnsXL="1" columnsL="1" columnsM="1"
-                                        singleContainerFullSize="false" />
+                                        singleContainerFullSize="false" /> -->
                                 </CustomListItem>
                                 </items>
                             

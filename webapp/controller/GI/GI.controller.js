@@ -29,7 +29,7 @@ sap.ui.define(
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-        this.getView().setModel(this._oModel);
+        // this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
         var oView = this.getView();
 
@@ -208,24 +208,28 @@ sap.ui.define(
       },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GI");
+        console.log(oCell.getObject());
+        var ProductCode = oCell.getProperty("ProductCode");
+
         //MRPController คือตัวบอกว่าจะแสดงหน้าจอ batch ยังไงตามด้านบนที่พี่ชัยบอก
         var MRPController = oCell.getProperty("MRPController");
         //กรณี component ที่มี RequirementQty ก่อนหน้า ถ้าไม่มีข้อมูล Return กลับไปให้ ให้เอาข้อมูลจากหน้า ComponentList มาแสดง
         var reqQty = oCell.getProperty("RequirementQty");
+        var widQty = oCell.getProperty("WithdrawalQty");
         var StorageLocation = oCell.getProperty("StorageLocation");
-        var ProductCode = oCell.getProperty("ProductCode");
-        const dataToPass = {
-          reqQty: reqQty,
-          MRP: MRPController,
-          StorLo: StorageLocation,
-        };
+
+        // if (StorageLocation == "") {
+        //   StorageLocation = 0;
+        // }
+        // debugger;
         this.getOwnerComponent()
           .getModel("GIModel")
-          .setProperty("/component", dataToPass, null, true);
+          .setProperty("/component", oCell.getObject(), null, true);
         this.oRouter.navTo("RouteGIBatch", {
           Plant: this._Plant,
           PO: this._POId,
           PC: ProductCode,
+          // StroLo: StorageLocation,
         });
 
         // this.oRouter = this.getOwnerComponent().getRouter();

@@ -9,7 +9,7 @@ sap.ui.define(
     return Controller.extend("zppe0021.controller.ListPO", {
       onInit: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-        this.getView().setModel(this._oModel);
+        // this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
         this.oRouter
           .getRoute("RouteListPO")
@@ -29,7 +29,7 @@ sap.ui.define(
 
         var oBinding = getTabel.getBinding("items");
         // oBinding.filter(getFilter);
-        // console.log(this._oModel);
+        console.log(this._oModel);
         // this.Product = this.getOwnerComponent().getModel("Procuct");
         // var oModel = new JSONModel(this.Product);oEvent.getParameter("arguments")
         // this.getView().setModel(this.Product, "Product");

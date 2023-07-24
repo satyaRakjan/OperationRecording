@@ -28,15 +28,21 @@ sap.ui.define(
     return Controller.extend("zppe0021.controller.Main", {
       onInit: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-        this.getView().setModel(this._oModel);
-        sap.ui.getCore().setModel(this._oModel, "Odata");
+        // var oMetadata = this.getOwnerComponent()
+        //   .getModel("ZPPE002_Product")
+        //   .getServiceMetadata();
+        // console.log(oMetadata);
+
+        // this.getView().setModel(this._oModel);
+        // sap.ui.getCore().setModel(this._oModel, "Odata");
         this.oRouter = this.getOwnerComponent().getRouter();
 
-        // var oFilter = [];
-        //ProductListSet, Plant ,addComponent BTN
-        //SlocHelpSet, Werks ,add batch
+        // ProductListSet, Plant ,addComponent BTN
+        // SlocHelpSet, Werks ,add batch
         // oFilter.push(new Filter("Plant", FilterOperator.EQ, "2001"));
-        // this._oModel.read("/" + "ProductListSet" + "?", {
+        var oFilter = [];
+
+        // this._oModel.read("/" + "InitDataSet" + "?", {
         //   filters: oFilter,
         //   method: "GET",
         //   success: (oData, respon) => {
@@ -79,8 +85,11 @@ sap.ui.define(
         filterbar
           .then(
             function (data) {
-              var ofilterModel = new JSONModel(data.results[0]);
-              this.getView().setModel(this._oModel);
+              // console.log(data);
+              var copieData = [...data.results];
+              // console.log(copieData);
+              var ofilterModel = new JSONModel(copieData[0]);
+              // this.getView().setModel(this._oModel);
               this.getView().setModel(ofilterModel, "filter");
             }.bind(this)
           )
@@ -127,6 +136,7 @@ sap.ui.define(
             method: "GET",
             urlParameters: setExpand,
             success: (oData) => {
+              // console.log(oData);
               resolve(oData);
             },
             error: (oError) => {
@@ -145,9 +155,7 @@ sap.ui.define(
           this._PlantDialog.then(function (oDialog) {
             oDialog
               .getBinding("items")
-              .filter([
-                new Filter("Plant", FilterOperator.Contains, sInputValue),
-              ]);
+              .filter([new Filter("Plant", FilterOperator.EQ, sInputValue)]);
             oDialog.open(sInputValue);
           });
         } else if (oType == "WC") {
@@ -159,7 +167,7 @@ sap.ui.define(
           this._WCDialog.then(function (oDialog) {
             oDialog
               .getBinding("items")
-              .filter([new Filter("Plant", FilterOperator.Contains, oPlant)]);
+              .filter([new Filter("Plant", FilterOperator.EQ, oPlant)]);
 
             oDialog.open(sInputValue);
           });

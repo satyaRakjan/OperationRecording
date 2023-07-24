@@ -7,17 +7,17 @@ sap.ui.define([], function () {
     },
     {
       label: "Batch No",
-      valueID: "BatchNo",
+      valueID: "Batch",
       unit: false,
     },
     {
       label: "Requirement Qty:(Plan)",
-      valueID: "RequiQty",
+      valueID: "RequirementQty",
       unit: "Unit",
     },
     {
       label: "Withdrawal Qty",
-      valueID: "WitdrawQTY",
+      valueID: "WithdrawalQty",
       unit: "Unit",
     },
     {

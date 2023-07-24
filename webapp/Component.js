@@ -23,18 +23,18 @@ sap.ui.define(
         // enable routing
         this.getRouter().initialize();
 
-
-        // -- Set Public 
-        this.g_router = this.getRouter().initialize();
-        console.log("this.g_router", this.g_router)
-        sap.ui.getCore().setModel(this.g_router, "G_Router");
-
+        // -- Set Public
+        // this.g_router = this.getRouter().initialize();
+        // sap.ui.getCore().setModel(this.g_router, "G_Router");
 
         // this.model = this.getModel('ZPPE002_Product');
-        sap.ui.getCore().setModel(this.getModel('ZPPE002_Product') , "G_ZPPE002_Product");
+        // sap.ui
+        //   .getCore()
+        //   .setModel(this.getModel("ZPPE002_Product"), "G_ZPPE002_Product");
 
         // set the device model
         this.setModel(models.createDeviceModel(), "device");
+        this.setModel(this.getModel("ZPPE002_Product"));
       },
     });
   }
