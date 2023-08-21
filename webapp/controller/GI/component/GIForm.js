@@ -2,7 +2,7 @@ sap.ui.define([], function () {
   var Packaging = [
     {
       label: "Stroage Location",
-      valueID: "StorageLocation",
+      valueID: "Location",
       unit: "StorageUnit",
     },
     {
@@ -60,51 +60,91 @@ sap.ui.define([], function () {
 
   var BaseOil = [
     {
-      label: "Before Used",
-      valueID: "BeforeUsed",
-      unit: "Unit",
+      label: "Item No",
+      valueID: "ItemNo",
+      unit: false,
+    },
+    {
+      label: "Stroage Location",
+      valueID: "Location",
+      unit: "StorageUnit",
+    },
+    {
+      label: "Batch No",
+      valueID: "Batch",
+      unit: false,
+    },
+    {
+      label: "Density",
+      valueID: "Density",
+      unit: false,
+    },
+    {
+      label: "Meter - Before Used",
+      valueID: "MeterBefore",
+      unit: true,
     },
     {
       label: "After Used",
-      valueID: "AfterUsed",
-      unit: "Unit",
+      valueID: "MeterAfter",
+      unit: true,
     },
     {
       label: "Qty Observe",
       valueID: "QtyObserve",
-      unit: "Unit",
+      unit: true,
     },
     {
       label: "Temp Observe",
-      valueID: "TempObserve",
-      unit: "TempUnit",
+      valueID: "Temperature",
+      unit: true,
     },
     {
       label: "Qty L30",
       valueID: "QtyL30",
-      unit: "Unit",
+      unit: true,
+    },
+    {
+      label: "Remark",
+      valueID: "ItemText",
+      unit: false,
     },
   ];
 
   return {
     findFormName: function (MRP) {
       var Form = [];
-      var mainForm = { header: "", form: Packaging };
+      // var mainForm = {
+      //   header: "",
+      //   form: Packaging,
+      // };
       // Process the data or perform any logic here
       switch (MRP) {
         case "R01":
-          Form.push(mainForm);
-          Form.push({ header: "Meter", form: BaseOil });
+          // Form.push(mainForm);
+          Form.push({
+            form: BaseOil,
+          });
           break;
         case "R02":
-          Form.push(mainForm);
-          Form.push({ header: "Plan", form: AdditivePlan });
-          Form.push({ header: "Actual", form: AdditiveActual });
+          // Form.push(mainForm);
+          Form.push({
+            header: "Plan",
+            form: AdditivePlan,
+          });
+          Form.push({
+            header: "Actual",
+            form: AdditiveActual,
+          });
           break;
         case "P01":
-          Form.push(mainForm);
+          // Form.push(mainForm);
           break;
         case "S01":
+          // Form.push(mainForm);
+          break;
+        case "I01":
+          // Form.push(mainForm);
           break;
       }
       return Form;

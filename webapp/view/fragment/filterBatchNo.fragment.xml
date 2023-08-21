@@ -1,0 +1,46 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:f="sap.ui.layout.form" xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core">
+	<!-- <SelectDialog
+		id="selectDialog"
+		title="Product Code"
+		items="{path: '/ProductListSet',filters :[ { path : 'Plant', operator : 'EQ', value1 : '2001'}]}"
+		search="_onCompoSearch"
+		confirm="_onCompoClose"
+		cancel="_onCompoClose">
+		<StandardListItem id="_IDGenStandardListItem1"
+			iconDensityAware="true"
+			iconInset="true"
+			title="{ProductCode}"
+			info="{ProductDesc}"/>
+	</SelectDialog> -->
+
+	<TableSelectDialog
+		id="BatchNoDialog"
+		noDataText="No BatchNo Found"
+		title="Batch No."
+		search="_onFilterSearch($event ,'Batch')"
+		confirm="_onFilterConfirm($event ,'Batch')"
+		cancel="_onFilterConfirm($event ,'Batch')"
+		items="{path: '/BatchHelpSet'}">
+		<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
+			<cells>
+				<Text id="_IDGenText1" text="{Batch}" />
+				<Text id="_IDGenText" text="{StorageLocation}" />
+			</cells>
+		</ColumnListItem>
+		<columns>
+			<Column id="_IDGenColumn1">
+				<header>
+					<Text id="_IDGenText3" text="Batch No." />
+				</header>
+			</Column>
+			<Column id="_IDGenColumn">
+				<header>
+					<Text id="_IDGenTexta" text="Stroage" />
+				</header>
+			</Column>
+	
+	
+		</columns>
+	</TableSelectDialog>
+</core:FragmentDefinition>

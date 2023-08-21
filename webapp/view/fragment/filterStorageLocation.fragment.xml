@@ -17,10 +17,10 @@
 	<TableSelectDialog
 		id="StorageLocationDialog"
 		noDataText="No Storage Found"
-		title="Product Code"
-		search="_onLocationSearch"
-		confirm="_onLocationConfirm"
-		cancel="_onLocationClose"
+		title="Storage LocationD"
+		search="_onFilterSearch($event ,'Stroage')"
+		confirm="_onFilterConfirm($event ,'Stroage')"
+		cancel="_onFilterConfirm($event ,'Stroage')"
 		items="{path: '/SlocHelpSet'}">
 		<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
 			<cells>

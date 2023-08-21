@@ -1,11 +1,15 @@
 <mvc:View controllerName="zppe0021.controller.Main" xmlns:mvc="sap.ui.core.mvc" displayBlock="true"
-    xmlns:l="sap.ui.layout" xmlns:f="sap.ui.layout.form" xmlns:core="sap.ui.core" xmlns="sap.m" xmlns:ndc="sap.ndc">
+    xmlns:l="sap.ui.layout" xmlns:f="sap.ui.layout.form" xmlns:sfb="sap.ui.comp.smartfilterbar" xmlns:core="sap.ui.core" xmlns="sap.m" xmlns:ndc="sap.ndc">
     <Page id="page" title="{i18n>title} ">
         <content>
+        	<!-- <sfb:SmartFilterBar
+					id="smartFilterBar"
+					entitySet="ProductionOrderListSet"
+					enableBasicSearch="true"
+					basicSearchFieldName=""
+					persistencyKey="UniqueAndStablePersistencyKey">   	
+				</sfb:SmartFilterBar> -->
             <f:Form id="FormChange354" editable="true">
-                <!-- <f:title>
-                    <core:Title id="_IDGenTitle1" text="Address" />
-                </f:title> -->
                 <f:layout>
                     <f:ResponsiveGridLayout id="_IDGenResponsiveGridLayout1" labelSpanXL="3" labelSpanL="3"
                         labelSpanM="3" labelSpanS="3" adjustLabelSpan="false" emptySpanXL="4" emptySpanL="4"
@@ -17,47 +21,31 @@
                         <f:formElements>
                             <f:FormElement id="_IDGenFormElement1" label="Scheduled Date">
                                 <f:fields>
-                                    <DatePicker id="Date" placeholder="Enter Date" change="handleChange"
+                                    <DatePicker id="Date" required="true" placeholder="Enter Date" change="handleChange"
                                         class="sapUiSmallMarginBottom" />
                                 </f:fields>
                             </f:FormElement>
                             <f:FormElement id="_IDGenFormElement2" label="Plant">
                                 <f:fields>
-                                    <!-- {path:'filter>/NAVPLANT/results'} -->
-                                     <Input id="PlantInput" showSuggestion="true"
+                                     <Input id="PlantInput" required="true" showSuggestion="true"
                                         valueHelpRequest="_onValueHelpRequest($event ,'Plant')" showValueHelp="true"
-                                        suggestionItems="{path:'filter>/NAVPLANT/results', parameters: {
-           expand: 'NAVPLANT',
-           select: 'Plant,Name'
-         } }">
+                                        suggestionItems="{path:'Main>/filterPlant'}">
                                     <suggestionItems>
-                                        <!-- {filter>Plant} -->
-                                        <core:Item id="_IDGenListItemPlant" text="{filter>Plant}" />
+                                        <core:Item id="_IDGenListItemPlant" text="{Main>Plant}" />
                                     </suggestionItems>
                                     </Input>
-
-                                    <!-- <Input id="PlantInput" showSuggestion="true"
-                                        valueHelpRequest="_onValueHelpRequest($event ,'Plant')" showValueHelp="true"
-                                        suggestionItems="{path:'filter>/NAVPLANT/results'}">
-                                    <suggestionItems>
-                                        <core:Item id="_IDGenListItemPlant" text="{filter>Plant}" />
-                                    </suggestionItems>
-                                    </Input> -->
                                 </f:fields>
                             </f:FormElement>
                             <f:FormElement id="_IDGenFormElement3" label="Work Center">
                                 <f:fields>
-                                    <Input id="WCInput" showSuggestion="true" 
+                                    <Input id="WCInput" required="true" showSuggestion="true" 
                                         valueHelpRequest="_onValueHelpRequest($event ,'WC')" showValueHelp="true"
-                                        suggestionItems="{path:'filter>/NAVWORKCENTER/results'}">
+                                        suggestionItems="{path:'Main>/filterWorkCenter'}">
                                     <suggestionItems >
                                         <core:Item id="_IDGenListItemWC"  text="{filter>WorkCenter}" />
                                     </suggestionItems>
                                     </Input>
-                                    <!-- <Select id="_IDGenSelect1" forceSelection="false" items="{/PlantInitSet}">
-                                        <core:Item id="_IDGenItem1" key="{Plant}" text="{Plant}" />
-                                    </Select> -->
-                                   
+                                  
                                 </f:fields>
                             </f:FormElement>
                         </f:formElements>

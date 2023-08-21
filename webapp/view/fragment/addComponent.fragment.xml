@@ -3,12 +3,38 @@
 	<Dialog id="mainDialog" title="Add Components">
 		<content>
 			<VBox class="sapUiSmallMargin" id="addPoformContainer">
-				<Input id="ProductCodeIuput" showSuggestion="true" valueHelpRequest="_onProductCodeHelpRequest"
-					showValueHelp="true" suggestionItems="{path: '/ProductListSet'}">
-				<suggestionItems>
-					<core:Item id="_IDGenListItemWC" text="{ProductCode}" />
-				</suggestionItems>
-				</Input>
+				<f:SimpleForm id="SimpleFormChange354" editable="true" layout="ResponsiveGridLayout" labelSpanXL="3"
+					labelSpanL="3" labelSpanM="3" labelSpanS="12" adjustLabelSpan="false" emptySpanXL="4" emptySpanL="4"
+					emptySpanM="4" emptySpanS="0" columnsXL="1" columnsL="1" columnsM="1"
+					singleContainerFullSize="false">
+					<f:content>
+						<Label id="_IDGenLabel1" required="true"  text="Product Code" />
+						<Input id="ProductCodeIuput" valueStateText="โปรดระบุ Product Code" showSuggestion="true" valueHelpRequest="_onHelpRequest($event ,'Code')"
+							showValueHelp="true" suggestionItems="{path: '/ProductListSet'}" >
+						<suggestionItems>
+							<core:Item id="_IDGenListItemWC" text="{ProductCode}" />
+						</suggestionItems>
+						</Input>
+						<VBox id="BoxForm" visible="false" >
+						<Label id="_IDGenLabel3" text="Product Description" />
+						<Input id="ProductDes" value="" editable="false" />
+						<Label id="_IDGenLabel4" text="Requirement Date" />
+						<DatePicker id="ReqDate" value="" editable="false" />
+						<!-- <Label id="_IDGenLabel7" required="true" text="Storage Location" />
+						<Input id="StorageIuput"  valueStateText="โปรดระบุ Storage Location"   showSuggestion="true" valueHelpRequest="_onHelpRequest($event ,'Stroage')"
+							showValueHelp="true" suggestionItems="{path: '/SlocHelpSet'}">
+						<suggestionItems>
+							<core:Item id="_IDGenListItemStorage" text="{StorageLocation}" />
+						</suggestionItems>
+						</Input>
+						<Label id="_IDGenLabel5"   required="true" text="Entry Qty" />
+						<Input id="EntryQty" valueStateText="โปรดระบุ Entry Qty"  value="" /> -->
+						</VBox>
+				
+
+					</f:content>
+				</f:SimpleForm>
+
 				<!-- <Label id="_addPoIIDGenLabel1" labelFor="_IDGenSearchField1" text="Product Code" />
 				<SearchField id="_IDGenSearchField1" liveChange="_onSearchTable" width="100%" />
 				<Table id="_addPotable" inset="false" mode="SingleSelect" items="{path: '/ProductListSet',filters :[ { path : 'Plant', operator : 'EQ', value1 : '2001'}]}">

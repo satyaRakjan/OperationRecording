@@ -20,14 +20,22 @@
         "uri": "/sap/opu/odata/sap/ZPPE002_SRV",
         "type": "OData",
         "settings": {
-          "annotations": [],
+          "annotations": ["annotation"],
           "localUri": "localService/metadata.xml",
           "odataVersion": "2.0"
+        }
+      },
+      "annotation": {
+        "type": "ODataAnnotation",
+        "uri": "localService/annotation.xml",
+        "settings": {
+          "localUri": "localService/annotation.xml"
         }
       }
     }
   },
   "sap.ui": {
+    "fullWidth": true,
     "technology": "UI5",
     "icons": {
       "icon": "",
@@ -124,7 +132,6 @@
           "pattern": "{Plant}/Production_Order/{PO}",
           "target": ["TargetDetailPO"]
         },
-
         {
           "name": "RouteGI",
           "pattern": "{Plant}/Production_Order/{PO}/GI",
@@ -160,7 +167,6 @@
           "pattern": "{para}/{PO}/{Item}",
           "target": ["TargetGI"]
         },
-
         {
           "name": "RouteDetailItem",
           "pattern": "{para}/{PO}/{Item}/{ItemNo}",

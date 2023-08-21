@@ -2,14 +2,14 @@
 	<SelectDialog
 		id="selectDialog"
 		title="Work Center"
-		items="{path:'filter>/NAVWORKCENTER/results'}"
+		items="{path:'Main>/filterWorkCenter'}"
 		search="_onValueHelpSearch($event ,'WC')"
 		confirm="_onValueHelpClose($event ,'WC')"
 		cancel="._onValueHelpClose($event ,'WC')">
 		<StandardListItem id="_IDGenStandardListItem1"
 			iconDensityAware="true"
 			iconInset="true"
-			title="{filter>WorkCenter}"
-			description="{filter>Description}" />
+			title="{Main>WorkCenter}"
+			description="{Main>Description}" />
 	</SelectDialog>
 </core:FragmentDefinition>

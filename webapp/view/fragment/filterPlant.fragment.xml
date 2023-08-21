@@ -2,14 +2,14 @@
 	<SelectDialog
 		id="selectDialog"
 		title="Plant"
-		items="{path:'filter>/NAVPLANT/results'}"
+		items="{path:'Main>/filterPlant'}"
 		search="_onValueHelpSearch($event ,'Plant')"
 		confirm="_onValueHelpClose($event ,'Plant')"
 		cancel="_onValueHelpClose($event ,'Plant')">
 		<StandardListItem id="_IDGenStandardListItem1"
 			iconDensityAware="true"
 			iconInset="true"
-			title="{filter>Plant}"
-			description="{filter>Name}" />
+			title="{Main>Plant}"
+			description="{Main>Name}" />
 	</SelectDialog>
 </core:FragmentDefinition>

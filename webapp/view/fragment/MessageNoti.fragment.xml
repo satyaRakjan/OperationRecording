@@ -1,0 +1,22 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <MessagePopover id="_MessageGI"
+        items="{path: '/messageNoti'}"
+        initiallyExpanded="true">
+        <MessageItem id="_MessageGIItem"
+            type="{type}"
+            title="{message}"
+            subtitle="{description}"
+            description="{description}"/>
+    </MessagePopover>
+    <!-- <MessagePopover id="_MessageGIBatch"
+        items="{path: 'GIBatch>/messageNoti'}"
+        initiallyExpanded="true">
+        <MessageItem id="__MessageGIBatchItem"
+            type="{GIBatch>type}"
+            title="{GIBatch>message}"
+            subtitle="{GIBatch>description}"
+            description="{GIBatch>description}"/>
+    </MessagePopover> -->
+</core:FragmentDefinition>

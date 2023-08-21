@@ -36,13 +36,19 @@ sap.ui.define(
         // this.getView().setModel(this._oModel);
         // sap.ui.getCore().setModel(this._oModel, "Odata");
         this.oRouter = this.getOwnerComponent().getRouter();
-
+        var oModel = new JSONModel({
+          filterPlant: [],
+          filterWorkCenter: [],
+        });
+        this.getView().setModel(oModel, "Main");
         // ProductListSet, Plant ,addComponent BTN
         // SlocHelpSet, Werks ,add batch
         // oFilter.push(new Filter("Plant", FilterOperator.EQ, "2001"));
-        var oFilter = [];
-
-        // this._oModel.read("/" + "InitDataSet" + "?", {
+        // var oFilter = [];
+        // oFilter.push(new Filter("Plant", FilterOperator.EQ, "2001"));
+        // var oFilter = [new Filter("Plant", FilterOperator.EQ, "1001")];
+        // oFilter.push(new Filter("Plant", FilterOperator.EQ, "2001"));
+        // this._oModel.read("/" + "WorkCenterInitSet" + "?", {
         //   filters: oFilter,
         //   method: "GET",
         //   success: (oData, respon) => {
@@ -53,6 +59,7 @@ sap.ui.define(
         //     console.log(oError);
         //   },
         // });
+        // console.log(this._oModel);
 
         //post batch
         // var oEntry_item = {};
@@ -77,20 +84,33 @@ sap.ui.define(
         //     console.log("oError", oError);
         //   },
         // });
-        var filterbar = this.fetchOdata(
-          "InitDataSet",
-          "NAVPLANT,NAVWORKCENTER",
-          false
-        );
-        filterbar
+        // Promise.all([this.fetchOdata(tableDataSet, filter), this.fetchOdata('LeaveCntDataSet', filterTB), this.fetchOdata(
+        // 	'LeaveCntDataSet',
+        // 	filterTB2)]).then(that.buildChecklist
+        // 	.bind(that),
+        // 	that.handleChecklistError.bind(that));
+        var getPlant = this.fetchOdata("PlantInitSet", []);
+        var getWorkCenter = this.fetchOdata("WorkCenterInitSet", []);
+        getPlant
           .then(
             function (data) {
-              // console.log(data);
               var copieData = [...data.results];
-              // console.log(copieData);
-              var ofilterModel = new JSONModel(copieData[0]);
-              // this.getView().setModel(this._oModel);
-              this.getView().setModel(ofilterModel, "filter");
+
+              oModel.setProperty("/filterPlant", copieData);
+              this.getView().getModel("Main").refresh(true);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            alert(oError);
+          });
+
+        getWorkCenter
+          .then(
+            function (data) {
+              var copieData = [...data.results];
+
+              oModel.setProperty("/filterWorkCenter", copieData);
+              this.getView().getModel("Main").refresh(true);
             }.bind(this)
           )
           .catch(function (oError) {
@@ -114,27 +134,20 @@ sap.ui.define(
           oView.addDependent(oDialog);
           return oDialog;
         });
+        console.log(oModel);
       },
-      fetchOdata: function (EntityName, oExpand, oFilter) {
-        var setFilter = [],
-          setExpand = {
-            $format: "json",
-          };
-        if (oFilter !== false) {
-          setFilter = oFilter;
-        }
-        if (oExpand !== false) {
-          setExpand = {
-            $expand: oExpand,
-            $format: "json",
-          };
-        }
+      onAfterRendering: function () {
+        console.log(this.getView().getModel());
+      },
+      fetchOdata: function (EntityName, oFilter) {
         var that = this;
         return new Promise(function (resolve, reject) {
           that._oModel.read("/" + EntityName + "?", {
-            filters: setFilter,
+            filters: oFilter,
             method: "GET",
-            urlParameters: setExpand,
+            urlParameters: {
+              $format: "json",
+            },
             success: (oData) => {
               // console.log(oData);
               resolve(oData);
@@ -155,7 +168,9 @@ sap.ui.define(
           this._PlantDialog.then(function (oDialog) {
             oDialog
               .getBinding("items")
-              .filter([new Filter("Plant", FilterOperator.EQ, sInputValue)]);
+              .filter([
+                new Filter("Plant", FilterOperator.Contains, sInputValue),
+              ]);
             oDialog.open(sInputValue);
           });
         } else if (oType == "WC") {
@@ -167,7 +182,7 @@ sap.ui.define(
           this._WCDialog.then(function (oDialog) {
             oDialog
               .getBinding("items")
-              .filter([new Filter("Plant", FilterOperator.EQ, oPlant)]);
+              .filter([new Filter("Plant", FilterOperator.Contains, oPlant)]);
 
             oDialog.open(sInputValue);
           });
@@ -207,38 +222,47 @@ sap.ui.define(
       },
 
       onExcutePress: function () {
-        var getPlantValue = this.getView().byId("PlantInput").getValue(),
-          getWCValue = this.getView().byId("WCInput").getValue(),
-          getDateValue = this.getView().byId("Date").getDateValue(),
-          formatDate = oDateFormat.format(getDateValue),
+        var getPlantValue = this.getView().byId("PlantInput"),
+          getWCValue = this.getView().byId("WCInput"),
+          getDateValue = this.getView().byId("Date"),
+          arrInput = [getPlantValue, getWCValue, getDateValue],
+          formatDate = oDateFormat.format(getDateValue.getDateValue()),
           setFilter = [
             new Filter("ScheduledDate", "EQ", formatDate),
-            new Filter("Plant", "EQ", getPlantValue),
-            new Filter("WorkCenter", "EQ", getWCValue),
+            new Filter("Plant", "EQ", getPlantValue.getValue()),
+            new Filter("WorkCenter", "EQ", getWCValue.getValue()),
           ];
+        arrInput.forEach(function (object) {
+          if (object.getValue && object.getValue() === "") {
+            object.setValueState("Error");
+          } else {
+            object.setValueState("None");
+          }
+        });
 
-        var getOdata = this.fetchOdata(
-          "ProductionOrderListSet",
-          false,
-          setFilter
-        );
-        getOdata
-          .then(
-            function (data) {
-              // var oModel1 = new sap.ui.model.json.JSONModel(oData);
+        var allValid = arrInput.every(function (object) {
+          return object.getValue() !== "";
+        });
+        if (allValid == true) {
+          var getOdata = this.fetchOdata(
+            "ProductionOrderListSet",
+            false,
+            setFilter
+          );
+          getOdata
+            .then(
+              function (data) {
+                sap.ui.getCore().setModel(setFilter, "goabalFilter");
 
-              sap.ui.getCore().setModel(setFilter, "goabalFilter");
-
-              this.oRouter.navTo("RouteListPO", {
-                Plant: 2001,
-                // Plant: getPlantValue,
-              });
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            console.log(oError);
-            // alert(oError);
-          });
+                this.oRouter.navTo("RouteListPO", {
+                  Plant: 2001,
+                });
+              }.bind(this)
+            )
+            .catch(function (oError) {
+              console.log(oError);
+            });
+        }
 
         ///sap/opu/odata/sap/ZPPE002_SRV/ProductionOrderListSet?$filter=(ScheduledDate eq '20230613' and Plant eq '2001')&$format=json
         // console.log(this.getView().getModel("ZPPE002_Product"));

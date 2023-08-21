@@ -9,24 +9,14 @@
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
                         <Title id="_IDGenexpandedTitle" text="{ProductionOrder}"></Title>
-                    </VBox>
-                </uxap:expandedHeading>
-
-                <uxap:snappedHeading>
-                    <VBox id="_IDGenVBoxsnappedHeading">
-                        <Title id="_IDGensnappedTitle" text="{ProductionOrder}"></Title>
-                    </VBox>
-                </uxap:snappedHeading>
-
-                <uxap:expandedContent>
-                    <VBox id="_IDGenVerticalLayout1">
+                        <VBox id="_IDGenVerticalLayout1">
                         <HBox id="_IDGenHBox1">
                             <Text id="_IDGenTextDisplay9"
                                 class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
-                                text="Blending Process" />
-                            <Text id="_IDGenText4"  class="sapThemeBrand-asColor textColorGray" text=" (Order Type/Description)" />
+                                text="{OrderTypeDesc}" />
                         </HBox>
-                        <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code" />
+                        <ObjectStatus id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" title="Product Code" text="{ProductCode}" />
+                        <!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code : {ProductCode}" /> -->
                         <Text id="_IDGenText2" class="sapThemeFontSize secondHeaderSize" text="{ProductName}" />
                         <ObjectStatus id="_IDGenObjectStatus1"  title="Batch No" text="{BatchNo}" />
                     </VBox>
@@ -36,14 +26,42 @@
                         <ObjectStatus id="_IDGenObjectStatus3" title="Delivery Qty" inverted="true" state="Success"
                             text="{DeliveryQty} {Unit}" />
                     </FlexBox>
-                </uxap:expandedContent>
+                    </VBox>
+                </uxap:expandedHeading>
 
-                <uxap:snappedContent>
-                </uxap:snappedContent>
+                <uxap:snappedHeading>
+                    <VBox id="_IDGenVBoxsnappedHeading">
+                        <Title id="_IDGensnappedTitle" text="{ProductionOrder}"></Title>
+                        <VBox id="_IDGenVerticalLayoutsnappedHeading1">
+                        <HBox id="_IDGenHBoxsnappedHeading1">
+                            <Text id="_IDGenTextDisplaysnappedHeading9"
+                                class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+                                text="Blending Process" />
+                        </HBox>
+                        <ObjectStatus id="_IDGenTextDisplaysnappedHeading10" class="sapThemeFontSize HeadetTextSize" title="Product Code" text="{ProductCode}" />
+                        <!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code : {ProductCode}" /> -->
+                        <Text id="_IDGenTextsnappedHeading2" class="sapThemeFontSize secondHeaderSize" text="{ProductName}" />
+                        <ObjectStatus id="_IDGenObjectStatussnappedHeading1"  title="Batch No" text="{BatchNo}" />
+                    </VBox>
+                    <FlexBox id="_IDGenFlexBoxsnappedHeading2" alignItems="Center" justifyContent="SpaceBetween">
+                        <ObjectStatus id="_IDGenObjectStatussnappedHeading2" title="Total Qty" inverted="true"
+                            text="{Quantity} {Unit}" />
+                        <ObjectStatus id="_IDGenObjectStatussnappedHeading3" title="Delivery Qty" inverted="true" state="Success"
+                            text="{DeliveryQty} {Unit}" />
+                    </FlexBox>
+                    </VBox>
+                </uxap:snappedHeading>
+                
+                <!-- <uxap:snappedContent>
+               
+                </uxap:snappedContent> -->
 
-                <uxap:snappedTitleOnMobile>
+                <!-- <uxap:snappedContent>
+                </uxap:snappedContent> -->
+
+                <!-- <uxap:snappedTitleOnMobile>
                     <Title id="_IDGenOnMobileTitle" text="{ProductionOrder}"></Title>
-                </uxap:snappedTitleOnMobile>
+                </uxap:snappedTitleOnMobile> -->
             </uxap:ObjectPageDynamicHeaderTitle>
         </uxap:headerTitle>
         <uxap:headerContent>
@@ -57,10 +75,11 @@
             </layout:VerticalLayout>
         </uxap:headerContent>
         <uxap:sections>
-            <uxap:ObjectPageSection id="_IDGenObjectPageSection1" titleUppercase="false" title="">
+            <uxap:ObjectPageSection id="_IDGenObjectPageSection1" titleUppercase="false" showTitle="false">
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
                         <uxap:blocks>
+                         <VBox id="_IDGenVBox3">
                             <List id="_IDGenList1">
                                 <DisplayListItem id="listGI" label="GI" value="" type="Navigation"
                                     press="onListPress" />
@@ -73,8 +92,10 @@
                                 <DisplayListItem id="listTC" label="Time Confirmation" value="" type="Navigation"
                                     press="onListPress" />
                             </List>
+                            </VBox>
                         </uxap:blocks>
                     </uxap:ObjectPageSubSection>
+                    
                 </uxap:subSections>
             </uxap:ObjectPageSection>
 
