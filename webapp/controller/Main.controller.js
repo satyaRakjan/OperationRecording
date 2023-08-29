@@ -28,67 +28,17 @@ sap.ui.define(
     return Controller.extend("zppe0021.controller.Main", {
       onInit: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-        // var oMetadata = this.getOwnerComponent()
-        //   .getModel("ZPPE002_Product")
-        //   .getServiceMetadata();
-        // console.log(oMetadata);
-
-        // this.getView().setModel(this._oModel);
-        // sap.ui.getCore().setModel(this._oModel, "Odata");
+        this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
         var oModel = new JSONModel({
           filterPlant: [],
           filterWorkCenter: [],
         });
         this.getView().setModel(oModel, "Main");
-        // ProductListSet, Plant ,addComponent BTN
-        // SlocHelpSet, Werks ,add batch
-        // oFilter.push(new Filter("Plant", FilterOperator.EQ, "2001"));
-        // var oFilter = [];
-        // oFilter.push(new Filter("Plant", FilterOperator.EQ, "2001"));
-        // var oFilter = [new Filter("Plant", FilterOperator.EQ, "1001")];
-        // oFilter.push(new Filter("Plant", FilterOperator.EQ, "2001"));
-        // this._oModel.read("/" + "WorkCenterInitSet" + "?", {
-        //   filters: oFilter,
-        //   method: "GET",
-        //   success: (oData, respon) => {
-        //     console.log(oData);
-        //     console.log(respon);
-        //   },
-        //   error: (oError) => {
-        //     console.log(oError);
-        //   },
-        // });
-        // console.log(this._oModel);
+        var currentDate = new Date();
+        var datePicker = this.getView().byId("Date");
+        datePicker.setDateValue(currentDate);
 
-        //post batch
-        // var oEntry_item = {};
-        // oEntry_item.TransType = "1";
-        // oEntry_item.Order = "110000000001";
-        // oEntry_item.ItemNo = "1";
-
-        // this._oModel.create("/ZPPE002LogSet", oEntry_item, {
-        //   success: function (oData, response) {
-        //     console.log("response", response);
-        //   },
-        //   error: function (oError) {
-        //     console.log("oError", oError);
-        //   },
-        // });
-
-        //    this._oModel.create("/ZPPE002LogSet", oEntry_item, {
-        //   success: function (oData, response) {
-        //     console.log("response", response);
-        //   },
-        //   error: function (oError) {
-        //     console.log("oError", oError);
-        //   },
-        // });
-        // Promise.all([this.fetchOdata(tableDataSet, filter), this.fetchOdata('LeaveCntDataSet', filterTB), this.fetchOdata(
-        // 	'LeaveCntDataSet',
-        // 	filterTB2)]).then(that.buildChecklist
-        // 	.bind(that),
-        // 	that.handleChecklistError.bind(that));
         var getPlant = this.fetchOdata("PlantInitSet", []);
         var getWorkCenter = this.fetchOdata("WorkCenterInitSet", []);
         getPlant
@@ -134,11 +84,90 @@ sap.ui.define(
           oView.addDependent(oDialog);
           return oDialog;
         });
-        console.log(oModel);
+        this._oCurrentP13nData = null;
+        this._bIsOpen = false;
       },
-      onAfterRendering: function () {
-        console.log(this.getView().getModel());
+      _initialData: {
+        columns: [
+          { visible: true, name: "key1", label: "City" },
+          { visible: false, name: "key2", label: "Country" },
+          { visible: false, name: "key3", label: "Region" },
+        ],
+        sort: [
+          { sorted: true, name: "key1", label: "City", descending: true },
+          { sorted: false, name: "key2", label: "Country", descending: false },
+          { sorted: false, name: "key3", label: "Region", descending: false },
+        ],
+        group: [
+          { grouped: true, name: "key1", label: "City" },
+          { grouped: false, name: "key2", label: "Country" },
+          { grouped: false, name: "key3", label: "Region" },
+        ],
+        // filters: [
+        //   { columnKey: "columnName1", operation: "Contains", value1: "value1" },
+        //   { columnKey: "columnName2", operation: "EQ", value1: "value2" },
+        // ],
       },
+      onClose: function (oEvt) {
+        var sReason = oEvt.getParameter("reason");
+        MessageToast.show("Dialog close reason: " + sReason);
+      },
+      onContainerOpen: function (oEvt) {
+        var getModel = this.getView().getModel("Main");
+        var oView = this.getView();
+        // var oFilterPanel = oView.byId("filterPanel");
+
+        // getModel.setProperty("/filterItems", this._initialData.filter);
+        // getModel.refresh(true);
+
+        // oFilterPanel.bindFilterItems(this._initialData.filter);
+        // oFilterPanel.bindFilterItems("items", {
+        //   path: "Main>/filterItems",
+        //   factory: function (sId, oContext) {
+        //     return new sap.m.P13nFilterItem({
+        //       columnKey: oContext.getProperty("columnKey"),
+        //       operation: oContext.getProperty("sOperation"),
+        //       value1: oContext.getProperty("sValue1"),
+        //       value2: oContext.getProperty("sValue2"),
+        //       exclude: oContext.getProperty("bExclude"),
+        //     });
+        //   },
+        // });
+
+        var oPopup = oView.byId("p13nPopup");
+        if (!this._bIsOpen) {
+          this._setInitialData();
+          this._bIsOpen = true;
+        }
+
+        oPopup.open(oEvt.getSource());
+      },
+      _setInitialData: function () {
+        var oView = this.getView();
+        var oSelectionPanel = oView.byId("columnsPanel");
+        var oSortPanel = oView.byId("sortPanel");
+        var oGroupPanel = oView.byId("groupPanel");
+        var oFilterPanel = oView.byId("BasePanel");
+        // oFilterPanel.setP13nData(this._initialData.filter);
+        oSelectionPanel.setP13nData(this._initialData.columns);
+        oSortPanel.setP13nData(this._initialData.sort);
+        oGroupPanel.setP13nData(this._initialData.group);
+        this._initialData.filters.forEach(function (oFilterData) {
+          var oFilterItem = new sap.m.P13nFilterItem(oFilterData);
+          oFilterPanel.addFilterItem(oFilterItem);
+        });
+        // oFilterPanel.bindAggregation("items", {
+        //   path: "Main>/filterItems",
+        //   template: new sap.m.P13nFilterItem({
+        //     key: "{key}",
+        //     columnKey: "{columnKey}",
+        //     text: "{text}",
+        //     tooltip: "{tooltip}",
+        //   }),
+        // });
+        // oFilterPanel.bindFilterItems(this._initialData.filter);
+      },
+
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
         return new Promise(function (resolve, reject) {
@@ -234,6 +263,9 @@ sap.ui.define(
           ];
         arrInput.forEach(function (object) {
           if (object.getValue && object.getValue() === "") {
+            object.setValueStateText(
+              "โปรดระบุ " + object.getLabels()[0].getText()
+            );
             object.setValueState("Error");
           } else {
             object.setValueState("None");
@@ -244,24 +276,13 @@ sap.ui.define(
           return object.getValue() !== "";
         });
         if (allValid == true) {
-          var getOdata = this.fetchOdata(
-            "ProductionOrderListSet",
-            false,
-            setFilter
-          );
-          getOdata
-            .then(
-              function (data) {
-                sap.ui.getCore().setModel(setFilter, "goabalFilter");
-
-                this.oRouter.navTo("RouteListPO", {
-                  Plant: 2001,
-                });
-              }.bind(this)
-            )
-            .catch(function (oError) {
-              console.log(oError);
-            });
+          this.getOwnerComponent()
+            .getModel("FilterModel")
+            .setProperty("/Filter", setFilter, null, true);
+          // sap.ui.getCore().setModel(setFilter, "goabalFilter");
+          this.oRouter.navTo("RouteListPO", {
+            Plant: 2001,
+          });
         }
 
         ///sap/opu/odata/sap/ZPPE002_SRV/ProductionOrderListSet?$filter=(ScheduledDate eq '20230613' and Plant eq '2001')&$format=json
@@ -270,34 +291,103 @@ sap.ui.define(
         //   para: "1",
         // });
       },
+      onScanSuccess: function (oEvent) {
+        var setPlantValue = this.getView().byId("PlantInput"),
+          getWCValue = this.getView().byId("WCInput");
+        if (oEvent.getParameter("cancelled")) {
+          MessageToast.show("Scan cancelled", { duration: 1000 });
+        } else {
+          if (oEvent.getParameter("text")) {
+            var parts = oEvent.getParameter("text").split("|");
+            var resultObject = {
+              Plant: parts[0], // The first part is the platform
+              WorkCenter: parts[1], // The second part is the workcenter
+            };
+            setPlantValue.setValue(resultObject.Plant);
+            getWCValue.setValue(resultObject.WorkCenter);
+            // oScanResultText.setText(oEvent.getParameter("text"));
+          } else {
+            // oScanResultText.setText('');
+          }
+        }
+      },
+
+      onScanError: function (oEvent) {
+        MessageToast.show("Scan failed: " + oEvent, { duration: 1000 });
+      },
+
       onScan: function () {
-        BarcodeScanner.scan(
-          function (mResult) {
-            alert(
-              "We got a barcode\n" +
-                "Result: " +
-                mResult.text +
-                "\n" +
-                "Format: " +
-                mResult.format +
-                "\n" +
-                "Cancelled: " +
-                mResult.cancelled
-            );
-          },
-          function (Error) {
-            alert("Scanning failed: " + Error);
-          },
-          function (mParams) {
-            alert("Value entered: " + mParams.newValue);
-            //testsetsetset
-          },
-          "Enter Product Barcode",
-          false,
-          30,
-          1,
-          false
-        );
+        var scn = this.getView().byId("sampleBarcodeScannerButton");
+
+        // console.log(BarcodeScanner.getScanAPIInfo());
+        // BarcodeScanner.scan(
+        //   function (mResult) {
+        //     alert(
+        //       "We got a barcode\n" +
+        //         "Result: " +
+        //         mResult.text +
+        //         "\n" +
+        //         "Format: " +
+        //         mResult.format +
+        //         "\n" +
+        //         "Cancelled: " +
+        //         mResult.cancelled
+        //     );
+        //   },
+        //   function (Error) {
+        //     alert("Scanning failed: " + Error);
+        //   },
+        //   function (mParams) {
+        //     alert("Value entered: " + mParams.newValue);
+        //     //testsetsetset
+        //   },
+        //   "Enter Product QRCODE",
+        //   false,
+        //   30,
+        //   1,
+        //   false
+        // );
+      },
+      onSearch: function (oEvent) {
+        var oSmartFilterBar = this.getView().byId("smartFilterBar");
+        var oSmartTable = this.getView().byId("LineItemsSmartTable");
+        var oFilters = oSmartFilterBar.getFilters();
+        // console.log(oFilters[0].aFilters);
+        // var getModel = this.getView().getModel("Main");
+        var getOdata = this.fetchOdata("BatchHelpSet", false, []);
+        var that = this;
+        getOdata
+          .then(
+            function (data) {
+              console.log(data);
+              // oSmartTable.setEntitySet({ path: "/BatchHelpSet" });
+              // that.getView().setModel(that._oModel);
+              oSmartTable.fireBeforeRebindTable();
+              // getModel.setProperty("/BatchHelpSet", data.results);
+              // getModel.refresh(true);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            console.log(oError);
+          });
+        console.log(this._oModel);
+      },
+      onBeforeRebindTable: function (oEvent) {
+        var oBindingParams = oEvent.getParameter("bindingParams");
+
+        var oSmartTable = this.getView().byId("LineItemsSmartTable");
+        oSmartTable.setModel(this._oModel);
+
+        console.log(oBindingParams);
+        // var oBindingParams = oEvent.getParameter("bindingParams");
+        // console.log(oBindingParams);
+        // if (this.oFilter.length > 0) {
+        //   for (const [key, value] of Object.entries(this.oFilter)) {
+        //     oEvent.getParameters().bindingParams.filters.push(value);
+        //   }
+
+        //   oEvent.oSource.setHeight("700px");
+        // }
       },
     });
   }

@@ -21,7 +21,7 @@
 		search="_onFilterSearch($event ,'Stroage')"
 		confirm="_onFilterConfirm($event ,'Stroage')"
 		cancel="_onFilterConfirm($event ,'Stroage')"
-		items="{path: '/SlocHelpSet'}">
+		items="{path: '/StorageList'}">
 		<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
 			<cells>
 				<Text id="_IDGenText1" text="{StorageLocation}" />

@@ -1,14 +1,66 @@
 <mvc:View controllerName="zppe0021.controller.Main" xmlns:mvc="sap.ui.core.mvc" displayBlock="true"
-    xmlns:l="sap.ui.layout" xmlns:f="sap.ui.layout.form" xmlns:sfb="sap.ui.comp.smartfilterbar" xmlns:core="sap.ui.core" xmlns="sap.m" xmlns:ndc="sap.ndc">
+    xmlns:l="sap.ui.layout" xmlns:p13n="sap.m.p13n" xmlns:f="sap.ui.layout.form"
+    xmlns:smartTable="sap.ui.comp.smarttable" xmlns:smartFilterBar="sap.ui.comp.smartfilterbar" xmlns:core="sap.ui.core"
+    xmlns="sap.m" xmlns:ndc="sap.ndc">
     <Page id="page" title="{i18n>title} ">
         <content>
-        	<!-- <sfb:SmartFilterBar
-					id="smartFilterBar"
-					entitySet="ProductionOrderListSet"
-					enableBasicSearch="true"
-					basicSearchFieldName=""
-					persistencyKey="UniqueAndStablePersistencyKey">   	
-				</sfb:SmartFilterBar> -->
+            <!-- <smartFilterBar:SmartFilterBar id="smartFilterBar" advancedMode="false" entitySet="BatchHelpSet"
+                considerAnalyticalParameters="true" persistencyKey="SmartFilter_Explored" basicSearchFieldName="Plant"
+                search="onSearch" enableBasicSearch="true">
+                <smartFilterBar:controlConfiguration>
+                    <smartFilterBar:ControlConfiguration id="_IDGenControlConfiguration1" key="Plant" label="Plant"
+                        groupId="GeneralInformation" visibleInAdvancedArea="true"
+                        preventInitialDataFetchInValueHelpDialog="false" displayBehaviour="descriptionAndId"
+                        hasValueHelpDialog="true" />
+                </smartFilterBar:controlConfiguration>
+                <smartFilterBar:layoutData>
+                    <FlexItemData id="_IDGenFlexItemData1" shrinkFactor="0" />
+                </smartFilterBar:layoutData>
+            </smartFilterBar:SmartFilterBar> -->
+            <!-- <smartTable:SmartTable id="LineItemsSmartTable" entitySet="BatchHelpSet"  beforeRebindTable="onBeforeRebindTable"
+                tableType="Table" beforeExport="onBeforeExport" useVariantManagement="true"
+                useTablePersonalisation="true" header="Line Items" showRowCount="true"
+                persistencyKey="SmartTableAnalytical_Explored" enableAutoBinding="true"
+                class="sapUiResponsiveContentPadding" enableAutoColumnWidth="true" editTogglable="true">
+            </smartTable:SmartTable> -->
+
+            <!-- <Table id="tablePO" updateFinished="._onTableUpate" items="{
+						path: 'Main>/BatchHelpSet'
+					}" inset="false" sticky="HeaderToolbar,ColumnHeaders">
+                <headerToolbar>
+                    <OverflowToolbar id="_IDGenOverflowToolbar2">
+                        <ToolbarSpacer id="_IDGenToolbarSpacer1" />
+                        <Button id="openBtn" text="Show p13n.Popup" press="onContainerOpen" />
+                        <p13n:Popup id="p13nPopup" title="My Custom View Settings" close="onClose"
+                            warningText="Are you sure?">
+                            <p13n:panels>
+                                <p13n:SelectionPanel id="columnsPanel" title="Columns" enableCount="true"
+                                    showHeader="true" change="parseP13nState" />
+                                <P13nFilterPanel id="BasePanel" title="Filter"/>
+                                <p13n:SortPanel id="sortPanel" title="Sort" change="parseP13nState" />
+                                <p13n:GroupPanel id="groupPanel" title="Group" change="parseP13nState" />
+                            </p13n:panels>
+                        </p13n:Popup>
+                    </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                    <Column id="_IDGenColumn1" demandPopin="true">
+                        <Text id="_IDGenText1" text="Batch" />
+                    </Column>
+
+                </columns>
+
+                <items>
+                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Navigation" press="onPOPress">
+                        <cells>
+                            <ObjectIdentifier id="_IDGenTextDisplay1" title="{Main>Batch}" />
+
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table> -->
+
+
             <f:Form id="FormChange354" editable="true">
                 <f:layout>
                     <f:ResponsiveGridLayout id="_IDGenResponsiveGridLayout1" labelSpanXL="3" labelSpanL="3"
@@ -27,7 +79,7 @@
                             </f:FormElement>
                             <f:FormElement id="_IDGenFormElement2" label="Plant">
                                 <f:fields>
-                                     <Input id="PlantInput" required="true" showSuggestion="true"
+                                    <Input id="PlantInput" required="true" showSuggestion="true"
                                         valueHelpRequest="_onValueHelpRequest($event ,'Plant')" showValueHelp="true"
                                         suggestionItems="{path:'Main>/filterPlant'}">
                                     <suggestionItems>
@@ -38,14 +90,14 @@
                             </f:FormElement>
                             <f:FormElement id="_IDGenFormElement3" label="Work Center">
                                 <f:fields>
-                                    <Input id="WCInput" required="true" showSuggestion="true" 
+                                    <Input id="WCInput" required="true" showSuggestion="true"
                                         valueHelpRequest="_onValueHelpRequest($event ,'WC')" showValueHelp="true"
                                         suggestionItems="{path:'Main>/filterWorkCenter'}">
-                                    <suggestionItems >
-                                        <core:Item id="_IDGenListItemWC"  text="{filter>WorkCenter}" />
+                                    <suggestionItems>
+                                        <core:Item id="_IDGenListItemWC" text="{filter>WorkCenter}" />
                                     </suggestionItems>
                                     </Input>
-                                  
+
                                 </f:fields>
                             </f:FormElement>
                         </f:formElements>
@@ -54,8 +106,11 @@
             </f:Form>
             <VBox id="_IDGenVBox1" class="sapUiSmallMargin">
                 <FlexBox id="_IDGenFlexBox1" height="100px" alignItems="Center" justifyContent="Center">
-                    <Button id="btn" press="onScan" text="SCAN" icon="sap-icon://bar-code" iconDensityAware="false"
-                        iconFirst="false" />
+                    <!-- <Button id="btn" press="onScan" text="SCAN" icon="sap-icon://bar-code" iconDensityAware="false"
+                        iconFirst="false" /> -->
+                    <ndc:BarcodeScannerButton id="sampleBarcodeScannerButton"  scanSuccess="onScanSuccess"
+                        scanFail="onScanError" inputLiveUpdate="onScanLiveupdate" 
+                        dialogTitle="QR CODE Scanner" tooltip="Scan" />
                 </FlexBox>
 
                 <!-- <Button id="btnExcute" type="Emphasized" text="Excute" press="onExcutePress" /> -->

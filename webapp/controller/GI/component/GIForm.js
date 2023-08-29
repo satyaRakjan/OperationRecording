@@ -1,60 +1,121 @@
 sap.ui.define([], function () {
   var Packaging = [
     {
+      label: "Item No",
+      valueID: "ItemNo",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Stroage Location",
       valueID: "Location",
       unit: "StorageUnit",
+      headerText: false,
     },
     {
       label: "Batch No",
       valueID: "Batch",
       unit: false,
+      headerText: false,
     },
     {
-      label: "Requirement Qty:(Plan)",
+      label: "Requirement Qty",
       valueID: "RequirementQty",
-      unit: "Unit",
+      unit: true,
+      headerText: false,
     },
     {
       label: "Withdrawal Qty",
       valueID: "WithdrawalQty",
-      unit: "Unit",
+      unit: true,
+      headerText: false,
     },
     {
       label: "Entry Qty",
-      valueID: "EntryQty",
-      unit: "Unit",
+      valueID: "Qty",
+      unit: true,
+      headerText: false,
     },
     {
       label: "Remark",
-      valueID: "Remark",
+      valueID: "ItemText",
       unit: false,
+      headerText: false,
     },
   ];
 
-  var AdditivePlan = [
+  var Additive = [
     {
-      label: "Litres 30C",
-      valueID: "litres30C",
+      label: "Item No",
+      valueID: "ItemNo",
       unit: false,
+      headerText: false,
     },
     {
-      label: "Litres Observe",
-      valueID: "litresObserve",
+      label: "Stroage Location",
+      valueID: "Location",
       unit: false,
-    },
-  ];
-
-  var AdditiveActual = [
-    {
-      label: "Litres Observe",
-      valueID: "litresObserve",
-      unit: false,
+      headerText: false,
     },
     {
-      label: "Litres 30C",
-      valueID: "litres30C",
+      label: "Batch No",
+      valueID: "Batch",
       unit: false,
+      headerText: false,
+    },
+    {
+      label: "Size",
+      valueID: "Size",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Qty",
+      valueID: "Qty",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Net Qty",
+      valueID: "NetQty",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Before Used",
+      valueID: "MeterBefore",
+      unit: true,
+      headerText: "Gross Weight",
+    },
+    {
+      label: "After Used",
+      valueID: "MeterAfter",
+      unit: true,
+      headerText: "Gross Weight",
+    },
+    {
+      label: "Actual Used",
+      valueID: "Actual",
+      unit: true,
+      headerText: "Net Weight",
+    },
+    {
+      label: "Prod Used",
+      valueID: "Prod",
+      unit: true,
+      headerText: "Net Weight",
+    },
+    {
+      label: "Part Full",
+      valueID: "PartFull",
+      unit: true,
+      headerText: "Net Weight",
+    },
+    {
+      label: "L/G",
+      valueID: "GainLoss",
+      unit: true,
+      headerText: "Net Weight",
     },
   ];
 
@@ -63,109 +124,95 @@ sap.ui.define([], function () {
       label: "Item No",
       valueID: "ItemNo",
       unit: false,
+      headerText: false,
     },
     {
       label: "Stroage Location",
       valueID: "Location",
       unit: "StorageUnit",
+      headerText: false,
     },
     {
       label: "Batch No",
       valueID: "Batch",
       unit: false,
+      headerText: false,
     },
     {
       label: "Density",
       valueID: "Density",
       unit: false,
+      headerText: false,
     },
     {
-      label: "Meter - Before Used",
+      label: "Before Used",
       valueID: "MeterBefore",
       unit: true,
+      headerText: "Meter",
     },
     {
       label: "After Used",
       valueID: "MeterAfter",
       unit: true,
+      headerText: "Meter",
     },
     {
       label: "Qty Observe",
       valueID: "QtyObserve",
       unit: true,
+      headerText: "Meter",
     },
     {
       label: "Temp Observe",
       valueID: "Temperature",
       unit: true,
+      headerText: "Meter",
     },
     {
       label: "Qty L30",
       valueID: "QtyL30",
       unit: true,
+      headerText: "Meter",
     },
     {
       label: "Remark",
       valueID: "ItemText",
       unit: false,
+      headerText: "Meter",
     },
   ];
 
   return {
     findFormName: function (MRP) {
       var Form = [];
-      // var mainForm = {
-      //   header: "",
-      //   form: Packaging,
-      // };
-      // Process the data or perform any logic here
       switch (MRP) {
         case "R01":
-          // Form.push(mainForm);
           Form.push({
             form: BaseOil,
           });
           break;
         case "R02":
-          // Form.push(mainForm);
           Form.push({
-            header: "Plan",
-            form: AdditivePlan,
-          });
-          Form.push({
-            header: "Actual",
-            form: AdditiveActual,
+            form: Additive,
           });
           break;
         case "P01":
-          // Form.push(mainForm);
+          Form.push({
+            form: Packaging,
+          });
           break;
         case "S01":
-          // Form.push(mainForm);
+          Form.push({
+            form: Packaging,
+          });
           break;
         case "I01":
-          // Form.push(mainForm);
+          Form.push({
+            form: Packaging,
+          });
           break;
       }
       return Form;
     },
   };
-
-  // function findFormName(MRP) {
-  //   var Form;
-  //   switch (MRP) {
-  //     case "R01":
-  //       Form = BaseOil;
-  //       break;
-  //     case "R02":
-  //       Form = Additive;
-  //       break;
-  //     case "P01":
-  //       Form = Packaging;
-  //       break;
-  //     case "S01":
-  //       break;
-  //   }
-  //   return Form;
-  // };
 });

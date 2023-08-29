@@ -25,6 +25,7 @@
 					columnsM="1"
 					singleContainerFullSize="false" />
 			</f:layout>	
+			<f:formContainers/>
 				</f:Form>        
 		</content>
 			<buttons>

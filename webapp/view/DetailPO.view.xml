@@ -8,46 +8,46 @@
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
-                        <Title id="_IDGenexpandedTitle" text="{ProductionOrder}"></Title>
+                        <Title id="_IDGenexpandedTitle" text="{DetailPo>/ProductionOrder/ProductionOrder}"></Title>
                         <VBox id="_IDGenVerticalLayout1">
                         <HBox id="_IDGenHBox1">
                             <Text id="_IDGenTextDisplay9"
                                 class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
-                                text="{OrderTypeDesc}" />
+                                text="{DetailPo>/ProductionOrder/OrderTypeDesc}" />
                         </HBox>
-                        <ObjectStatus id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" title="Product Code" text="{ProductCode}" />
+                        <ObjectStatus id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" title="Product Code" text="{DetailPo>/ProductionOrder/ProductCode}" />
                         <!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code : {ProductCode}" /> -->
-                        <Text id="_IDGenText2" class="sapThemeFontSize secondHeaderSize" text="{ProductName}" />
-                        <ObjectStatus id="_IDGenObjectStatus1"  title="Batch No" text="{BatchNo}" />
+                        <Text id="_IDGenText2" class="sapThemeFontSize secondHeaderSize" text="{DetailPo>/ProductionOrder/ProductName}" />
+                        <ObjectStatus id="_IDGenObjectStatus1"  title="Batch No" text="{DetailPo>/ProductionOrder/BatchNo}" />
                     </VBox>
                     <FlexBox id="_IDGenFlexBox2" alignItems="Center" justifyContent="SpaceBetween">
                         <ObjectStatus id="_IDGenObjectStatus2" title="Total Qty" inverted="true"
-                            text="{Quantity} {Unit}" />
+                            text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" />
                         <ObjectStatus id="_IDGenObjectStatus3" title="Delivery Qty" inverted="true" state="Success"
-                            text="{DeliveryQty} {Unit}" />
+                            text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
                     </FlexBox>
                     </VBox>
                 </uxap:expandedHeading>
 
                 <uxap:snappedHeading>
                     <VBox id="_IDGenVBoxsnappedHeading">
-                        <Title id="_IDGensnappedTitle" text="{ProductionOrder}"></Title>
+                        <Title id="_IDGensnappedTitle" text="{DetailPo>/ProductionOrder/ProductionOrder}"></Title>
                         <VBox id="_IDGenVerticalLayoutsnappedHeading1">
                         <HBox id="_IDGenHBoxsnappedHeading1">
                             <Text id="_IDGenTextDisplaysnappedHeading9"
                                 class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
-                                text="Blending Process" />
+                                text="{DetailPo>/ProductionOrder/OrderTypeDesc}" />
                         </HBox>
-                        <ObjectStatus id="_IDGenTextDisplaysnappedHeading10" class="sapThemeFontSize HeadetTextSize" title="Product Code" text="{ProductCode}" />
+                        <ObjectStatus id="_IDGenTextDisplaysnappedHeading10" class="sapThemeFontSize HeadetTextSize" title="Product Code" text="{DetailPo>/ProductionOrder/ProductCode}" />
                         <!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code : {ProductCode}" /> -->
-                        <Text id="_IDGenTextsnappedHeading2" class="sapThemeFontSize secondHeaderSize" text="{ProductName}" />
-                        <ObjectStatus id="_IDGenObjectStatussnappedHeading1"  title="Batch No" text="{BatchNo}" />
+                        <Text id="_IDGenTextsnappedHeading2" class="sapThemeFontSize secondHeaderSize" text="{DetailPo>/ProductionOrder/ProductName}" />
+                        <ObjectStatus id="_IDGenObjectStatussnappedHeading1"  title="Batch No" text="{DetailPo>/ProductionOrder/BatchNo}" />
                     </VBox>
                     <FlexBox id="_IDGenFlexBoxsnappedHeading2" alignItems="Center" justifyContent="SpaceBetween">
                         <ObjectStatus id="_IDGenObjectStatussnappedHeading2" title="Total Qty" inverted="true"
-                            text="{Quantity} {Unit}" />
+                            text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" />
                         <ObjectStatus id="_IDGenObjectStatussnappedHeading3" title="Delivery Qty" inverted="true" state="Success"
-                            text="{DeliveryQty} {Unit}" />
+                            text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
                     </FlexBox>
                     </VBox>
                 </uxap:snappedHeading>
@@ -68,10 +68,10 @@
             <layout:VerticalLayout id="_IDGenVerticalLayout2" class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
                 <Text id="_IDGenText3" class="sapThemeFontSize HeadetTextSize" text="Production Order Infomation" />
                 <ObjectStatus id="_IDGenObjectStatus4" title="BOM Version"
-                    text="{AlterBOM} {AlterText}" />
-                <ObjectStatus id="_IDGenObjectStatus5" title="Family" text="{Family}" />
-                <ObjectStatus id="_IDGenObjectStatus6" title="Sales Order" text="{SalesOrder}" />
-                <ObjectStatus id="_IDGenObjectStatus7" title="Customer Name" text="{CustomerName}" />
+                    text="{DetailPo>/ProductionOrder/AlterBOM} {DetailPo>/ProductionOrder/AlterText}" />
+                <ObjectStatus id="_IDGenObjectStatus5" title="Family" text="{DetailPo>/ProductionOrder/Family}" />
+                <ObjectStatus id="_IDGenObjectStatus6" title="Sales Order" text="{DetailPo>/ProductionOrder/SalesOrder}" />
+                <ObjectStatus id="_IDGenObjectStatus7" title="Customer Name" text="{DetailPo>/ProductionOrder/CustomerName}" />
             </layout:VerticalLayout>
         </uxap:headerContent>
         <uxap:sections>

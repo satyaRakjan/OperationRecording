@@ -18,29 +18,18 @@
         <f:header>
             <f:DynamicPageHeader id="_IDGenDynamicPageHeader1">
                 <f:content>
-                <!-- basicSearchFieldName="Plant" -->
-                    <smartFilterBar:SmartFilterBar id="smartFilterBar" advancedMode="false" entitySet="BatchHelpSet" considerAnalyticalParameters="true"
+                    <!-- <smartFilterBar:SmartFilterBar id="smartFilterBar" advancedMode="false" entitySet="BatchHelpSet" considerAnalyticalParameters="true"
                         persistencyKey="SmartFilter_Explored" basicSearchFieldName="Plant"  enableBasicSearch="true">
                         <smartFilterBar:controlConfiguration>
                             <smartFilterBar:ControlConfiguration id="_IDGenControlConfiguration1" key="Plant" label="Plant" groupId="GeneralInformation"
                                 visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"
                                 displayBehaviour="descriptionAndId" hasValueHelpDialog="true" />
                         </smartFilterBar:controlConfiguration>
-                        <!-- <smartFilterBar:controlConfiguration>
-					<smartFilterBar:ControlConfiguration id="_IDGenControlConfiguration1" key="Plant">
-					<smartFilterBar:defaultFilterValues>
-							<smartFilterBar:SelectOption id="_IDGenSelectOption1" low="2001">
-							</smartFilterBar:SelectOption>
-						</smartFilterBar:defaultFilterValues>
-					</smartFilterBar:ControlConfiguration>
-			
-				</smartFilterBar:controlConfiguration> -->
-                        <!-- layout data used to make the table growing but the filter bar fixed -->
                         <smartFilterBar:layoutData>
                             <FlexItemData id="_IDGenFlexItemData1" shrinkFactor="0" />
                         </smartFilterBar:layoutData>
-                    </smartFilterBar:SmartFilterBar>
-                    <!-- <fb:FilterBar
+                    </smartFilterBar:SmartFilterBar> -->
+                    <fb:FilterBar
                         id="filterbar"
                         persistencyKey="myPersKey"
                         useToolbar="false"
@@ -98,25 +87,25 @@
                                 </fb:control>
                             </fb:FilterGroupItem>
                         </fb:filterGroupItems>
-                    </fb:FilterBar> -->
+                    </fb:FilterBar>
                 </f:content>
             </f:DynamicPageHeader>
         </f:header>
-        <!-- {/ProductionOrderListSet}  Product>/-->
         <f:content>
-            <Table id="tablePO" inset="false" items="{
-						path: '/ProductionOrderListSet'
+            <Table id="tablePO" updateFinished="._onTableUpate" inset="false" items="{
+						path: 'ListPO>/ProductionOrderListSet'
 					}"  sticky="HeaderToolbar,ColumnHeaders">
-                     <!-- <headerToolbar>
-                                    <OverflowToolbar id="_IDGenOverflowToolbar1">
-                                        <Button ariaHasPopup="Dialog" id="_IDGenButton" tooltip="edit" text="Edit" icon="sap-icon://edit" press="_handleEdit" />
-                                    </OverflowToolbar>
-                                </headerToolbar> -->
+                                <headerToolbar>
+                                        <OverflowToolbar id="_IDGenOverflowToolbar2">
+                                            <Title id="listTitle" text="Production List()" level="H2" />
+                                            <ToolbarSpacer id="_IDGenToolbarSpacer1" />
+                                        </OverflowToolbar>
+                                    </headerToolbar>
                 <columns>
                     <Column id="_IDGenColumn1" demandPopin="true">
                         <Text id="_IDGenText1" text="Production Order" />
                     </Column>
-                    <Column id="_IDGenColumn2" hAlign="End">
+                    <Column id="_IDGenColumn2" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
                         <Text id="_IDGenText2" text="Product Name" />
                     </Column>
                     <Column id="_IDGenColumn3" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
@@ -145,30 +134,30 @@
                 <items>
                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Navigation" press="onPOPress">
                         <cells>
-                            <ObjectIdentifier id="_IDGenTextDisplay1" title="{ProductionOrder}" />
+                            <ObjectIdentifier id="_IDGenTextDisplay1" title="{ListPO>ProductionOrder}" />
                             <Text id="_IDGenTextDisplay2" class="sapThemeBrand-asColor textColorBlue"
-                                text="{ProductName}" />
+                                text="{ListPO>ProductName}" />
                             <Text id="_IDGenTextDisplay3" class="sapThemeBrand-asColor textColorBlue"
-                                text="{ProductCode}" />
+                                text="{ListPO>ProductCode}" />
                             <ObjectNumber id="_IDGenTextDisplay4" number="{
-                                    parts:[{path:'Quantity'},{path:'Quantity'}],
+                                    parts:[{path:'ListPO>Quantity'},{path:'ListPO>Quantity'}],
                                     type: 'sap.ui.model.type.Currency',
                                     formatOptions: {showMeasure: false}
-                                }" unit="{Unit}" />
+                                }" unit="{ListPO>Unit}" />
                             <!-- <Text id="_IDGenTextDisplay4" text="{Product>Delivery}" /> -->
                             <ObjectNumber id="_IDGenTextDisplay5" number="{
-                                    parts:[{path:'DeliveryQty'},{path:'DeliveryQty'}],
+                                    parts:[{path:'ListPO>DeliveryQty'},{path:'ListPO>DeliveryQty'}],
                                     type: 'sap.ui.model.type.Currency',
                                     formatOptions: {showMeasure: false}
-                                }" unit="{Unit}" />
+                                }" unit="{ListPO>Unit}" />
                             <Text id="_IDGenTextDisplay6" class="sapThemeBrand-asColor textColorBlue"
-                                text="{BatchNo}" />
+                                text="{ListPO>BatchNo}" />
 
-                            <Text id="_IDGenTextDisplay7" text="{SalesOrder}" />
+                            <Text id="_IDGenTextDisplay7" text="{ListPO>SalesOrder}" />
                             <Text id="_IDGenTextDisplay8" class="sapThemeBrand-asColor textColorBlue"
-                                text="{CustomerName}" />
+                                text="{ListPO>CustomerName}" />
                             <Text id="_IDGenTextDisplay9" class="sapThemeBrand-asColor textColorBlue"
-                                text="{CombinationOrder}" />
+                                text="{ListPO>CombinationOrder}" />
 
                             <!-- <FormattedText id="_IDGenTextDisplay8" class="sapThemeBrand-asColor textColorBlue" htmlText="{Product>CustomerName}" /> -->
                             <!-- <FormattedText id="_IDGenTextDisplay9" class="sapThemeBrand-asColor textColorBlue" htmlText="{Product>CombinedOrder}" /> -->

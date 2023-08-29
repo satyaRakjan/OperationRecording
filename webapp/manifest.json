@@ -77,14 +77,14 @@
           "bundleName": "zppe0021.i18n.i18n"
         }
       },
-      "GIModel": {
+      "ObjModel": {
         "type": "sap.ui.model.json.JSONModel"
       },
-      "Product": {
-        "type": "sap.ui.model.json.JSONModel",
-        "settings": {},
-        "preload": false,
-        "uri": "data/data.json"
+      "FilterModel": {
+        "type": "sap.ui.model.json.JSONModel"
+      },
+      "ListPOModel": {
+        "type": "sap.ui.model.json.JSONModel"
       },
       "ZPPE002_Product": {
         "preload": true,
@@ -151,6 +151,16 @@
           "name": "RouteGRBatch",
           "pattern": "{Plant}/Production_Order/{PO}/GR/{PC}",
           "target": ["TargetGRBatch"]
+        },
+        {
+          "name": "RouteFlushing",
+          "pattern": "{Plant}/Production_Order/{PO}/Flushing",
+          "target": ["TargetFlushing"]
+        },
+        {
+          "name": "RouteFlushingBatch",
+          "pattern": "{Plant}/Production_Order/{PO}/Flushing/{PC}",
+          "target": ["TargetFlushingBatch"]
         },
         {
           "name": "RouteDamageP",
@@ -244,6 +254,22 @@
           "clearControlAggregation": false,
           "viewId": "GRBatch",
           "viewName": "GR.GRBatch",
+          "viewLevel": 4
+        },
+        "TargetFlushing": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "Flushing",
+          "viewName": "Flushing.Flushing",
+          "viewLevel": 3
+        },
+        "TargetFlushingBatch": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "FlushingBatch",
+          "viewName": "Flushing.FlushingBatch",
           "viewLevel": 4
         },
         "TargetDamageP": {

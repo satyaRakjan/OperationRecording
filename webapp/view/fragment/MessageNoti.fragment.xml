@@ -6,8 +6,8 @@
         initiallyExpanded="true">
         <MessageItem id="_MessageGIItem"
             type="{type}"
-            title="{message}"
-            subtitle="{description}"
+            title="{title} {message}"
+            subtitle="{subtitle}"
             description="{description}"/>
     </MessagePopover>
     <!-- <MessagePopover id="_MessageGIBatch"

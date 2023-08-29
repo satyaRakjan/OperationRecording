@@ -21,10 +21,11 @@
 		search="_onFilterSearch($event ,'Batch')"
 		confirm="_onFilterConfirm($event ,'Batch')"
 		cancel="_onFilterConfirm($event ,'Batch')"
-		items="{path: '/BatchHelpSet'}">
+		items="{path: '/BatchHelpList'}">
 		<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
 			<cells>
 				<Text id="_IDGenText1" text="{Batch}" />
+				<!-- <Text id="_IDGenText2" text="{Batch}" /> -->
 				<Text id="_IDGenText" text="{StorageLocation}" />
 			</cells>
 		</ColumnListItem>

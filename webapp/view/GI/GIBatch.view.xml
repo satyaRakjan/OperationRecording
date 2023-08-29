@@ -64,15 +64,15 @@
                         </layoutData>
                     </Text>
                 </FlexBox>
-                <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween">
+                <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween"  visible="{= ${GIBatch>/GI/MRPController} === 'R01' || ${GIBatch>/GI/MRPController} === 'R02' }" >
                     <Text id="text4" class="sapThemeFontSize HeadetTextSize" text="Plan">
                     </Text>
                     <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom"
-                        binding="{/ProductCollection/0}" number="{
+                         number="{
 						parts:[{path:'GIBatch>/GI/RequirementQty'},{path:'GIBatch>/GI/Unit'}],
 						type: 'sap.ui.model.type.Currency',
 						formatOptions: {showMeasure: false}
-					}" unit="{GIBatch>/GI/Unit}" />
+					}" unit="{=${GIBatch>/GI/MRPController}==='R02' ? 'KG' : ${GIBatch>/GI/Unit}}" />
                     <!-- <Text id="text5" class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue" text="{GIBatch>/GI/RequirementQty}">
                 </Text> -->
                 </FlexBox>
@@ -120,7 +120,7 @@
                                                 press="_onMessagePopoverPress" />
 
                                             <Button ariaHasPopup="Dialog" id="_IDGenButton" tooltip="edit"
-                                                icon="sap-icon://edit" press="_handleEdit" />
+                                                icon="sap-icon://user-edit" text="Edit" press="_handleEdit" />
                                         </OverflowToolbar>
                                     </headerToolbar>
                                     <!-- <columns>
@@ -168,7 +168,7 @@
                                         </ColumnListItem>
                                     </items>
                                 </Table>
-                                <FlexBox id="BoxAddBatch" visible="false" alignItems="Center" justifyContent="Center">
+                                <FlexBox id="BoxAddBatch"  alignItems="Center" justifyContent="Center">
                                     <Button id="AddBatchBtn" icon="sap-icon://add" text="Add Batch"
                                         press="_onAddBatch" />
                                 </FlexBox>

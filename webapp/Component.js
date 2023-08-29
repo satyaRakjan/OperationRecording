@@ -3,8 +3,13 @@
  */
 
 sap.ui.define(
-  ["sap/ui/core/UIComponent", "sap/ui/Device", "zppe0021/model/models"],
-  function (UIComponent, Device, models) {
+  [
+    "sap/ui/core/UIComponent",
+    "sap/ui/Device",
+    "zppe0021/model/models",
+    "sap/ui/core/routing/HashChanger",
+  ],
+  function (UIComponent, Device, models, HashChanger) {
     "use strict";
 
     return UIComponent.extend("zppe0021.Component", {
@@ -20,21 +25,29 @@ sap.ui.define(
       init: function () {
         // call the base component's init function
         UIComponent.prototype.init.apply(this, arguments);
-        // enable routing
+
         this.getRouter().initialize();
 
-        // -- Set Public
-        // this.g_router = this.getRouter().initialize();
-        // sap.ui.getCore().setModel(this.g_router, "G_Router");
-
-        // this.model = this.getModel('ZPPE002_Product');
-        // sap.ui
-        //   .getCore()
-        //   .setModel(this.getModel("ZPPE002_Product"), "G_ZPPE002_Product");
-
-        // set the device model
         this.setModel(models.createDeviceModel(), "device");
         this.setModel(this.getModel("ZPPE002_Product"));
+
+        window.addEventListener("beforeunload", this.onBeforeUnload.bind(this));
+        // window.addEventListener("unload", this.onUnload.bind(this));
+      },
+      onBeforeUnload: function (event) {
+        // Your custom logic here
+        var unsavedChanges = true; // Check if there are unsaved changes
+        if (unsavedChanges) {
+          event.preventDefault();
+          event.returnValue =
+            "Changes you made may not be saved. Are you sure you want to leave?"; // Modern browsers require this assignment
+        }
+      },
+      onUnload: function () {
+        // console.log(true);
+        // // Navigate to the first page
+        // var oRouter = sap.m.routing.Router.getRouter();
+        // oRouter.navTo("RouteMain"); // Replace "firstPage" with your actual route name
       },
     });
   }
