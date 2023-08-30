@@ -333,16 +333,16 @@ sap.ui.define(
           function (oDialog) {
             this.oBatchDialog = oDialog;
             oDialog.setModel(oDialogModel);
-
+            oDialog.setTitle("ItemNo:" + oCell.getProperty("ItemNo"));
             oDialog.open();
           }.bind(this)
         );
       },
-      _onSaveButtonPress: function (event) {
+      _onSaveBatchchange: function (event) {
         this.getView().getModel("GIBatch").refresh(true);
         this.oBatchDialog.close();
       },
-      _onCancelButtonPress: function (sEvent) {
+      _onCancelBatchchange: function (sEvent) {
         this._refreshView();
         this.oBatchDialog.close();
       },

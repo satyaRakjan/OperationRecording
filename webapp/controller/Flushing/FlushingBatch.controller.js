@@ -136,26 +136,6 @@ sap.ui.define(
         ]);
         var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterHelpBatch);
 
-        // var setPath =
-        //   "/GetSizeSet(Material='" +
-        //   "R000000001" +
-        //   "',Plant='" +
-        //   "2001" +
-        //   "',Batch='" +
-        //   "2023071201" +
-        //   "',StorageLocation='" +
-        //   "T101" +
-        //   "')";
-
-        // this._oModel.read(setPath, {
-        //   method: "GET",
-        //   success: (oData) => {
-        //     console.log(oData);
-        //   },
-        //   error: (oError) => {
-        //     console.log(oError);
-        //   },
-        // });
 
         getStorageList
           .then(
@@ -280,23 +260,6 @@ sap.ui.define(
           this.createId("BatchDialog"),
           "batchForm"
         );
-        // var oFormContainer2 = new FormContainer({
-        //   title: "test",
-        //   formElements: [
-        //     new FormElement({
-        //       label: new Label({
-        //         text: "test",
-        //       }),
-        //       fields: [
-        //         new Input({
-        //           enabled: true,
-        //           value: "test",
-        //           editable: true,
-        //         }),
-        //       ],
-        //     }),
-        //   ],
-        // });
 
         var getFormat = this._setFormatForm(oCell);
 

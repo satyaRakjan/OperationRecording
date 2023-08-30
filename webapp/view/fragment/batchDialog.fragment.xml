@@ -3,9 +3,9 @@
 	xmlns:f="sap.ui.layout.form"
 	xmlns:mvc="sap.ui.core.mvc"
 	xmlns:core="sap.ui.core">
+	<!-- title="Item No: {/ItemNo}" -->
 	<Dialog
-		id="mainDialog"
-		title="Item No: {/ItemNo}">
+		id="mainDialog">
 		<content>
 				<f:Form id="batchForm"
 					editable="true">	
@@ -29,9 +29,9 @@
 				</f:Form>        
 		</content>
 			<buttons>
-			<Button id="_addPoIDGenButtonSave" type="Emphasized" text="Save" press="_onSaveButtonPress"
+			<Button id="_addPoIDGenButtonSave" type="Emphasized" text="Save" press="_onSaveBatchchange"
 				ariaHasPopup="Dialog" />
-			<Button id="_addPoIDGenButtonCancel" text="Cancel" press="_onCancelButtonPress" ariaHasPopup="Dialog" />
+			<Button id="_addPoIDGenButtonCancel" text="Cancel" press="_onCancelBatchchange" ariaHasPopup="Dialog" />
 		</buttons>
 	</Dialog>
 </core:FragmentDefinition>
