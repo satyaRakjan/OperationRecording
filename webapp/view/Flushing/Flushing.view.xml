@@ -40,11 +40,11 @@
             </uxap:ObjectPageHeader> -->
         </uxap:headerTitle>
         <uxap:headerContent>
-            <!-- <Text id="text" class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize" text="Order Components" /> -->
+            <Text id="text" class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize" text="Flushing" />
         </uxap:headerContent>
         <uxap:sections>
             <!-- {= ${ComponentListReserSet}.length} -->
-            <uxap:ObjectPageSection id="ObjectPageSectionFlushing" titleUppercase="false" title="Order Components">
+            <uxap:ObjectPageSection showTitle="false" id="ObjectPageSectionFlushing" titleUppercase="false">
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
                         <uxap:blocks>
@@ -99,9 +99,9 @@
                                         <cells>
                                             <FlexBox id="_IDGenFlexBox3" alignItems="Center"
                                                 justifyContent="SpaceBetween">
-                                                <ObjectIdentifier id="_IDGenTextDisplay1" title="{Flushing>Material}" />
+                                                <ObjectIdentifier id="_IDGenTextDisplay1" title="{Flushing>Material}" text="ItemNo: {Flushing>ItemNo}" />
                                                 <Switch id="_IDGenSwitch1" state="{Flushing>InOut}" customTextOn="IN"
-                                                    customTextOff="OUT" />
+                                                    customTextOff="OUT" enabled="false" />
                                             </FlexBox>
                                             <Text id="_IDGenTextDisplay2" text="{Flushing>Location}" />
                                             <Text id="_IDGenTextDisplay3" text="{Flushing>Batch}" />
@@ -126,7 +126,7 @@
                     text="{= ${Flushing>/messageNoti}.length }" visible="{= ${Flushing>/messageNoti}.length > 0 }"
                     type="Emphasized" press="_onMessagePopoverPress" /> -->
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel Flushing" press="_onSavePress" /> -->
+                <Button id="_IDGenButton3" type="Critical" text="Cancel Doc." press="_onSavePress" />
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
                     type="Reject" />
                 <!-- <Button id="_IDGenButton3" type="Accept" text="Save" press="_onCancel"  /> -->

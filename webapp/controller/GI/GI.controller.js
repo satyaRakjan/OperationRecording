@@ -9,6 +9,7 @@ sap.ui.define(
     "sap/ui/core/format/DateFormat",
     "sap/ui/core/message/Message",
     "sap/ui/core/library",
+    "sap/ui/model/Sorter",
   ],
   function (
     BaseController,
@@ -19,7 +20,8 @@ sap.ui.define(
     MessageBox,
     DateFormat,
     Message,
-    library
+    library,
+    Sorter
   ) {
     "use strict";
     var oDateFormat = DateFormat.getInstance({
@@ -60,15 +62,6 @@ sap.ui.define(
           return oDialog;
         });
 
-        // this._StroageDialog = Fragment.load({
-        //   id: this.createId("filterStroage"),
-        //   name: "zppe0021.view.fragment.filterStorageLocation",
-        //   controller: this,
-        // }).then(function (oDialog) {
-        //   oView.addDependent(oDialog);
-        //   return oDialog;
-        // });
-
         this._MessageNoti = Fragment.load({
           id: this.createId("MessageNoti"),
           name: "zppe0021.view.fragment.MessageNoti",
@@ -77,21 +70,8 @@ sap.ui.define(
           oView.addDependent(oDialog);
           return oDialog;
         });
-        // var oEventBus = sap.ui.getCore().getEventBus();
-        // oEventBus.subscribe(
-        //   "GIBatch",
-        //   "DeleteTemp",
-        //   this._handleEventTemp,
-        //   this
-        // );
       },
-      // _handleEventTemp: function (sChanel, sEvent, oData) {
-      //   var oModel = this.getView().getModel("GI");
-      //   var aItems = oModel.getProperty("/ComponentTemp");
-      //   aItems.splice(oData.data - 1, 1);
-      //   oModel.setProperty("/ComponentTemp", aItems);
-      //   this._refreshView();
-      // },
+
       _onProductMatched: function (oEvent) {
         this._POId = oEvent.getParameter("arguments").PO;
         this._Plant = oEvent.getParameter("arguments").Plant;
@@ -113,6 +93,7 @@ sap.ui.define(
               console.log(oDataCopie);
               oModel.setProperty("/PO", this._POId);
               oModel.setProperty("/ComponentList", oDataCopie);
+              this.refreshTable(oModel);
             }.bind(this)
           )
           .catch(function (oError) {
@@ -130,7 +111,6 @@ sap.ui.define(
               );
 
               TableFilterProduct.setModel(oModel);
-              console.log(TableFilterProduct);
             }.bind(this)
           )
           .catch(function (oError) {
@@ -153,9 +133,15 @@ sap.ui.define(
           });
         });
       },
-      createOdata: function (EntityName, oVal) {
+      createOdata: function (EntityName, oVal, oType) {
         var that = this;
         var msgList = [];
+        var msg;
+        if (oType == "Cancel") {
+          msg = "CancelGI";
+        } else if (oType == "Delete") {
+          msg = "ลบ";
+        }
         return new Promise(function (resolve, reject) {
           that._oModel.create("/" + EntityName, oVal, {
             success: (oData) => {
@@ -164,13 +150,14 @@ sap.ui.define(
                   title: "ProductCode: " + item.Material,
                   subtitle: "ItemNo: " + item.ItemNo,
                   type: MessageType.Success,
-                  message: "ลบสำเร็จ",
+                  message: msg + "สำเร็จ",
                   description:
                     "ProductCode: " +
                     item.Material +
                     " ItemNo: " +
                     item.ItemNo +
-                    "ลบสำเร็จ",
+                    msg +
+                    "สำเร็จ",
                 };
                 msgList.push(message);
               });
@@ -181,12 +168,19 @@ sap.ui.define(
                 new Message({
                   message: "Error ",
                   type: MessageType.Error,
-                  description: "ลบไม่สำเร็จ",
+                  description: msg + "ไม่สำเร็จ",
                 })
               );
             },
           });
         });
+      },
+      refreshTable: function (oModel) {
+        oModel.refresh(true);
+        var tableGI = this.getView().byId("tableGI");
+        var oBinding = tableGI.getBinding("items");
+        var oSorter = [new Sorter("Material", false)];
+        oBinding.sort(oSorter);
       },
       _handleAdd: function (oEvent) {
         if (!this.oMPDialog) {
@@ -207,12 +201,8 @@ sap.ui.define(
           }.bind(this)
         );
       },
-      _formatDate: function (sVal) {
-        console.log(sVal);
-        // console.log(oDateFormatDisplay.format(new Date(sVal)));
-        // console.log(sVal);
-        // console.log(new Date(sVal));
-        return oDateFormatDisplay.format(new Date(sVal));
+      _onInputSelectItem: function (oEvent) {
+        console.log(oEvent);
       },
       _handleEdit: function (oEvent) {
         var GIPage = this.getView().byId("GI"),
@@ -220,12 +210,7 @@ sap.ui.define(
         GIPage.setShowFooter(footerState);
         // TableGI.setMode("MultiSelect");
       },
-      _onCancel: function (oEvent) {
-        var GIPage = this.getView().byId("GI"),
-          TableGI = this.getView().byId("tableGI");
-        GIPage.setShowFooter(false);
-        TableGI.setMode("None");
-      },
+
       onSelectionChange: function (oEvent) {
         // var aSelectedItems = oEvent.getParameter("listItems");
         // var bSelectionAllowed = true;
@@ -248,46 +233,28 @@ sap.ui.define(
         //reason
         //actual
         const count = event.getParameter("total");
-        getPageTitle.setText("Order(" + count + ")");
+        getPageTitle.setText("Components(" + count + ")");
       },
 
       _onHelpRequest: function (oEvent, oDailogName) {
         var sInputValue = oEvent.getSource().getValue();
         if (oDailogName == "Code") {
-          var ProductCodeDialog = Fragment.byId(
-            this.createId("ProductCode"),
-            "ProductCodeDialog"
-          );
-
-          // var oBinding = ProductCodeDialog.getBinding("items");
-          // var getFilter = [new Filter("Plant", "Contains", this._Plant)];
-
-          // oBinding.filter(getFilter);
           this._ProductCodeDialog.then(function (oDialog) {
-            oDialog
-              .getBinding("items")
-              .filter([
-                new Filter("ProductCode", FilterOperator.Contains, sInputValue),
-              ]);
-            oDialog.open(sInputValue);
+            // oDialog
+            //   .getBinding("items")
+            //   .filter([
+            //     new Filter("ProductCode", FilterOperator.Contains, sInputValue),
+            //   ]);
+            oDialog.open();
           });
         }
-        // else if (oDailogName == "Stroage") {
-        //   var that = this;
-
-        //   this._StroageDialog.then(function (oDialog) {
-        //     oDialog
-        //       .getBinding("items")
-        //       .filter([
-        //         new Filter("Plant", FilterOperator.Contains, that._Plant),
-        //       ]);
-        //     oDialog.open(sInputValue);
-        //   });
-        // }
       },
 
       _onFilterSearch: function (oEvent, oDailogName) {
         var sValue = oEvent.getParameter("value");
+        var sclear = oEvent.getParameter("clearButtonPressed");
+
+        console.log(sclear);
         var oFilter = [];
         if (oDailogName == "Code") {
           oFilter.push(
@@ -322,10 +289,19 @@ sap.ui.define(
 
             var ReqDate = this._getFragMentbyID("ReqDate");
             ReqDate.setValue(oDateFormat.format(new Date()));
-            console.log(oSelectedItem[0].getObject());
+            // console.log(oSelectedItem[0].getObject());
             this._getPoCodeObject = oSelectedItem[0];
           }
         }
+      },
+      _onFilterCancel: function (oEvent, oDailogName) {
+        var getSlectedItem = oEvent.getSource()._table.getSelectedItem();
+        // if (oDailogName == "Code") {
+        //   if (getSlectedItem == null) {
+        //     var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
+        //     ProductCodeIuput.setValue("");
+        //   }
+        // }
       },
       _getFragMentbyID: function (sID) {
         var result = Fragment.byId(this.createId("addPoFragment"), sID);
@@ -333,7 +309,6 @@ sap.ui.define(
       },
       _onSaveButtonPress: function (event) {
         var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
-        // var EntryQty = this._getFragMentbyID("EntryQty");
         var ReqDate = this._getFragMentbyID("ReqDate");
 
         if (ProductCodeIuput.getValue() == "") {
@@ -355,7 +330,7 @@ sap.ui.define(
             BatchFlag: this._getPoCodeObject.getProperty("BatchFlag"),
             temp: true,
           };
-          this._refreshView();
+          // this._refreshView();
           this.oDialog.close();
           this.getOwnerComponent()
             .getModel("ObjModel")
@@ -379,8 +354,106 @@ sap.ui.define(
           // );
         }
       },
+      _handleCancelGI: function (oEvent) {
+        this._handleUpdateOdata("Cancel");
+      },
 
       _handleDelete: async function (oEvent) {
+        this._handleUpdateOdata("Delete");
+        // var oTable = this.getView().byId("tableGI");
+        // var aSelectedItems = oTable.getSelectedItems();
+        // var oModel = this.getView().getModel("GI");
+        // oModel.setProperty("/messageNoti", []);
+        // var getNotis = oModel.getProperty("/messageNoti");
+        // var oMessage;
+        // var that = this;
+        // this._oModel.setUseBatch(true);
+        // var filterList = [];
+        // var qtyList = [];
+        // aSelectedItems.forEach(async function (oItem) {
+        //   var oCell = oItem.getBindingContext("GI");
+        //   var obj = oCell.getObject();
+        //   var haveReqQty = parseFloat(obj.RequirementQty) > 0 ? true : false;
+
+        //   if (obj.GI == false) {
+        //     var oFilter = [
+        //       new Filter("Order", "EQ", obj.ProductionOrder),
+        //       new Filter("TransType", "EQ", "01"),
+        //       new Filter("Material", "EQ", obj.ProductCode),
+        //     ];
+        //     qtyList.push(haveReqQty);
+        //     filterList.push(oFilter);
+        //   } else {
+        //     oMessage = {
+        //       title: "รายการ " + obj.ProductCode,
+        //       subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
+        //       type: MessageType.Error,
+        //       message: "ลบไม่สำเร็จ",
+        //       description:
+        //         "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GI ก่อนทำการลบ",
+        //     };
+
+        //     getNotis.push(oMessage);
+        //     that._handleRefresh(oModel);
+        //   }
+        // });
+        // if (filterList.length > 0) {
+        //   var delList = [];
+        //   const readPromises = filterList.map(async function (oFilter) {
+        //     var result = await that.fetchOdata("ZPPE002LogSet", oFilter);
+        //     return result;
+        //   });
+        //   Promise.all(readPromises)
+        //     .then(async function (results) {
+        //       // console.log(results);
+        //       results.forEach((oResult, index) => {
+        //         console.log(qtyList[index]);
+        //         if (oResult.Data.results.length > 0) {
+        //           const filteredResults = oResult.Data.results.filter(
+        //             (item) =>
+        //               item.BOM === qtyList[index] && item.DeleteFlag !== true
+        //           );
+        //           filteredResults.forEach((oVal, index2) => {
+        //             var copieObject = { ...oVal };
+        //             delete copieObject.ItemSet;
+        //             delete copieObject.__metadata;
+        //             copieObject["DeleteFlag"] = true;
+        //             if (copieObject["DeleteFlag"] === true) {
+        //               delList.push(copieObject);
+        //             }
+        //           });
+        //         } else {
+        //           oMessage = {
+        //             title: "รายการ " + oResult.Filter[2].oValue1,
+        //             subtitle: "ไม่มีรายการ Batch ให้ลบ",
+        //             type: MessageType.Error,
+        //             message: "ลบไม่สำเร็จ",
+        //             description: "ไม่มีรายการ Batch ให้ลบ",
+        //           };
+
+        //           getNotis.push(oMessage);
+        //           that._handleRefresh(oModel);
+        //         }
+        //       });
+        //       if (delList.length > 0) {
+        //         var deltetFetch = await that.createOdata("ZPPE002LogSet", {
+        //           ItemSet: delList,
+        //         });
+        //         deltetFetch.forEach((msg, index3) => {
+        //           getNotis.push(msg);
+        //           if (deltetFetch.length == index3 + 1) {
+        //             that._handleRefresh(oModel);
+        //           }
+        //         });
+        //       } else {
+        //       }
+        //     })
+        //     .catch((error) => {
+        //       console.error("Error during read operations:", error);
+        //     });
+        // }
+      },
+      _handleUpdateOdata: async function (oType) {
         var oTable = this.getView().byId("tableGI");
         var aSelectedItems = oTable.getSelectedItems();
         var oModel = this.getView().getModel("GI");
@@ -388,38 +461,57 @@ sap.ui.define(
         var getNotis = oModel.getProperty("/messageNoti");
         var oMessage;
         var that = this;
-        this._oModel.setUseBatch(true);
         var filterList = [];
         var qtyList = [];
+        var msgText;
         aSelectedItems.forEach(async function (oItem) {
           var oCell = oItem.getBindingContext("GI");
           var obj = oCell.getObject();
           var haveReqQty = parseFloat(obj.RequirementQty) > 0 ? true : false;
+          var oFilter = [
+            new Filter("Order", "EQ", obj.ProductionOrder),
+            new Filter("TransType", "EQ", "01"),
+            new Filter("Material", "EQ", obj.ProductCode),
+          ];
+          if (oType == "Cancel") {
+            msgText = "CancelGI";
+            if (obj.GI == true) {
+              qtyList.push(haveReqQty);
+              filterList.push(oFilter);
+            } else {
+              // oMessage = {
+              //   title: "รายการ " + obj.ProductCode,
+              //   subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
+              //   type: MessageType.Error,
+              //   message: "ลบไม่สำเร็จ",
+              //   description:
+              //     "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GI ก่อนทำการลบ",
+              // };
+              // getNotis.push(oMessage);
+              // that._handleRefresh(oModel);
+            }
+          } else if (oType == "Delete") {
+            msgText = "ลบ";
+            if (obj.GI == false) {
+              qtyList.push(haveReqQty);
+              filterList.push(oFilter);
+            } else {
+              oMessage = {
+                title: "รายการ " + obj.ProductCode,
+                subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
+                type: MessageType.Error,
+                message: "ลบไม่สำเร็จ",
+                description:
+                  "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GI ก่อนทำการลบ",
+              };
 
-          if (obj.GI == false) {
-            var oFilter = [
-              new Filter("Order", "EQ", obj.ProductionOrder),
-              new Filter("TransType", "EQ", "01"),
-              new Filter("Material", "EQ", obj.ProductCode),
-            ];
-            qtyList.push(haveReqQty);
-            filterList.push(oFilter);
-          } else {
-            oMessage = {
-              title: "รายการ " + obj.ProductCode,
-              subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
-              type: MessageType.Error,
-              message: "ลบไม่สำเร็จ",
-              description:
-                "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GI ก่อนทำการลบ",
-            };
-
-            getNotis.push(oMessage);
-            that._handleRefresh(oModel);
+              getNotis.push(oMessage);
+              that._handleRefresh(oModel);
+            }
           }
         });
         if (filterList.length > 0) {
-          var delList = [];
+          var upDateList = [];
           const readPromises = filterList.map(async function (oFilter) {
             var result = await that.fetchOdata("ZPPE002LogSet", oFilter);
             return result;
@@ -428,41 +520,59 @@ sap.ui.define(
             .then(async function (results) {
               // console.log(results);
               results.forEach((oResult, index) => {
-                console.log(qtyList[index]);
                 if (oResult.Data.results.length > 0) {
-                  const filteredResults = oResult.Data.results.filter(
-                    (item) =>
-                      item.BOM === qtyList[index] && item.DeleteFlag !== true
-                  );
-                  filteredResults.forEach((oVal, index2) => {
-                    var copieObject = { ...oVal };
-                    delete copieObject.ItemSet;
-                    delete copieObject.__metadata;
-                    copieObject["DeleteFlag"] = true;
-                    if (copieObject["DeleteFlag"] === true) {
-                      delList.push(copieObject);
-                    }
-                  });
+                  if (oType == "Cancel") {
+                    const filteredResultsCancel = oResult.Data.results.filter(
+                      (item) => item.BOM === qtyList[index] && item.GI == true
+                    );
+                    filteredResultsCancel.forEach((oVal, index2) => {
+                      var copieObject = { ...oVal };
+                      delete copieObject.ItemSet;
+                      delete copieObject.__metadata;
+                      copieObject["GI"] = true;
+                      if (copieObject["GI"] === true) {
+                        upDateList.push(copieObject);
+                      }
+                    });
+                  } else if (oType == "Delete") {
+                    const filteredResultsDel = oResult.Data.results.filter(
+                      (item) =>
+                        item.BOM === qtyList[index] && item.DeleteFlag !== true
+                    );
+                    filteredResultsDel.forEach((oVal, index2) => {
+                      var copieObject = { ...oVal };
+                      delete copieObject.ItemSet;
+                      delete copieObject.__metadata;
+                      copieObject["DeleteFlag"] = true;
+                      if (copieObject["DeleteFlag"] === true) {
+                        upDateList.push(copieObject);
+                      }
+                    });
+                  }
                 } else {
                   oMessage = {
                     title: "รายการ " + oResult.Filter[2].oValue1,
-                    subtitle: "ไม่มีรายการ Batch ให้ลบ",
+                    subtitle: "ไม่มีรายการ Batch ให้" + msgText,
                     type: MessageType.Error,
-                    message: "ลบไม่สำเร็จ",
-                    description: "ไม่มีรายการ Batch ให้ลบ",
+                    message: msgText + "ไม่สำเร็จ",
+                    description: "ไม่มีรายการ Batch ให้" + msgText,
                   };
 
                   getNotis.push(oMessage);
                   that._handleRefresh(oModel);
                 }
               });
-              if (delList.length > 0) {
-                var deltetFetch = await that.createOdata("ZPPE002LogSet", {
-                  ItemSet: delList,
-                });
-                deltetFetch.forEach((msg, index3) => {
+              if (upDateList.length > 0) {
+                var updateFetch = await that.createOdata(
+                  "ZPPE002LogSet",
+                  {
+                    ItemSet: upDateList,
+                  },
+                  oType
+                );
+                updateFetch.forEach((msg, index3) => {
                   getNotis.push(msg);
-                  if (deltetFetch.length == index3 + 1) {
+                  if (updateFetch.length == index3 + 1) {
                     that._handleRefresh(oModel);
                   }
                 });
@@ -472,53 +582,10 @@ sap.ui.define(
             .catch((error) => {
               console.error("Error during read operations:", error);
             });
-          // if (delList.length > 0) {
-          // }
         }
-        // const readPromises = dataForCRUD.map(async function (oFilter) {
-        //   var result = await that.fetchOdata("ZPPE002LogSet", oFilter);
-        //   return result;
-        // });
-        // Promise.all(readPromises)
-        //   .then((results) => {
-        //     console.log(results);
-        //     results.forEach(async function (oVal) {
-        //       var filteredArray = oVal.results.filter(function (item) {
-        //         return item.BOM !== true && item.DeleteFlag !== true;
-        //       });
-        //       if (filteredArray.length > 0) {
-        //         const createPromises = filteredArray.map((data) => {
-        //           return new Promise((resolve, reject) => {
-        //             that._oModel.create("/ZPPE002LogSet", data, {
-        //               success: function (response) {
-        //                 resolve(response);
-        //               },
-        //               error: function (error) {
-        //                 reject(error);
-        //               },
-        //             });
-        //           });
-        //         });
-        //         Promise.all(createPromises)
-        //           .then((results) => {
-        //             console.log(results);
-        //           })
-        //           .catch((error) => {
-        //             console.error("Error during read operations:", error);
-        //           });
-        //       }
-        //     });
-        //   })
-        //   .catch((error) => {
-        //     console.error("Error during read operations:", error);
-        //   });
-
-        // this._handleRefresh(oModel);
       },
       _handleRefresh: function (oModel) {
         this._refreshView();
-        oModel.refresh(true);
-        console.log(oModel.getProperty("/messageNoti"));
         var oMessagePopover = Fragment.byId(
           this.createId("MessageNoti"),
           "_MessageGI"
@@ -550,7 +617,6 @@ sap.ui.define(
       },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GI");
-        console.log(oCell.getObject());
         var ProductCode = oCell.getProperty("ProductCode");
 
         //MRPController คือตัวบอกว่าจะแสดงหน้าจอ batch ยังไงตามด้านบนที่พี่ชัยบอก

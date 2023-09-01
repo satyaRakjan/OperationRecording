@@ -247,12 +247,18 @@ sap.ui.define(
             success: (oData, response) => {
               oData.ItemSet.results.forEach((item) => {
                 var message = {
-                  title: "Material รายการ:  " + item.Material,
-                  subtitle: "",
+                  title: "Material: " + item.Material,
+                  subtitle: "รายการ: " + item.ItemNo,
                   type: MessageType.Success,
                   message: msg + "สำเร็จ",
                   description:
-                    "Material รายการ: " + item.Material + " " + msg + "สำเร็จ",
+                    "Material: " +
+                    item.Material +
+                    " รายการ :" +
+                    item.ItemNo +
+                    " " +
+                    msg +
+                    "สำเร็จ",
                 };
 
                 msgList.push(message);
@@ -294,7 +300,7 @@ sap.ui.define(
         var newBatch = {
           Batch: "",
           DeleteFlag: false,
-          DocDate: DocDateFormat.format(new Date()),
+          DocDate: oDateFormat.format(new Date()),
           ItemNo: "",
           ItemText: "",
           Location: "",
@@ -306,7 +312,7 @@ sap.ui.define(
           PostingDate: "00000000",
           Qty: "0.000",
           TransType: "03",
-          Unit: "Lts.",
+          Unit: "L",
           temp: true,
         };
         aComponentListTemp.push(newBatch);
@@ -352,7 +358,7 @@ sap.ui.define(
         //reason
         //actual
         const count = event.getParameter("total");
-        getPageTitle.setText("Order(" + count + ")");
+        getPageTitle.setText("Components(" + count + ")");
       },
 
       onValueHelpBatchNo: function (oEvent) {
@@ -390,21 +396,30 @@ sap.ui.define(
         var sInputValue = oEvent.getSource().getValue();
         this._BatchNoDialog.then(function (oDialog) {
           oDialog.getBinding("items").filter(oFilter);
-          oDialog.open(sInputValue);
+          oDialog.open();
         });
       },
       onValueHelpStorage: function (oEvent) {
-        this.setStroageLocate = oEvent.getSource();
+        // this.setStroageLocate = oEvent.getSource();
         var sInputValue = oEvent.getSource().getValue();
         this._StroageDialog.then(function (oDialog) {
-          oDialog.open(sInputValue);
+          // oDialog
+          //   .getBinding("items")
+          //   .filter([
+          //     new Filter(
+          //       "StorageLocation",
+          //       FilterOperator.Contains,
+          //       sInputValue
+          //     ),
+          //   ]);
+          oDialog.open();
         });
       },
       onValueHelpProductCode: function (oEvent) {
-        this.setProductCode = oEvent.getSource();
+        // this.setProductCode = oEvent.getSource();
         var sInputValue = oEvent.getSource().getValue();
         this._ProductCodeDialog.then(function (oDialog) {
-          oDialog.open(sInputValue);
+          oDialog.open();
         });
       },
       _onFilterSearch: function (oEvent, oDailogName) {
@@ -443,6 +458,7 @@ sap.ui.define(
           // var getBatchObj = oSelectedItem[0].getObject();
           batchDialogModel.setProperty("/Batch", getObj.Batch);
           batchDialogModel.setProperty("/Location", getObj.StorageLocation);
+          batchDialogModel.setProperty("/Material", getObj.ProductCode);
           // if (this.setBatchNo.getValue() == "") {
           //   this.setStroageHelp.setValue(
           //     oSelectedItem[0].getProperty("StorageLocation")
@@ -553,8 +569,25 @@ sap.ui.define(
           }
 
           copieObject.PostingDate = oDateFormat.format(new Date());
-          console.log(copieObject);
-          postlist.push(copieObject);
+          // var oFilter = [
+          //   new Filter("Order", "EQ", copieObject.Order),
+          //   new Filter("TransType", "EQ", "03"),
+          //   new Filter("Material", "EQ", copieObject.Material),
+          // ];
+          // var  = await this.fetchOdata("ZPPE002LogSet", oFilter);
+          if (copieObject.Material !== "") {
+            if (copieObject.ItemNo !== "") {
+              postlist.push(copieObject);
+            } else {
+              var getItemNo = that.generateRunningItemNo(copieObject.Material);
+              copieObject.ItemNo = getItemNo;
+              postlist.push(copieObject);
+            }
+
+            // var getListItem = oModel.getProperty("/ComponentList");
+
+            // postlist.push(copieObject);
+          }
         });
         var result = await that.createOdata(
           "ZPPE002LogSet",
@@ -570,6 +603,24 @@ sap.ui.define(
             }
           });
         }
+      },
+      generateRunningItemNo: function (oMaterial) {
+        var highestItemNo = 0;
+        var oModel = this.getView().getModel("Flushing");
+        var getListItem = oModel.getProperty("/ComponentList");
+        const filteredMaterial = getListItem.filter(
+          (item) => item.Material === oMaterial
+        );
+        console.log(filteredMaterial);
+        filteredMaterial.forEach(function (obj) {
+          var itemNo = parseInt(obj.ItemNo, 10);
+          if (!isNaN(itemNo) && itemNo > highestItemNo) {
+            highestItemNo = itemNo;
+          }
+        });
+
+        var runningItemNo = (highestItemNo + 1).toString().padStart(5, "0");
+        return runningItemNo;
       },
       _handleRefresh: function (oModel) {
         this._refreshView();
@@ -617,7 +668,12 @@ sap.ui.define(
           function (oDialog) {
             this.oBatchDialog = oDialog;
             oDialog.setModel(oDialogModel);
-            oDialog.setTitle("Material:" + oCell.getProperty("Material"));
+            oDialog.setTitle(
+              "Material:" +
+                oCell.getProperty("Material") +
+                " ItemNo:" +
+                oCell.getProperty("ItemNo")
+            );
             oDialog.open();
           }.bind(this)
         );
@@ -673,7 +729,8 @@ sap.ui.define(
             oInputHelp = new Input({
               enabled: true,
               showValueHelp: true,
-              showSuggestion: true,
+              valueHelpOnly: true,
+              showSuggestion: false,
               suggestionItems: {
                 path: "/ProductCodeList",
                 template: new sap.ui.core.Item({
@@ -704,9 +761,10 @@ sap.ui.define(
             oInputHelp = new Input({
               enabled: true,
               showValueHelp: true,
-              showSuggestion: true,
+              valueHelpOnly: true,
+              showSuggestion: false,
               suggestionItems: {
-                path: "/SlocHelpSet",
+                path: "/StorageList",
                 template: new sap.ui.core.Item({
                   text: "{StorageLocation}",
                 }),
@@ -729,9 +787,10 @@ sap.ui.define(
             oInputHelp = new Input({
               enabled: true,
               showValueHelp: true,
-              showSuggestion: true,
+              valueHelpOnly: true,
+              showSuggestion: false,
               suggestionItems: {
-                path: "/BatchHelpSet",
+                path: "/BatchHelpList",
                 template: new sap.ui.core.Item({
                   text: "{Batch}",
                 }),

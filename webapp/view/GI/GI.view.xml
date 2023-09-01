@@ -37,11 +37,11 @@
             </uxap:ObjectPageHeader> -->
         </uxap:headerTitle>
         <uxap:headerContent>
-            <!-- <Text id="text" class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize" text="Order Components" /> -->
+            <Text id="text" class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize" text="Order Components" />
         </uxap:headerContent>
         <uxap:sections>
             <!-- {= ${ComponentListReserSet}.length} -->
-            <uxap:ObjectPageSection id="ObjectPageSectionGI" titleUppercase="false" title="Order Components">
+            <uxap:ObjectPageSection id="ObjectPageSectionGI" titleUppercase="false" showTitle="false" >
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
                         <uxap:blocks>
@@ -50,7 +50,7 @@
                                 updateFinished="._onTableUpate">
                                 <headerToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
-                                        <Title id="listTitle" text="Order" level="H2" />
+                                        <Title id="listTitle" text="Components" level="H2" />
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
                                         <Button ariaHasPopup="Dialog" type="Default" id="_IDGenButton1" text="Add"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
@@ -114,7 +114,7 @@
                     text="{= ${GI>/messageNoti}.length }" visible="{= ${GI>/messageNoti}.length > 0 }" type="Emphasized"
                     press="_onMessagePopoverPress" />
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_onSavePress" />
+                <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" />
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
                     type="Reject" />
                 <!-- <Button id="_IDGenButton3" type="Accept" text="Save" press="_onCancel"  /> -->

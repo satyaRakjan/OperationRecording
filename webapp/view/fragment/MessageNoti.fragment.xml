@@ -10,13 +10,5 @@
             subtitle="{subtitle}"
             description="{description}"/>
     </MessagePopover>
-    <!-- <MessagePopover id="_MessageGIBatch"
-        items="{path: 'GIBatch>/messageNoti'}"
-        initiallyExpanded="true">
-        <MessageItem id="__MessageGIBatchItem"
-            type="{GIBatch>type}"
-            title="{GIBatch>message}"
-            subtitle="{GIBatch>description}"
-            description="{GIBatch>description}"/>
-    </MessagePopover> -->
+
 </core:FragmentDefinition>

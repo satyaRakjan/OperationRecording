@@ -50,9 +50,7 @@
                                         id="_IDGenMultiComboBox1"
                                         name="Order Status"
                                         selectionChange=".onSelectionChange"
-                                        items="{ path: '/ProductNames',
-												templateShareable: true
-											}"
+                                        items=""
                                     >
                                         <core:Item
                                             id="_IDGenItem1"
@@ -74,9 +72,7 @@
                                         id="_IDGenMultiComboBox2"
                                         name="Production Order"
                                         selectionChange=".onSelectionChange"
-                                        items="{
-                                                    path: '/ProductCategories',
-                                                    templateShareable: true }"
+                                        items=""
                                     >
                                         <core:Item
                                             id="_IDGenItem2"
