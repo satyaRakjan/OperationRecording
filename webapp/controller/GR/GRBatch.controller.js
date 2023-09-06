@@ -4,97 +4,1435 @@ sap.ui.define(
     "sap/ui/model/json/JSONModel",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
+    "sap/m/Label",
+    "sap/m/Text",
+    "sap/m/Input",
+    "sap/ui/layout/form/FormContainer",
+    "sap/ui/layout/form/FormElement",
+    "sap/ui/core/Fragment",
+    "zppe0021/controller/GR/component/GRForm",
+    "sap/ui/model/Sorter",
+    "sap/ui/core/library",
+    "sap/ui/core/message/Message",
+    "sap/ui/core/format/DateFormat",
+    "sap/m/Column",
   ],
-  function (BaseController, JSONModel, Filter, FilterOperator) {
+  function (
+    BaseController,
+    JSONModel,
+    Filter,
+    FilterOperator,
+    Label,
+    Text,
+    Input,
+    FormContainer,
+    FormElement,
+    Fragment,
+    GRForm,
+    Sorter,
+    library,
+    Message,
+    DateFormat,
+    Column
+  ) {
     "use strict";
-
-    return BaseController.extend("zppe0021.controller.GI.GIBatch", {
+    var MessageType = library.MessageType;
+    var oDateFormat = DateFormat.getInstance({
+      pattern: "yyyyMMdd",
+      style: "medium",
+      // calendarType: "Buddhist",
+    });
+    return BaseController.extend("zppe0021.controller.GR.GRBatch", {
       onInit() {
         this.oRouter = this.getOwnerComponent().getRouter();
+        var oModel = new JSONModel({
+          PO: "",
+          GR: "",
+          ComponentList: [],
+          ComponentTemp: [],
+          StorageList: [],
+          BatchHelpList: [],
+          messageNoti: [],
+        });
+
+        this.getView().setModel(oModel, "GRBatch");
         this.oRouter
           .getRoute("RouteGRBatch")
           .attachPatternMatched(this._onProductMatched, this);
+
+        var oView = this.getView();
+        this._StroageDialog = Fragment.load({
+          id: this.createId("filterStroage"),
+          name: "zppe0021.view.fragment.filterStorageLocation",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._BatchNoDialog = Fragment.load({
+          id: this.createId("filterBatch"),
+          name: "zppe0021.view.fragment.filterBatchNo",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._MessageNoti = Fragment.load({
+          id: this.createId("MessageNoti"),
+          name: "zppe0021.view.fragment.MessageNoti",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._BatchDialog = Fragment.load({
+          id: this.createId("BatchDialog"),
+          name: "zppe0021.view.fragment.batchDialog",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
       },
       _onProductMatched: function (oEvent) {
+        this._PlantId = oEvent.getParameter("arguments").Plant;
         this._POId = oEvent.getParameter("arguments").PO;
-        this._Order = oEvent.getParameter("arguments").Order;
+        this._PCId = oEvent.getParameter("arguments").PC;
+        this._PassDB = this.getOwnerComponent()
+          .getModel("ObjModel")
+          .getProperty("/component");
+        this.haveReqQty =
+          parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
         this._refreshView();
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-        this.getView().setModel(this._oModel);
+        // this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
-        // var oFilter = [];
-        // this._oModel.read("/" + "ZPPE002LogSet" + "?", {
-        //   filters: oFilter,
-        //   method: "GET",
-        //   success: (oData, respon) => {
-        //     console.log(oData);
-        //     console.log(respon);
-        //   },
-        //   error: (oError) => {
-        //     console.log(oError);
-        //   },
-        // });
+        var oFilter = [
+          new Filter("Order", "EQ", this._POId),
+          new Filter("TransType", "EQ", "02"),
+          new Filter("Material", "EQ", this._PCId),
+        ];
+        var filterHelpBatch = [
+          new Filter("Plant", "EQ", this._PlantId),
+          new Filter("ProductCode", "EQ", this._PCId),
+        ];
+        var oModel = this.getView().getModel("GRBatch");
+        var getOdata = this.fetchOdata("ZPPE002LogSet", oFilter);
+        var getStorageList = this.fetchOdata("SlocHelpSet", [
+          new Filter("Plant", "EQ", this._PlantId),
+        ]);
+        var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterHelpBatch);
 
-        var oModel = new JSONModel({
-          title: "Batch",
-          header: this._POId,
-          Order: this._Order,
-        });
+        getStorageList
+          .then(
+            function (data) {
+              var oDataCopie = [...data.results];
 
-        this.getView().setModel(oModel, "GRBatch");
-      },
-      _onItemPress: function (oEvent) {
-        var oCell = oEvent.getSource().getBindingContext("Product");
-        var getItem = oCell.getModel().getProperty(oCell.getPath());
+              oModel.setProperty("/StorageList", oDataCopie);
+              var TableFilterStroage = Fragment.byId(
+                this.createId("filterStroage"),
+                "StorageLocationDialog"
+              );
 
-        var oEventBus = sap.ui.getCore().getEventBus();
-        oEventBus.publish("SubItem", "getItem", { ItemNo: getItem.ItemNo });
-      },
-      _handleAdd: function () {
-        if (!this.oMPDialog) {
-          this.oMPDialog = this.loadFragment({
-            id: this.createId("addPoFragment"),
-            name: "zppe0021.view.fragment.addPo",
-            autoPrefixId: false,
+              TableFilterStroage.setModel(oModel);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            alert(oError);
           });
+
+        getBatchHelpList
+          .then(
+            function (data) {
+              var oDataCopie = [...data.results];
+
+              oModel.setProperty("/BatchHelpList", oDataCopie);
+              var TableFilterBatch = Fragment.byId(
+                this.createId("filterBatch"),
+                "BatchNoDialog"
+              );
+
+              TableFilterBatch.setModel(oModel);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            alert(oError);
+          });
+
+        getOdata
+          .then(
+            function (data) {
+              var oDataCopie = [...data.results];
+              console.log(oDataCopie);
+              var Order = this._POId,
+                Material = this._PCId,
+                ComponentTemp = oModel
+                  .getProperty("/ComponentTemp")
+                  .filter(function (component) {
+                    return (
+                      component.Order === Order &&
+                      component.Material === Material
+                    );
+                  });
+              var addTempToDataCopie = oDataCopie.concat(ComponentTemp);
+              oModel.setProperty("/PO", this._POId);
+              oModel.setProperty("/GR", this._PassDB);
+              oModel.setProperty("/ComponentList", addTempToDataCopie);
+
+              this._setBidingForm();
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            alert(oError);
+          });
+      },
+      fetchOdata: function (EntityName, oFilter) {
+        var that = this;
+        return new Promise(function (resolve, reject) {
+          that._oModel.read("/" + EntityName + "?", {
+            filters: oFilter,
+            method: "GET",
+            success: (oData) => {
+              resolve(oData);
+            },
+            error: (oError) => {
+              reject(oError);
+            },
+          });
+        });
+      },
+      createOdata: function (EntityName, oVal, oType) {
+        var that = this;
+        var msgList = [];
+        var msg;
+        if (oType === "Post") {
+          msg = "โพสต์";
+        } else if (oType === "Delete") {
+          msg = "ลบ";
+        } else if (oType === "Cancel") {
+          msg = "CancelGI";
         }
-        this.oMPDialog.then(
+        return new Promise(function (resolve, reject) {
+          that._oModel.create("/" + EntityName, oVal, {
+            success: (oData, response) => {
+              oData.ItemSet.results.forEach((item) => {
+                var message = {
+                  title: "รายการ: " + item.ItemNo,
+                  subtitle: "",
+                  type: MessageType.Success,
+                  message: msg + "สำเร็จ",
+                  description: "รายการ: " + item.ItemNo + " " + msg + "สำเร็จ",
+                };
+
+                msgList.push(message);
+              });
+              resolve(msgList);
+            },
+            error: (oError) => {
+              console.log(oError);
+              reject(
+                new Message({
+                  message: "Error ",
+                  type: MessageType.Error,
+                  description: msg + "ไม่สำเร็จ",
+                })
+              );
+            },
+          });
+        });
+      },
+      // handleRefresh: function (oEvent) {
+      //   console.log(oEvent);
+      // },
+      _onItemPress: function (oEvent) {
+        var oCell = oEvent.getSource().getBindingContext("GRBatch");
+        var batchForm = Fragment.byId(
+          this.createId("BatchDialog"),
+          "batchForm"
+        );
+
+        var getFormat = this._setFormatForm(oCell);
+
+        var oDialogModel = new JSONModel(oCell.getObject());
+        // fContainer = new FormContainer({
+        //   formElements: FormEML,
+        // });
+        batchForm.removeAllFormContainers();
+        var fContainer;
+        Object.entries(getFormat).forEach(([key, val]) => {
+          if (val.header == false) {
+            fContainer = new FormContainer({
+              formElements: val.element,
+            });
+          } else {
+            fContainer = new FormContainer({
+              title: val.header,
+              formElements: val.element,
+            });
+          }
+
+          batchForm.addFormContainer(fContainer);
+        });
+        this._BatchDialog.then(
           function (oDialog) {
-            this.oDialog = oDialog;
-            this.oDialog.open();
+            this.oBatchDialog = oDialog;
+            oDialog.setModel(oDialogModel);
+            oDialog.setTitle("ItemNo:" + oCell.getProperty("ItemNo"));
+            oDialog.open();
           }.bind(this)
         );
       },
-      _onSearchTable: function (oEvent) {
-        var aFilters = [];
-        var sQuery = oEvent.getSource().getValue();
-        if (sQuery && sQuery.length > 0) {
-          var filter = new Filter(
-            "productionOrder",
-            FilterOperator.Contains,
-            sQuery
+      _onSaveBatchchange: function (event) {
+        this.getView().getModel("GRBatch").refresh(true);
+        this.oBatchDialog.close();
+      },
+      _onCancelBatchchange: function (sEvent) {
+        this._refreshView();
+        this.oBatchDialog.close();
+      },
+
+      _onAddBatch: function () {
+        var oModel = this.getView().getModel("GRBatch");
+        var aComponentList = oModel.getProperty("/ComponentTemp");
+        var getListItem = oModel.getProperty("/ComponentList");
+        var newBatch = {
+          Actual: "0.000",
+          BOM: this.haveReqQty,
+          Batch: "",
+          DeleteFlag: false,
+          Density: "0.000",
+          DocDate: this._PassDB.RequirementDate.replace(/-/g, ""),
+          // GI: false,
+          GI: false,
+          GI_CANCEL: false,
+          GainLoss: "0.000",
+          ItemNo: this.generateRunningItemNo(getListItem),
+          ItemText: "",
+          Location: "",
+          MRPController: this._PassDB.MRPController,
+          Material: this._PCId,
+          MeterAfter: "0000000000",
+          MeterBefore: "0000000000",
+          NetQty: "0.000",
+          Order: this._POId,
+          PartFull: "0.000",
+          Plant: this._PlantId,
+          PostingDate: "00000000",
+          Qty: "0.000",
+          Size: "0.000",
+          Temperature: "0.00",
+          TransType: "02",
+          Unit: this._PassDB.Unit,
+          temp: true,
+        };
+        aComponentList.push(newBatch);
+
+        this._refreshView();
+      },
+      generateRunningItemNo: function (arr) {
+        var highestItemNo = 0;
+        arr.forEach(function (obj) {
+          var itemNo = parseInt(obj.ItemNo, 10);
+          if (!isNaN(itemNo) && itemNo > highestItemNo) {
+            highestItemNo = itemNo;
+          }
+        });
+
+        var runningItemNo = (highestItemNo + 1).toString().padStart(5, "0");
+        return runningItemNo;
+      },
+      _oncCancelGI: function () {
+        console.log(true);
+      },
+
+      _setBidingForm: function () {
+        var oTable = this.getView().byId("tableGRBatch");
+        oTable.removeAllColumns();
+        var getColumns = this.createColumnTable("Column");
+        Object.entries(getColumns).forEach(([key, value]) => {
+          oTable.addColumn(value);
+        });
+        var getRows = this.createColumnTable("Row");
+        oTable.bindAggregation("items", {
+          path: "GRBatch>/ComponentList",
+          template: new sap.m.ColumnListItem({
+            type: "DetailAndActive",
+            detailPress: this._onItemPress.bind(this),
+            cells: getRows,
+          }),
+        });
+        var oBinding = oTable.getBinding("items");
+        var oSorter = [new Sorter("temp", false), new Sorter("ItemNo", false)];
+
+        var getFilter = [
+          new Filter("DeleteFlag", "NE", true),
+          new Filter("BOM", "EQ", this.haveReqQty),
+        ];
+
+        oBinding.filter(getFilter);
+        oBinding.sort(oSorter);
+      },
+      createColumnTable: function (sType) {
+        var MRPController = this._PassDB.MRPController;
+        var result = GRForm.findFormName(MRPController);
+        var column = [];
+        var row = [];
+        var setColumn;
+        var setRow;
+        Object.entries(result).forEach(([key, value]) => {
+          Object.entries(value.form).forEach(([key, val]) => {
+            setColumn = new Column({
+              header: new Text({ text: val.label }),
+              demandPopin: true,
+              popinDisplay: "Inline",
+              minScreenWidth: "Tablet",
+            });
+            var setUnit;
+            if (MRPController === "R02") {
+              setUnit = "KG";
+            } else {
+              setUnit = { path: "GRBatch>Unit" };
+            }
+            if (val.unit == true) {
+              if (val.valueID === "Temperature") {
+                setRow = new sap.m.ObjectNumber({
+                  number: {
+                    path: "GRBatch>" + val.valueID,
+                    formatter: function (sValue) {
+                      return parseFloat(sValue);
+                    },
+                  },
+                  unit: "C",
+                });
+              } else if (val.valueID === "QtyObserve") {
+                setRow = new sap.m.ObjectNumber({
+                  number: {
+                    parts: [
+                      { path: "GRBatch>MeterBefore" },
+                      { path: "GRBatch>MeterAfter" },
+                    ],
+                    formatter: this.calculateObserve.bind(this),
+                  },
+                  unit: setUnit,
+                });
+              } else if (val.valueID === "QtyL30") {
+                setRow = new sap.m.ObjectNumber({
+                  number: {
+                    path: "GRBatch>Qty",
+                  },
+                  unit: setUnit,
+                });
+              } else if (val.valueID === "RequirementQty") {
+                setRow = new sap.m.ObjectNumber({
+                  number: this._PassDB.RequirementQty,
+                  unit: setUnit,
+                });
+              } else if (val.valueID === "WithdrawalQty") {
+                setRow = new sap.m.ObjectNumber({
+                  number: this._PassDB.WithdrawalQty,
+                  unit: setUnit,
+                });
+              } else if (val.valueID === "NetQty") {
+                setRow = new sap.m.ObjectNumber({
+                  number: { path: "GRBatch>NetQty" },
+                  unit: setUnit,
+                });
+              } else if (val.valueID === "Actual") {
+                setRow = new sap.m.ObjectNumber({
+                  number: { path: "GRBatch>Actual" },
+                  unit: setUnit,
+                });
+              } else if (val.valueID === "PartFull") {
+                setRow = new sap.m.ObjectNumber({
+                  number: { path: "GRBatch>PartFull" },
+                  unit: setUnit,
+                });
+              } else if (val.valueID === "GainLoss") {
+                setRow = new sap.m.ObjectNumber({
+                  number: { path: "GRBatch>GainLoss" },
+                  unit: setUnit,
+                });
+              } else {
+                setRow = new sap.m.ObjectNumber({
+                  number: {
+                    path: "GRBatch>" + val.valueID,
+                    formatter: function (sValue) {
+                      return parseFloat(sValue);
+                    },
+                  },
+                  unit: setUnit,
+                });
+              }
+            } else {
+              if (val.valueID === "Density") {
+                setRow = new sap.m.Text({
+                  text: { path: "GRBatch>Density" },
+                });
+              } else if (val.valueID === "Size") {
+                setRow = new sap.m.Text({
+                  text: { path: "GRBatch>Size" },
+                });
+              } else {
+                setRow = new sap.m.Text({
+                  text: {
+                    path: "GRBatch>" + val.valueID,
+                  },
+                });
+              }
+            }
+            column.push(setColumn);
+            row.push(setRow);
+          });
+        });
+        if (sType === "Column") {
+          return column;
+        } else if (sType === "Row") {
+          return row;
+        }
+      },
+      calculateNetQty: function (Qty, Size) {
+        var result = parseFloat(Size) * parseFloat(Qty);
+        if (isNaN(result)) {
+          result = 0;
+        }
+        if (typeof this.oBatchDialog !== "undefined") {
+          var batchDialogModel = this.oBatchDialog.getModel();
+          batchDialogModel.setProperty("/NetQty", result);
+        }
+        return result;
+      },
+      calculateActual: function (Before, After) {
+        var result = parseFloat(Before) - parseFloat(After);
+        if (isNaN(result)) {
+          result = 0;
+        }
+        if (typeof this.oBatchDialog !== "undefined") {
+          var batchDialogModel = this.oBatchDialog.getModel();
+          batchDialogModel.setProperty("/Actual", result);
+        }
+        return result;
+      },
+      calculatePartFull: function (Qty, Size, Before, After) {
+        var ActualUsed = this.calculateActual(Before, After);
+        var NetQty = this.calculateNetQty(Qty, Size);
+        var result = parseFloat(NetQty) - parseFloat(ActualUsed);
+        if (isNaN(result)) {
+          result = 0;
+        }
+        if (result <= 0) {
+          result = "";
+        }
+        if (typeof this.oBatchDialog !== "undefined") {
+          var batchDialogModel = this.oBatchDialog.getModel();
+          batchDialogModel.setProperty("/PartFull", result);
+        }
+        return result;
+      },
+      calculateLG: function (Qty, Size, Before, After) {
+        var ActualUsed = this.calculateActual(Before, After);
+        // parseFloat(this._PassDB.RequirementQty)
+        var NetQty = this.calculateNetQty(Qty, Size);
+        var result = parseFloat(ActualUsed) - parseFloat(NetQty);
+        if (isNaN(result)) {
+          result = 0;
+        }
+        if (result <= 0) {
+          result = "";
+        }
+        if (typeof this.oBatchDialog !== "undefined") {
+          var batchDialogModel = this.oBatchDialog.getModel();
+          batchDialogModel.setProperty("/GainLoss", result);
+        }
+        return result;
+      },
+      calculateObserve: function (Before, After) {
+        var result = parseFloat(After) - parseFloat(Before);
+        if (isNaN(result)) {
+          result = 0;
+        }
+        //check after > before
+        return result;
+      },
+      calculateQtyL30: async function (
+        Material,
+        Plant,
+        Batch,
+        Before,
+        After,
+        Temp
+      ) {
+        try {
+          const QtyL30 = await this.formatFetchOdata(
+            Material,
+            Plant,
+            Batch,
+            Before,
+            After,
+            Temp
           );
-          aFilters.push(filter);
+          if (typeof this.oBatchDialog !== "undefined") {
+            var batchDialogModel = this.oBatchDialog.getModel();
+            batchDialogModel.setProperty("/Qty", QtyL30);
+          }
+          return QtyL30;
+        } catch (error) {
+          console.error("Error fetching QtyL30:", error);
+          return 0;
+        }
+      },
+      findDensity: async function (Material, Plant, Batch) {
+        try {
+          const density = await this.formatFetchOdata(Material, Plant, Batch);
+          if (typeof this.oBatchDialog !== "undefined") {
+            var batchDialogModel = this.oBatchDialog.getModel();
+            batchDialogModel.setProperty("/Density", density);
+          }
+          return density;
+        } catch (error) {
+          console.error("Error fetching density:", error);
+          return 0;
+        }
+      },
+      findSize: async function (Material, Plant, Batch, Location) {
+        try {
+          const Size = await new Promise((resolve, reject) => {
+            var setPath =
+              "/GetSizeSet(Material='" +
+              Material +
+              "',Plant='" +
+              Plant +
+              "',Batch='" +
+              Batch +
+              "',StorageLocation='" +
+              Location +
+              "')";
+            this._oModel.read(setPath, {
+              method: "GET",
+              success: (oData) => {
+                resolve(oData.Size);
+              },
+              error: (oError) => {
+                reject(0);
+              },
+            });
+          });
+          if (typeof this.oBatchDialog !== "undefined") {
+            var batchDialogModel = this.oBatchDialog.getModel();
+            batchDialogModel.setProperty("/Size", Size);
+          }
+          return Size;
+        } catch (error) {
+          return 0;
+        }
+      },
+      formatFetchOdata: async function (
+        Material,
+        Plant,
+        Batch,
+        Before,
+        After,
+        Temp
+      ) {
+        if (Batch) {
+          var getDensity = new Promise((resolve, reject) => {
+            var setPath =
+              "/GetDensitySet(Material='" +
+              Material +
+              "',Plant='" +
+              Plant +
+              "',Batch='" +
+              Batch +
+              "')";
+            this._oModel.read(setPath, {
+              method: "GET",
+              success: (oData) => {
+                resolve(oData.Density);
+              },
+              error: (oError) => {
+                reject(0);
+              },
+            });
+          });
+          if (typeof Before !== "undefined") {
+            var Density = await this.formatFetchOdata(Material, Plant, Batch);
+            var VolumeObs = parseFloat(Before) - parseFloat(After);
+            var encodedVolumeObs = encodeURIComponent(VolumeObs + "m");
+            var encodedTemperature = encodeURIComponent(Temp + "m");
+            var encodedDensity = encodeURIComponent(Density + "m");
+            var getQtyL30 = new Promise((resolve, reject) => {
+              var setPath =
+                "/GetLiters30Set(Material='" +
+                Material +
+                "',Plant='" +
+                Plant +
+                "',Batch='" +
+                Batch +
+                "',VolumeObs=" +
+                encodedVolumeObs +
+                ",Temperature=" +
+                encodedTemperature +
+                ",Density=" +
+                encodedDensity +
+                ")";
+              this._oModel.read(setPath, {
+                method: "GET",
+                success: (oData) => {
+                  resolve(oData.QtyL30);
+                },
+                error: (oError) => {
+                  resolve(0);
+                },
+              });
+            });
+            return getQtyL30;
+          } else {
+            return getDensity;
+          }
+        } else {
+          return 0;
+        }
+      },
+
+      _setFormatForm: function (oContext) {
+        var MRPController = this._PassDB.MRPController;
+        var result = GRForm.findFormName(MRPController);
+        var fElements = [];
+        var element;
+        var FormEML = [];
+
+        Object.entries(result).forEach(([key, value]) => {
+          Object.entries(value.form).forEach(([keyForm, valueForm]) => {
+            element = this._detectBidingID(valueForm, oContext);
+            FormEML.push(element);
+            fElements.push({ header: valueForm.headerText, element: element });
+          });
+        });
+        const transformedArray = [];
+        for (const item of fElements) {
+          const existingGroup = transformedArray.find(
+            (group) => group.header === item.header
+          );
+
+          if (existingGroup) {
+            existingGroup.element.push(item.element);
+          } else {
+            transformedArray.push({
+              header: item.header,
+              element: [item.element],
+            });
+          }
         }
 
-        // update list binding
-        var oElementTable = sap.ui.core.Fragment.byId(
-          this.createId("addPoFragment"),
-          "_addPotable"
+        // fContainer = new FormContainer({
+        //   formElements: FormEML,
+        // });
+        return transformedArray;
+      },
+      _detectBidingID: function (oValForm, oContext) {
+        var result, oInputHelp;
+        var getGI = oContext.getProperty("GI");
+        var setEnable = true;
+        if (getGI !== true) {
+          setEnable = true;
+        }
+        var setUnit;
+        if (this._PassDB.MRPController === "R02") {
+          setUnit = "KG";
+        } else {
+          setUnit = { path: "/Unit" };
+        }
+        // var that = this;
+        switch (oValForm.valueID) {
+          case "Location":
+            oInputHelp = new Input({
+              enabled: setEnable,
+              showValueHelp: true,
+              valueHelpOnly: true,
+              showSuggestion: false,
+              suggestionItems: {
+                path: "/StorageList",
+                template: new sap.ui.core.Item({
+                  text: "{StorageLocation}",
+                }),
+              },
+              valueHelpRequest: this.onValueHelpStorage.bind(this),
+              value: {
+                path: "/Location",
+              },
+            });
+
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [oInputHelp],
+            });
+            break;
+          case "Batch":
+            //oContext.getProperty("Batch");
+            oInputHelp = new Input({
+              enabled: this._PassDB.BatchFlag,
+              showValueHelp: true,
+              valueHelpOnly: true,
+              showSuggestion: false,
+              suggestionItems: {
+                path: "/BatchHelpList",
+                template: new sap.ui.core.Item({
+                  text: "{Batch}",
+                }),
+              },
+              valueHelpRequest: this.onValueHelpBatchNo.bind(this),
+              value: {
+                path: "/Batch",
+              },
+            });
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [oInputHelp],
+            });
+
+            break;
+          case "Qty":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    path: "/Qty",
+                  },
+                  // liveChange: this.onChange.bind(this),
+                  type: "Number",
+                  enabled: true,
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "WithdrawalQty":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: this._PassDB.WithdrawalQty,
+                  enabled: false,
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "RequirementQty":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: this._PassDB.RequirementQty,
+                  enabled: false,
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "ItemText":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: setEnable,
+                  value: {
+                    path: "/ItemText",
+                  },
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "MeterBefore":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: setEnable,
+                  value: {
+                    path: "/MeterBefore",
+                    formatter: function (sValue) {
+                      return parseFloat(sValue);
+                    },
+                  },
+                  liveChange: this.onChange.bind(this),
+                  type: "Number",
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "MeterAfter":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: setEnable,
+                  value: {
+                    path: "/MeterAfter",
+                    formatter: function (sValue) {
+                      return parseFloat(sValue);
+                    },
+                  },
+                  liveChange: this.onChange.bind(this),
+                  type: "Number",
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "Density":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: false,
+                  value: {
+                    parts: [
+                      { path: "/Material" },
+                      { path: "/Plant" },
+                      { path: "/Batch" },
+                    ],
+                    formatter: this.findDensity.bind(this),
+                  },
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "Size":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: false,
+                  value: {
+                    parts: [
+                      { path: "/Material" },
+                      { path: "/Plant" },
+                      { path: "/Batch" },
+                      { path: "/Location" },
+                    ],
+                    formatter: this.findSize.bind(this),
+                  },
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "NetQty":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    parts: [{ path: "/Qty" }, { path: "/Size" }],
+                    formatter: this.calculateNetQty.bind(this),
+                  },
+                  enabled: false,
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "Actual":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    parts: [{ path: "/MeterBefore" }, { path: "/MeterAfter" }],
+                    formatter: this.calculateActual.bind(this),
+                  },
+                  enabled: false,
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "Prod":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: "",
+                  enabled: false,
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "PartFull":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    parts: [
+                      { path: "/Qty" },
+                      { path: "/Size" },
+                      { path: "/MeterBefore" },
+                      { path: "/MeterAfter" },
+                    ],
+                    formatter: this.calculatePartFull.bind(this),
+                  },
+                  enabled: false,
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "GainLoss":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    parts: [
+                      { path: "/Qty" },
+                      { path: "/Size" },
+                      { path: "/MeterBefore" },
+                      { path: "/MeterAfter" },
+                    ],
+                    formatter: this.calculateLG.bind(this),
+                  },
+                  enabled: false,
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "QtyObserve":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: false,
+                  value: {
+                    parts: [{ path: "/MeterBefore" }, { path: "/MeterAfter" }],
+                    formatter: this.calculateObserve.bind(this),
+                  },
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "Temperature":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: true,
+                  value: {
+                    path: "/Temperature",
+                    formatter: function (sValue) {
+                      return parseFloat(sValue);
+                    },
+                  },
+                  liveChange: this.onChange.bind(this),
+                  type: "Number",
+                  editable: true,
+                  description: "C",
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "QtyL30":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    parts: [
+                      { path: "/Material" },
+                      { path: "/Plant" },
+                      { path: "/Batch" },
+                      { path: "/MeterBefore" },
+                      { path: "/MeterAfter" },
+                      { path: "/Temperature" },
+                    ],
+                    formatter: this.calculateQtyL30.bind(this),
+                  },
+                  enabled: false,
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+        }
+
+        return result;
+      },
+      onChange: function (oEvent) {
+        //after > before
+        var inputControl = oEvent.getSource();
+        var getLabelText = oEvent.oSource.getLabels()[0].getText();
+        var batchDialogModel = this.oBatchDialog.getModel();
+        var BeforeModel = batchDialogModel.getProperty("/MeterBefore");
+        var AfterModel = batchDialogModel.getProperty("/MeterAfter");
+        // var getObj = batchDialogModel.getProperty("/");
+        var sNewValue = parseFloat(oEvent.getParameter("value"));
+        if (this._PassDB.MRPController === "R01") {
+          if (getLabelText.includes("Before")) {
+            this._BeforeControl = oEvent.getSource();
+            if (parseFloat(AfterModel) > sNewValue) {
+              batchDialogModel.setProperty("/MeterBefore", sNewValue);
+              inputControl.setValueState("None");
+              if (this._AfterControl) {
+                this._AfterControl.setValueState("None");
+              }
+            } else {
+              batchDialogModel.setProperty("/MeterBefore", sNewValue);
+              inputControl.setValueStateText(
+                "Before Used ต้องน้อยกว่า After Used"
+              );
+              inputControl.setValueState("Error");
+            }
+          } else if (getLabelText.includes("After")) {
+            this._AfterControl = oEvent.getSource();
+            if (parseFloat(BeforeModel) < sNewValue) {
+              batchDialogModel.setProperty("/MeterAfter", sNewValue);
+              inputControl.setValueState("None");
+              if (this._BeforeControl) {
+                this._BeforeControl.setValueState("None");
+              }
+            } else {
+              batchDialogModel.setProperty("/MeterAfter", sNewValue);
+              inputControl.setValueStateText(
+                "After Used ต้องมากกว่า Before Used"
+              );
+              inputControl.setValueState("Error");
+            }
+            // batchDialogModel.setProperty("/MeterAfter", sNewValue);
+          } else {
+            batchDialogModel.setProperty("/Temperature", sNewValue);
+          }
+        } else if (this._PassDB.MRPController === "R02") {
+          if (getLabelText.includes("Before")) {
+            this._BeforeControl = oEvent.getSource();
+            if (parseFloat(AfterModel) < sNewValue) {
+              batchDialogModel.setProperty("/MeterBefore", sNewValue);
+              inputControl.setValueState("None");
+              if (this._AfterControl) {
+                this._AfterControl.setValueState("None");
+              }
+            } else {
+              batchDialogModel.setProperty("/MeterBefore", sNewValue);
+              inputControl.setValueStateText(
+                "Before Used ต้องมากกว่า After Used"
+              );
+              inputControl.setValueState("Error");
+            }
+          } else if (getLabelText.includes("After")) {
+            this._AfterControl = oEvent.getSource();
+            if (parseFloat(BeforeModel) > sNewValue) {
+              batchDialogModel.setProperty("/MeterAfter", sNewValue);
+              inputControl.setValueState("None");
+              if (this._BeforeControl) {
+                this._BeforeControl.setValueState("None");
+              }
+            } else {
+              batchDialogModel.setProperty("/MeterAfter", sNewValue);
+              inputControl.setValueStateText(
+                "After Used ต้องน้อยกว่า Before Used"
+              );
+              inputControl.setValueState("Error");
+            }
+            // batchDialogModel.setProperty("/MeterAfter", sNewValue);
+          } else if (getLabelText.includes("Qty")) {
+            batchDialogModel.setProperty("/Qty", sNewValue);
+          }
+        }
+      },
+      onValueHelpStorage: function (oEvent) {
+        // this.setStroageLocate = oEvent.getSource();
+        var sInputValue = oEvent.getSource().getValue();
+        // var that = this;
+        this._StroageDialog.then(function (oDialog) {
+          // oDialog
+          //   .getBinding("items")
+          //   .filter([new Filter("Plant", FilterOperator.EQ, that._PlantId)]);
+          oDialog.open();
+        });
+      },
+      onValueHelpBatchNo: function (oEvent) {
+        var batchDialogModel = this.oBatchDialog.getModel();
+
+        var oFilter = [
+          new Filter(
+            "StorageLocation",
+            FilterOperator.Contains,
+            batchDialogModel.getProperty("/Location")
+          ),
+        ];
+
+        var sInputValue = oEvent.getSource().getValue();
+        this._BatchNoDialog.then(function (oDialog) {
+          oDialog.getBinding("items").filter(oFilter);
+          oDialog.open();
+        });
+      },
+      _onFilterSearch: function (oEvent, oDailogName) {
+        var sValue = oEvent.getParameter("value");
+        var oFilter = [];
+        if (oDailogName == "Stroage") {
+          oFilter.push(
+            new Filter("StorageLocation", FilterOperator.Contains, sValue)
+          );
+        } else if (oDailogName == "Batch") {
+          oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
+        }
+
+        var oBinding = oEvent.getParameter("itemsBinding");
+        oBinding.filter(oFilter);
+      },
+
+      _onFilterConfirm: function (oEvent, oDailogName) {
+        var oSelectedItem = oEvent.getParameter("selectedContexts");
+        var batchDialogModel = this.oBatchDialog.getModel();
+        oEvent.getSource().getBinding("items").filter([]);
+        if (!oSelectedItem) {
+          return;
+        }
+        if (oDailogName == "Stroage") {
+          batchDialogModel.setProperty(
+            "/Location",
+            getBatchObj.StorageLocation
+          );
+        } else if (oDailogName == "Batch") {
+          var getBatchObj = oSelectedItem[0].getObject();
+          batchDialogModel.setProperty("/Batch", getBatchObj.Batch);
+          batchDialogModel.setProperty(
+            "/Location",
+            getBatchObj.StorageLocation
+          );
+        }
+      },
+      _handleEdit: function (oEvent) {
+        var GRBatchPage = this.getView().byId("GRBatch"),
+          footerState = GRBatchPage.getShowFooter() ? false : true;
+        GRBatchPage.setShowFooter(footerState);
+      },
+      _handleCancel: function (oEvent) {
+        var GRBatchPage = this.getView().byId("GRBatch"),
+          footerState = GRBatchPage.getShowFooter() ? false : true;
+        GRBatchPage.setShowFooter(footerState);
+        var oModel = this.getView().getModel("GRBatch");
+        oModel.setProperty("/messageNoti", []);
+      },
+      _onMessagePopoverPress: function (oEvent) {
+        var oSourceControl = oEvent.getSource();
+
+        this._MessageNoti.then(
+          function (oMessagePopover) {
+            oMessagePopover.openBy(oSourceControl);
+          }.bind(this)
         );
-        var oBinding = oElementTable.getBinding("items");
-        oBinding.filter(aFilters);
       },
-      _onCancelButtonPress: function () {
-        this.oDialog.close();
+      _handleRefresh: function (oModel) {
+        this._refreshView();
+        oModel.refresh(true);
+
+        var oMessagePopover = Fragment.byId(
+          this.createId("MessageNoti"),
+          "_Message"
+        );
+        oMessagePopover.setModel(oModel);
       },
-      _onAddComponent: function () {
-        this.oDialog.close();
+      _handlePost: function (oEvent) {
+        this._handleUpdateOdata("Post");
       },
-      _onCloseDialog: function () {
-        this.oDialog.close();
+      _handleDelete: function (oEvent) {
+        this._handleUpdateOdata("Delete");
+      },
+      _handleCancelGI: function (oEvent) {
+        this._handleUpdateOdata("Cancel");
+      },
+
+      _handleUpdateOdata: async function (oType) {
+        var getList = this.getView().byId("tableGRBatch");
+        var aSelectedItems = getList.getSelectedItems();
+        var oModel = this.getView().getModel("GRBatch");
+        oModel.setProperty("/messageNoti", []);
+        var getNotis = oModel.getProperty("/messageNoti");
+        var oMessage;
+        var that = this;
+        var upDateList = [];
+        aSelectedItems.forEach(function (oSelectedItem, index) {
+          var oContext = oSelectedItem.getBindingContext("GRBatch");
+          var oSelectedObject = oContext.getObject();
+          var ComponentTemp = oModel.getProperty("/ComponentTemp");
+
+          var copieObject = {
+            ...oSelectedObject,
+          };
+          if (oType == "Cancel") {
+            if (oSelectedObject.GI == true) {
+              copieObject["GI_CANCEL"] = true;
+              // delete copieObject.temp;
+              upDateList.push(copieObject);
+            } else {
+              console.log(copieObject);
+              // alert("GI is false");
+            }
+          } else {
+            if (oSelectedObject.GI == true) {
+              oMessage = {
+                title: "รายการ: " + oSelectedObject.ItemNo,
+                subtitle: "",
+                type: MessageType.Warning,
+                message: "ไม่สามารถทำรายการได้เนื่องจากมีการนำไปออกเอกสารแล้ว",
+                description: "โปรดทำการ CancelGR ก่อนทำรายการ",
+              };
+              getNotis.push(oMessage);
+            } else {
+              if (oType == "Delete") {
+                if (oSelectedObject.temp == true) {
+                  var iIndexToRemove = ComponentTemp.findIndex(function (item) {
+                    return item === oSelectedObject;
+                  });
+                  if (iIndexToRemove !== -1) {
+                    ComponentTemp.splice(iIndexToRemove, 1);
+                    oModel.setProperty("/ComponentTemp", ComponentTemp);
+                    oMessage = {
+                      title: "รายการ: " + oSelectedObject.ItemNo,
+                      subtitle: "",
+                      type: MessageType.Success,
+                      message: "ลบสำเร็จ",
+                      description:
+                        "รายการ: " + oSelectedObject.ItemNo + "ลบสำเร็จ",
+                    };
+                    getNotis.push(oMessage);
+                  }
+                } else {
+                  copieObject["DeleteFlag"] = true;
+                  delete copieObject.ItemSet;
+                  delete copieObject.__metadata;
+                  if (copieObject["DeleteFlag"] === true) {
+                    upDateList.push(copieObject);
+                  }
+                }
+              } else if (oType == "Post") {
+                delete copieObject.temp;
+                delete copieObject.ItemSet;
+                delete copieObject.__metadata;
+                if (that.haveReqQty === true) {
+                  copieObject.BOM = true;
+                } else {
+                  copieObject.BOM = false;
+                }
+                if (oSelectedObject.temp === true) {
+                  const indexTemp = ComponentTemp.findIndex(
+                    (item) => item.ItemNo === oSelectedObject.ItemNo
+                  );
+                  ComponentTemp.splice(indexTemp, 1);
+                }
+
+                copieObject.PostingDate = oDateFormat.format(new Date());
+                copieObject.Density = copieObject.Density.toString();
+                copieObject.Actual = copieObject.Actual.toString();
+                copieObject.MeterAfter = copieObject.MeterAfter.toString();
+                copieObject.MeterBefore = copieObject.MeterBefore.toString();
+                copieObject.NetQty = copieObject.NetQty.toString();
+                copieObject.PartFull = copieObject.PartFull.toString();
+                copieObject.Qty = copieObject.Qty.toString();
+                copieObject.Temperature = copieObject.Temperature.toString();
+                copieObject.GainLoss = copieObject.GainLoss.toString();
+
+                upDateList.push(copieObject);
+              }
+            }
+          }
+        });
+
+        if (upDateList.length > 0) {
+          var result = await that.createOdata(
+            "ZPPE002LogSet",
+            { ItemSet: upDateList },
+            oType
+          );
+          result.forEach((msg, index) => {
+            getNotis.push(msg);
+            if (aSelectedItems.length == index + 1) {
+              that._handleRefresh(oModel);
+            }
+          });
+        } else {
+          that._handleRefresh(oModel);
+        }
+      },
+      _onTableUpate: function (event) {
+        var getlistTitle = this.getView().byId("listTitle");
+        //reason
+        //actual
+        const count = event.getParameter("total");
+        getlistTitle.setText("Batch List(" + count + ")");
       },
     });
   }

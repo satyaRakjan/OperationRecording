@@ -125,7 +125,6 @@ sap.ui.define(
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-        this.oRouter = this.getOwnerComponent().getRouter();
         var oModel = this.getView().getModel("Flushing");
         // oModel.setProperty("/ComponentTemp", []);
         // var oFilter = [new Filter("ProductionOrder", "EQ", this._POId)];
@@ -211,7 +210,6 @@ sap.ui.define(
               );
 
               TableFilterProduct.setModel(oModel);
-              console.log(TableFilterProduct);
             }.bind(this)
           )
           .catch(function (oError) {
@@ -293,35 +291,48 @@ sap.ui.define(
         oBinding.sort(oSorter);
       },
       _handleAdd: function (oEvent) {
-        var oModel = this.getView().getModel("Flushing");
-        var aComponentListTemp = oModel.getProperty("/ComponentTemp");
-        var aComponentList = oModel.getProperty("/ComponentList");
+        if (!this.oMPDialog) {
+          this.oMPDialog = this.loadFragment({
+            id: this.createId("addPoFragment"),
+            name: "zppe0021.view.fragment.addComponent",
+            controller: this,
+          });
+        }
 
-        var newBatch = {
-          Batch: "",
-          DeleteFlag: false,
-          DocDate: oDateFormat.format(new Date()),
-          ItemNo: "",
-          ItemText: "",
-          Location: "",
-          Material: "",
-          InOut: false,
-          // ProductName: this._PassDB.ProductName,
-          Order: this._POId,
-          Plant: this._Plant,
-          PostingDate: "00000000",
-          Qty: "0.000",
-          TransType: "03",
-          Unit: "L",
-          temp: true,
-        };
-        aComponentListTemp.push(newBatch);
-        aComponentList.push(newBatch);
-        this.refreshTable(oModel);
-        // oModel.refresh(true);
-        // var newIndex = aComponentList.indexOf(newBatch);
-        // var tableFlushing = this.getView().byId("tableFlushing");
-        // tableFlushing.scrollToIndex(newIndex);
+        this.oMPDialog.then(
+          function (oDialog) {
+            this.oDialog = oDialog;
+            this.oDialog.open();
+            Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(
+              false
+            );
+          }.bind(this)
+        );
+        // var oModel = this.getView().getModel("Flushing");
+        // var aComponentListTemp = oModel.getProperty("/ComponentTemp");
+        // var aComponentList = oModel.getProperty("/ComponentList");
+
+        // var newBatch = {
+        //   Batch: "",
+        //   DeleteFlag: false,
+        //   DocDate: oDateFormat.format(new Date()),
+        //   ItemNo: "",
+        //   ItemText: "",
+        //   Location: "",
+        //   Material: "",
+        //   InOut: false,
+        //   // ProductName: this._PassDB.ProductName,
+        //   Order: this._POId,
+        //   Plant: this._Plant,
+        //   PostingDate: "00000000",
+        //   Qty: "0.000",
+        //   TransType: "03",
+        //   Unit: "L",
+        //   temp: true,
+        // };
+        // aComponentListTemp.push(newBatch);
+        // aComponentList.push(newBatch);
+        // this.refreshTable(oModel);
       },
 
       _handleEdit: function (oEvent) {
@@ -359,6 +370,19 @@ sap.ui.define(
         //actual
         const count = event.getParameter("total");
         getPageTitle.setText("Components(" + count + ")");
+      },
+      _onHelpRequest: function (oEvent, oDailogName) {
+        var sInputValue = oEvent.getSource().getValue();
+        if (oDailogName == "Code") {
+          this._ProductCodeDialog.then(function (oDialog) {
+            // oDialog
+            //   .getBinding("items")
+            //   .filter([
+            //     new Filter("ProductCode", FilterOperator.Contains, sInputValue),
+            //   ]);
+            oDialog.open();
+          });
+        }
       },
 
       onValueHelpBatchNo: function (oEvent) {
@@ -443,7 +467,9 @@ sap.ui.define(
 
       _onFilterConfirm: function (oEvent, oDailogName) {
         var oSelectedItem = oEvent.getParameter("selectedContexts");
-        var batchDialogModel = this.oBatchDialog.getModel();
+        if (typeof this.oBatchDialog !== "undefined") {
+          var batchDialogModel = this.oBatchDialog.getModel();
+        }
         var getObj = oSelectedItem[0].getObject();
         oEvent.getSource().getBinding("items").filter([]);
         if (!oSelectedItem) {
@@ -469,14 +495,74 @@ sap.ui.define(
           //   this.setBatchNo.setValue(getBatchObj.Batch);
           // }
         } else if (oDailogName == "Code") {
-          batchDialogModel.setProperty("/Material", getObj.ProductCode);
+          console.log(Fragment.byId(this.createId("addPoFragment"), "BoxForm"));
+          // console.log(ProductCodeIuput);
+          if (typeof oSelectedItem !== "undefined") {
+            Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(
+              true
+            );
+
+            var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
+            ProductCodeIuput.setValue(
+              oSelectedItem[0].getProperty("ProductCode")
+            );
+            console.log(ProductCodeIuput);
+            console.log(oSelectedItem[0].getProperty("ProductCode"));
+            var ProductDes = this._getFragMentbyID("ProductDes");
+            ProductDes.setValue(oSelectedItem[0].getProperty("ProductDesc"));
+
+            var ReqDate = this._getFragMentbyID("ReqDate");
+            ReqDate.setValue(oDateFormat.format(new Date()));
+            this._getPoCodeObject = oSelectedItem[0];
+          }
+          // batchDialogModel.setProperty("/Material", getObj.ProductCode);
+
           // batchDialogModel.setProperty("/Unit", getObj.Unit);
           // this.setProductCode.setValue(
           //   oSelectedItem[0].getProperty("ProductCode")
           // );
         }
       },
+      _getFragMentbyID: function (sID) {
+        var result = Fragment.byId(this.createId("addPoFragment"), sID);
+        return result;
+      },
+      _onSaveButtonPress: function (event) {
+        var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
+        console.log(ProductCodeIuput);
+        if (ProductCodeIuput.getValue() == "") {
+          ProductCodeIuput.setValueState("Error");
+        } else {
+          ProductCodeIuput.setValueState("None");
 
+          var oModel = this.getView().getModel("Flushing");
+          var aComponentListTemp = oModel.getProperty("/ComponentTemp");
+          var aComponentList = oModel.getProperty("/ComponentList");
+          var newBatch = {
+            Batch: "",
+            DeleteFlag: false,
+            DocDate: oDateFormat.format(new Date()),
+            ItemNo: this.generateRunningItemNo(ProductCodeIuput.getValue()),
+            ItemText: "",
+            Location: "",
+            Material: ProductCodeIuput.getValue(),
+            InOut: false,
+            // ProductName: this._PassDB.ProductName,
+            Order: this._POId,
+            Plant: this._Plant,
+            PostingDate: "00000000",
+            Qty: "0.000",
+            TransType: "03",
+            Unit: "L",
+            temp: true,
+          };
+          aComponentListTemp.push(newBatch);
+          aComponentList.push(newBatch);
+          console.log(newBatch);
+          this.refreshTable(oModel);
+          this.oDialog.close();
+        }
+      },
       _handleDelete: async function (oEvent) {
         var oTable = this.getView().byId("tableFlushing");
         var aSelectedItems = oTable.getSelectedItems();
@@ -578,11 +664,12 @@ sap.ui.define(
           if (copieObject.Material !== "") {
             if (copieObject.ItemNo !== "") {
               postlist.push(copieObject);
-            } else {
-              var getItemNo = that.generateRunningItemNo(copieObject.Material);
-              copieObject.ItemNo = getItemNo;
-              postlist.push(copieObject);
             }
+            // else {
+            //   var getItemNo = that.generateRunningItemNo(copieObject.Material);
+            //   copieObject.ItemNo = getItemNo;
+            //   postlist.push(copieObject);
+            // }
 
             // var getListItem = oModel.getProperty("/ComponentList");
 
@@ -604,14 +691,13 @@ sap.ui.define(
           });
         }
       },
-      generateRunningItemNo: function (oMaterial) {
+      generateRunningItemNo: function (oMaterial, oItemNo) {
         var highestItemNo = 0;
         var oModel = this.getView().getModel("Flushing");
         var getListItem = oModel.getProperty("/ComponentList");
-        const filteredMaterial = getListItem.filter(
+        var filteredMaterial = getListItem.filter(
           (item) => item.Material === oMaterial
         );
-        console.log(filteredMaterial);
         filteredMaterial.forEach(function (obj) {
           var itemNo = parseInt(obj.ItemNo, 10);
           if (!isNaN(itemNo) && itemNo > highestItemNo) {
@@ -620,13 +706,15 @@ sap.ui.define(
         });
 
         var runningItemNo = (highestItemNo + 1).toString().padStart(5, "0");
+
+        // this.oBatchDialog.getModel().setProperty("/ItemNo", runningItemNo);
         return runningItemNo;
       },
       _handleRefresh: function (oModel) {
         this._refreshView();
         var oMessagePopover = Fragment.byId(
           this.createId("MessageNoti"),
-          "_MessageGI"
+          "_Message"
         );
         oMessagePopover.setModel(oModel);
       },
@@ -668,12 +756,12 @@ sap.ui.define(
           function (oDialog) {
             this.oBatchDialog = oDialog;
             oDialog.setModel(oDialogModel);
-            oDialog.setTitle(
-              "Material:" +
-                oCell.getProperty("Material") +
-                " ItemNo:" +
-                oCell.getProperty("ItemNo")
-            );
+            // oDialog.setTitle(
+            //   "Material:" +
+            //     oCell.getProperty("Material") +
+            //     " ItemNo:" +
+            //     oCell.getProperty("ItemNo")
+            // );
             oDialog.open();
           }.bind(this)
         );
@@ -711,6 +799,8 @@ sap.ui.define(
         return fContainer;
       },
       _detectBidingID: function (oValForm, oContext) {
+        var getObj = oContext.getObject();
+        var checkTemp = getObj.temp === true ? true : false;
         var result, oInputHelp;
 
         var setFlexBox = new sap.m.FlexBox({
@@ -726,29 +816,19 @@ sap.ui.define(
         // var that = this;
         switch (oValForm.valueID) {
           case "Material":
-            oInputHelp = new Input({
-              enabled: true,
-              showValueHelp: true,
-              valueHelpOnly: true,
-              showSuggestion: false,
-              suggestionItems: {
-                path: "/ProductCodeList",
-                template: new sap.ui.core.Item({
-                  text: "{ProductCode}",
-                }),
-              },
-              valueHelpRequest: this.onValueHelpProductCode.bind(this),
+            var setInput = new Input({
               value: {
                 path: "/Material",
               },
+              enabled: false,
+              editable: true,
             });
-
             var setSwitch = new sap.m.Switch({
               state: { path: "/InOut" },
               customTextOn: "IN",
               customTextOff: "OUT",
             });
-            setFlexBox.addItem(oInputHelp);
+            setFlexBox.addItem(setInput);
             setFlexBox.addItem(setSwitch);
             result = new FormElement({
               label: new Label({
@@ -844,6 +924,21 @@ sap.ui.define(
               ],
             });
             break;
+          case "ItemNo":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    path: "/ItemNo",
+                  },
+                  enabled: false,
+                  editable: true,
+                }),
+              ],
+            });
           // case "InOut":
           //   result = new FormElement({
           //     label: new Label({

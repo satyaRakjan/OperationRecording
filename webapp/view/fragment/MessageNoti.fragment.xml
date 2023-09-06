@@ -1,10 +1,10 @@
 <core:FragmentDefinition
     xmlns="sap.m"
     xmlns:core="sap.ui.core">
-    <MessagePopover id="_MessageGI"
+    <MessagePopover id="_Message"
         items="{path: '/messageNoti'}"
         initiallyExpanded="true">
-        <MessageItem id="_MessageGIItem"
+        <MessageItem id="_MessageItem"
             type="{type}"
             title="{title} {message}"
             subtitle="{subtitle}"

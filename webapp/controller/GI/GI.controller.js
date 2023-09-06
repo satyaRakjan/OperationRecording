@@ -29,11 +29,7 @@ sap.ui.define(
       style: "medium",
       // calendarType: "Buddhist",
     });
-    var oDateFormatDisplay = DateFormat.getInstance({
-      pattern: "dd-MM-yyyy",
-      style: "medium",
-      // calendarType: "Buddhist",
-    });
+
     var MessageType = library.MessageType;
 
     return BaseController.extend("zppe0021.controller.GI.GI", {
@@ -79,7 +75,6 @@ sap.ui.define(
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-        this.oRouter = this.getOwnerComponent().getRouter();
         var oModel = this.getView().getModel("GI");
         var oFilter = [new Filter("ProductionOrder", "EQ", this._POId)];
         var getOdata = this.fetchOdata("ComponentListReserSet", oFilter);
@@ -331,6 +326,7 @@ sap.ui.define(
             temp: true,
           };
           // this._refreshView();
+          ProductCodeIuput.setValue("");
           this.oDialog.close();
           this.getOwnerComponent()
             .getModel("ObjModel")
@@ -588,7 +584,7 @@ sap.ui.define(
         this._refreshView();
         var oMessagePopover = Fragment.byId(
           this.createId("MessageNoti"),
-          "_MessageGI"
+          "_Message"
         );
         oMessagePopover.setModel(oModel);
       },

@@ -1,0 +1,54 @@
+sap.ui.define([], function () {
+  var GR = [
+    {
+      label: "Item No",
+      valueID: "ItemNo",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Stroage Location",
+      valueID: "Location",
+      unit: "StorageUnit",
+      headerText: false,
+    },
+    {
+      label: "Batch No",
+      valueID: "Batch",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Requirement Qty",
+      valueID: "RequirementQty",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Withdrawal Qty",
+      valueID: "Qty",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Remark",
+      valueID: "ItemText",
+      unit: false,
+      headerText: false,
+    },
+  ];
+
+  return {
+    findFormName: function (MRP) {
+      var Form = [];
+      switch (MRP) {
+        case "F20":
+          Form.push({
+            form: GR,
+          });
+          break;
+      }
+      return Form;
+    },
+  };
+});

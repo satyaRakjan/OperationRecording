@@ -1,33 +1,28 @@
 <mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout"
     controllerName="zppe0021.controller.GR.GRBatch" xmlns:f="sap.ui.layout.form">
-    <uxap:ObjectPageLayout id="GIBatch" upperCaseAnchorBar="false" showFooter="false">
+    <uxap:ObjectPageLayout id="GRBatch" upperCaseAnchorBar="false" showFooter="false">
         <uxap:headerTitle>
-             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
+               <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
-                        <Title id="_IDGenexpandedTitle" text="{GRBatch>/header}"></Title>
+                        <Title id="_IDGenexpandedTitle" text="{GRBatch>/PO}"></Title>
+                        <Text id="_IDGenTextDisplay" text="Production Order" />
                     </VBox>
                 </uxap:expandedHeading>
 
                 <uxap:snappedHeading>
                     <VBox id="_IDGenVBoxsnappedHeading">
-                        <Title id="_IDGensnappedTitle" text="{GRBatch>/header}"></Title>
+                        <Title id="_IDGensnappedTitle" text="{GRBatch>/PO}"></Title>
+                        <Text id="_IDGenTextDisplaysnappedHeading" text="Production Order" />
                     </VBox>
                 </uxap:snappedHeading>
 
-                <uxap:expandedContent>
-                    <VBox id="_IDGenVerticalLayout1">
-                        <Text id="_IDGenTextDisplay" text="Production Order" />
-                    </VBox>
+          
+                <uxap:actions>
+                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post" type="Emphasized"
+                        tooltip="Upload" press="_handlePost" />
+                </uxap:actions>
 
-                </uxap:expandedContent>
-
-                <uxap:snappedContent>
-                </uxap:snappedContent>
-
-                <uxap:snappedTitleOnMobile>
-                    <Title id="_IDGenOnMobileTitle" text="{GRBatch>/header}"></Title>
-                </uxap:snappedTitleOnMobile>
             </uxap:ObjectPageDynamicHeaderTitle>
             <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/header}" showTitleSelector="true"
                 titleSelectorPress="handleTitleSelectorPress" objectSubtitle="Production Order"
@@ -35,33 +30,95 @@
             </uxap:ObjectPageHeader> -->
         </uxap:headerTitle>
         <uxap:headerContent>
-         <VBox id="_IDGenVBox2">
-                <Text id="text" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+          <VBox id="_IDGenVBox2">
+
+                <Title id="text" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
                     text="Order Components" />
-                <Text id="text2" class="sapThemeFontSize HeadetTextSize" text="{GRBatch>/Order}" />
+
+                <FlexBox id="_IDGenFlexBox2" alignItems="Start">
+                    <Text id="text2" class="sapThemeFontSize HeadetTextSize" text="{GRBatch>/GR/ProductCode}">
+                        <layoutData>
+                            <FlexItemData id="_IDGenFlexItemData1" growFactor="1" />
+                        </layoutData>
+                    </Text>
+                    <Text id="text3" class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue"
+                        text="{GRBatch>/GR/ProductName}">
+                        <layoutData>
+                            <FlexItemData id="_IDGenFlexItemData2" growFactor="3" />
+                        </layoutData>
+                    </Text>
+                </FlexBox>
+                <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween"
+                    visible="{= ${GRBatch>/GR/MRPController} === 'R01' || ${GRBatch>/GR/MRPController} === 'R02' }">
+                    <Text id="text4" class="sapThemeFontSize HeadetTextSize" text="Plan">
+                    </Text>
+                    <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom" number="{
+						parts:[{path:'GBatch>/GR/RequirementQty'},{path:'GRBatch>/GR/Unit'}],
+						type: 'sap.ui.model.type.Currency',
+						formatOptions: {showMeasure: false}
+					}" unit="{=${GRBatch>/GR/MRPController}==='R02' ? 'KG' : ${GRBatch>/GR/Unit}}" />
+                    <!-- <Text id="text5" class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue" text="{GIBatch>/GI/RequirementQty}">
+                </Text> -->
+                </FlexBox>
+                <!-- <Text id="text5" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="{ItemText}" /> -->
+
             </VBox>
-            <!-- <Text id="text" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="Order Components" /> -->
         </uxap:headerContent>
         <uxap:sections>
-            <uxap:ObjectPageSection id="_IDGenObjectPageSection1" titleUppercase="false" title="{Product>ItemNo}">
+            <uxap:ObjectPageSection id="objectPageGRBatch" titleUppercase="false" >
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
                         <uxap:blocks>
-                            <f:SimpleForm id="formGI" editable="false" layout="ResponsiveGridLayout" labelSpanXL="3"
-                                labelSpanL="3" labelSpanM="3" labelSpanS="6" adjustLabelSpan="false" emptySpanXL="4"
-                                emptySpanL="4" emptySpanM="4" emptySpanS="0" columnsXL="1" columnsL="1" columnsM="1"
-                                singleContainerFullSize="false">
-                                <f:toolbar>
-                                    <Toolbar id="TB1">
-                                        <Title id="Title1" text="{Product>ItemDes}" />
-                                        <ToolbarSpacer id="_IDGenToolbarSpacer1" />
-                                        <Button id="_IDGenButton" icon="sap-icon://add" />
-                                        <Button id="_IDGenButton1" icon="sap-icon://edit" press="_onEditForm" />
-                                        <Button id="_IDGenButton2" icon="sap-icon://detail-view" press="_onViewForm" visible="false" />
-                                    </Toolbar>
-                                </f:toolbar>
+                       <VBox id="_IDGenVBox3">
+                                <!-- <List id="BatchList" mode="MultiSelect" growing="true" growingThreshold="5"
+                                    growingScrollToLoad="false" sticky="HeaderToolbar" keyboardMode="Edit"
+                                    showSeparators="Inner" selectionChange="onListItemPress" updateFinished="._onTableUpate" >
 
-                            </f:SimpleForm>
+                                    <headerToolbar>
+                                        <OverflowToolbar id="_IDGenOverflowToolbar2">
+                                            <content>
+                                                <Title id="listTitle" text="Batch List" level="H2" />
+                                                <ToolbarSpacer id="_IDGenToolbarSpacer3" />
+                                                <Button id="_IDGenButton6" ariaHasPopup="Dialog" icon="sap-icon://alert"
+                                                    text="{= ${GIBatch>/messageNoti}.length }"
+                                                    visible="{= ${GIBatch>/messageNoti}.length > 0 }" type="Emphasized"
+                                                    press="_onMessagePopoverPress" />
+
+                                                <Button ariaHasPopup="Dialog" id="_IDGenButton" tooltip="edit"
+                                                    icon="sap-icon://edit" press="_handleEdit" />
+                                            </content>
+                                        </OverflowToolbar>
+                                    </headerToolbar>
+                                </List> -->
+                                <Table id="tableGRBatch" inset="false" sticky="HeaderToolbar,ColumnHeaders"
+                                    mode="MultiSelect" selectionChange="onSelectionChange"
+                                    items="{path: 'GRBatch>/ComponentList'}" updateFinished="._onTableUpate">
+                                    <headerToolbar>
+                                        <OverflowToolbar id="_IDGenOverflowToolbar2">
+                                            <Title id="listTitle" text="Batch List()" level="H2" />
+                                            <ToolbarSpacer id="_IDGenToolbarSpacer1" />
+                                            <Button id="_IDGenButton6" ariaHasPopup="Dialog" icon="sap-icon://alert"
+                                                text="{= ${GRBatch>/messageNoti}.length }"
+                                                visible="{= ${GRBatch>/messageNoti}.length > 0 }" type="Emphasized"
+                                                press="_onMessagePopoverPress" />
+
+                                            <Button ariaHasPopup="Dialog" id="_IDGenButton" tooltip="edit"
+                                                icon="sap-icon://user-edit" text="Edit" press="_handleEdit" />
+                                        </OverflowToolbar>
+                                    </headerToolbar>
+                          
+                                    <items>
+                                        <ColumnListItem id="tableColumnList" vAlign="Middle" type="DetailAndActive"
+                                            press="_onItemPress">
+                              
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                                <FlexBox id="BoxAddBatch" alignItems="Center" justifyContent="Center">
+                                    <Button id="AddBatchBtn" icon="sap-icon://add" text="Add Batch"
+                                        press="_onAddBatch" />
+                                </FlexBox>
+                            </VBox>
 
                         </uxap:blocks>
                     </uxap:ObjectPageSubSection>
@@ -72,10 +129,12 @@
 
         </uxap:sections>
         <uxap:footer>
-            <OverflowToolbar id="_IDGenOverflowToolbar1">
+             <OverflowToolbar id="_IDGenOverflowToolbar1">
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" type="Emphasized" text="Save" press="_onSavePress" />
-                <Button id="_IDGenButton5" text="Cancel" press="_onCancelPress" />
+                <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" />
+                <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
+                    type="Reject" />
+                <Button id="_IDGenButton5" text="Cancel" press="_handleCancel" />
             </OverflowToolbar>
         </uxap:footer>
     </uxap:ObjectPageLayout>
