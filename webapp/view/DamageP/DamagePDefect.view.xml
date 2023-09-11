@@ -159,7 +159,7 @@
 
 <mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout"
     controllerName="zppe0021.controller.DamageP.DamagePDefect" xmlns:f="sap.ui.layout.form" xmlns:core="sap.ui.core">
-    <uxap:ObjectPageLayout id="Defect" upperCaseAnchorBar="false" showFooter="false">
+    <uxap:ObjectPageLayout id="Defect" upperCaseAnchorBar="false" showFooter="true">
         <uxap:headerTitle>
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
@@ -239,7 +239,7 @@
                     <Text id="text6" class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue"
                         text="Reason of Defective">
                     </Text>
-                    <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom" number="{path:'Defect>/Defect/RequirementQty', formatter: '.currencyFormatter'}" unit="PC" />
+                    <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom" number="{path:'Defect>/ComponentList', formatter: '.calculateTotal'} / {path:'Defect>/Defect/RequirementQty', formatter: '.currencyFormatter'}" unit="PC" />
                     <!-- <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom" number="{
 						parts:[{path:'GIBatch>/GI/RequirementQty'},{path:'GIBatch>/GI/Unit'}],
 						type: 'sap.ui.model.type.Currency',
@@ -259,26 +259,10 @@
                             <List id="listId" items="{path: 'Defect>/ComponentList'}" showSeparators="Inner">
                                 <items>
                                     <CustomListItem id="_IDGenCustomListItem1">
-                                        <!-- Content inside each list item -->
-                                        <Panel id="_IDGenPanel2" expandable="true" headerText="{Defect>ReasonCatDesc}">
+                                        <Panel id="_IDGenPanel2" expandable="true" headerText="{Defect>ReasonCatDesc} ({path:'Defect>DefectList', formatter: '.calculateTotalType'})">
                                             <content>
                                                 <List id="_IDGenList1" items="{path: 'Defect>DefectList'}">
                                                     <items>
-                                                        <!-- <InputListItem id="_IDGenInputListItem1" label="A001">
-                                                            <Text id="_IDGenText1" text="DamageText#1"></Text>
-                                                            <StepInput id="_IDGenStepInput1" value="{value}"
-                                                                            displayValuePrecision="{displayValuePrecision}"
-                                                                            min="{min}" max="{max}" width="100px"
-                                                                            step="{step}" largerStep="{largerStep}"
-                                                                            stepMode="{stepMode}"
-                                                                            valueState="{valueState}"
-                                                                            enabled="{enabled}" editable="{editable}"
-                                                                            description="{description}"
-                                                                            fieldWidth="{fieldWidth}"
-                                                                            textAlign="{textAlign}"
-                                                                            validationMode="{validationMode}"
-                                                                            change="onChange" />
-                                                        </InputListItem> -->
                                                         <CustomListItem id="_IDGenCustomListItem2">
                                                             <HBox id="_IDGenHBox1" class="sapUiTinyMargin"
                                                                 justifyContent="SpaceBetween" alignItems="Center">
@@ -288,7 +272,7 @@
                                                                         wrapping="true" />
                                                                 </VBox>
                                                                 <VBox id="_IDGenVBox5">
-                                                                    <StepInput id="_IDGenStepInput1" value=""
+                                                                    <StepInput id="_IDGenStepInput1" value="{Defect>Actual}"
                                                                         min="0" max="{max}" width="120px"
                                                                         step="{step}" largerStep="{largerStep}"
                                                                         stepMode="{stepMode}" valueState="{valueState}"
@@ -353,9 +337,9 @@
         <uxap:footer>
             <OverflowToolbar id="_IDGenOverflowToolbar1">
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" />
-                <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
-                    type="Reject" />
+                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" /> -->
+                <!-- <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
+                    type="Reject" /> -->
                 <Button id="_IDGenButton5" text="Cancel" press="_handleCancel" />
             </OverflowToolbar>
         </uxap:footer>

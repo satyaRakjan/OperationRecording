@@ -286,8 +286,57 @@ sap.ui.define(
         );
       },
       _onSaveBatchchange: function (event) {
-        this.getView().getModel("GIBatch").refresh(true);
-        this.oBatchDialog.close();
+        var batchDialogModel = this.oBatchDialog.getModel();
+        var batchObj = batchDialogModel.getObject("/");
+        // batchForm
+        //   .getAggregation("formContainers")[1]
+        //   .getAggregation("formElements")[0]
+        //   .getAggregation("fields")[0];
+        var checkValidate = [];
+        var meTerBefore = this._FormElement(1, 0);
+        console.log(meTerBefore);
+        if (batchObj.MRPController == "R01") {
+          if (batchObj.MeterAfter <= batchObj.MeterBefore) {
+            meTerBefore.setValueState("Error");
+            meTerBefore.setValueStateText(
+              "After Used  ต้องมีค่ามากกว่า Before Used "
+            );
+            // meTerBefore.setValueStateText
+            checkValidate.push(false);
+          } else {
+            meTerBefore.setValueState("None");
+            checkValidate.push(true);
+          }
+          // batchDialogModel.getBindings().forEach(function(oPath) {
+          //   if(oPath.sPath == "/MeterBefore"){
+          //     console.log(oPath)
+
+          //     // var result = parseFloat(Before) - parseFloat(After);
+          //   }
+          // });
+        }
+        var allTrue = checkValidate.every(function (value) {
+          return value === true;
+        });
+        if (allTrue) {
+          // batchDialogModel.setProperty("/Qty", L30);
+          this.getView().getModel("GIBatch").refresh(true);
+          this.oBatchDialog.close();
+        } else {
+        }
+        // batchDialogModel.setProperty("/Qty", L30);
+      },
+      _FormElement: function (sIndex1, sIndex2) {
+        var batchForm = Fragment.byId(
+          this.createId("BatchDialog"),
+          "batchForm"
+        );
+
+        var feildElement = batchForm
+          .getAggregation("formContainers")[1]
+          .getAggregation("formElements")
+          [sIndex1].getAggregation("fields")[sIndex2];
+        return feildElement;
       },
       _onCancelBatchchange: function (sEvent) {
         this._refreshView();
@@ -385,7 +434,9 @@ sap.ui.define(
         Object.entries(result).forEach(([key, value]) => {
           Object.entries(value.form).forEach(([key, val]) => {
             setColumn = new Column({
-              header: new Text({ text: val.label }),
+              header: new Text({
+                text: val.label,
+              }),
               demandPopin: true,
               popinDisplay: "Inline",
               minScreenWidth: "Tablet",
@@ -394,7 +445,9 @@ sap.ui.define(
             if (MRPController === "R02") {
               setUnit = "KG";
             } else {
-              setUnit = { path: "GIBatch>Unit" };
+              setUnit = {
+                path: "GIBatch>Unit",
+              };
             }
             if (val.unit == true) {
               if (val.valueID === "Temperature") {
@@ -411,8 +464,12 @@ sap.ui.define(
                 setRow = new sap.m.ObjectNumber({
                   number: {
                     parts: [
-                      { path: "GIBatch>MeterBefore" },
-                      { path: "GIBatch>MeterAfter" },
+                      {
+                        path: "GIBatch>MeterBefore",
+                      },
+                      {
+                        path: "GIBatch>MeterAfter",
+                      },
                     ],
                     formatter: this.calculateObserve.bind(this),
                   },
@@ -437,22 +494,30 @@ sap.ui.define(
                 });
               } else if (val.valueID === "NetQty") {
                 setRow = new sap.m.ObjectNumber({
-                  number: { path: "GIBatch>NetQty" },
+                  number: {
+                    path: "GIBatch>NetQty",
+                  },
                   unit: setUnit,
                 });
               } else if (val.valueID === "Actual") {
                 setRow = new sap.m.ObjectNumber({
-                  number: { path: "GIBatch>Actual" },
+                  number: {
+                    path: "GIBatch>Actual",
+                  },
                   unit: setUnit,
                 });
               } else if (val.valueID === "PartFull") {
                 setRow = new sap.m.ObjectNumber({
-                  number: { path: "GIBatch>PartFull" },
+                  number: {
+                    path: "GIBatch>PartFull",
+                  },
                   unit: setUnit,
                 });
               } else if (val.valueID === "GainLoss") {
                 setRow = new sap.m.ObjectNumber({
-                  number: { path: "GIBatch>GainLoss" },
+                  number: {
+                    path: "GIBatch>GainLoss",
+                  },
                   unit: setUnit,
                 });
               } else {
@@ -469,11 +534,15 @@ sap.ui.define(
             } else {
               if (val.valueID === "Density") {
                 setRow = new sap.m.Text({
-                  text: { path: "GIBatch>Density" },
+                  text: {
+                    path: "GIBatch>Density",
+                  },
                 });
               } else if (val.valueID === "Size") {
                 setRow = new sap.m.Text({
-                  text: { path: "GIBatch>Size" },
+                  text: {
+                    path: "GIBatch>Size",
+                  },
                 });
               } else {
                 setRow = new sap.m.Text({
@@ -766,7 +835,10 @@ sap.ui.define(
           Object.entries(value.form).forEach(([keyForm, valueForm]) => {
             element = this._detectBidingID(valueForm, oContext);
             FormEML.push(element);
-            fElements.push({ header: valueForm.headerText, element: element });
+            fElements.push({
+              header: valueForm.headerText,
+              element: element,
+            });
           });
         });
         const transformedArray = [];
@@ -801,7 +873,9 @@ sap.ui.define(
         if (this._PassDB.MRPController === "R02") {
           setUnit = "KG";
         } else {
-          setUnit = { path: "/Unit" };
+          setUnit = {
+            path: "/Unit",
+          };
         }
         // var that = this;
         switch (oValForm.valueID) {
@@ -1002,10 +1076,18 @@ sap.ui.define(
                   enabled: false,
                   value: {
                     parts: [
-                      { path: "/Material" },
-                      { path: "/Plant" },
-                      { path: "/Batch" },
-                      { path: "/Location" },
+                      {
+                        path: "/Material",
+                      },
+                      {
+                        path: "/Plant",
+                      },
+                      {
+                        path: "/Batch",
+                      },
+                      {
+                        path: "/Location",
+                      },
                     ],
                     formatter: this.findSize.bind(this),
                   },
@@ -1022,7 +1104,14 @@ sap.ui.define(
               fields: [
                 new Input({
                   value: {
-                    parts: [{ path: "/Qty" }, { path: "/Size" }],
+                    parts: [
+                      {
+                        path: "/Qty",
+                      },
+                      {
+                        path: "/Size",
+                      },
+                    ],
                     formatter: this.calculateNetQty.bind(this),
                   },
                   enabled: false,
@@ -1041,7 +1130,14 @@ sap.ui.define(
               fields: [
                 new Input({
                   value: {
-                    parts: [{ path: "/MeterBefore" }, { path: "/MeterAfter" }],
+                    parts: [
+                      {
+                        path: "/MeterBefore",
+                      },
+                      {
+                        path: "/MeterAfter",
+                      },
+                    ],
                     formatter: this.calculateActual.bind(this),
                   },
                   enabled: false,
@@ -1077,10 +1173,18 @@ sap.ui.define(
                 new Input({
                   value: {
                     parts: [
-                      { path: "/Qty" },
-                      { path: "/Size" },
-                      { path: "/MeterBefore" },
-                      { path: "/MeterAfter" },
+                      {
+                        path: "/Qty",
+                      },
+                      {
+                        path: "/Size",
+                      },
+                      {
+                        path: "/MeterBefore",
+                      },
+                      {
+                        path: "/MeterAfter",
+                      },
                     ],
                     formatter: this.calculatePartFull.bind(this),
                   },
@@ -1101,10 +1205,18 @@ sap.ui.define(
                 new Input({
                   value: {
                     parts: [
-                      { path: "/Qty" },
-                      { path: "/Size" },
-                      { path: "/MeterBefore" },
-                      { path: "/MeterAfter" },
+                      {
+                        path: "/Qty",
+                      },
+                      {
+                        path: "/Size",
+                      },
+                      {
+                        path: "/MeterBefore",
+                      },
+                      {
+                        path: "/MeterAfter",
+                      },
                     ],
                     formatter: this.calculateLG.bind(this),
                   },
@@ -1125,7 +1237,14 @@ sap.ui.define(
                 new Input({
                   enabled: false,
                   value: {
-                    parts: [{ path: "/MeterBefore" }, { path: "/MeterAfter" }],
+                    parts: [
+                      {
+                        path: "/MeterBefore",
+                      },
+                      {
+                        path: "/MeterAfter",
+                      },
+                    ],
                     formatter: this.calculateObserve.bind(this),
                   },
                   editable: true,
@@ -1483,7 +1602,9 @@ sap.ui.define(
         if (upDateList.length > 0) {
           var result = await that.createOdata(
             "ZPPE002LogSet",
-            { ItemSet: upDateList },
+            {
+              ItemSet: upDateList,
+            },
             oType
           );
           result.forEach((msg, index) => {

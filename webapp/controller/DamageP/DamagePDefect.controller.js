@@ -16,6 +16,8 @@ sap.ui.define(
     "sap/ui/core/message/Message",
     "sap/ui/core/format/DateFormat",
     "sap/m/Column",
+    "sap/m/MessageBox",
+    "sap/m/MessageToast",
   ],
   function (
     BaseController,
@@ -33,59 +35,18 @@ sap.ui.define(
     library,
     Message,
     DateFormat,
-    Column
+    Column,
+    MessageBox,
+    MessageToast
   ) {
     "use strict";
-    var testList = [
-      {
-        text: "Node1",
-        ref: "sap-icon://attachment-audio",
-        nodes: [
-          {
-            text: "Node1-1",
-            ref: "sap-icon://attachment-e-pub",
-            nodes: [
-              {
-                text: "Node1-1-1",
-                ref: "sap-icon://attachment-html",
-              },
-              {
-                text: "Node1-1-2",
-                ref: "sap-icon://attachment-photo",
-                nodes: [
-                  {
-                    text: "Node1-1-1",
-                    ref: "sap-icon://attachment-text-file",
-                    nodes: [
-                      {
-                        text: "Node1-1-1-1",
-                        ref: "sap-icon://attachment-video",
-                      },
-                      {
-                        text: "Node1-1-1-2",
-                        ref: "sap-icon://attachment-zip-file",
-                      },
-                      {
-                        text: "Node1-1-1-3",
-                        ref: "sap-icon://course-program",
-                      },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            text: "Node1-2",
-            ref: "sap-icon://create",
-          },
-        ],
-      },
-      {
-        text: "Node2",
-        ref: "sap-icon://customer-financial-fact-sheet",
-      },
-    ];
+
+    var MessageType = library.MessageType;
+    var oDateFormat = DateFormat.getInstance({
+      pattern: "yyyyMMdd",
+      style: "medium",
+      // calendarType: "Buddhist",
+    });
     return BaseController.extend("zppe0021.controller.DamageP.DamagePDefect", {
       onInit() {
         // this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
@@ -93,9 +54,9 @@ sap.ui.define(
         var oModel = new JSONModel({
           PO: "",
           Defect: "",
-          ComponentList: testList,
+          ComponentList: [],
           ComponentTemp: [],
-          StorageList: [],
+          masterHelpList: [],
           BatchHelpList: [],
           messageNoti: [],
         });
@@ -168,50 +129,202 @@ sap.ui.define(
         var oModel = this.getView().getModel("Defect");
         oModel.setProperty("/PO", this._POId);
         oModel.setProperty("/Defect", this._PassDB);
-        console.log(this._PassDB);
-        var filter = [new Filter("MatGrp", "EQ", this._PassDB.MatGrp)];
-        var masterhelp = this.fetchOdata("MasterHelpSet", filter);
-        console.log(this._PassDB.MatGrp);
-        masterhelp
-          .then(
-            function (data) {
-              var resultMap = {};
+        var oDataPromises = [];
 
-              data.results.forEach(function (item) {
-                var key = `${item.MatGrp}-${item.ReasonCat}-${item.ReasonCatDesc}`;
-                var setObj = {
+        var filter = [new Filter("MatGrp", "EQ", this._PassDB.MatGrp)];
+        var oFilter = [
+          new Filter("Order", "EQ", this._POId),
+          new Filter("TransType", "EQ", "04"),
+          new Filter("Material", "EQ", this._PCId),
+        ];
+
+        oDataPromises.push(this.fetchOdata("ZPPE002LogSet", oFilter));
+        oDataPromises.push(this.fetchOdata("MasterHelpSet", filter));
+        var that = this;
+        Promise.all(oDataPromises)
+          .then(function (results) {
+            var oDataLog = results[0].results;
+            var oDataMasterHelp = results[1].results;
+            var merageData = oDataMasterHelp.concat(oDataLog);
+
+            oModel.setProperty("/masterHelpList", oDataMasterHelp);
+
+            var resultMap = {};
+            merageData.forEach(function (item) {
+              var key = `${item.MatGrp}-${item.ReasonCat}`;
+              var setObj = {
+                Order: that._POId,
+                TransType: "04",
+                Material: that._PassDB.ProductCode,
+                ItemNo: "",
+                MRPController: that._PassDB.MRPController,
+                DocDate: that._PassDB.RequirementDate,
+                PostingDate: "",
+                Plant: that._PassDB.Plant,
+                Actual: 0,
+                Qty: that._PassDB.RequirementQty,
+                // BatchFlag: "",
+                GI: false,
+                GI_CANCEL: false,
+                MatGrp: item.MatGrp,
+                MatGrpDesc: item.MatGrpDesc,
+                ReasonCat: item.ReasonCat,
+                ReasonCatDesc: item.ReasonCatDesc,
+                ReasonMvt: item.ReasonMvt,
+                ReasonMvtDesc: item.ReasonMvtDesc,
+              };
+              if (!resultMap[key]) {
+                // setObj.ItemNo = that.generateRunningItemNo(oModel);
+                resultMap[key] = {
                   MatGrp: item.MatGrp,
                   MatGrpDesc: item.MatGrpDesc,
                   ReasonCat: item.ReasonCat,
                   ReasonCatDesc: item.ReasonCatDesc,
-                  ReasonMvt: item.ReasonMvt,
-                  ReasonMvtDesc: item.ReasonMvtDesc,
+                  ReasonMvt: [item.ReasonMvt],
+                  ReasonMvtDesc: [item.ReasonMvtDesc],
+                  DefectList: [setObj],
                 };
-                if (!resultMap[key]) {
-                  resultMap[key] = {
-                    MatGrp: item.MatGrp,
-                    MatGrpDesc: item.MatGrpDesc,
-                    ReasonCat: item.ReasonCat,
-                    ReasonCatDesc: item.ReasonCatDesc,
-                    ReasonMvt: [item.ReasonMvt],
-                    ReasonMvtDesc: [item.ReasonMvtDesc],
-                    DefectList: [setObj],
-                  };
+              } else {
+                var foundItem = resultMap[key].DefectList.find(function (oVal) {
+                  return oVal["ReasonMvt"] === item.ReasonMvt;
+                });
+                if (foundItem) {
+                  foundItem.Actual = item.Actual;
+                  foundItem.ItemNo = item.ItemNo;
+                  // console.log(foundItem);
                 } else {
-                  resultMap[key].ReasonMvt.push(item.ReasonMvt);
-                  resultMap[key].ReasonMvtDesc.push(item.ReasonMvtDesc);
+                  // resultMap[key].ReasonMvt.push(item.ReasonMvt);
+                  // resultMap[key].ReasonMvtDesc.push(item.ReasonMvtDesc);
+                  // setObj.ItemNo = that.generateRunningItemNo(oModel);
                   resultMap[key].DefectList.push(setObj);
                 }
-              });
+                // var resultMap2 = {};
+                // resultMap[key].DefectList.forEach(function (oVal) {
+                //   console.log(oVal);
 
-              var resultArray = Object.values(resultMap);
-              oModel.setProperty("/ComponentList", resultArray);
-              console.log(resultArray);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            alert(oError);
+                // });
+
+                // resultMap[key].DefectList.push(setObj);
+              }
+            });
+
+            var resultArray = Object.values(resultMap);
+            console.log(resultArray);
+            oModel.setProperty("/ComponentList", resultArray);
+            // merageData.forEach(function (item) {
+            //   var key = `${item.MatGrp}-${item.ReasonCat}-${item.ReasonCatDesc}`;
+            //   var setObj = {
+            //     Order: this._POId,
+            //     TransType: "04",
+            //     Material: this._PassDB.ProductCode,
+            //     ItemNo: "0000",
+            //     MRPController: this._PassDB.MRPController,
+            //     DocDate: this._PassDB.RequirementDate,
+            //     PostingDate: "",
+            //     Plant: this._PassDB.Plant,
+
+            //     BatchFlag: false,
+            //     GI: false,
+            //     GI_CANCEL: false,
+            //     Qty: this._PassDB.RequirementQty,
+            //     Actual: 0,
+            //     MatGrp: item.MatGrp,
+            //     MatGrpDesc: item.MatGrpDesc,
+            //     ReasonCat: item.ReasonCat,
+            //     ReasonCatDesc: item.ReasonCatDesc,
+            //     ReasonMvt: item.ReasonMvt,
+            //     ReasonMvtDesc: item.ReasonMvtDesc,
+            //   };
+            //   if (!resultMap[key]) {
+            //     resultMap[key] = {
+            //       MatGrp: item.MatGrp,
+            //       MatGrpDesc: item.MatGrpDesc,
+            //       ReasonCat: item.ReasonCat,
+            //       ReasonCatDesc: item.ReasonCatDesc,
+            //       ReasonMvt: [item.ReasonMvt],
+            //       ReasonMvtDesc: [item.ReasonMvtDesc],
+            //       DefectList: [setObj],
+            //     };
+            //   } else {
+            //     resultMap[key].ReasonMvt.push(item.ReasonMvt);
+            //     resultMap[key].ReasonMvtDesc.push(item.ReasonMvtDesc);
+            //     resultMap[key].DefectList.push(setObj);
+            //   }
+            // });
+
+            // var resultArray = Object.values(resultMap);
+            // oModel.setProperty("/ComponentList", resultArray);
+            // console.log(resultArray);
+          })
+          .catch(function (error) {
+            // Handle error if any of the OData requests fail
+            console.error("At least one OData request failed:", error);
           });
+        // var masterhelp = this.fetchOdata("MasterHelpSet", filter);
+        // var getOdata = this.fetchOdata("ZPPE002LogSet", oFilter);
+        // getOdata
+        //   .then(
+        //     function (data) {
+        //       console.log(data);
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     alert(oError);
+        //   });
+
+        // masterhelp
+        //   .then(
+        //     function (data) {
+        //       oModel.setProperty("/masterHelpList", data.results);
+        //       // var resultMap = {};
+        //       // console.log(data.results);
+        //       // data.results.forEach(function (item) {
+        //       //   var key = `${item.MatGrp}-${item.ReasonCat}-${item.ReasonCatDesc}`;
+        //       //   var setObj = {
+        //       //     MatGrp: item.MatGrp,
+        //       //     MatGrpDesc: item.MatGrpDesc,
+        //       //     ReasonCat: item.ReasonCat,
+        //       //     ReasonCatDesc: item.ReasonCatDesc,
+        //       //     ReasonMvt: item.ReasonMvt,
+        //       //     ReasonMvtDesc: item.ReasonMvtDesc,
+        //       //   };
+        //       //   if (!resultMap[key]) {
+        //       //     resultMap[key] = {
+        //       //       MatGrp: item.MatGrp,
+        //       //       MatGrpDesc: item.MatGrpDesc,
+        //       //       ReasonCat: item.ReasonCat,
+        //       //       ReasonCatDesc: item.ReasonCatDesc,
+        //       //       ReasonMvt: [item.ReasonMvt],
+        //       //       ReasonMvtDesc: [item.ReasonMvtDesc],
+        //       //       DefectList: [setObj],
+        //       //     };
+        //       //   } else {
+        //       //     resultMap[key].ReasonMvt.push(item.ReasonMvt);
+        //       //     resultMap[key].ReasonMvtDesc.push(item.ReasonMvtDesc);
+        //       //     resultMap[key].DefectList.push(setObj);
+        //       //   }
+        //       // });
+
+        //       // var resultArray = Object.values(resultMap);
+        //       // oModel.setProperty("/ComponentList", resultArray);
+        //       // console.log(resultArray);
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     alert(oError);
+        //   });
+      },
+      generateRunningItemNo: function (arr) {
+        var highestItemNo = 0;
+        arr.forEach(function (obj) {
+          var itemNo = parseInt(obj.ItemNo, 10);
+          if (!isNaN(itemNo) && itemNo > highestItemNo) {
+            highestItemNo = itemNo;
+          }
+        });
+
+        var runningItemNo = (highestItemNo + 1).toString().padStart(5, "0");
+        return runningItemNo;
       },
       fetchOdata: function (EntityName, oFilter) {
         console.log(EntityName);
@@ -231,6 +344,52 @@ sap.ui.define(
           });
         });
       },
+      createOdata: function (EntityName, oVal, oType) {
+        var that = this;
+        var msgList = [];
+        var msg;
+        if (oType === "Post") {
+          msg = "โพสต์";
+        } else if (oType === "Delete") {
+          msg = "ลบ";
+        } else if (oType === "Cancel") {
+          msg = "CancelGI";
+        }
+        return new Promise(function (resolve, reject) {
+          that._oModel.create("/" + EntityName, oVal, {
+            success: (oData, response) => {
+              // oData.ItemSet.results.forEach((item) => {
+              //   var message = {
+              //     title: "รายการ: " + item.ItemNo,
+              //     subtitle: "",
+              //     type: MessageType.Success,
+              //     message: msg + "สำเร็จ",
+              //     description: "รายการ: " + item.ItemNo + " " + msg + "สำเร็จ",
+              //   };
+
+              //   msgList.push(message);
+              // });
+              var message = {
+                // title: "รายการ: " + item.ItemNo,
+                subtitle: "",
+                type: MessageType.Success,
+                message: msg + "สำเร็จ",
+                description: msg + "รายการ Defect สำเร็จ ",
+              };
+              resolve(message);
+            },
+            error: (oError) => {
+              new Message({
+                message: "Error ",
+                type: MessageType.Error,
+                description: msg + "รายการ Defectไม่สำเร็จ",
+              });
+              console.log(oError);
+              reject(Message);
+            },
+          });
+        });
+      },
       _onTableUpate: function (event) {
         // var getPageTitle = this.getView().byId("ObjectPageSectionDamageP");
         // //reason
@@ -241,23 +400,202 @@ sap.ui.define(
       onGroupHeaderPress: function (oEvent) {
         console.log("press");
       },
-      _onItemPress: function (oEvent) {
-        var oCell = oEvent.getSource().getBindingContext("Product");
-        var Order = oCell.getProperty("ItemNo");
-        this.oRouter.navTo("RouteDamagePDefect", {
-          Plant: this._Plant,
-          PO: this._POId,
-          Order: Order,
+      _handlePost: function (oEvent) {
+        this._handleUpdateOdata("Post");
+      },
+      _handleUpdateOdata: async function (oType) {
+        var oModel = this.getView().getModel("Defect");
+        oModel.setProperty("/messageNoti", []);
+        var getComponetList = oModel.getProperty("/ComponentList");
+        var getNotis = oModel.getProperty("/messageNoti");
+        var oMessage;
+        var that = this;
+        var upDateList = [];
+        var getAllDefectList = [];
+        getComponetList.forEach(function (oVal, index) {
+          oVal.DefectList.forEach(function (oSecondVal, Secondindex) {
+            getAllDefectList.push(oSecondVal);
+          });
         });
-        // this.oRouter.navTo("RouteDetailItem", {
-        //   PO: this._POId,
-        //   para: this._para,
-        //   Item: this._Item,
-        //   ItemNo: oData.ItemNo,
+        getAllDefectList.forEach(async function (oVal, index) {
+          if (oVal.ItemNo === "") {
+            oVal.ItemNo = that.generateRunningItemNo(getAllDefectList);
+          }
+          oVal.PostingDate = oDateFormat.format(new Date());
+          oVal.Actual = oVal.Actual.toString();
+        });
+        if (getAllDefectList.length > 0) {
+          console.log(getAllDefectList);
+          var result = await that.createOdata(
+            "ZPPE002LogSet",
+            {
+              ItemSet: getAllDefectList,
+            },
+            oType
+          );
+          if (result.type == "Success") {
+            MessageBox.success(result.description);
+          } else {
+            MessageBox.error(result.description);
+          }
+
+          this._refreshView();
+        }
+
+        // aSelectedItems.forEach(function (oSelectedItem, index) {
+        //   var oContext = oSelectedItem.getBindingContext("GIBatch");
+        //   var oSelectedObject = oContext.getObject();
+        //   var ComponentTemp = oModel.getProperty("/ComponentTemp");
+
+        //   var copieObject = {
+        //     ...oSelectedObject,
+        //   };
+        //   if (oType == "Cancel") {
+        //     if (oSelectedObject.GI == true) {
+        //       copieObject["GI_CANCEL"] = true;
+        //       upDateList.push(copieObject);
+        //     } else {
+        //       console.log(copieObject);
+        //     }
+        //   } else {
+        //     if (oSelectedObject.GI == true) {
+        //       oMessage = {
+        //         title: "รายการ: " + oSelectedObject.ItemNo,
+        //         subtitle: "",
+        //         type: MessageType.Warning,
+        //         message: "ไม่สามารถทำรายการได้เนื่องจากมีการนำไปออกเอกสารแล้ว",
+        //         description: "โปรดทำการ CancelGI ก่อนทำรายการ",
+        //       };
+        //       getNotis.push(oMessage);
+        //     } else {
+        //       if (oType == "Delete") {
+        //         if (oSelectedObject.temp == true) {
+        //           var iIndexToRemove = ComponentTemp.findIndex(function (item) {
+        //             return item === oSelectedObject;
+        //           });
+        //           if (iIndexToRemove !== -1) {
+        //             ComponentTemp.splice(iIndexToRemove, 1);
+        //             oModel.setProperty("/ComponentTemp", ComponentTemp);
+        //             oMessage = {
+        //               title: "รายการ: " + oSelectedObject.ItemNo,
+        //               subtitle: "",
+        //               type: MessageType.Success,
+        //               message: "ลบสำเร็จ",
+        //               description:
+        //                 "รายการ: " + oSelectedObject.ItemNo + "ลบสำเร็จ",
+        //             };
+        //             getNotis.push(oMessage);
+        //           }
+        //         } else {
+        //           copieObject["DeleteFlag"] = true;
+        //           delete copieObject.ItemSet;
+        //           delete copieObject.__metadata;
+        //           if (copieObject["DeleteFlag"] === true) {
+        //             upDateList.push(copieObject);
+        //           }
+        //         }
+        //       } else if (oType == "Post") {
+        //         delete copieObject.temp;
+        //         delete copieObject.ItemSet;
+        //         delete copieObject.__metadata;
+        //         if (that.haveReqQty === true) {
+        //           copieObject.BOM = true;
+        //         } else {
+        //           copieObject.BOM = false;
+        //         }
+        //         if (oSelectedObject.temp === true) {
+        //           const indexTemp = ComponentTemp.findIndex(
+        //             (item) => item.ItemNo === oSelectedObject.ItemNo
+        //           );
+        //           ComponentTemp.splice(indexTemp, 1);
+        //         }
+
+        //         copieObject.PostingDate = oDateFormat.format(new Date());
+        //         copieObject.Density = copieObject.Density.toString();
+        //         copieObject.Actual = copieObject.Actual.toString();
+        //         copieObject.MeterAfter = copieObject.MeterAfter.toString();
+        //         copieObject.MeterBefore = copieObject.MeterBefore.toString();
+        //         copieObject.NetQty = copieObject.NetQty.toString();
+        //         copieObject.PartFull = copieObject.PartFull.toString();
+        //         copieObject.Qty = copieObject.Qty.toString();
+        //         copieObject.Temperature = copieObject.Temperature.toString();
+        //         copieObject.GainLoss = copieObject.GainLoss.toString();
+
+        //         upDateList.push(copieObject);
+        //       }
+        //     }
+        //   }
         // });
+
+        // if (upDateList.length > 0) {
+        //   var result = await that.createOdata(
+        //     "ZPPE002LogSet",
+        //     {
+        //       ItemSet: upDateList,
+        //     },
+        //     oType
+        //   );
+        //   result.forEach((msg, index) => {
+        //     getNotis.push(msg);
+        //     if (aSelectedItems.length == index + 1) {
+        //       that._handleRefresh(oModel);
+        //     }
+        //   });
+        // } else {
+        //   that._handleRefresh(oModel);
+        // }
+      },
+      calculateTotal: function (oVal) {
+        var getListComponent = this.getDefectList(oVal);
+        const totalSum = this.sumTotal(getListComponent);
+
+        return totalSum;
+      },
+      calculateTotalType: function (oVal) {
+        const totalSum = this.sumTotal(oVal);
+        return totalSum;
+      },
+      sumTotal: function (oArray) {
+        const totalSum = oArray.reduce((accumulator, currentValue) => {
+          return accumulator + parseInt(currentValue.Actual);
+        }, 0);
+        return totalSum;
+      },
+      getDefectList: function (oArray) {
+        var getAllDefectList = [];
+        oArray.forEach(function (sVal, index) {
+          sVal.DefectList.forEach(function (oSecondVal, Secondindex) {
+            getAllDefectList.push(oSecondVal);
+          });
+        });
+        return getAllDefectList;
+      },
+      onChange: function (oEvent) {
+        var oModel = this.getView().getModel("Defect");
+        var listComponent = oModel.getProperty("/ComponentList");
+        var getReq = oModel.getProperty("/Defect/RequirementQty");
+        var getListComponent = this.getDefectList(listComponent);
+        var TotalSumDefect = this.sumTotal(getListComponent);
+        if (TotalSumDefect > parseInt(getReq)) {
+          MessageBox.error("จำนวน Defect ห้ามมากกว่า RequirementQty");
+          oEvent.getSource().setValue(oEvent.getParameter("value") - 1);
+
+          // oEvent.getSource().setValue = oEvent.getParameter("value") - 1;
+
+          // oEvent.getParameter("value") =  oEvent.getParameter("value")-1
+        }
+
+        oModel.refresh(true);
+
+        // this.getView().getModel("Defect").refresh(true);
+        // MessageToast.show("Value changed to '" + oEvent.getParameter("value") + "'");
       },
       currencyFormatter: function (sVal) {
-        return Math.round(sVal);
+        var result = Math.round(sVal);
+        if (isNaN(result)) {
+          result = 0;
+        }
+        return result;
       },
       _onEditList: function () {
         // stepInputID.getItems()[0].getContent()[0].getItems()[1].set
