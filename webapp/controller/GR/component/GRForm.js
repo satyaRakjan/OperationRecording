@@ -41,13 +41,18 @@ sap.ui.define([], function () {
   return {
     findFormName: function (MRP) {
       var Form = [];
-      switch (MRP) {
-        case "F20":
-          Form.push({
-            form: GR,
-          });
-          break;
+      if (MRP.includes("F") || MRP.includes("I") || MRP.includes("J")) {
+        Form.push({
+          form: GR,
+        });
       }
+      // switch (MRP) {
+      //   case "F20":
+      //     Form.push({
+      //       form: GR,
+      //     });
+      //     break;
+      // }
       return Form;
     },
   };

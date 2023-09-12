@@ -281,6 +281,7 @@ sap.ui.define(
             this.oBatchDialog = oDialog;
             oDialog.setModel(oDialogModel);
             oDialog.setTitle("ItemNo:" + oCell.getProperty("ItemNo"));
+            // this.calculateQtyL30(this.oBatchDialog.getModel().getObject("/"));
             oDialog.open();
           }.bind(this)
         );
@@ -293,9 +294,30 @@ sap.ui.define(
         //   .getAggregation("formElements")[0]
         //   .getAggregation("fields")[0];
         var checkValidate = [];
-        var meTerBefore = this._FormElement(1, 0);
-        console.log(meTerBefore);
+        var StroageLocation = this._FormElement(0, 0);
+        var BatchNo = this._FormElement(0, 1);
+        if (this._PassDB.BatchFlag === true) {
+          if (BatchNo.getValue() === "") {
+            BatchNo.setValueState("Error");
+            BatchNo.setValueStateText("โปรดระบุ Batch No");
+            checkValidate.push(false);
+          } else {
+            BatchNo.setValueState("None");
+            checkValidate.push(true);
+          }
+        }
+        if (StroageLocation.getValue() === "") {
+          StroageLocation.setValueState("Error");
+          StroageLocation.setValueStateText("โปรดระบุ Stroage Location");
+          checkValidate.push(false);
+        } else {
+          StroageLocation.setValueState("None");
+          checkValidate.push(true);
+        }
+
         if (batchObj.MRPController == "R01") {
+          var meTerBefore = this._FormElement(1, 0);
+
           if (batchObj.MeterAfter <= batchObj.MeterBefore) {
             meTerBefore.setValueState("Error");
             meTerBefore.setValueStateText(
@@ -331,11 +353,11 @@ sap.ui.define(
           this.createId("BatchDialog"),
           "batchForm"
         );
-
+        // console.log(batchForm.getAggregation("formContainers"));
         var feildElement = batchForm
-          .getAggregation("formContainers")[1]
-          .getAggregation("formElements")
-          [sIndex1].getAggregation("fields")[sIndex2];
+          .getAggregation("formContainers")
+          [sIndex1].getAggregation("formElements")
+          [sIndex2].getAggregation("fields")[0];
         return feildElement;
       },
       _onCancelBatchchange: function (sEvent) {
@@ -630,10 +652,13 @@ sap.ui.define(
           parseFloat(oBatchObj.MeterAfter) - parseFloat(oBatchObj.MeterBefore);
         var encodedVolumeObs = encodeURIComponent(VolumeObs + "m");
         var encodedTemperature = encodeURIComponent(
-          oBatchObj.Temperature + "m"
+          parseFloat(oBatchObj.Temperature) + "m"
         );
-        console.log(oBatchObj);
-        var encodedDensity = encodeURIComponent(oBatchObj.Density + "m");
+        // console.log(VolumeObs);
+
+        var encodedDensity = encodeURIComponent(
+          parseFloat(oBatchObj.Density) + "m"
+        );
         var getQtyL30 = new Promise((resolve, reject) => {
           var setPath =
             "/GetLiters30Set(Material='" +
@@ -652,7 +677,7 @@ sap.ui.define(
           this._oModel.read(setPath, {
             method: "GET",
             success: (oData) => {
-              console.log(oData);
+              console.log(oData.QtyL30);
               resolve(oData.QtyL30);
             },
             error: (oError) => {
@@ -661,7 +686,6 @@ sap.ui.define(
           });
         });
         var L30 = await getQtyL30;
-
         if (typeof this.oBatchDialog !== "undefined") {
           var batchDialogModel = this.oBatchDialog.getModel();
           batchDialogModel.setProperty("/Qty", L30);
@@ -707,10 +731,11 @@ sap.ui.define(
           });
         });
         var Density = await getDensity;
-        if (typeof this.oBatchDialog !== "undefined") {
-          var batchDialogModel = this.oBatchDialog.getModel();
-          batchDialogModel.setProperty("/Density", Density);
-        }
+        return Density;
+        // if (typeof this.oBatchDialog !== "undefined") {
+        //   var batchDialogModel = this.oBatchDialog.getModel();
+        //   batchDialogModel.setProperty("/Density", Density);
+        // }
         // console.log(Density);
         // try {
         //   const density = await this.formatFetchOdata(Material, Plant, Batch);
@@ -1352,6 +1377,7 @@ sap.ui.define(
           } else {
             batchDialogModel.setProperty("/Temperature", sNewValue);
           }
+          this.calculateQtyL30(batchDialogModel.getObject("/"));
         } else if (this._PassDB.MRPController === "R02") {
           if (getLabelText.includes("Before")) {
             this._BeforeControl = oEvent.getSource();
@@ -1388,7 +1414,6 @@ sap.ui.define(
             batchDialogModel.setProperty("/Qty", sNewValue);
           }
         }
-        this.calculateQtyL30(batchDialogModel.getObject("/"));
       },
       onValueHelpStorage: function (oEvent) {
         // this.setStroageLocate = oEvent.getSource();
@@ -1433,27 +1458,31 @@ sap.ui.define(
         oBinding.filter(oFilter);
       },
 
-      _onFilterConfirm: function (oEvent, oDailogName) {
+      _onFilterConfirm: async function (oEvent, oDailogName) {
         var oSelectedItem = oEvent.getParameter("selectedContexts");
         var batchDialogModel = this.oBatchDialog.getModel();
         oEvent.getSource().getBinding("items").filter([]);
         if (!oSelectedItem) {
           return;
         }
+        var getBatchObj = oSelectedItem[0].getObject();
+
         if (oDailogName == "Stroage") {
           batchDialogModel.setProperty(
             "/Location",
             getBatchObj.StorageLocation
           );
         } else if (oDailogName == "Batch") {
-          var getBatchObj = oSelectedItem[0].getObject();
           batchDialogModel.setProperty("/Batch", getBatchObj.Batch);
           batchDialogModel.setProperty(
             "/Location",
             getBatchObj.StorageLocation
           );
-          this.findDensity(getBatchObj);
-          this.calculateQtyL30(batchDialogModel.getObject("/"));
+          var getDen = await this.findDensity(getBatchObj);
+          if (parseFloat(getDen) > 0) {
+            batchDialogModel.setProperty("/Density", getDen);
+            this.calculateQtyL30(batchDialogModel.getObject("/"));
+          }
           // parts: [
           //   { path: "/Material" },
           //   { path: "/Plant" },
@@ -1484,7 +1513,6 @@ sap.ui.define(
         );
       },
       _handleRefresh: function (oModel) {
-        this._refreshView();
         oModel.refresh(true);
 
         var oMessagePopover = Fragment.byId(
@@ -1510,6 +1538,7 @@ sap.ui.define(
         oModel.setProperty("/messageNoti", []);
         var getNotis = oModel.getProperty("/messageNoti");
         var oMessage;
+        var detectBatchFlag = this._PassDB.BatchFlag;
         var that = this;
         var upDateList = [];
         aSelectedItems.forEach(function (oSelectedItem, index) {
@@ -1593,7 +1622,48 @@ sap.ui.define(
                 copieObject.Temperature = copieObject.Temperature.toString();
                 copieObject.GainLoss = copieObject.GainLoss.toString();
 
-                upDateList.push(copieObject);
+                if (detectBatchFlag == true) {
+                  if (copieObject.Batch !== "") {
+                    if (copieObject.Location !== "") {
+                      upDateList.push(copieObject);
+                    } else {
+                      oMessage = {
+                        title: "รายการ: " + copieObject.ItemNo,
+                        subtitle: "",
+                        type: MessageType.Error,
+                        message:
+                          "ไม่สามารถโพพสต์ได้เนื่องจากไม่มี  Stroage Location",
+                        description:
+                          "โปรดทำการเลือก Stroage Location ก่อนทำรายการ",
+                      };
+                      getNotis.push(oMessage);
+                    }
+                  } else {
+                    oMessage = {
+                      title: "รายการ: " + copieObject.ItemNo,
+                      subtitle: "",
+                      type: MessageType.Error,
+                      message: "ไม่สามารถโพพสต์ได้เนื่องจากไม่มี Batch No",
+                      description: "โปรดทำการเลือก Batch No ก่อนทำรายการ",
+                    };
+                    getNotis.push(oMessage);
+                  }
+                } else {
+                  if (copieObject.Location !== "") {
+                    upDateList.push(copieObject);
+                  } else {
+                    oMessage = {
+                      title: "รายการ: " + copieObject.ItemNo,
+                      subtitle: "",
+                      type: MessageType.Error,
+                      message:
+                        "ไม่สามารถโพพสต์ได้เนื่องจากไม่มี  Stroage Location",
+                      description:
+                        "โปรดทำการเลือก Stroage Location ก่อนทำรายการ",
+                    };
+                    getNotis.push(oMessage);
+                  }
+                }
               }
             }
           }
@@ -1611,6 +1681,7 @@ sap.ui.define(
             getNotis.push(msg);
             if (aSelectedItems.length == index + 1) {
               that._handleRefresh(oModel);
+              this._refreshView();
             }
           });
         } else {

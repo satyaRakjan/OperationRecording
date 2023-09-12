@@ -59,7 +59,10 @@ sap.ui.define(
         var oModel = this.getView().getModel("DamageP");
         this.Product = this.getOwnerComponent().getModel("Product");
         this.getView().setModel(this.Product);
-        var oFilter = [new Filter("ProductionOrder", "EQ", this._POId)];
+        var oFilter = [
+          new Filter("ProductionOrder", "EQ", this._POId),
+          new Filter("MRPController", "EQ", "P01"),
+        ];
 
         var getOdata = this.fetchOdata("ComponentListDamageSet", oFilter);
         getOdata

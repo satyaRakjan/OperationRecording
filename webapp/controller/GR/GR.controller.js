@@ -228,7 +228,7 @@ sap.ui.define(
         var sInputValue = oEvent.getSource().getValue();
         if (oDailogName == "Code") {
           this._ProductCodeDialog.then(function (oDialog) {
-            oDialog.open();
+            oDialog.open(sInputValue);
           });
         }
       },

@@ -393,11 +393,12 @@ sap.ui.define(
               minScreenWidth: "Tablet",
             });
             var setUnit;
-            if (MRPController === "R02") {
-              setUnit = "KG";
-            } else {
-              setUnit = { path: "GRBatch>Unit" };
-            }
+            // if (MRPController === "R02") {
+            //   setUnit = "KG";
+            // } else {
+
+            // }
+            setUnit = { path: "GRBatch>Unit" };
             if (val.unit == true) {
               if (val.valueID === "Temperature") {
                 setRow = new sap.m.ObjectNumber({
@@ -741,11 +742,12 @@ sap.ui.define(
           setEnable = true;
         }
         var setUnit;
-        if (this._PassDB.MRPController === "R02") {
-          setUnit = "KG";
-        } else {
-          setUnit = { path: "/Unit" };
-        }
+        // if (this._PassDB.MRPController === "R02") {
+        //   setUnit = "KG";
+        // } else {
+        //   setUnit = { path: "/Unit" };
+        // }
+        setUnit = { path: "/Unit" };
         // var that = this;
         switch (oValForm.valueID) {
           case "Location":
@@ -753,7 +755,7 @@ sap.ui.define(
               enabled: setEnable,
               showValueHelp: true,
               valueHelpOnly: true,
-              showSuggestion: false,
+              showSuggestion: true,
               suggestionItems: {
                 path: "/StorageList",
                 template: new sap.ui.core.Item({
@@ -779,7 +781,7 @@ sap.ui.define(
               enabled: this._PassDB.BatchFlag,
               showValueHelp: true,
               valueHelpOnly: true,
-              showSuggestion: false,
+              showSuggestion: true,
               suggestionItems: {
                 path: "/BatchHelpList",
                 template: new sap.ui.core.Item({
@@ -1218,7 +1220,7 @@ sap.ui.define(
           // oDialog
           //   .getBinding("items")
           //   .filter([new Filter("Plant", FilterOperator.EQ, that._PlantId)]);
-          oDialog.open();
+          oDialog.open(sInputValue);
         });
       },
       onValueHelpBatchNo: function (oEvent) {
@@ -1235,7 +1237,7 @@ sap.ui.define(
         var sInputValue = oEvent.getSource().getValue();
         this._BatchNoDialog.then(function (oDialog) {
           oDialog.getBinding("items").filter(oFilter);
-          oDialog.open();
+          oDialog.open(sInputValue);
         });
       },
       _onFilterSearch: function (oEvent, oDailogName) {
@@ -1260,13 +1262,14 @@ sap.ui.define(
         if (!oSelectedItem) {
           return;
         }
+        var getBatchObj = oSelectedItem[0].getObject();
+
         if (oDailogName == "Stroage") {
           batchDialogModel.setProperty(
             "/Location",
             getBatchObj.StorageLocation
           );
         } else if (oDailogName == "Batch") {
-          var getBatchObj = oSelectedItem[0].getObject();
           batchDialogModel.setProperty("/Batch", getBatchObj.Batch);
           batchDialogModel.setProperty(
             "/Location",

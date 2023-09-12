@@ -380,7 +380,7 @@ sap.ui.define(
             //   .filter([
             //     new Filter("ProductCode", FilterOperator.Contains, sInputValue),
             //   ]);
-            oDialog.open();
+            oDialog.open(sInputValue);
           });
         }
       },
@@ -420,7 +420,7 @@ sap.ui.define(
         var sInputValue = oEvent.getSource().getValue();
         this._BatchNoDialog.then(function (oDialog) {
           oDialog.getBinding("items").filter(oFilter);
-          oDialog.open();
+          oDialog.open(sInputValue);
         });
       },
       onValueHelpStorage: function (oEvent) {
@@ -436,14 +436,14 @@ sap.ui.define(
           //       sInputValue
           //     ),
           //   ]);
-          oDialog.open();
+          oDialog.open(sInputValue);
         });
       },
       onValueHelpProductCode: function (oEvent) {
         // this.setProductCode = oEvent.getSource();
         var sInputValue = oEvent.getSource().getValue();
         this._ProductCodeDialog.then(function (oDialog) {
-          oDialog.open();
+          oDialog.open(sInputValue);
         });
       },
       _onFilterSearch: function (oEvent, oDailogName) {
@@ -842,7 +842,7 @@ sap.ui.define(
               enabled: true,
               showValueHelp: true,
               valueHelpOnly: true,
-              showSuggestion: false,
+              showSuggestion: true,
               suggestionItems: {
                 path: "/StorageList",
                 template: new sap.ui.core.Item({
@@ -868,7 +868,7 @@ sap.ui.define(
               enabled: true,
               showValueHelp: true,
               valueHelpOnly: true,
-              showSuggestion: false,
+              showSuggestion: true,
               suggestionItems: {
                 path: "/BatchHelpList",
                 template: new sap.ui.core.Item({

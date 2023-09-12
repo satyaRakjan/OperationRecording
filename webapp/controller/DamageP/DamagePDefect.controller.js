@@ -146,7 +146,7 @@ sap.ui.define(
             var oDataLog = results[0].results;
             var oDataMasterHelp = results[1].results;
             var merageData = oDataMasterHelp.concat(oDataLog);
-
+            console.log(oDataLog);
             oModel.setProperty("/masterHelpList", oDataMasterHelp);
 
             var resultMap = {};

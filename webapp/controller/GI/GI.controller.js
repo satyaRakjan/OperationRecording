@@ -240,7 +240,7 @@ sap.ui.define(
             //   .filter([
             //     new Filter("ProductCode", FilterOperator.Contains, sInputValue),
             //   ]);
-            oDialog.open();
+            oDialog.open(sInputValue);
           });
         }
       },

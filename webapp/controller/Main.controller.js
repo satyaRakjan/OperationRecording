@@ -281,7 +281,7 @@ sap.ui.define(
             .setProperty("/Filter", setFilter, null, true);
           // sap.ui.getCore().setModel(setFilter, "goabalFilter");
           this.oRouter.navTo("RouteListPO", {
-            Plant: 2001,
+            Plant: getPlantValue.getValue(),
           });
         }
 
