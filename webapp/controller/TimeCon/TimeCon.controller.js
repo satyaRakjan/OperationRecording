@@ -1,309 +1,618 @@
 sap.ui.define(
   [
     "sap/ui/core/mvc/Controller",
+    "sap/ui/model/json/JSONModel",
+    "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",
+    "sap/ui/core/Fragment",
+    "sap/m/MessageBox",
+    "sap/ui/core/format/DateFormat",
+    "sap/ui/core/message/Message",
+    "sap/ui/core/library",
+    "sap/ui/model/Sorter",
   ],
-  function (BaseController) {
+  function (
+    BaseController,
+    JSONModel,
+    Filter,
+    FilterOperator,
+    Fragment,
+    MessageBox,
+    DateFormat,
+    Message,
+    library,
+    Sorter
+  ) {
     "use strict";
+    var oDateFormat = DateFormat.getInstance({
+      pattern: "yyyy-MM-dd",
+      style: "medium",
+      // calendarType: "Buddhist",
+    });
+
+    var MessageType = library.MessageType;
 
     return BaseController.extend("zppe0021.controller.TimeCon.TimeCon", {
       onInit() {
-        this.setID = "TimeCon";
-        this.objPage = this.getView().byId(this.setID);
-        this.obj_btn_add = this.getView().byId("TB1");
-        this.obj_btn_edit = this.getView().byId("btn_edit");
-        this.obj_btn_delete = this.getView().byId("btn_delete");
+        this.oRouter = this.getOwnerComponent().getRouter();
+        // var oMessageManager = sap.ui.getCore().getMessageManager();
+        var oModel = new JSONModel({
+          PO: "",
+          ComponentList: [],
+          ProductCodeList: [],
+          messageNoti: [],
+        });
+        this.getView().setModel(oModel, "TimeCon");
+        this.oRouter
+          .getRoute("RouteTimeCon")
+          .attachPatternMatched(this._onProductMatched, this);
+
+        var oView = this.getView();
+
+        this._ProductCodeDialog = Fragment.load({
+          id: this.createId("ProductCode"),
+          name: "zppe0021.view.fragment.filterProductCode",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._MessageNoti = Fragment.load({
+          id: this.createId("MessageNoti"),
+          name: "zppe0021.view.fragment.MessageNoti",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
       },
-      // _data: {
-      //   date: UI5Date.getInstance(),
-      //   time: UI5Date.getInstance(),
-      // },
 
-      _handleAdd() {
-        console.log("--------- Add Click -----------");
-        // console.log("Add Click _get_param item" ,this.BindingItem );
-        // Get the element by its ID
-        const startDate = this.getView().byId("dp_sta").getValue();
-        const startTime = this.getView().byId("tp_sta").getValue();
-        const endDate = this.getView().byId("dp_end").getValue();
-        const endTime = this.getView().byId("tp_end").getValue();
+      _onProductMatched: function (oEvent) {
+        this._POId = oEvent.getParameter("arguments").PO;
+        this._Plant = oEvent.getParameter("arguments").Plant;
+        this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
+        this._SchedDate = oEvent.getParameter("arguments").Date;
+        this._PassDB = this.getOwnerComponent()
+          .getModel("ListPOModel")
+          .getProperty("/component");
+        this._refreshView();
+      },
+      _refreshView: function () {
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        var oModel = this.getView().getModel("TimeCon");
+        var oFilter = [new Filter("Order", "EQ", this._POId)];
+        oModel.setProperty("/PO", this._POId);
+        oModel.setProperty("/POInfo", this._PassDB);
+        var getOdata = this.fetchOdata("OperationListSet", oFilter);
+        getOdata
+          .then(
+            function (data) {
+              var oDataCopie = [...data.Data.results];
+              console.log(oDataCopie);
+              oModel.setProperty("/ComponentList", oDataCopie);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            alert(oError);
+          });
+      },
+      fetchOdata: function (EntityName, oFilter) {
+        var that = this;
+        return new Promise(function (resolve, reject) {
+          that._oModel.read("/" + EntityName + "?", {
+            filters: oFilter,
+            method: "GET",
+            success: (oData) => {
+              var result = { Filter: oFilter, Data: oData };
+              resolve(result);
+            },
+            error: (oError) => {
+              reject(oError);
+            },
+          });
+        });
+      },
+      createOdata: function (EntityName, oVal, oType) {
+        var that = this;
+        var msgList = [];
+        var msg;
+        if (oType == "Cancel") {
+          msg = "CancelGI";
+        } else if (oType == "Delete") {
+          msg = "ลบ";
+        }
+        return new Promise(function (resolve, reject) {
+          that._oModel.create("/" + EntityName, oVal, {
+            success: (oData) => {
+              oData.ItemSet.results.forEach((item) => {
+                var message = {
+                  title: "ProductCode: " + item.Material,
+                  subtitle: "ItemNo: " + item.ItemNo,
+                  type: MessageType.Success,
+                  message: msg + "สำเร็จ",
+                  description:
+                    "ProductCode: " +
+                    item.Material +
+                    " ItemNo: " +
+                    item.ItemNo +
+                    msg +
+                    "สำเร็จ",
+                };
+                msgList.push(message);
+              });
+              resolve(msgList);
+            },
+            error: (oError) => {
+              reject(
+                new Message({
+                  message: "Error ",
+                  type: MessageType.Error,
+                  description: msg + "ไม่สำเร็จ",
+                })
+              );
+            },
+          });
+        });
+      },
+      refreshTable: function (oModel) {
+        oModel.refresh(true);
+        var tableGI = this.getView().byId("tableGI");
+        var oBinding = tableGI.getBinding("items");
+        var oSorter = [new Sorter("Material", false)];
+        oBinding.sort(oSorter);
+      },
+      _handleAdd: function (oEvent) {
+        if (!this.oMPDialog) {
+          this.oMPDialog = this.loadFragment({
+            id: this.createId("addPoFragment"),
+            name: "zppe0021.view.fragment.addComponent",
+            controller: this,
+          });
+        }
 
-        const timeDifference = this.calculateTimeDifference(
-          startDate,
-          startTime,
-          endDate,
-          endTime
+        this.oMPDialog.then(
+          function (oDialog) {
+            this.oDialog = oDialog;
+            this.oDialog.open();
+            Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(
+              false
+            );
+          }.bind(this)
         );
-
-        // Get Model PO Item Binding    --------------
-
-        // console.log(this.getView().getBinding("/0"));
-        var getmodel = this.getView();
-        // console.log(getmodel.getElementBinding("Product").getPath());
-        var v_part = getmodel.getElementBinding("Product").getPath();
-
-        var inx_Binding = parseInt(v_part.replace(/\D/g, "")); // 0 = Index Binding data form PO Detail
-        // console.log("inx_Binding",inx_Binding);
-
-        // Get Model For Add Item in table    --------------
-
-        var oModel = this.getView().getModel("Product").getData();
-        // console.log("oModel:", oModel);
-
-        var oModel_I = oModel[inx_Binding];
-        // GET the maximum value
-        var max = oModel_I.times_I[0].ItemNo;
-
-        // Iterate over the JSON array to find the maximum value
-        for (var i = 1; i < oModel_I.times_I.length; i++) {
-          if (oModel_I.times_I[i].ItemNo > max) {
-            max = oModel_I.times_I[i].ItemNo;
-          }
-        }
-
-        var max_i = parseInt(max);
-        max_i += 1;
-
-        //---  Create a new item to add ---------------
-        var newItem = {
-          ItemNo: max_i,
-          Date_Sta: startDate,
-          Time_Sta: startTime,
-          Date_End: endDate,
-          Time_End: endTime,
-          H: timeDifference.hours,
-          Min: timeDifference.minutes,
-        };
-
-        oModel_I.times_I.push(newItem);
-        oModel[inx_Binding] = oModel_I;
-
-        // set Binding Data --------------------------------
-        this.getView().getModel("Product").setData(oModel);
-        this.getView().getModel("Product").refresh(true);
-
-        // Clear Data Textbox
-        this.clear_textbox();
+      },
+      _onInputSelectItem: function (oEvent) {
+        console.log(oEvent);
+      },
+      _handleEdit: function (oEvent) {
+        var GIPage = this.getView().byId("GI"),
+          footerState = GIPage.getShowFooter() ? false : true;
+        GIPage.setShowFooter(footerState);
+        // TableGI.setMode("MultiSelect");
       },
 
-      _onSavePress() {
-        console.log("--------- Save Click -----------");
-
-        // this.editBinding = inx_Binding;
-        // this.Editindex = indexToEdit;
-        debugger;
-
-        var oModel = this.getView().getModel("Product").getData();
-
-        var oModel_I = oModel[this.editBinding];
-
-        var item_select = oModel_I.times_I[this.Editindex];
-
-        item_select.Date_Sta = this.getView().byId("dp_sta").getValue();
-        item_select.Time_Sta = this.getView().byId("tp_sta").getValue();
-        item_select.Date_End = this.getView().byId("dp_end").getValue();
-        item_select.Time_End = this.getView().byId("tp_end").getValue();
-        oModel_I.times_I[this.Editindex] = item_select;
-
-        oModel[this.editBinding] = oModel_I;
-
-        // set Binding Data --------------------------------
-        this.getView().getModel("Product").setData(oModel);
-        this.getView().getModel("Product").refresh(true);
-
-        // Clear Data Textbox -----------------------------
-        this.objPage.setShowFooter(false);
-        this.clear_textbox();
-
-        this.obj_btn_add.setVisible(true);
-        this.obj_btn_edit.setVisible(true);
-        this.obj_btn_delete.setVisible(true);
+      onSelectionChange: function (oEvent) {
+        // var aSelectedItems = oEvent.getParameter("listItems");
+        // var bSelectionAllowed = true;
+        // aSelectedItems.forEach(function (oItem) {
+        //   var oContext = oItem.getBindingContext("GI");
+        //   var sRequirementQty = oContext.getProperty("RequirementQty");
+        //   if (parseFloat(sRequirementQty) > 0) {
+        //     bSelectionAllowed = false;
+        //     return;
+        //   }
+        // });
+        // if (!bSelectionAllowed) {
+        //   oEvent.getSource().removeSelections(true); // Remove the selections from the table
+        //   MessageBox.error("Cannot select rows with non-empty RequirementQty.");
+        // }
       },
 
-      _onCancelPress: function () {
-        this.objPage.setShowFooter(false);
-        this.clear_textbox();
-
-        this.obj_btn_add.setVisible(true);
-        this.obj_btn_edit.setVisible(true);
-        this.obj_btn_delete.setVisible(true);
+      _onTableUpate: function (event) {
+        var getPageTitle = this.getView().byId("listTitle");
+        //reason
+        //actual
+        const count = event.getParameter("total");
+        getPageTitle.setText("Components(" + count + ")");
       },
 
-      clear_textbox() {
-        this.getView().byId("dp_sta").setValue("");
-        this.getView().byId("tp_sta").setValue("");
-        this.getView().byId("dp_end").setValue("");
-        this.getView().byId("tp_end").setValue("");
-      },
-
-      _handleEdit() {
-        console.log("--------- Edit Click -----------");
-
-        // -- Set Button  Visible
-        this.objPage.setShowFooter(true);
-        this.obj_btn_add.setVisible(false);
-        this.obj_btn_edit.setVisible(false);
-        this.obj_btn_delete.setVisible(false);
-
-        //------------------------------------------------
-        const tb_time = this.getView().byId("tb_time");
-        var itemSelect = tb_time.getSelectedContextPaths();
-
-        if (itemSelect.length > 0) {
-          var splitData = itemSelect[0].split("/");
-          var indexToEdit = splitData[splitData.length - 1];
-
-          // -- Get Data index Of Selection
-          var getmodel = this.getView();
-          var v_part = getmodel.getElementBinding("Product").getPath();
-
-          var inx_Binding = parseInt(v_part.replace(/\D/g, "")); // 0 = Index Binding data form PO Detail
-
-          // Get Model For Add Item in table    --------------
-
-          var oModel = this.getView().getModel("Product").getData();
-
-          var oModel_I = oModel[inx_Binding];
-          var item_select = oModel_I.times_I[indexToEdit];
-
-          this.getView().byId("dp_sta").setValue(item_select.Date_Sta);
-          this.getView().byId("tp_sta").setValue(item_select.Time_Sta);
-          this.getView().byId("dp_end").setValue(item_select.Date_End);
-          this.getView().byId("tp_end").setValue(item_select.Time_End);
-          //this.getView().getModel("Product").refresh(true);
-
-          this.editBinding = inx_Binding;
-          this.Editindex = indexToEdit;
-
-          console.log("item_select", item_select);
-          console.log("item_select", this.getView().byId("dp_sta").getValue());
-        }
-      },
-      _handleDel() {
-        console.log("--------- Delete Click -----------");
-
-        const tb_time = this.getView().byId("tb_time");
-        var itemSelect = tb_time.getSelectedContextPaths();
-
-        if (itemSelect.length > 0) {
-          var splitData = itemSelect[0].split("/");
-          var indexToDelete = splitData[splitData.length - 1];
-
-          console.log("indexToDelete", indexToDelete);
-
-          // ----------------------------------------------------
-          // ----- Get Model ------------------------------------
-
-          var getmodel = this.getView();
-          var v_part = getmodel.getElementBinding("Product").getPath();
-          console.log("v_part", v_part);
-          var inx_Binding = parseInt(v_part.replace(/\D/g, "")); // 0 = Index Binding data form PO Detail
-
-          console.log("inx_Binding", inx_Binding);
-          // Get Model For Add Item in table    --------------
-          var oModel = this.getView().getModel("Product").getData();
-
-          var oModel_I = oModel[inx_Binding];
-
-          // -- Delete Item ---------------------------
-          oModel_I.times_I.splice(indexToDelete, 1);
-
-          debugger;
-          //-- Re set Item Number
-          for (var i = 0; i < oModel_I.times_I.length; i++) {
-            oModel_I.times_I[i].ItemNo = i + 1;
-          }
-
-          oModel[inx_Binding] = oModel_I;
-
-          // set Binding Data --------------------------------
-          this.getView().getModel("Product").setData(oModel);
-          this.getView().getModel("Product").refresh(true);
+      _onHelpRequest: function (oEvent, oDailogName) {
+        var sInputValue = oEvent.getSource().getValue();
+        if (oDailogName == "Code") {
+          this._ProductCodeDialog.then(function (oDialog) {
+            // oDialog
+            //   .getBinding("items")
+            //   .filter([
+            //     new Filter("ProductCode", FilterOperator.Contains, sInputValue),
+            //   ]);
+            oDialog.open(sInputValue);
+          });
         }
       },
 
-      calculateTimeDifference(startDate, startTime, endDate, endTime) {
-        const startDateTime = new Date(startDate + " " + startTime);
-        const endDateTime = new Date(endDate + " " + endTime);
+      _onFilterSearch: function (oEvent, oDailogName) {
+        var sValue = oEvent.getParameter("value");
+        var sclear = oEvent.getParameter("clearButtonPressed");
 
-        const diffInMilliseconds = endDateTime - startDateTime;
+        console.log(sclear);
+        var oFilter = [];
+        if (oDailogName == "Code") {
+          oFilter.push(
+            new Filter("ProductCode", FilterOperator.Contains, sValue)
+          );
+        } else if (oDailogName == "Stroage") {
+        }
 
-        const hours = Math.floor(diffInMilliseconds / (1000 * 60 * 60));
-        const minutes = Math.floor(
-          (diffInMilliseconds % (1000 * 60 * 60)) / (1000 * 60)
-        );
-
-        return {
-          hours: hours,
-          minutes: minutes,
-        };
+        var oBinding = oEvent.getParameter("itemsBinding");
+        oBinding.filter(oFilter);
       },
 
-      FormatterTimeCalhours: function (ts_times) {
-        // console.log(ts_times);
+      _onFilterConfirm: function (oEvent, oDailogName) {
+        var oSelectedItem = oEvent.getParameter("selectedContexts");
+        oEvent.getSource().getBinding("items").filter([]);
+        if (!oSelectedItem) {
+          return;
+        }
 
-        const timeDifference = this.calculateTimeDifference(
-          ts_times.Date_Sta,
-          ts_times.Time_Sta,
-          ts_times.Date_End,
-          ts_times.Time_End
-        );
-        return timeDifference.hours;
-      },
-
-      FormatterTimeCalMin: function (ts_times) {
-        console.log(ts_times);
-
-        const timeDifference = this.calculateTimeDifference(
-          ts_times.Date_Sta,
-          ts_times.Time_Sta,
-          ts_times.Date_End,
-          ts_times.Time_End
-        );
-        return timeDifference.minutes;
-      },
-
-      FormatterTimeCount: function (t_times) {
-        if (t_times !== null) {
-          console.log(t_times);
-          // GET the maximum value
-          var v_count_H = 0; // -- H
-          var v_count_M = 0; // -- Min
-
-          // Iterate over the JSON array to find the maximum value
-          for (var i = 0; i < t_times.length; i++) {
-            console.log("s_time" + t_times[i]);
-
-            const timeDifference = this.calculateTimeDifference(
-              t_times[i].Date_Sta,
-              t_times[i].Time_Sta,
-              t_times[i].Date_End,
-              t_times[i].Time_End
+        if (typeof oSelectedItem !== "undefined") {
+          Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(
+            true
+          );
+          if (oDailogName == "Code") {
+            var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
+            ProductCodeIuput.setValue(
+              oSelectedItem[0].getProperty("ProductCode")
             );
 
-            var addedTime = this.addTimes(
-              v_count_H,
-              v_count_M,
-              timeDifference.hours,
-              timeDifference.minutes
-            );
+            var ProductDes = this._getFragMentbyID("ProductDes");
+            ProductDes.setValue(oSelectedItem[0].getProperty("ProductDesc"));
 
-            v_count_H = addedTime.hours;
-            v_count_M = addedTime.minutes;
+            var ReqDate = this._getFragMentbyID("ReqDate");
+            ReqDate.setValue(oDateFormat.format(new Date()));
+            // console.log(oSelectedItem[0].getObject());
+            this._getPoCodeObject = oSelectedItem[0];
           }
-
-          addedTime = null;
         }
-        return v_count_H + "H" + v_count_M + "Min";
+      },
+      _onFilterCancel: function (oEvent, oDailogName) {
+        var getSlectedItem = oEvent.getSource()._table.getSelectedItem();
+        // if (oDailogName == "Code") {
+        //   if (getSlectedItem == null) {
+        //     var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
+        //     ProductCodeIuput.setValue("");
+        //   }
+        // }
+      },
+      _getFragMentbyID: function (sID) {
+        var result = Fragment.byId(this.createId("addPoFragment"), sID);
+        return result;
+      },
+      _onSaveButtonPress: function (event) {
+        var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
+        var ReqDate = this._getFragMentbyID("ReqDate");
+
+        if (ProductCodeIuput.getValue() == "") {
+          ProductCodeIuput.setValueState("Error");
+        } else {
+          ProductCodeIuput.setValueState("None");
+
+          var newComponent = {
+            ProductionOrder: this._POId,
+            ProductCode: this._getPoCodeObject.getProperty("ProductCode"),
+            ProductName: this._getPoCodeObject.getProperty("ProductDesc"),
+            RequirementQty: "0.000",
+            WithdrawalQty: "0.000",
+            Unit: this._getPoCodeObject.getProperty("Unit"),
+            RequirementDate: ReqDate.getValue(),
+            Plant: this._getPoCodeObject.getProperty("Plant"),
+            MRPController: this._getPoCodeObject.getProperty("MRPController"),
+            GI: false,
+            BatchFlag: this._getPoCodeObject.getProperty("BatchFlag"),
+            temp: true,
+          };
+          // this._refreshView();
+          ProductCodeIuput.setValue("");
+          this.oDialog.close();
+          this.getOwnerComponent()
+            .getModel("ObjModel")
+            .setProperty("/component", newComponent, null, true);
+          this.oRouter.navTo("RouteGIBatch", {
+            Plant: this._Plant,
+            PO: this._POId,
+            PC: this._getPoCodeObject.getProperty("ProductCode"),
+          });
+          // MessageBox.confirm(
+          //   "รายการ " +
+          //     this._getPoCodeObject.getProperty("ProductCode") +
+          //     " ทำการสร้างสำเร็จต้องการเพิ่มรายการ Batch หรือไม่",
+          //   {
+          //     actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          //     emphasizedAction: MessageBox.Action.OK,
+          //     onClose: function (sAction) {
+
+          //     },
+          //   }
+          // );
+        }
+      },
+      _handleCancelGI: function (oEvent) {
+        this._handleUpdateOdata("Cancel");
       },
 
-      addTimes: function (h1, min1, h2, min2) {
-        var totalMinutes = h1 * 60 + min1 + (h2 * 60 + min2);
-        var resultHours = Math.floor(totalMinutes / 60);
-        var resultMinutes = totalMinutes % 60;
-        return {
-          hours: resultHours,
-          minutes: resultMinutes,
-        };
+      _handleDelete: async function (oEvent) {
+        this._handleUpdateOdata("Delete");
+        // var oTable = this.getView().byId("tableGI");
+        // var aSelectedItems = oTable.getSelectedItems();
+        // var oModel = this.getView().getModel("GI");
+        // oModel.setProperty("/messageNoti", []);
+        // var getNotis = oModel.getProperty("/messageNoti");
+        // var oMessage;
+        // var that = this;
+        // this._oModel.setUseBatch(true);
+        // var filterList = [];
+        // var qtyList = [];
+        // aSelectedItems.forEach(async function (oItem) {
+        //   var oCell = oItem.getBindingContext("GI");
+        //   var obj = oCell.getObject();
+        //   var haveReqQty = parseFloat(obj.RequirementQty) > 0 ? true : false;
+
+        //   if (obj.GI == false) {
+        //     var oFilter = [
+        //       new Filter("Order", "EQ", obj.ProductionOrder),
+        //       new Filter("TransType", "EQ", "01"),
+        //       new Filter("Material", "EQ", obj.ProductCode),
+        //     ];
+        //     qtyList.push(haveReqQty);
+        //     filterList.push(oFilter);
+        //   } else {
+        //     oMessage = {
+        //       title: "รายการ " + obj.ProductCode,
+        //       subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
+        //       type: MessageType.Error,
+        //       message: "ลบไม่สำเร็จ",
+        //       description:
+        //         "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GI ก่อนทำการลบ",
+        //     };
+
+        //     getNotis.push(oMessage);
+        //     that._handleRefresh(oModel);
+        //   }
+        // });
+        // if (filterList.length > 0) {
+        //   var delList = [];
+        //   const readPromises = filterList.map(async function (oFilter) {
+        //     var result = await that.fetchOdata("ZPPE002LogSet", oFilter);
+        //     return result;
+        //   });
+        //   Promise.all(readPromises)
+        //     .then(async function (results) {
+        //       // console.log(results);
+        //       results.forEach((oResult, index) => {
+        //         console.log(qtyList[index]);
+        //         if (oResult.Data.results.length > 0) {
+        //           const filteredResults = oResult.Data.results.filter(
+        //             (item) =>
+        //               item.BOM === qtyList[index] && item.DeleteFlag !== true
+        //           );
+        //           filteredResults.forEach((oVal, index2) => {
+        //             var copieObject = { ...oVal };
+        //             delete copieObject.ItemSet;
+        //             delete copieObject.__metadata;
+        //             copieObject["DeleteFlag"] = true;
+        //             if (copieObject["DeleteFlag"] === true) {
+        //               delList.push(copieObject);
+        //             }
+        //           });
+        //         } else {
+        //           oMessage = {
+        //             title: "รายการ " + oResult.Filter[2].oValue1,
+        //             subtitle: "ไม่มีรายการ Batch ให้ลบ",
+        //             type: MessageType.Error,
+        //             message: "ลบไม่สำเร็จ",
+        //             description: "ไม่มีรายการ Batch ให้ลบ",
+        //           };
+
+        //           getNotis.push(oMessage);
+        //           that._handleRefresh(oModel);
+        //         }
+        //       });
+        //       if (delList.length > 0) {
+        //         var deltetFetch = await that.createOdata("ZPPE002LogSet", {
+        //           ItemSet: delList,
+        //         });
+        //         deltetFetch.forEach((msg, index3) => {
+        //           getNotis.push(msg);
+        //           if (deltetFetch.length == index3 + 1) {
+        //             that._handleRefresh(oModel);
+        //           }
+        //         });
+        //       } else {
+        //       }
+        //     })
+        //     .catch((error) => {
+        //       console.error("Error during read operations:", error);
+        //     });
+        // }
+      },
+      _handleUpdateOdata: async function (oType) {
+        var oTable = this.getView().byId("tableGI");
+        var aSelectedItems = oTable.getSelectedItems();
+        var oModel = this.getView().getModel("GI");
+        oModel.setProperty("/messageNoti", []);
+        var getNotis = oModel.getProperty("/messageNoti");
+        var oMessage;
+        var that = this;
+        var filterList = [];
+        var qtyList = [];
+        var msgText;
+        aSelectedItems.forEach(async function (oItem) {
+          var oCell = oItem.getBindingContext("GI");
+          var obj = oCell.getObject();
+          var haveReqQty = parseFloat(obj.RequirementQty) > 0 ? true : false;
+          var oFilter = [
+            new Filter("Order", "EQ", obj.ProductionOrder),
+            new Filter("TransType", "EQ", "01"),
+            new Filter("Material", "EQ", obj.ProductCode),
+          ];
+          if (oType == "Cancel") {
+            msgText = "CancelGI";
+            if (obj.GI == true) {
+              qtyList.push(haveReqQty);
+              filterList.push(oFilter);
+            } else {
+              // oMessage = {
+              //   title: "รายการ " + obj.ProductCode,
+              //   subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
+              //   type: MessageType.Error,
+              //   message: "ลบไม่สำเร็จ",
+              //   description:
+              //     "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GI ก่อนทำการลบ",
+              // };
+              // getNotis.push(oMessage);
+              // that._handleRefresh(oModel);
+            }
+          } else if (oType == "Delete") {
+            msgText = "ลบ";
+            if (obj.GI == false) {
+              qtyList.push(haveReqQty);
+              filterList.push(oFilter);
+            } else {
+              oMessage = {
+                title: "รายการ " + obj.ProductCode,
+                subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
+                type: MessageType.Error,
+                message: "ลบไม่สำเร็จ",
+                description:
+                  "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GI ก่อนทำการลบ",
+              };
+
+              getNotis.push(oMessage);
+              that._handleRefresh(oModel);
+            }
+          }
+        });
+        if (filterList.length > 0) {
+          var upDateList = [];
+          const readPromises = filterList.map(async function (oFilter) {
+            var result = await that.fetchOdata("ZPPE002LogSet", oFilter);
+            return result;
+          });
+          Promise.all(readPromises)
+            .then(async function (results) {
+              // console.log(results);
+              results.forEach((oResult, index) => {
+                if (oResult.Data.results.length > 0) {
+                  if (oType == "Cancel") {
+                    const filteredResultsCancel = oResult.Data.results.filter(
+                      (item) => item.BOM === qtyList[index] && item.GI == true
+                    );
+                    filteredResultsCancel.forEach((oVal, index2) => {
+                      var copieObject = { ...oVal };
+                      delete copieObject.ItemSet;
+                      delete copieObject.__metadata;
+                      copieObject["GI"] = true;
+                      if (copieObject["GI"] === true) {
+                        upDateList.push(copieObject);
+                      }
+                    });
+                  } else if (oType == "Delete") {
+                    const filteredResultsDel = oResult.Data.results.filter(
+                      (item) =>
+                        item.BOM === qtyList[index] && item.DeleteFlag !== true
+                    );
+                    filteredResultsDel.forEach((oVal, index2) => {
+                      var copieObject = { ...oVal };
+                      delete copieObject.ItemSet;
+                      delete copieObject.__metadata;
+                      copieObject["DeleteFlag"] = true;
+                      if (copieObject["DeleteFlag"] === true) {
+                        upDateList.push(copieObject);
+                      }
+                    });
+                  }
+                } else {
+                  oMessage = {
+                    title: "รายการ " + oResult.Filter[2].oValue1,
+                    subtitle: "ไม่มีรายการ Batch ให้" + msgText,
+                    type: MessageType.Error,
+                    message: msgText + "ไม่สำเร็จ",
+                    description: "ไม่มีรายการ Batch ให้" + msgText,
+                  };
+
+                  getNotis.push(oMessage);
+                  that._handleRefresh(oModel);
+                }
+              });
+              if (upDateList.length > 0) {
+                var updateFetch = await that.createOdata(
+                  "ZPPE002LogSet",
+                  {
+                    ItemSet: upDateList,
+                  },
+                  oType
+                );
+                updateFetch.forEach((msg, index3) => {
+                  getNotis.push(msg);
+                  if (updateFetch.length == index3 + 1) {
+                    that._handleRefresh(oModel);
+                  }
+                });
+              } else {
+              }
+            })
+            .catch((error) => {
+              console.error("Error during read operations:", error);
+            });
+        }
+      },
+      _handleRefresh: function (oModel) {
+        this._refreshView();
+        var oMessagePopover = Fragment.byId(
+          this.createId("MessageNoti"),
+          "_Message"
+        );
+        oMessagePopover.setModel(oModel);
+      },
+      _onCancelButtonPress: function (sEvent) {
+        var inPutDialog = Fragment.byId(
+          this.createId("addPoFragment"),
+          "ProductCodeIuput"
+        );
+        inPutDialog.setValue();
+        this.oDialog.close();
+      },
+      _onMessagePopoverPress: function (oEvent) {
+        var oSourceControl = oEvent.getSource();
+        this._MessageNoti.then(
+          function (oMessagePopover) {
+            oMessagePopover.openBy(oSourceControl);
+          }.bind(this)
+        );
+      },
+      _handleCancel: function (oEvent) {
+        var GIPage = this.getView().byId("GI"),
+          footerState = GIPage.getShowFooter() ? false : true;
+        GIPage.setShowFooter(footerState);
+        var oModel = this.getView().getModel("GI");
+        oModel.setProperty("/messageNoti", []);
+      },
+      _onItemPress: function (oEvent) {
+        var oCell = oEvent.getSource().getBindingContext("TimeCon");
+        var ProductCode = oCell.getProperty("Operation");
+        console.log(oCell);
+
+        this.getOwnerComponent()
+          .getModel("ObjModel")
+          .setProperty("/component", oCell.getObject(), null, true);
+        this.oRouter.navTo("RouteTimeConPO", {
+          Plant: this._Plant,
+          PO: this._POId,
+          PC: ProductCode,
+          WorkCenter: this._WorkCenter,
+          Date: this._SchedDate,
+          // StroLo: StorageLocation,
+        });
       },
     });
-  });
+  }
+);

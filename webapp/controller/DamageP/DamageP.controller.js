@@ -44,14 +44,37 @@ sap.ui.define(
           ProductCodeList: [],
           messageNoti: [],
         });
+
         this.getView().setModel(oModel, "DamageP");
         this.oRouter
           .getRoute("RouteDamageP")
           .attachPatternMatched(this._onProductMatched, this);
+
+        var oView = this.getView();
+
+        this._ProductCodeDialog = Fragment.load({
+          id: this.createId("ProductCode"),
+          name: "zppe0021.view.fragment.filterProductCode",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._MessageNoti = Fragment.load({
+          id: this.createId("MessageNoti"),
+          name: "zppe0021.view.fragment.MessageNoti",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
       },
       _onProductMatched: function (oEvent) {
         this._POId = oEvent.getParameter("arguments").PO;
         this._Plant = oEvent.getParameter("arguments").Plant;
+        this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
+        this._SchedDate = oEvent.getParameter("arguments").Date;
         this._refreshView();
       },
       _refreshView: function () {
@@ -65,6 +88,11 @@ sap.ui.define(
         ];
 
         var getOdata = this.fetchOdata("ComponentListDamageSet", oFilter);
+        var getProductList = this.fetchOdata("ProductListSet", [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("MRPController", "EQ", "P01"),
+        ]);
+
         getOdata
           .then(
             function (data) {
@@ -72,6 +100,24 @@ sap.ui.define(
               console.log(oDataCopie);
               oModel.setProperty("/PO", this._POId);
               oModel.setProperty("/ComponentList", oDataCopie);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            alert(oError);
+          });
+
+        getProductList
+          .then(
+            function (data) {
+              var oDataCopie = [...data.Data.results];
+              console.log(oDataCopie);
+              oModel.setProperty("/ProductCodeList", oDataCopie);
+              var TableFilterProduct = Fragment.byId(
+                this.createId("ProductCode"),
+                "ProductCodeDialog"
+              );
+
+              TableFilterProduct.setModel(oModel);
             }.bind(this)
           )
           .catch(function (oError) {
@@ -207,7 +253,7 @@ sap.ui.define(
             //   .filter([
             //     new Filter("ProductCode", FilterOperator.Contains, sInputValue),
             //   ]);
-            oDialog.open();
+            oDialog.open(sInputValue);
           });
         }
       },
@@ -298,10 +344,14 @@ sap.ui.define(
           this.getOwnerComponent()
             .getModel("ObjModel")
             .setProperty("/component", newComponent, null, true);
+
           this.oRouter.navTo("RouteDamagePDefect", {
             Plant: this._Plant,
             PO: this._POId,
             PC: this._getPoCodeObject.getProperty("ProductCode"),
+            WorkCenter: this._WorkCenter,
+            Date: this._SchedDate,
+            // StroLo: StorageLocation,
           });
           // MessageBox.confirm(
           //   "รายการ " +
@@ -596,6 +646,8 @@ sap.ui.define(
           Plant: this._Plant,
           PO: this._POId,
           PC: ProductCode,
+          WorkCenter: this._WorkCenter,
+          Date: this._SchedDate,
           // StroLo: StorageLocation,
         });
       },

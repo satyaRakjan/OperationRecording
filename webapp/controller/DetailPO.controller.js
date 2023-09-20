@@ -28,27 +28,27 @@ sap.ui.define(
       _onProductMatched: function (oEvent) {
         this._POId = oEvent.getParameter("arguments").PO;
         this._Plant = oEvent.getParameter("arguments").Plant;
+        this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
+        this._SchedDate = oEvent.getParameter("arguments").Date;
         this._PassDB = this.getOwnerComponent()
           .getModel("ListPOModel")
           .getProperty("/component");
         var oModel = this.getView().getModel("DetailPo");
         oModel.setProperty("/ProductionOrder", this._PassDB);
-        // var getFilter = sap.ui.getCore().getModel("goabalFilter");
-        // var copieFilter = [...getFilter];
-        // copieFilter.push(new Filter("ProductionOrder", "EQ", this._POId));
-        // var getOdata = this.fetchOdata(
-        //   "ProductionOrderListSet",
-        //   false,
-        //   copieFilter
-        // );
-        // console.log(this._POId);
+
+        // var oFilter = [
+        //   new Filter("ProductionOrder", "EQ", this._POId),
+        //   new Filter("ScheduledDate", "EQ", this._SchedDate),
+        //   new Filter("Plant", "EQ", this._Plant),
+        //   new Filter("WorkCenter", "EQ", this._WorkCenter),
+        //   new Filter("ProductCode", "EQ", "I000000003"),
+        // ];
+        // var getOdata = this.fetchOdata("ProductionOrderListSet", oFilter);
         // getOdata
         //   .then(
         //     function (data) {
         //       console.log(data);
-        //       // oModel.setProperty("/ProductionOrderListSet", data.results);
-        //       // console.log(data.results);
-        //       // sap.ui.getCore().setModel(setFilter, "goabalFilter");
+
         //     }.bind(this)
         //   )
         //   .catch(function (oError) {
@@ -63,26 +63,15 @@ sap.ui.define(
         //   "/ProductionOrderListSet('" + this._POId + "')"
         // );
       },
-      fetchOdata: function (EntityName, oExpand, oFilter) {
-        var setFilter = [],
-          setExpand = {
-            $format: "json",
-          };
-        if (oFilter !== false) {
-          setFilter = oFilter;
-        }
-        if (oExpand !== false) {
-          setExpand = {
-            $expand: oExpand,
-            $format: "json",
-          };
-        }
+      fetchOdata: function (EntityName, oFilter) {
         var that = this;
         return new Promise(function (resolve, reject) {
           that._oModel.read("/" + EntityName + "?", {
-            filters: setFilter,
+            filters: oFilter,
             method: "GET",
-            urlParameters: setExpand,
+            urlParameters: {
+              $format: "json",
+            },
             success: (oData) => {
               resolve(oData);
             },
@@ -113,7 +102,7 @@ sap.ui.define(
             // route = "DamageP";
             break;
           case "Time Confirmation":
-            routeName = "TimeCon";
+            routeName = "RouteTimeCon";
             break;
         }
 
@@ -129,6 +118,8 @@ sap.ui.define(
         oRouter.navTo(routeName, {
           PO: this._POId,
           Plant: this._Plant,
+          WorkCenter: this._WorkCenter,
+          Date: this._SchedDate,
           // Item: route,
         });
         // this.oRouter.navTo("RouteItem", {

@@ -1,0 +1,735 @@
+sap.ui.define(
+  [
+    "sap/ui/core/mvc/Controller",
+    "sap/ui/model/json/JSONModel",
+    "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",
+    "sap/m/Label",
+    "sap/m/Text",
+    "sap/m/Input",
+    "sap/ui/layout/form/FormContainer",
+    "sap/ui/layout/form/FormElement",
+    "sap/ui/core/Fragment",
+    "zppe0021/controller/TimeCon/component/TimeConForm",
+    "sap/ui/model/Sorter",
+    "sap/ui/core/library",
+    "sap/ui/core/message/Message",
+    "sap/ui/core/format/DateFormat",
+    "sap/m/Column",
+  ],
+  function (
+    BaseController,
+    JSONModel,
+    Filter,
+    FilterOperator,
+    Label,
+    Text,
+    Input,
+    FormContainer,
+    FormElement,
+    Fragment,
+    TimeConForm,
+    Sorter,
+    library,
+    Message,
+    DateFormat,
+    Column
+  ) {
+    "use strict";
+    var oDateFormat = DateFormat.getInstance({
+      pattern: "yyyy-MM-dd",
+      style: "medium",
+      // calendarType: "Buddhist",
+    });
+
+    var MessageType = library.MessageType;
+
+    return BaseController.extend("zppe0021.controller.TimeCon.TimeConPO", {
+      onInit() {
+        this.oRouter = this.getOwnerComponent().getRouter();
+
+        // var oMessageManager = sap.ui.getCore().getMessageManager();
+        var oModel = new JSONModel({
+          PO: "",
+          TimeCon: "",
+          ComponentList: [],
+          ProductCodeList: [],
+          messageNoti: [],
+        });
+        this.getView().setModel(oModel, "TimeConPO");
+        this.oRouter
+          .getRoute("RouteTimeConPO")
+          .attachPatternMatched(this._onProductMatched, this);
+
+        var oView = this.getView();
+        this._MessageNoti = Fragment.load({
+          id: this.createId("MessageNoti"),
+          name: "zppe0021.view.fragment.MessageNoti",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._BatchDialog = Fragment.load({
+          id: this.createId("BatchDialog"),
+          name: "zppe0021.view.fragment.batchDialog",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._addBatchDialog = Fragment.load({
+          id: this.createId("addBatchDialog"),
+          name: "zppe0021.view.fragment.addBatch",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+      },
+
+      _onProductMatched: function (oEvent) {
+        this._POId = oEvent.getParameter("arguments").PO;
+        this._Plant = oEvent.getParameter("arguments").Plant;
+        this._Operation = oEvent.getParameter("arguments").PC;
+        this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
+        this._SchedDate = oEvent.getParameter("arguments").Date;
+        this._ListPO = this.getOwnerComponent()
+          .getModel("ListPOModel")
+          .getProperty("/component");
+        this._PassDB = this.getOwnerComponent()
+          .getModel("ObjModel")
+          .getProperty("/component");
+        this._refreshView();
+      },
+      _refreshView: function () {
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        var oModel = this.getView().getModel("TimeConPO");
+        var oFilter = [new Filter("Order", "EQ", this._POId)];
+
+        oModel.setProperty("/PO", this._POId);
+        oModel.setProperty("/POInfo", this._ListPO);
+        oModel.setProperty("/TimeCon", this._PassDB);
+        var getOdata = this.fetchOdata("ConfirmationListSet", oFilter);
+        getOdata
+          .then(
+            function (data) {
+              var oDataCopie = [...data.Data.results];
+              console.log(oDataCopie);
+              oModel.setProperty("/ComponentList", oDataCopie);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            alert(oError);
+          });
+      },
+      fetchOdata: function (EntityName, oFilter) {
+        var that = this;
+        return new Promise(function (resolve, reject) {
+          that._oModel.read("/" + EntityName + "?", {
+            filters: oFilter,
+            method: "GET",
+            success: (oData) => {
+              var result = { Filter: oFilter, Data: oData };
+              resolve(result);
+            },
+            error: (oError) => {
+              reject(oError);
+            },
+          });
+        });
+      },
+      createOdata: function (EntityName, oVal, oType) {
+        var that = this;
+        var msgList = [];
+        var msg;
+        if (oType === "Post") {
+          msg = "โพสต์";
+        } else if (oType === "Delete") {
+          msg = "ลบ";
+        }
+        return new Promise(function (resolve, reject) {
+          that._oModel.create("/" + EntityName, oVal, {
+            success: (oData) => {
+              oData.ConfirmationItem.results.forEach((item) => {
+                var message = {
+                  title: "ItemNo: " + item.ItemNo,
+                  subtitle: "",
+                  type: MessageType.Success,
+                  message: msg + "สำเร็จ",
+                  description: " ItemNo: " + item.ItemNo + msg + "สำเร็จ",
+                };
+                msgList.push(message);
+              });
+              resolve(msgList);
+            },
+            error: (oError) => {
+              console.log(oError);
+              reject(
+                new Message({
+                  message: "Error ",
+                  type: MessageType.Error,
+                  description: msg + "ไม่สำเร็จ",
+                })
+              );
+            },
+          });
+        });
+      },
+      refreshTable: function (oModel) {
+        oModel.refresh(true);
+        var tableGI = this.getView().byId("tableGI");
+        var oBinding = tableGI.getBinding("items");
+        var oSorter = [new Sorter("Material", false)];
+        oBinding.sort(oSorter);
+      },
+
+      _handleAdd: function (oEvent) {
+        var setoBJ = {
+          Order: this._PassDB.Order,
+          Operation: this._PassDB.Operation,
+          ItemNo: this.generateRunningItemNo(),
+          Plant: this._Plant,
+          WorkCenter: this._PassDB.WorkCenter,
+          OrderType: "",
+          MRPController: "",
+          ExeStartDate: this.JSFormatDate(this._SchedDate),
+          ExeStartTime: this._formatTime("00:00:00"),
+          ExeEndDate: this.JSFormatDate(this._SchedDate),
+          ExeEndTime: this._formatTime("00:00:00"),
+          BreakTime: "0",
+          BreakTimeUnit: "MIN",
+          PostingDate: "0000-00-00",
+          temp: true,
+        };
+        var batchForm = Fragment.byId(
+          this.createId("addBatchDialog"),
+          "addBatchForm"
+        );
+
+        var getFormat = this._setFormatForm(setoBJ);
+
+        var oDialogModel = new JSONModel(setoBJ);
+
+        batchForm.removeAllFormContainers();
+        var fContainer;
+        Object.entries(getFormat).forEach(([key, val]) => {
+          if (val.header == false) {
+            fContainer = new FormContainer({
+              formElements: val.element,
+            });
+          } else {
+            fContainer = new FormContainer({
+              title: val.header,
+              formElements: val.element,
+            });
+          }
+
+          batchForm.addFormContainer(fContainer);
+        });
+        this._addBatchDialog.then(
+          function (oDialog) {
+            this.oAddBatchDialog = oDialog;
+            oDialog.setModel(oDialogModel);
+            oDialog.open();
+          }.bind(this)
+        );
+      },
+      _onAddTimeCon: function (event) {
+        var TimeConModel = this.oAddBatchDialog.getModel();
+        var timeConObj = TimeConModel.getObject("/");
+        var oModel = this.getView().getModel("TimeConPO");
+        var ComponentList = oModel.getProperty("/ComponentList");
+        ComponentList.push(timeConObj);
+        oModel.refresh(true);
+        this.oAddBatchDialog.close();
+      },
+      _onCancelAdd: function (event) {
+        this.oAddBatchDialog.close();
+      },
+      JSFormatDate: function (sDate) {
+        var year = sDate.substring(0, 4);
+        var month = sDate.substring(4, 6);
+        var day = sDate.substring(6, 8);
+
+        return `${year}-${month}-${day}`;
+      },
+      generateRunningItemNo: function () {
+        var highestItemNo = 0;
+        var oModel = this.getView().getModel("TimeConPO");
+        var getListItem = oModel.getProperty("/ComponentList");
+        // var filteredMaterial = getListItem.filter(
+        //   (item) => item.Material === oMaterial
+        // );
+        getListItem.forEach(function (obj) {
+          var itemNo = parseInt(obj.ItemNo, 10);
+          if (!isNaN(itemNo) && itemNo > highestItemNo) {
+            highestItemNo = itemNo;
+          }
+        });
+
+        var runningItemNo = (highestItemNo + 1).toString().padStart(5, "0");
+        console.log(runningItemNo);
+        // this.oBatchDialog.getModel().setProperty("/ItemNo", runningItemNo);
+        return runningItemNo;
+      },
+      _formatTime: function (sEvent) {
+        console.log(sEvent);
+        // Split the time string into hours, minutes, and seconds
+        const [hours, minutes, seconds] = sEvent.split(":").map(Number);
+
+        // Calculate the numeric representation (milliseconds since midnight)
+        const numericValue = (hours * 3600 + minutes * 60 + seconds) * 1000;
+
+        // Construct the Edm.Time object
+        const edmTime = {
+          ms: numericValue,
+          __edmType: "Edm.Time",
+        };
+        console.log(edmTime);
+        return edmTime;
+      },
+      _formatProcessTime: function (
+        sStartDate,
+        sStartTime,
+        sEndDate,
+        sEndTime,
+        BreakTime
+      ) {
+        if (sStartDate !== undefined) {
+          var getStartDate = this._convertDate(sStartDate);
+          var getStarTime = this._convertTime(sStartTime);
+          var getEndDate = this._convertDate(sEndDate);
+          var getEndTime = this._convertTime(sEndTime);
+          var fullSDate = new Date(
+            getStartDate.year,
+            getStartDate.month,
+            getStartDate.day,
+            getStarTime.hours,
+            getStarTime.minutes,
+            getStarTime.seconds
+          );
+
+          var fullEDate = new Date(
+            getEndDate.year,
+            getEndDate.month,
+            getEndDate.day,
+            getEndTime.hours,
+            getEndTime.minutes,
+            getEndTime.seconds
+          );
+          if (isNaN(BreakTime)) {
+            BreakTime = 0;
+          }
+          var getBreak = BreakTime * 60000;
+
+          var timeDifferenceMs =
+            new Date(fullEDate) - new Date(fullSDate) - getBreak;
+          var hours = Math.floor(timeDifferenceMs / (1000 * 60 * 60));
+          var minutes = Math.floor(
+            (timeDifferenceMs % (1000 * 60 * 60)) / (1000 * 60)
+          );
+
+          return hours + " H, " + minutes + " MIN ";
+        } else {
+          return 0;
+        }
+      },
+      _convertDate: function (oDate) {
+        const dateParts = oDate.split("-").map(Number);
+        const year = dateParts[0];
+        const month = dateParts[1] - 1; // Month is 0-indexed
+        const day = dateParts[2];
+        return { day: day, month: month, year: year };
+      },
+      _convertTime: function (oTime) {
+        const milliseconds = oTime.ms;
+        const hours = Math.floor(milliseconds / 3600000);
+        const minutes = Math.floor((milliseconds % 3600000) / 60000);
+        const seconds = Math.floor((milliseconds % 60000) / 1000);
+        return { hours: hours, minutes: minutes, seconds: seconds };
+      },
+
+      _handleDelete: function (oEvent) {
+        var TimeConPOPage = this.getView().byId("TimeConPO"),
+          tableTimeConPO = this.getView().byId("tableTimeConPO"),
+          footerState = TimeConPOPage.getShowFooter() ? false : true;
+        TimeConPOPage.setShowFooter(footerState);
+
+        tableTimeConPO.setMode("Delete");
+        if (footerState == false) {
+          tableTimeConPO.setMode("None");
+        }
+      },
+      onChange: function (oEvent) {
+        var batchDialogModel;
+        if (this.oBatchDialog) {
+          batchDialogModel = this.oBatchDialog.getModel();
+        } else if (this.oAddBatchDialog) {
+          batchDialogModel = this.oAddBatchDialog.getModel();
+        }
+        var sNewValue = parseFloat(oEvent.getParameter("value"));
+        batchDialogModel.setProperty("/BreakTime", sNewValue);
+      },
+
+      _onTableUpate: function (event) {
+        var getPageTitle = this.getView().byId("listTitle");
+        //reason
+        //actual
+        const count = event.getParameter("total");
+        getPageTitle.setText("Components(" + count + ")");
+      },
+      _handlePost: async function (oEvent) {
+        var tableTimeConPO = this.getView().byId("tableTimeConPO");
+        var aSelectedItems = tableTimeConPO.getItems();
+
+        var oModel = this.getView().getModel("TimeConPO");
+        oModel.setProperty("/messageNoti", []);
+        var getNotis = oModel.getProperty("/messageNoti");
+        var that = this;
+        var postlist = [];
+        aSelectedItems.forEach(async function (oSelectedItem, index) {
+          var oContext = oSelectedItem.getBindingContext("TimeConPO");
+          var oSelectedObject = oContext.getObject();
+          var copieObject = {
+            ...oSelectedObject,
+          };
+
+          var year = new Date().getFullYear();
+          var month = (new Date().getMonth() + 1).toString().padStart(2, "0");
+          var day = new Date().getDate().toString().padStart(2, "0");
+          copieObject.PostingDate = `${year}-${month}-${day}`;
+          copieObject.BreakTime = copieObject.BreakTime.toString();
+          console.log(copieObject);
+          delete copieObject.temp;
+          // copieObject.BreakTimeUnit = "Min";
+          //สูตร endDatetime-startDatetime-BreakTime = total Process
+          // oMessage = {
+          //   title: "รายการ: " + copieObject.ItemNo,
+          //   subtitle: "",
+          //   type: MessageType.Error,
+          //   message: "ไม่สามารถโพพสต์ได้เนื่องจากไม่มี  Stroage Location",
+          //   description: "โปรดทำการเลือก Stroage Location ก่อนทำรายการ",
+          // };
+          // getNotis.push(oMessage);
+          postlist.push(copieObject);
+        });
+
+        if (postlist.length > 0) {
+          var result = await that.createOdata(
+            "ConfirmationListSet",
+            { ConfirmationItem: postlist },
+            "Post"
+          );
+          // console.log(result);
+          result.forEach((msg, index) => {
+            getNotis.push(msg);
+            // if (aSelectedItems.length == index + 1) {
+            that._handleRefresh(oModel);
+            // that._refreshView();
+            // }
+          });
+        }
+      },
+      onDelete: function (oEvent) {
+        var getDelete = oEvent.getParameters("listItem").listItem;
+        var getpath = getDelete.getBindingContext("TimeConPO").sPath;
+        var oModel = this.getView().getModel("TimeConPO");
+        var ComponentList = oModel.getProperty("/ComponentList");
+        console.log(oModel);
+        var nIndexToRemove = ComponentList.findIndex(function (item, index) {
+          return oModel.resolve(getpath, item) === getpath;
+        });
+
+        if (nIndexToRemove !== -1) {
+          // Remove the item from the array by its index
+          ComponentList.splice(nIndexToRemove, 1);
+
+          // Set the modified array back into the model
+          oModel.setProperty("/ComponentList", ComponentList);
+        } else {
+          // Handle the case when the specified sPath doesn't exist in the array
+        }
+      },
+      _handleRefresh: function (oModel) {
+        oModel.refresh(true);
+        this._refreshView();
+        var oMessagePopover = Fragment.byId(
+          this.createId("MessageNoti"),
+          "_Message"
+        );
+        oMessagePopover.setModel(oModel);
+      },
+      _onCancelButtonPress: function (sEvent) {
+        var inPutDialog = Fragment.byId(
+          this.createId("addPoFragment"),
+          "ProductCodeIuput"
+        );
+        inPutDialog.setValue();
+        this.oDialog.close();
+      },
+      _onMessagePopoverPress: function (oEvent) {
+        var oSourceControl = oEvent.getSource();
+        this._MessageNoti.then(
+          function (oMessagePopover) {
+            oMessagePopover.openBy(oSourceControl);
+          }.bind(this)
+        );
+      },
+      _handleCancel: function (oEvent) {
+        var TimeConPOPage = this.getView().byId("TimeConPO"),
+          tableTimeConPO = this.getView().byId("tableTimeConPO"),
+          footerState = TimeConPOPage.getShowFooter() ? false : true;
+        TimeConPOPage.setShowFooter(footerState);
+        var oModel = this.getView().getModel("TimeConPO");
+        oModel.setProperty("/messageNoti", []);
+
+        tableTimeConPO.setMode("None");
+      },
+      _onSaveBatchchange: function (event) {
+        this.getView().getModel("TimeConPO").refresh(true);
+        this.oBatchDialog.close();
+
+        console.log(
+          this.getView().getModel("TimeConPO").getProperty("/ComponentList")
+        );
+      },
+      _onCancelBatchchange: function (sEvent) {
+        // var batchDialogModel = this.oBatchDialog.getModel();
+        // var batchObj = batchDialogModel.getObject("/");
+        // if (batchObj.temp === true) {
+        //   var oModel = this.getView().getModel("GIBatch");
+        //   var listTemp = oModel.getProperty("/ComponentTemp");
+        //   console.log(batchObj);
+        //   console.log(listTemp);
+        // }
+        // this._refreshView();
+        this.oBatchDialog.close();
+      },
+      _onItemPress: function (oEvent) {
+        var oCell = oEvent.getSource().getBindingContext("TimeConPO");
+        var batchForm = Fragment.byId(
+          this.createId("BatchDialog"),
+          "batchForm"
+        );
+
+        var getFormat = this._setFormatForm(oCell);
+
+        var oDialogModel = new JSONModel(oCell.getObject());
+
+        batchForm.removeAllFormContainers();
+        var fContainer;
+        Object.entries(getFormat).forEach(([key, val]) => {
+          if (val.header == false) {
+            fContainer = new FormContainer({
+              formElements: val.element,
+            });
+          } else {
+            fContainer = new FormContainer({
+              title: val.header,
+              formElements: val.element,
+            });
+          }
+
+          batchForm.addFormContainer(fContainer);
+        });
+        this._BatchDialog.then(
+          function (oDialog) {
+            this.oBatchDialog = oDialog;
+            oDialog.setModel(oDialogModel);
+            oDialog.open();
+          }.bind(this)
+        );
+      },
+      _setFormatForm: function (oContext) {
+        var result = TimeConForm.findFormName();
+        var fElements = [];
+        var element;
+        var FormEML = [];
+        Object.entries(result).forEach(([key, value]) => {
+          element = this._detectBidingID(value, oContext);
+          FormEML.push(element);
+          fElements.push({
+            header: value.headerText,
+            element: element,
+          });
+        });
+        const transformedArray = [];
+        for (const item of fElements) {
+          const existingGroup = transformedArray.find(
+            (group) => group.header === item.header
+          );
+
+          if (existingGroup) {
+            existingGroup.element.push(item.element);
+          } else {
+            transformedArray.push({
+              header: item.header,
+              element: [item.element],
+            });
+          }
+        }
+        return transformedArray;
+      },
+      _detectBidingID: function (oValForm, oContext) {
+        var result;
+        // var that = this;
+        switch (oValForm.valueID) {
+          case "ExeStartDate":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new sap.m.DatePicker({
+                  value: {
+                    path: "/ExeStartDate",
+                  },
+                  type: "sap.ui.model.type.Date",
+                  valueFormat: "yyyy-MM-dd",
+                  formatOptions: {
+                    source: {
+                      pattern: "yyyy-MM-dd",
+                    },
+                  },
+                  enabled: true,
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "ExeStartTime":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new sap.m.TimePicker({
+                  value: {
+                    path: "/ExeStartTime",
+                    type: "sap.ui.model.odata.type.Time",
+                  },
+                  valueFormat: "HH:mm:ss",
+                  displayFormat: "HH:mm",
+                  enabled: true,
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "ExeEndDate":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new sap.m.DatePicker({
+                  value: {
+                    path: "/ExeEndDate",
+                  },
+                  minDate: {
+                    path: "/ExeStartDate",
+                    formatter: function (sValue) {
+                      if (sValue !== undefined) {
+                        return new Date(sValue);
+                      }
+                      // return parseFloat(sValue);
+                    },
+                  },
+                  type: "sap.ui.model.type.Date",
+                  valueFormat: "yyyy-MM-dd",
+                  formatOptions: {
+                    source: {
+                      pattern: "yyyy-MM-dd",
+                    },
+                  },
+                  enabled: true,
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "ExeEndTime":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new sap.m.TimePicker({
+                  value: {
+                    path: "/ExeEndTime",
+                    type: "sap.ui.model.odata.type.Time",
+                  },
+                  valueFormat: "HH:mm:ss",
+                  displayFormat: "HH:mm",
+                  enabled: true,
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "BreakTime":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    path: "/BreakTime",
+                    formatter: function (sValue) {
+                      return parseInt(sValue);
+                    },
+                  },
+                  liveChange: this.onChange.bind(this),
+                  type: "Number",
+                  description: "Min",
+                  fieldWidth: "60%",
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "Total":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  // enabled: setEnable,
+                  value: {
+                    // {
+                    parts: [
+                      {
+                        path: "/ExeStartDate",
+                      },
+                      {
+                        path: "/ExeStartTime",
+                      },
+                      {
+                        path: "/ExeEndDate",
+                      },
+                      {
+                        path: "/ExeEndTime",
+                      },
+                      {
+                        path: "/BreakTime",
+                      },
+                    ],
+                    formatter: this._formatProcessTime.bind(this),
+                  },
+                  enabled: false,
+                }),
+              ],
+            });
+            break;
+        }
+
+        return result;
+      },
+    });
+  }
+);

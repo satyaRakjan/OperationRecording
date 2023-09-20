@@ -279,9 +279,13 @@ sap.ui.define(
           this.getOwnerComponent()
             .getModel("FilterModel")
             .setProperty("/Filter", setFilter, null, true);
+
+          // {Plant}/{WorkCenter}/{Date}
           // sap.ui.getCore().setModel(setFilter, "goabalFilter");
           this.oRouter.navTo("RouteListPO", {
             Plant: getPlantValue.getValue(),
+            WorkCenter: getWCValue.getValue(),
+            Date: formatDate,
           });
         }
 

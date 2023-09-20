@@ -66,6 +66,8 @@ sap.ui.define(
       _onProductMatched: function (oEvent) {
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._POId = oEvent.getParameter("arguments").PO;
+        this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
+        this._SchedDate = oEvent.getParameter("arguments").Date;
         this._refreshView();
         // this._Item = oEvent.getParameter("arguments").Item;
       },
@@ -313,10 +315,18 @@ sap.ui.define(
           this.getOwnerComponent()
             .getModel("ObjModel")
             .setProperty("/component", newComponent, null, true);
+          // this.oRouter.navTo("RouteGRBatch", {
+          //   Plant: this._Plant,
+          //   PO: this._POId,
+          //   PC: this._getPoCodeObject.getProperty("ProductCode"),
+          // });
           this.oRouter.navTo("RouteGRBatch", {
             Plant: this._Plant,
             PO: this._POId,
             PC: this._getPoCodeObject.getProperty("ProductCode"),
+            WorkCenter: this._WorkCenter,
+            Date: this._SchedDate,
+            // StroLo: StorageLocation,
           });
           // MessageBox.confirm(
           //   "รายการ " +
@@ -611,6 +621,8 @@ sap.ui.define(
           Plant: this._Plant,
           PO: this._POId,
           PC: ProductCode,
+          WorkCenter: this._WorkCenter,
+          Date: this._SchedDate,
           // StroLo: StorageLocation,
         });
       },

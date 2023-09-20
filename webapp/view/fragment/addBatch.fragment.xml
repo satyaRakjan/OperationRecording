@@ -1,0 +1,38 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:f="sap.ui.layout.form"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core">
+	<!-- title="Item No: {/ItemNo}" -->
+	<Dialog
+	title="Add New"
+		id="addBatchDialog">
+		<content>
+				<f:Form id="addBatchForm"
+					editable="true">	
+					<f:layout>
+				<f:ResponsiveGridLayout id="_IDGenResponsiveGridLayout1"
+					labelSpanXL="3"
+					labelSpanL="3"
+					labelSpanM="3"
+					labelSpanS="12"
+					adjustLabelSpan="false"
+					emptySpanXL="4"
+					emptySpanL="4"
+					emptySpanM="4"
+					emptySpanS="0"
+					columnsXL="1"
+					columnsL="1"
+					columnsM="1"
+					singleContainerFullSize="false" />
+			</f:layout>	
+			<f:formContainers/>
+				</f:Form>        
+		</content>
+			<buttons>
+			<Button id="_addPoIDGenButtonSave" type="Emphasized" text="Add" press="_onAddTimeCon"
+				ariaHasPopup="Dialog" />
+			<Button id="_addPoIDGenButtonCancel" text="Cancel" press="_onCancelAdd" ariaHasPopup="Dialog" />
+		</buttons>
+	</Dialog>
+</core:FragmentDefinition>

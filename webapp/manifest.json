@@ -80,6 +80,7 @@
       "ObjModel": {
         "type": "sap.ui.model.json.JSONModel"
       },
+
       "FilterModel": {
         "type": "sap.ui.model.json.JSONModel"
       },
@@ -124,59 +125,59 @@
         },
         {
           "name": "RouteListPO",
-          "pattern": "{Plant}/Production_Order",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order",
           "target": ["TargetListPO"]
         },
         {
           "name": "RouteDetailPO",
-          "pattern": "{Plant}/Production_Order/{PO}",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}",
           "target": ["TargetDetailPO"]
         },
         {
           "name": "RouteGI",
-          "pattern": "{Plant}/Production_Order/{PO}/GI",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/GI",
           "target": ["TargetGI"]
         },
         {
           "name": "RouteGIBatch",
-          "pattern": "{Plant}/Production_Order/{PO}/GI/{PC}",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/GI/{PC}",
           "target": ["TargetGIBatch"]
         },
         {
           "name": "RouteGR",
-          "pattern": "{Plant}/Production_Order/{PO}/GR",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/GR",
           "target": ["TargetGR"]
         },
         {
           "name": "RouteGRBatch",
-          "pattern": "{Plant}/Production_Order/{PO}/GR/{PC}",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/GR/{PC}",
           "target": ["TargetGRBatch"]
         },
         {
           "name": "RouteFlushing",
-          "pattern": "{Plant}/Production_Order/{PO}/Flushing",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Flushing",
           "target": ["TargetFlushing"]
         },
 
         {
           "name": "RouteDamageP",
-          "pattern": "{Plant}/Production_Order/{PO}/Damaged_Packaging",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Damaged_Packaging",
           "target": ["TargetDamageP"]
         },
         {
           "name": "RouteDamagePDefect",
-          "pattern": "{Plant}/Production_Order/{PO}/Damaged_Packaging/{PC}",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Damaged_Packaging/{PC}",
           "target": ["TargetDamagePDefect"]
         },
         {
-          "name": "RouteItem",
-          "pattern": "{para}/{PO}/{Item}",
-          "target": ["TargetGI"]
+          "name": "RouteTimeCon",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Time_Confirmation",
+          "target": ["TargetTimeCon"]
         },
         {
-          "name": "RouteDetailItem",
-          "pattern": "{para}/{PO}/{Item}/{ItemNo}",
-          "target": ["TargetDetailItem"]
+          "name": "RouteTimeConPO",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Time_Confirmation/{PC}",
+          "target": ["TargetTimeConPO"]
         }
       ],
       "targets": {
@@ -260,7 +261,6 @@
           "viewName": "Flushing.Flushing",
           "viewLevel": 3
         },
-
         "TargetDamageP": {
           "viewType": "XML",
           "transition": "slide",
@@ -275,6 +275,22 @@
           "clearControlAggregation": false,
           "viewId": "DamagePDefect",
           "viewName": "DamageP.DamagePDefect",
+          "viewLevel": 4
+        },
+        "TargetTimeCon": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "TimeCon",
+          "viewName": "TimeCon.TimeCon",
+          "viewLevel": 3
+        },
+        "TargetTimeConPO": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "TimeConPO",
+          "viewName": "TimeCon.TimeConPO",
           "viewLevel": 4
         }
       }

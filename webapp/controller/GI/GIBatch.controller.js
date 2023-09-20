@@ -286,6 +286,19 @@ sap.ui.define(
           }.bind(this)
         );
       },
+      _onCancelBatchchange: function (sEvent) {
+        var batchDialogModel = this.oBatchDialog.getModel();
+        var batchObj = batchDialogModel.getObject("/");
+        if (batchObj.temp === true) {
+          var oModel = this.getView().getModel("GIBatch");
+          var listTemp = oModel.getProperty("/ComponentTemp");
+          console.log(batchObj);
+          console.log(listTemp);
+        }
+        this._refreshView();
+        this.oBatchDialog.close();
+      },
+
       _onSaveBatchchange: function (event) {
         var batchDialogModel = this.oBatchDialog.getModel();
         var batchObj = batchDialogModel.getObject("/");
@@ -323,30 +336,19 @@ sap.ui.define(
             meTerBefore.setValueStateText(
               "After Used  ต้องมีค่ามากกว่า Before Used "
             );
-            // meTerBefore.setValueStateText
             checkValidate.push(false);
           } else {
             meTerBefore.setValueState("None");
             checkValidate.push(true);
           }
-          // batchDialogModel.getBindings().forEach(function(oPath) {
-          //   if(oPath.sPath == "/MeterBefore"){
-          //     console.log(oPath)
-
-          //     // var result = parseFloat(Before) - parseFloat(After);
-          //   }
-          // });
         }
         var allTrue = checkValidate.every(function (value) {
           return value === true;
         });
         if (allTrue) {
-          // batchDialogModel.setProperty("/Qty", L30);
           this.getView().getModel("GIBatch").refresh(true);
           this.oBatchDialog.close();
-        } else {
         }
-        // batchDialogModel.setProperty("/Qty", L30);
       },
       _FormElement: function (sIndex1, sIndex2) {
         var batchForm = Fragment.byId(
@@ -359,10 +361,6 @@ sap.ui.define(
           [sIndex1].getAggregation("formElements")
           [sIndex2].getAggregation("fields")[0];
         return feildElement;
-      },
-      _onCancelBatchchange: function (sEvent) {
-        this._refreshView();
-        this.oBatchDialog.close();
       },
 
       _onAddBatch: function () {

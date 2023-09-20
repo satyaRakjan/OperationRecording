@@ -35,6 +35,8 @@ sap.ui.define(
       },
       _onProductMatched: function (oEvent) {
         this._Plant = oEvent.getParameter("arguments").Plant;
+        this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
+        this._SchedDate = oEvent.getParameter("arguments").Date;
         // var getFilter = sap.ui.getCore().getModel("goabalFilter");
         this._getFilter = this.getOwnerComponent()
           .getModel("FilterModel")
@@ -151,6 +153,8 @@ sap.ui.define(
         this.oRouter.navTo("RouteDetailPO", {
           PO: passPO,
           Plant: this._Plant,
+          WorkCenter: this._WorkCenter,
+          Date: this._SchedDate,
         });
       },
     });

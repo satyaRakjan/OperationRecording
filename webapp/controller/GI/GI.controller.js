@@ -71,6 +71,8 @@ sap.ui.define(
       _onProductMatched: function (oEvent) {
         this._POId = oEvent.getParameter("arguments").PO;
         this._Plant = oEvent.getParameter("arguments").Plant;
+        this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
+        this._SchedDate = oEvent.getParameter("arguments").Date;
         this._refreshView();
       },
       _refreshView: function () {
@@ -78,6 +80,19 @@ sap.ui.define(
         var oModel = this.getView().getModel("GI");
         var oFilter = [new Filter("ProductionOrder", "EQ", this._POId)];
         var getOdata = this.fetchOdata("ComponentListReserSet", oFilter);
+
+        // var Confirmation = this.fetchOdata("ConfirmationListSet", [
+        //   new Filter("Order", "EQ", this._POId),
+        // ]);
+        // Confirmation.then(
+        //   function (data) {
+        //     var oDataCopie = [...data.Data.results];
+        //     console.log(oDataCopie);
+        //   }.bind(this)
+        // ).catch(function (oError) {
+        //   alert(oError);
+        // });
+
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
         ]);
@@ -331,10 +346,18 @@ sap.ui.define(
           this.getOwnerComponent()
             .getModel("ObjModel")
             .setProperty("/component", newComponent, null, true);
+          // this.oRouter.navTo("RouteGIBatch", {
+          //   Plant: this._Plant,
+          //   PO: this._POId,
+          //   PC: this._getPoCodeObject.getProperty("ProductCode"),
+          // });
           this.oRouter.navTo("RouteGIBatch", {
             Plant: this._Plant,
             PO: this._POId,
             PC: this._getPoCodeObject.getProperty("ProductCode"),
+            WorkCenter: this._WorkCenter,
+            Date: this._SchedDate,
+            // StroLo: StorageLocation,
           });
           // MessageBox.confirm(
           //   "รายการ " +
@@ -629,6 +652,8 @@ sap.ui.define(
           Plant: this._Plant,
           PO: this._POId,
           PC: ProductCode,
+          WorkCenter: this._WorkCenter,
+          Date: this._SchedDate,
           // StroLo: StorageLocation,
         });
       },
