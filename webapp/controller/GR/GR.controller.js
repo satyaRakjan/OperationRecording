@@ -68,6 +68,9 @@ sap.ui.define(
         this._POId = oEvent.getParameter("arguments").PO;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
+        this._PassDB = this.getOwnerComponent()
+          .getModel("ListPOModel")
+          .getProperty("/component");
         this._refreshView();
         // this._Item = oEvent.getParameter("arguments").Item;
       },
@@ -82,18 +85,6 @@ sap.ui.define(
           new Filter("Plant", "EQ", this._Plant),
         ]);
         var oModel = this.getView().getModel("GR");
-        //ดึง MatGrp จาก ComponentListReser ส่ง MatGrp ไปให้ masterHelp
-        // var masterhelp = this.fetchOdata("MasterHelpSet");
-        // masterhelp
-        //   .then(
-        //     function (data) {
-        //       var oDataCopie = [...data.Data.results];
-        //       console.log(oDataCopie);
-        //     }.bind(this)
-        //   )
-        //   .catch(function (oError) {
-        //     alert(oError);
-        //   });
 
         getOdata
           .then(
@@ -102,9 +93,6 @@ sap.ui.define(
               console.log(oDataCopie);
               oModel.setProperty("/PO", this._POId);
               oModel.setProperty("/ComponentList", oDataCopie);
-              // oModel.setProperty("/PO", this._POId);
-              // oModel.setProperty("/ComponentList", oDataCopie);
-              // this.refreshTable(oModel);
             }.bind(this)
           )
           .catch(function (oError) {
@@ -127,13 +115,6 @@ sap.ui.define(
           .catch(function (oError) {
             alert(oError);
           });
-        // ComponentListGRSet
-
-        // var oModel = new JSONModel({
-        //   title: "GR",
-        //   PO: this._POId,
-        // });
-        // this.getView().setModel(oModel, "GR");
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
@@ -234,7 +215,11 @@ sap.ui.define(
           });
         }
       },
-
+      FormatCostCenter: function (sVal) {
+        console.log(sVal);
+        var result = sVal.replace(/^0+/, "");
+        return result;
+      },
       _onFilterSearch: function (oEvent, oDailogName) {
         var sValue = oEvent.getParameter("value");
         var sclear = oEvent.getParameter("clearButtonPressed");
@@ -272,8 +257,8 @@ sap.ui.define(
             var ProductDes = this._getFragMentbyID("ProductDes");
             ProductDes.setValue(oSelectedItem[0].getProperty("ProductDesc"));
 
-            var ReqDate = this._getFragMentbyID("ReqDate");
-            ReqDate.setValue(oDateFormat.format(new Date()));
+            // var ReqDate = this._getFragMentbyID("ReqDate");
+            // ReqDate.setValue(oDateFormat.format(new Date()));
             // console.log(oSelectedItem[0].getObject());
             this._getPoCodeObject = oSelectedItem[0];
           }
@@ -302,7 +287,7 @@ sap.ui.define(
             RequirementQty: "0.000",
             WithdrawalQty: "0.000",
             Unit: this._getPoCodeObject.getProperty("Unit"),
-            RequirementDate: ReqDate.getValue(),
+            RequirementDate: this._PassDB.ScheduledDate,
             Plant: this._getPoCodeObject.getProperty("Plant"),
             MRPController: this._getPoCodeObject.getProperty("MRPController"),
             GI: false,

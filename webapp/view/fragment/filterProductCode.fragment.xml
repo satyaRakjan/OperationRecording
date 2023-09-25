@@ -25,7 +25,8 @@
 		items="{path: '/ProductCodeList'}">
 		<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
 			<cells>
-				<Text id="_IDGenText1" text="{ProductCode}" />
+				<!-- {path: 'ProductCode', formatter: '.FormatCostCenter'} -->
+				<Text id="_IDGenText1" text="{path: 'ProductCode', formatter: '.FormatCostCenter'}" />
 				<!-- <Text id="_IDGenText" text="{MRPController}" /> -->
 				<Text id="_IDGenText2" text="{ProductDesc}" />
 			</cells>

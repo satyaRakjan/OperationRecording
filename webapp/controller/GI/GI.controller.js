@@ -73,6 +73,9 @@ sap.ui.define(
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
+        this._PassDB = this.getOwnerComponent()
+          .getModel("ListPOModel")
+          .getProperty("/component");
         this._refreshView();
       },
       _refreshView: function () {
@@ -80,18 +83,6 @@ sap.ui.define(
         var oModel = this.getView().getModel("GI");
         var oFilter = [new Filter("ProductionOrder", "EQ", this._POId)];
         var getOdata = this.fetchOdata("ComponentListReserSet", oFilter);
-
-        // var Confirmation = this.fetchOdata("ConfirmationListSet", [
-        //   new Filter("Order", "EQ", this._POId),
-        // ]);
-        // Confirmation.then(
-        //   function (data) {
-        //     var oDataCopie = [...data.Data.results];
-        //     console.log(oDataCopie);
-        //   }.bind(this)
-        // ).catch(function (oError) {
-        //   alert(oError);
-        // });
 
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
@@ -211,6 +202,11 @@ sap.ui.define(
           }.bind(this)
         );
       },
+      FormatCostCenter: function (sVal) {
+        console.log(sVal);
+        var result = sVal.replace(/^0+/, "");
+        return result;
+      },
       _onInputSelectItem: function (oEvent) {
         console.log(oEvent);
       },
@@ -250,11 +246,6 @@ sap.ui.define(
         var sInputValue = oEvent.getSource().getValue();
         if (oDailogName == "Code") {
           this._ProductCodeDialog.then(function (oDialog) {
-            // oDialog
-            //   .getBinding("items")
-            //   .filter([
-            //     new Filter("ProductCode", FilterOperator.Contains, sInputValue),
-            //   ]);
             oDialog.open(sInputValue);
           });
         }
@@ -297,15 +288,15 @@ sap.ui.define(
             var ProductDes = this._getFragMentbyID("ProductDes");
             ProductDes.setValue(oSelectedItem[0].getProperty("ProductDesc"));
 
-            var ReqDate = this._getFragMentbyID("ReqDate");
-            ReqDate.setValue(oDateFormat.format(new Date()));
+            // var ReqDate = this._getFragMentbyID("ReqDate");
+            // ReqDate.setValue(oDateFormat.format(new Date()));
             // console.log(oSelectedItem[0].getObject());
             this._getPoCodeObject = oSelectedItem[0];
           }
         }
       },
       _onFilterCancel: function (oEvent, oDailogName) {
-        var getSlectedItem = oEvent.getSource()._table.getSelectedItem();
+        // var getSlectedItem = oEvent.getSource()._table.getSelectedItem();
         // if (oDailogName == "Code") {
         //   if (getSlectedItem == null) {
         //     var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
@@ -319,13 +310,13 @@ sap.ui.define(
       },
       _onSaveButtonPress: function (event) {
         var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
-        var ReqDate = this._getFragMentbyID("ReqDate");
+        // var ReqDate = this._getFragMentbyID("ReqDate");
 
         if (ProductCodeIuput.getValue() == "") {
           ProductCodeIuput.setValueState("Error");
         } else {
           ProductCodeIuput.setValueState("None");
-
+          console.log(this._getPoCodeObject.getObject());
           var newComponent = {
             ProductionOrder: this._POId,
             ProductCode: this._getPoCodeObject.getProperty("ProductCode"),
@@ -333,7 +324,7 @@ sap.ui.define(
             RequirementQty: "0.000",
             WithdrawalQty: "0.000",
             Unit: this._getPoCodeObject.getProperty("Unit"),
-            RequirementDate: ReqDate.getValue(),
+            RequirementDate: this._PassDB.ScheduledDate,
             Plant: this._getPoCodeObject.getProperty("Plant"),
             MRPController: this._getPoCodeObject.getProperty("MRPController"),
             GI: false,
@@ -346,31 +337,14 @@ sap.ui.define(
           this.getOwnerComponent()
             .getModel("ObjModel")
             .setProperty("/component", newComponent, null, true);
-          // this.oRouter.navTo("RouteGIBatch", {
-          //   Plant: this._Plant,
-          //   PO: this._POId,
-          //   PC: this._getPoCodeObject.getProperty("ProductCode"),
-          // });
+
           this.oRouter.navTo("RouteGIBatch", {
             Plant: this._Plant,
             PO: this._POId,
             PC: this._getPoCodeObject.getProperty("ProductCode"),
             WorkCenter: this._WorkCenter,
             Date: this._SchedDate,
-            // StroLo: StorageLocation,
           });
-          // MessageBox.confirm(
-          //   "รายการ " +
-          //     this._getPoCodeObject.getProperty("ProductCode") +
-          //     " ทำการสร้างสำเร็จต้องการเพิ่มรายการ Batch หรือไม่",
-          //   {
-          //     actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
-          //     emphasizedAction: MessageBox.Action.OK,
-          //     onClose: function (sAction) {
-
-          //     },
-          //   }
-          // );
         }
       },
       _handleCancelGI: function (oEvent) {

@@ -18,8 +18,8 @@
 						<VBox id="BoxForm" visible="false" >
 						<Label id="_IDGenLabel3" text="Product Description" />
 						<Input id="ProductDes" value="" editable="false" />
-						<Label id="_IDGenLabel4" text="Requirement Date" />
-						<DatePicker id="ReqDate" value="" editable="false" />
+						<!-- <Label id="_IDGenLabel4" text="Requirement Date" /> -->
+						<!-- <DatePicker id="ReqDate" value="" editable="false" /> -->
 						<!-- <Label id="_IDGenLabel7" required="true" text="Storage Location" />
 						<Input id="StorageIuput"  valueStateText="โปรดระบุ Storage Location"   showSuggestion="true" valueHelpRequest="_onHelpRequest($event ,'Stroage')"
 							showValueHelp="true" suggestionItems="{path: '/SlocHelpSet'}">

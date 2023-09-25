@@ -63,6 +63,7 @@ sap.ui.define(
           .then(
             function (data) {
               oModel.setProperty("/ProductionOrderListSet", data.results);
+              console.log(data.results);
               oModel.refresh(true);
               // console.log(data.results);
               // sap.ui.getCore().setModel(setFilter, "goabalFilter");

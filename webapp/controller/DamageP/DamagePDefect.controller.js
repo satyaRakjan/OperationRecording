@@ -130,7 +130,7 @@ sap.ui.define(
         oModel.setProperty("/PO", this._POId);
         oModel.setProperty("/Defect", this._PassDB);
         var oDataPromises = [];
-
+        console.log(this._PassDB);
         var filter = [new Filter("MatGrp", "EQ", this._PassDB.MatGrp)];
         var oFilter = [
           new Filter("Order", "EQ", this._POId),
@@ -145,8 +145,9 @@ sap.ui.define(
           .then(function (results) {
             var oDataLog = results[0].results;
             var oDataMasterHelp = results[1].results;
+            console.log(results);
             var merageData = oDataMasterHelp.concat(oDataLog);
-            console.log(oDataLog);
+            console.log(oDataMasterHelp);
             oModel.setProperty("/masterHelpList", oDataMasterHelp);
 
             var resultMap = {};
@@ -327,7 +328,6 @@ sap.ui.define(
         return runningItemNo;
       },
       fetchOdata: function (EntityName, oFilter) {
-        console.log(EntityName);
         console.log(oFilter);
         var that = this;
         return new Promise(function (resolve, reject) {

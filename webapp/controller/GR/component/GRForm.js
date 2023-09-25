@@ -25,7 +25,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Withdrawal Qty",
+      label: "Receipt Qty",
       valueID: "Qty",
       unit: true,
       headerText: false,

@@ -30,7 +30,7 @@
 				</f:Form>        
 		</content>
 			<buttons>
-			<Button id="_addPoIDGenButtonSave" type="Emphasized" text="Add" press="_onAddTimeCon"
+			<Button id="_addPoIDGenButtonSave" type="Emphasized" text="Add" press="_onAddNewBatch"
 				ariaHasPopup="Dialog" />
 			<Button id="_addPoIDGenButtonCancel" text="Cancel" press="_onCancelAdd" ariaHasPopup="Dialog" />
 		</buttons>

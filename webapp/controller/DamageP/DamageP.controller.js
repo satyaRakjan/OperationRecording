@@ -75,6 +75,9 @@ sap.ui.define(
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
+        this._PassDB = this.getOwnerComponent()
+          .getModel("ListPOModel")
+          .getProperty("/component");
         this._refreshView();
       },
       _refreshView: function () {
@@ -243,7 +246,11 @@ sap.ui.define(
         const count = event.getParameter("total");
         getPageTitle.setText("Components(" + count + ")");
       },
-
+      FormatCostCenter: function (sVal) {
+        console.log(sVal);
+        var result = sVal.replace(/^0+/, "");
+        return result;
+      },
       _onHelpRequest: function (oEvent, oDailogName) {
         var sInputValue = oEvent.getSource().getValue();
         if (oDailogName == "Code") {
@@ -295,8 +302,8 @@ sap.ui.define(
             var ProductDes = this._getFragMentbyID("ProductDes");
             ProductDes.setValue(oSelectedItem[0].getProperty("ProductDesc"));
 
-            var ReqDate = this._getFragMentbyID("ReqDate");
-            ReqDate.setValue(oDateFormat.format(new Date()));
+            // var ReqDate = this._getFragMentbyID("ReqDate");
+            // ReqDate.setValue(oDateFormat.format(new Date()));
             // console.log(oSelectedItem[0].getObject());
             this._getPoCodeObject = oSelectedItem[0];
           }
@@ -317,13 +324,13 @@ sap.ui.define(
       },
       _onSaveButtonPress: function (event) {
         var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
-        var ReqDate = this._getFragMentbyID("ReqDate");
+        // var ReqDate = this._getFragMentbyID("ReqDate");
 
         if (ProductCodeIuput.getValue() == "") {
           ProductCodeIuput.setValueState("Error");
         } else {
           ProductCodeIuput.setValueState("None");
-
+          // console.log(this._getPoCodeObject.getProperty("MatGrp"));
           var newComponent = {
             ProductionOrder: this._POId,
             ProductCode: this._getPoCodeObject.getProperty("ProductCode"),
@@ -331,11 +338,12 @@ sap.ui.define(
             RequirementQty: "0.000",
             WithdrawalQty: "0.000",
             Unit: this._getPoCodeObject.getProperty("Unit"),
-            RequirementDate: ReqDate.getValue(),
+            RequirementDate: this._PassDB.ScheduledDate,
             Plant: this._getPoCodeObject.getProperty("Plant"),
             MRPController: this._getPoCodeObject.getProperty("MRPController"),
             GI: false,
             BatchFlag: this._getPoCodeObject.getProperty("BatchFlag"),
+            MatGrp: this._getPoCodeObject.getProperty("MatGrp"),
             temp: true,
           };
           // this._refreshView();

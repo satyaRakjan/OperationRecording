@@ -56,6 +56,7 @@ sap.ui.define(
         });
 
         this.getView().setModel(oModel, "GIBatch");
+
         this.oRouter
           .getRoute("RouteGIBatch")
           .attachPatternMatched(this._onProductMatched, this);
@@ -91,6 +92,15 @@ sap.ui.define(
         this._BatchDialog = Fragment.load({
           id: this.createId("BatchDialog"),
           name: "zppe0021.view.fragment.batchDialog",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._addBatchDialog = Fragment.load({
+          id: this.createId("addBatchDialog"),
+          name: "zppe0021.view.fragment.addBatch",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -177,7 +187,7 @@ sap.ui.define(
                       component.Material === Material
                     );
                   });
-              var addTempToDataCopie = oDataCopie.concat(ComponentTemp);
+              var addTempToDataCopie = oDataCopie.concat([...ComponentTemp]);
               oModel.setProperty("/PO", this._POId);
               oModel.setProperty("/GI", this._PassDB);
               oModel.setProperty("/ComponentList", addTempToDataCopie);
@@ -244,22 +254,17 @@ sap.ui.define(
           });
         });
       },
-      // handleRefresh: function (oEvent) {
-      //   console.log(oEvent);
-      // },
+
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GIBatch");
         var batchForm = Fragment.byId(
           this.createId("BatchDialog"),
           "batchForm"
         );
+        var getFormat = this._setFormatForm(oCell.getObject(), "Edit");
 
-        var getFormat = this._setFormatForm(oCell);
+        var oDialogModel = new JSONModel({ ...oCell.getObject() });
 
-        var oDialogModel = new JSONModel(oCell.getObject());
-        // fContainer = new FormContainer({
-        //   formElements: FormEML,
-        // });
         batchForm.removeAllFormContainers();
         var fContainer;
         Object.entries(getFormat).forEach(([key, val]) => {
@@ -280,35 +285,36 @@ sap.ui.define(
           function (oDialog) {
             this.oBatchDialog = oDialog;
             oDialog.setModel(oDialogModel);
+            oDialog.setModel(oCell.sPath, "Path");
             oDialog.setTitle("ItemNo:" + oCell.getProperty("ItemNo"));
-            // this.calculateQtyL30(this.oBatchDialog.getModel().getObject("/"));
             oDialog.open();
           }.bind(this)
         );
       },
       _onCancelBatchchange: function (sEvent) {
-        var batchDialogModel = this.oBatchDialog.getModel();
-        var batchObj = batchDialogModel.getObject("/");
-        if (batchObj.temp === true) {
-          var oModel = this.getView().getModel("GIBatch");
-          var listTemp = oModel.getProperty("/ComponentTemp");
-          console.log(batchObj);
-          console.log(listTemp);
-        }
-        this._refreshView();
+        var oModel = this.getView().getModel("GIBatch");
+        // var listTemp = oModel.getProperty("/ComponentTemp");
+        // var batchDialogModel = this.oBatchDialog.getModel();
+        // var batchObj = batchDialogModel.getObject("/");
+        // if (batchObj.temp === true) {
+        //   console.log(listTemp);
+        // }
+        oModel.refresh(true);
+        // this._refreshView();
         this.oBatchDialog.close();
       },
 
       _onSaveBatchchange: function (event) {
         var batchDialogModel = this.oBatchDialog.getModel();
         var batchObj = batchDialogModel.getObject("/");
-        // batchForm
-        //   .getAggregation("formContainers")[1]
-        //   .getAggregation("formElements")[0]
-        //   .getAggregation("fields")[0];
+        var batchForm = Fragment.byId(
+          this.createId("BatchDialog"),
+          "batchForm"
+        );
+
         var checkValidate = [];
-        var StroageLocation = this._FormElement(0, 0);
-        var BatchNo = this._FormElement(0, 1);
+        var StroageLocation = this._FormElement(batchForm, 0, 0);
+        var BatchNo = this._FormElement(batchForm, 0, 1);
         if (this._PassDB.BatchFlag === true) {
           if (BatchNo.getValue() === "") {
             BatchNo.setValueState("Error");
@@ -329,12 +335,25 @@ sap.ui.define(
         }
 
         if (batchObj.MRPController == "R01") {
-          var meTerBefore = this._FormElement(1, 0);
+          var meTerBefore = this._FormElement(batchForm, 1, 0);
 
           if (batchObj.MeterAfter <= batchObj.MeterBefore) {
             meTerBefore.setValueState("Error");
             meTerBefore.setValueStateText(
-              "After Used  ต้องมีค่ามากกว่า Before Used "
+              "After Used  ต้องมากกว่า Before Used "
+            );
+            checkValidate.push(false);
+          } else {
+            meTerBefore.setValueState("None");
+            checkValidate.push(true);
+          }
+        } else if (batchObj.MRPController == "R02") {
+          var meTerBefore = this._FormElement(batchForm, 1, 0);
+
+          if (batchObj.MeterBefore <= batchObj.MeterAfter) {
+            meTerBefore.setValueState("Error");
+            meTerBefore.setValueStateText(
+              "Before Used   ต้องมากกว่า  After Used "
             );
             checkValidate.push(false);
           } else {
@@ -342,22 +361,21 @@ sap.ui.define(
             checkValidate.push(true);
           }
         }
+
         var allTrue = checkValidate.every(function (value) {
           return value === true;
         });
         if (allTrue) {
-          this.getView().getModel("GIBatch").refresh(true);
+          var getPath = this.oBatchDialog.getModel("Path");
+          var oModel = this.getView().getModel("GIBatch");
+          oModel.setProperty(getPath, batchObj);
+          oModel.refresh(true);
           this.oBatchDialog.close();
         }
       },
-      _FormElement: function (sIndex1, sIndex2) {
-        var batchForm = Fragment.byId(
-          this.createId("BatchDialog"),
-          "batchForm"
-        );
+      _FormElement: function (SForm, sIndex1, sIndex2) {
         // console.log(batchForm.getAggregation("formContainers"));
-        var feildElement = batchForm
-          .getAggregation("formContainers")
+        var feildElement = SForm.getAggregation("formContainers")
           [sIndex1].getAggregation("formElements")
           [sIndex2].getAggregation("fields")[0];
         return feildElement;
@@ -365,7 +383,6 @@ sap.ui.define(
 
       _onAddBatch: function () {
         var oModel = this.getView().getModel("GIBatch");
-        var aComponentList = oModel.getProperty("/ComponentTemp");
         var getListItem = oModel.getProperty("/ComponentList");
         var newBatch = {
           Actual: "0.000",
@@ -397,9 +414,109 @@ sap.ui.define(
           Unit: this._PassDB.Unit,
           temp: true,
         };
-        aComponentList.push(newBatch);
 
-        this._refreshView();
+        var batchForm = Fragment.byId(
+          this.createId("addBatchDialog"),
+          "addBatchForm"
+        );
+
+        var getFormat = this._setFormatForm(newBatch, "addNew");
+
+        var oDialogModel = new JSONModel(newBatch);
+        batchForm.removeAllFormContainers();
+        var fContainer;
+        Object.entries(getFormat).forEach(([key, val]) => {
+          if (val.header == false) {
+            fContainer = new FormContainer({
+              formElements: val.element,
+            });
+          } else {
+            fContainer = new FormContainer({
+              title: val.header,
+              formElements: val.element,
+            });
+          }
+
+          batchForm.addFormContainer(fContainer);
+        });
+
+        // batchForm.removeAllFormContainers();
+        // batchForm.addFormContainer(getFormat);
+        this._addBatchDialog.then(
+          function (oDialog) {
+            this.oBatchDialog = oDialog;
+            oDialog.setModel(oDialogModel);
+            oDialog.open();
+          }.bind(this)
+        );
+
+        // aComponentList.push(newBatch);
+
+        // this._refreshView();
+      },
+      _onAddNewBatch: function (oEvent) {
+        var addBatchModel = this.oBatchDialog.getModel();
+        var BatchObj = addBatchModel.getObject("/");
+        var AddbatchForm = Fragment.byId(
+          this.createId("addBatchDialog"),
+          "addBatchForm"
+        );
+        var oModel = this.getView().getModel("GIBatch");
+        var ComponentList = oModel.getProperty("/ComponentList");
+        var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        var checkValidate = [];
+        var StroageLocation = this._FormElement(AddbatchForm, 0, 0);
+        var BatchNo = this._FormElement(AddbatchForm, 0, 1);
+        this._PassDB.BatchFlag;
+
+        if (this._PassDB.BatchFlag == true) {
+          if (BatchObj.Batch !== "") {
+            BatchNo.setValueState("None");
+            checkValidate.push(true);
+          } else {
+            BatchNo.setValueState("Error");
+            BatchNo.setValueStateText("โปรดระบุ Batch No.");
+            checkValidate.push(false);
+          }
+        }
+
+        if (BatchObj.Location !== "") {
+          StroageLocation.setValueState("None");
+          checkValidate.push(true);
+        } else {
+          StroageLocation.setValueState("Error");
+          StroageLocation.setValueStateText("โปรดระบุ StroageLocation");
+          checkValidate.push(false);
+        }
+
+        if (BatchObj.MRPController == "R01") {
+          var meTerBefore = this._FormElement(AddbatchForm, 1, 0);
+
+          if (BatchObj.MeterAfter <= BatchObj.MeterBefore) {
+            meTerBefore.setValueState("Error");
+            meTerBefore.setValueStateText(
+              "After Used  ต้องมีค่ามากกว่า Before Used "
+            );
+            checkValidate.push(false);
+          } else {
+            meTerBefore.setValueState("None");
+            checkValidate.push(true);
+          }
+        }
+
+        var allTrue = checkValidate.every(function (value) {
+          return value === true;
+        });
+        if (allTrue) {
+          ComponentList.push(BatchObj);
+          ComponentTemp.push(BatchObj);
+          oModel.refresh(true);
+          this.oBatchDialog.close();
+        }
+      },
+
+      _onCancelAdd: function (event) {
+        this.oBatchDialog.close();
       },
       generateRunningItemNo: function (arr) {
         var highestItemNo = 0;
@@ -688,25 +805,6 @@ sap.ui.define(
           var batchDialogModel = this.oBatchDialog.getModel();
           batchDialogModel.setProperty("/Qty", L30);
         }
-        // try {
-        //   const QtyL30 = await this.formatFetchOdata(
-        //     Material,
-        //     Plant,
-        //     Batch,
-        //     Before,
-        //     After,
-        //     Temp
-        //   );
-        //   if (typeof this.oBatchDialog !== "undefined") {
-        //     var batchDialogModel = this.oBatchDialog.getModel();
-        //     batchDialogModel.setProperty("/Qty", QtyL30);
-        //   }
-        //   console.log(QtyL30);
-        //   return QtyL30;
-        // } catch (error) {
-        //   console.error("Error fetching QtyL30:", error);
-        //   return Qty;
-        // }
       },
       findDensity: async function (oBatchObj) {
         var getDensity = new Promise((resolve, reject) => {
@@ -730,22 +828,6 @@ sap.ui.define(
         });
         var Density = await getDensity;
         return Density;
-        // if (typeof this.oBatchDialog !== "undefined") {
-        //   var batchDialogModel = this.oBatchDialog.getModel();
-        //   batchDialogModel.setProperty("/Density", Density);
-        // }
-        // console.log(Density);
-        // try {
-        //   const density = await this.formatFetchOdata(Material, Plant, Batch);
-        //   if (typeof this.oBatchDialog !== "undefined") {
-        //     var batchDialogModel = this.oBatchDialog.getModel();
-        //     batchDialogModel.setProperty("/Density", density);
-        //   }
-        //   return density;
-        // } catch (error) {
-        //   console.error("Error fetching density:", error);
-        //   return 0;
-        // }
       },
       findSize: async function (Material, Plant, Batch, Location) {
         try {
@@ -847,7 +929,7 @@ sap.ui.define(
         }
       },
 
-      _setFormatForm: function (oContext) {
+      _setFormatForm: function (oContext, sType) {
         var MRPController = this._PassDB.MRPController;
         var result = GIForm.findFormName(MRPController);
         var fElements = [];
@@ -880,14 +962,12 @@ sap.ui.define(
           }
         }
 
-        // fContainer = new FormContainer({
-        //   formElements: FormEML,
-        // });
         return transformedArray;
       },
       _detectBidingID: function (oValForm, oContext) {
         var result, oInputHelp;
-        var getGI = oContext.getProperty("GI");
+        var getGI = oContext.GI;
+        // oContext.getProperty("GI");
         var setEnable = true;
         if (getGI !== true) {
           setEnable = true;
@@ -1077,12 +1157,6 @@ sap.ui.define(
                   enabled: false,
                   value: {
                     path: "/Density",
-                    // parts: [
-                    //   { path: "/Material" },
-                    //   { path: "/Plant" },
-                    //   { path: "/Batch" },
-                    // ],
-                    // formatter: this.findDensity.bind(this),
                   },
                   editable: true,
                 }),
@@ -1309,16 +1383,6 @@ sap.ui.define(
                 new Input({
                   value: {
                     path: "/Qty",
-                    // parts: [
-                    //   { path: "/Qty" },
-                    //   { path: "/Material" },
-                    //   { path: "/Plant" },
-                    //   { path: "/Batch" },
-                    //   { path: "/MeterBefore" },
-                    //   { path: "/MeterAfter" },
-                    //   { path: "/Temperature" },
-                    // ],
-                    // formatter: this.calculateQtyL30.bind(this),
                   },
                   enabled: false,
                   editable: true,
@@ -1371,7 +1435,6 @@ sap.ui.define(
               );
               inputControl.setValueState("Error");
             }
-            // batchDialogModel.setProperty("/MeterAfter", sNewValue);
           } else {
             batchDialogModel.setProperty("/Temperature", sNewValue);
           }
@@ -1418,9 +1481,6 @@ sap.ui.define(
         var sInputValue = oEvent.getSource().getValue();
         // var that = this;
         this._StroageDialog.then(function (oDialog) {
-          // oDialog
-          //   .getBinding("items")
-          //   .filter([new Filter("Plant", FilterOperator.EQ, that._PlantId)]);
           oDialog.open(sInputValue);
         });
       },
@@ -1481,12 +1541,6 @@ sap.ui.define(
             batchDialogModel.setProperty("/Density", getDen);
             this.calculateQtyL30(batchDialogModel.getObject("/"));
           }
-          // parts: [
-          //   { path: "/Material" },
-          //   { path: "/Plant" },
-          //   { path: "/Batch" },
-          // ],
-          // formatter: this.findDensity.bind(this),
         }
       },
       _handleEdit: function (oEvent) {
@@ -1595,8 +1649,6 @@ sap.ui.define(
                 }
               } else if (oType == "Post") {
                 delete copieObject.temp;
-                delete copieObject.ItemSet;
-                delete copieObject.__metadata;
                 if (that.haveReqQty === true) {
                   copieObject.BOM = true;
                 } else {
@@ -1619,49 +1671,50 @@ sap.ui.define(
                 copieObject.Qty = copieObject.Qty.toString();
                 copieObject.Temperature = copieObject.Temperature.toString();
                 copieObject.GainLoss = copieObject.GainLoss.toString();
-
-                if (detectBatchFlag == true) {
-                  if (copieObject.Batch !== "") {
-                    if (copieObject.Location !== "") {
-                      upDateList.push(copieObject);
-                    } else {
-                      oMessage = {
-                        title: "รายการ: " + copieObject.ItemNo,
-                        subtitle: "",
-                        type: MessageType.Error,
-                        message:
-                          "ไม่สามารถโพพสต์ได้เนื่องจากไม่มี  Stroage Location",
-                        description:
-                          "โปรดทำการเลือก Stroage Location ก่อนทำรายการ",
-                      };
-                      getNotis.push(oMessage);
-                    }
-                  } else {
-                    oMessage = {
-                      title: "รายการ: " + copieObject.ItemNo,
-                      subtitle: "",
-                      type: MessageType.Error,
-                      message: "ไม่สามารถโพพสต์ได้เนื่องจากไม่มี Batch No",
-                      description: "โปรดทำการเลือก Batch No ก่อนทำรายการ",
-                    };
-                    getNotis.push(oMessage);
-                  }
-                } else {
-                  if (copieObject.Location !== "") {
-                    upDateList.push(copieObject);
-                  } else {
-                    oMessage = {
-                      title: "รายการ: " + copieObject.ItemNo,
-                      subtitle: "",
-                      type: MessageType.Error,
-                      message:
-                        "ไม่สามารถโพพสต์ได้เนื่องจากไม่มี  Stroage Location",
-                      description:
-                        "โปรดทำการเลือก Stroage Location ก่อนทำรายการ",
-                    };
-                    getNotis.push(oMessage);
-                  }
-                }
+                upDateList.push(copieObject);
+                // if (detectBatchFlag == true) {
+                //   upDateList.push(copieObject);
+                //   if (copieObject.Batch !== "") {
+                //     if (copieObject.Location !== "") {
+                //       upDateList.push(copieObject);
+                //     } else {
+                //       oMessage = {
+                //         title: "รายการ: " + copieObject.ItemNo,
+                //         subtitle: "",
+                //         type: MessageType.Error,
+                //         message:
+                //           "ไม่สามารถโพพสต์ได้เนื่องจากไม่มี  Stroage Location",
+                //         description:
+                //           "โปรดทำการเลือก Stroage Location ก่อนทำรายการ",
+                //       };
+                //       getNotis.push(oMessage);
+                //     }
+                //   } else {
+                //     oMessage = {
+                //       title: "รายการ: " + copieObject.ItemNo,
+                //       subtitle: "",
+                //       type: MessageType.Error,
+                //       message: "ไม่สามารถโพสต์ได้เนื่องจากไม่มี Batch No",
+                //       description: "โปรดทำการเลือก Batch No ก่อนทำรายการ",
+                //     };
+                //     getNotis.push(oMessage);
+                //   }
+                // } else {
+                //   if (copieObject.Location !== "") {
+                //     upDateList.push(copieObject);
+                //   } else {
+                //     oMessage = {
+                //       title: "รายการ: " + copieObject.ItemNo,
+                //       subtitle: "",
+                //       type: MessageType.Error,
+                //       message:
+                //         "ไม่สามารถโพพสต์ได้เนื่องจากไม่มี  Stroage Location",
+                //       description:
+                //         "โปรดทำการเลือก Stroage Location ก่อนทำรายการ",
+                //     };
+                //     getNotis.push(oMessage);
+                //   }
+                // }
               }
             }
           }

@@ -7,7 +7,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Stroage Location",
+      label: "Storage Location",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -52,7 +52,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Stroage Location",
+      label: "Storage Location",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -127,7 +127,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Stroage Location",
+      label: "Storage  Location",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -190,7 +190,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Stroage Location",
+      label: "Storage Location",
       valueID: "Location",
       unit: false,
       headerText: false,

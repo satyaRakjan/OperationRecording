@@ -4,44 +4,44 @@ sap.ui.define([], function () {
       label: "Item No",
       valueID: "ItemNo",
       unit: false,
-      headerText: false,
+      header: false,
     },
     {
       label: "Material",
       valueID: "Material",
       unit: false,
-      headerText: false,
+      header: false,
     },
     {
       label: "Movement",
       valueID: "InOut",
       unit: false,
-      headerText: false,
+      header: false,
     },
     {
       label: "Stroage Location",
       valueID: "Location",
       unit: "StorageUnit",
-      headerText: false,
+      header: false,
     },
     {
       label: "Batch No",
       valueID: "Batch",
       unit: false,
-      headerText: false,
+      header: false,
     },
     {
       label: "Withdrawal Qty",
       valueID: "Qty",
       unit: true,
-      headerText: false,
+      header: false,
     },
 
     {
       label: "Remark",
       valueID: "ItemText",
       unit: false,
-      headerText: false,
+      header: false,
     },
   ];
 

@@ -37,7 +37,7 @@
         <uxap:headerContent>
             <VBox id="_IDGenVBox2">
                 <Text id="text" class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
-                    text="Goods Recceipt" />
+                    text="Goods Receipt" />
                 <Text id="text2"  text="Report as Finished" />
             </VBox>
         </uxap:headerContent>
