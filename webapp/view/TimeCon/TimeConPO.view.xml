@@ -1,5 +1,7 @@
 <mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:l="sap.ui.layout"
-	controllerName="zppe0021.controller.TimeCon.TimeConPO" xmlns:f="sap.ui.layout.form" xmlns:core="sap.ui.core">
+	xmlns:tnt="sap.tnt"
+	controllerName="zppe0021.controller.TimeCon.TimeConPO" xmlns:f="sap.ui.layout.form"
+	xmlns:core="sap.ui.core">
 	<uxap:ObjectPageLayout id="TimeConPO" upperCaseAnchorBar="false" showFooter="false">
 		<uxap:headerTitle>
 			<uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
@@ -12,9 +14,11 @@
 									class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
 									text="{TimeConPO>/POInfo/OrderTypeDesc}" />
 							</HBox>
-							<ObjectStatus id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize"
+							<ObjectStatus id="_IDGenTextDisplay10"
+								class="sapThemeFontSize HeadetTextSize"
 								title="Product Code" text="{TimeConPO>/POInfo/ProductCode}" />
-							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code : {ProductCode}" /> -->
+							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize
+							HeadetTextSize" text="Product Code : {ProductCode}" /> -->
 							<Text id="_IDGenText7" class="sapThemeFontSize secondHeaderSize"
 								text="{TimeConPO>/POInfo/ProductName}" />
 						</VBox>
@@ -34,10 +38,13 @@
 									class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
 									text="{TimeConPO>/POInfo/OrderTypeDesc}" />
 							</HBox>
-							<ObjectStatus id="_IDGenTextDisplaysnappedHeading10" class="sapThemeFontSize HeadetTextSize"
+							<ObjectStatus id="_IDGenTextDisplaysnappedHeading10"
+								class="sapThemeFontSize HeadetTextSize"
 								title="Product Code" text="{TimeConPO>/POInfo/ProductCode}" />
-							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code : {ProductCode}" /> -->
-							<Text id="_IDGenTextsnappedHeading2" class="sapThemeFontSize secondHeaderSize"
+							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize
+							HeadetTextSize" text="Product Code : {ProductCode}" /> -->
+							<Text id="_IDGenTextsnappedHeading2"
+								class="sapThemeFontSize secondHeaderSize"
 								text="{TimeConPO>/POInfo/ProductName}" />
 						</VBox>
 					</VBox>
@@ -61,32 +68,41 @@
                     <Title id="_IDGenOnMobileTitle" text="{GI>/PO}"></Title>
                 </uxap:snappedTitleOnMobile> -->
 				<uxap:actions>
-					<Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post" type="Emphasized"
+					<Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post"
+						type="Emphasized"
 						tooltip="Upload" press="_handlePost" />
 				</uxap:actions>
 			</uxap:ObjectPageDynamicHeaderTitle>
-			<!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/PO}" showTitleSelector="true"
+			<!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/PO}"
+			showTitleSelector="true"
                 titleSelectorPress="handleTitleSelectorPress" objectSubtitle="Production Order"
                 titleSelectorTooltip="Custom Tooltip">
             </uxap:ObjectPageHeader> -->
 		</uxap:headerTitle>
 		<uxap:headerContent>
 			<VBox id="_IDGenVBox">
-				<Text id="_IDGenText6" class="sapThemeFontSize HeadetTextSize" text="Production Order Infomation" />
-				<Text id="_IDGenText8" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+				<Text id="_IDGenText6" class="sapThemeFontSize HeadetTextSize"
+					text="Production Order Infomation" />
+				<Text id="_IDGenText8"
+					class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
 					text="Operation" />
-				<ObjectAttribute id="_IDGenObjectAttribute1" title="Work Center" text="{TimeConPO>/TimeCon/WorkCenter}" />
-				<ObjectAttribute id="_IDGenObjectAttribute2" title="Operation" text="{TimeConPO>/TimeCon/Operation}" />
+				<ObjectAttribute id="_IDGenObjectAttribute1" title="Work Center"
+					text="{TimeConPO>/TimeCon/WorkCenter}" />
+				<ObjectAttribute id="_IDGenObjectAttribute2" title="Operation"
+					text="{TimeConPO>/TimeCon/Operation}" />
 				<!-- <ObjectStatus id="_IDGenObjectStatus4" title="BOM Version"
 					text="{TimeConPO>/POInfo/AlterBOM} {TimeConPO>/POInfo/AlterText}" />
 				<ObjectStatus id="_IDGenObjectStatus5" title="Family" text="{TimeConPO>/POInfo/Family}" />
 				<ObjectStatus id="_IDGenObjectStatus6" title="Sales Order" text="{TimeConPO>/POInfo/SalesOrder}" />
-				<ObjectStatus id="_IDGenObjectStatus7" title="Customer Name" text="{TimeConPO>/POInfo/CustomerName}" /> -->
-				<!-- <Text id="text" class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
+				<ObjectStatus id="_IDGenObjectStatus7" title="Customer Name"
+				text="{TimeConPO>/POInfo/CustomerName}" /> -->
+				<!-- <Text id="text" class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize
+				HeadetTextSize"
 					text="{TimeCon>/POInfo/OrderTypeDesc}" />
 				<Text id="text2" class="sapThemeFontSize HeadetTextSize" text="Product Code" />
 				<Text id="text3" text="{TimeCon>/POInfo/ProductCode} {TimeCon>/POInfo/ProductName}" /> -->
-				<!-- <Text id="text2" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+				<!-- <Text id="text2" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize
+				HeadetTextSize"
 					text="Processina Time" /> -->
 
 			</VBox>
@@ -94,9 +110,11 @@
 		</uxap:headerContent>
 		<uxap:sections>
 			<!-- {= ${ComponentListReserSet}.length} -->
-			<uxap:ObjectPageSection id="ObjectPageSectionTimeConPO" titleUppercase="false" showTitle="false">
+			<uxap:ObjectPageSection id="ObjectPageSectionTimeConPO" titleUppercase="false"
+				showTitle="false">
 				<uxap:subSections>
-					<uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
+					<uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1"
+						titleUppercase="false">
 						<uxap:blocks>
 							<!-- <List id="ShortProductList"  mode="SingleSelectLeft"
 								inset="true" items="{path: 'TimeConPO>/ComponentList'}">
@@ -114,20 +132,26 @@
 										press="onPressTime" />
 								</items>
 							</List> -->
-							<Table id="tableTimeConPO" inset="false" sticky="HeaderToolbar,ColumnHeaders"
+							<Table id="tableTimeConPO" inset="false"
+								sticky="HeaderToolbar,ColumnHeaders"
 								mode="None" delete="onDelete" selectionChange="onSelectionChange"
-								items="{path: 'TimeConPO>/ComponentList'}" updateFinished="._onTableUpate">
+								items="{path: 'TimeConPO>/ComponentList'}"
+								updateFinished="._onTableUpate">
 								<headerToolbar>
 									<OverflowToolbar id="_IDGenOverflowToolbar1">
 										<Title id="listTitle" text="Processing Time" level="H2" />
 										<ToolbarSpacer id="_IDGenToolbarSpacer1" />
-										<Button id="_IDGenButton5" ariaHasPopup="Dialog" icon="sap-icon://alert"
+										<Button id="_IDGenButton5" ariaHasPopup="Dialog"
+											icon="sap-icon://alert"
 											text="{= ${TimeConPO>/messageNoti}.length }"
-											visible="{= ${TimeConPO>/messageNoti}.length > 0 }" type="Emphasized"
+											visible="{= ${TimeConPO>/messageNoti}.length > 0 }"
+											type="Emphasized"
 											press="_onMessagePopoverPress" />
-										<Button ariaHasPopup="Dialog" type="Default" id="_IDGenButton1" text="Add"
+										<Button ariaHasPopup="Dialog" type="Default"
+											id="_IDGenButton1" text="Add"
 											tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
-										<Button ariaHasPopup="Dialog" id="_IDGenButton" tooltip="Delete" text="Delete"
+										<Button ariaHasPopup="Dialog" id="_IDGenButton"
+											tooltip="Delete" text="Delete"
 											icon="sap-icon://delete" press="_handleDelete" />
 									</OverflowToolbar>
 								</headerToolbar>
@@ -135,22 +159,27 @@
 									<Column id="_IDGenColumn" importance="High">
 										<Text id="_IDGenText" text="ItemNo" />
 									</Column>
-									<Column id="_IDGenColumn11" popinDisplay="Inline" minScreenWidth="Tablet"
+									<Column id="_IDGenColumn11" popinDisplay="Inline"
+										minScreenWidth="Tablet"
 										demandPopin="true">
 										<Text id="_IDGenText11" text="Start" />
 									</Column>
-									<Column id="_IDGenColumn2" popinDisplay="Inline" minScreenWidth="Tablet"
+									<Column id="_IDGenColumn2" popinDisplay="Inline"
+										minScreenWidth="Tablet"
 										demandPopin="true">
 										<Text id="_IDGenText2" text="End" />
 									</Column>
-									<Column id="_IDGenColumn4" popinDisplay="Inline" minScreenWidth="Tablet"
+									<Column id="_IDGenColumn4" popinDisplay="Inline"
+										minScreenWidth="Tablet"
 										demandPopin="true">
 										<Text id="_IDGenText4" text="Break Time" />
 									</Column>
-									<Column id="_IDGenColumn3" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true" >
+									<Column id="_IDGenColumn3" popinDisplay="Inline"
+										minScreenWidth="Tablet" demandPopin="true">
 										<Text id="_IDGenText3" text="Total Processing Time" />
 									</Column>
-									<!-- <Column id="_IDGenColumn1" popinDisplay="Inline" minScreenWidth="Tablet"
+									<!-- <Column id="_IDGenColumn1" popinDisplay="Inline"
+									minScreenWidth="Tablet"
 										demandPopin="true">
 										<Text id="_IDGenText1" text="Start Time" />
 									</Column>
@@ -172,26 +201,43 @@
 									</Column> -->
 								</columns>
 								<items>
-									<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="DetailAndActive"
+									<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
+										type="DetailAndActive"
 										detailPress="_onItemPress">
 										<cells>
-											<ObjectIdentifier id="_IDGenTextDisplay1" title="{TimeConPO>ItemNo}" />
-											<Text id="_IDGenTextDisplay2" text="{path: 'TimeConPO>ExeStartDate',type: 'sap.ui.model.odata.type.Date',
+											<HBox id="_IDGenHBox3">
+												<ObjectIdentifier id="_IDGenTextDisplay1"
+													title="{TimeConPO>ItemNo}" />
+												<tnt:InfoLabel id="il1"
+													visible="{= ${TimeConPO>temp} === true }"
+													text="New" renderMode="Narrow"
+													colorScheme="1" />
+											</HBox>
+
+											<Text id="_IDGenTextDisplay2"
+												text="{path: 'TimeConPO>ExeStartDate',type: 'sap.ui.model.odata.type.Date',
                   constraints: { displayFormat: 'Date' }} {path: 'TimeConPO>ExeStartTime',type: 'sap.ui.model.odata.type.Time',
                   constraints: { displayFormat: 'Time' }}" />
-											<Text id="_IDGenTextDisplay3" text="{path: 'TimeConPO>ExeEndDate',type: 'sap.ui.model.odata.type.Date',
+											<Text id="_IDGenTextDisplay3"
+												text="{path: 'TimeConPO>ExeEndDate',type: 'sap.ui.model.odata.type.Date',
                   constraints: { displayFormat: 'Date' }} {path: 'TimeConPO>ExeEndTime',type: 'sap.ui.model.odata.type.Time',
                   constraints: { displayFormat: 'Time' }}" />
-				  							<Text id="_IDGenTextDisplay5" text="{= parseInt(${path:'TimeConPO>BreakTime'})} {path:'TimeConPO>BreakTimeUnit'}" />
-											<Text id="_IDGenTextDisplay4" text="{parts:[ {path:'TimeConPO>ExeStartDate'},{path:'TimeConPO>ExeStartTime'},{path:'TimeConPO>ExeEndDate'},{path:'TimeConPO>ExeEndTime'},{path:'TimeConPO>BreakTime'}], formatter: '._formatProcessTime'}" />
+											<Text id="_IDGenTextDisplay5"
+												text="{= parseInt(${path:'TimeConPO>BreakTime'})} {path:'TimeConPO>BreakTimeUnit'}" />
+											<Text id="_IDGenTextDisplay4"
+												text="{parts:[ {path:'TimeConPO>ExeStartDate'},{path:'TimeConPO>ExeStartTime'},{path:'TimeConPO>ExeEndDate'},{path:'TimeConPO>ExeEndTime'},{path:'TimeConPO>BreakTime'}], formatter: '._formatProcessTime'}" />
 											<!-- , formatter: '._formatTime' -->
-											<!-- <Text id="_IDGenTextDisplay3" text="{path: 'TimeConPO>ExeStartTime',type: 'sap.ui.model.odata.type.Time',
+											<!-- <Text id="_IDGenTextDisplay3" text="{path:
+											'TimeConPO>ExeStartTime',type:
+											'sap.ui.model.odata.type.Time',
                   constraints: { displayFormat: 'Time' }}" />
-											<Text id="_IDGenTextDisplay4" text="{path: 'TimeConPO>ExeEndDate',type: 'sap.ui.model.odata.type.Date',
+											<Text id="_IDGenTextDisplay4" text="{path: 'TimeConPO>ExeEndDate',type:
+											'sap.ui.model.odata.type.Date',
                   constraints: { displayFormat: 'Date' }}" />
 				  <Text id="_IDGenTextDisplay6" text="{path: 'TimeConPO>BreakTime'}" />
 				  	  <Text id="_IDGenTextDisplay7" text="Total" /> -->
-											<!-- <Text id="_IDGenTextDisplay2" class="sapThemeBrand-asColor textColorBlue"
+											<!-- <Text id="_IDGenTextDisplay2"
+											class="sapThemeBrand-asColor textColorBlue"
 												text="{TimeConPO>ProductName}" />
 											<ObjectNumber id="_IDGenTextDisplay4" number="{
                                     parts:[{path:'TimeConPO>RequirementQty'},{path:'TimeConPO>RequirementQty'}],
@@ -203,7 +249,8 @@
                                     type: 'sap.ui.model.type.Currency',
                                     formatOptions: {showMeasure: false}
                                 }" unit="{TimeConPO>Unit}" />
-											<Text id="_IDGenTextDisplay6" text="{path: 'TimeConPO>RequirementDate',type: 'sap.ui.model.odata.type.Date',
+											<Text id="_IDGenTextDisplay6" text="{path: 'TimeConPO>RequirementDate',type:
+											'sap.ui.model.odata.type.Date',
                   constraints: { displayFormat: 'Date' }}" /> -->
 										</cells>
 									</ColumnListItem>

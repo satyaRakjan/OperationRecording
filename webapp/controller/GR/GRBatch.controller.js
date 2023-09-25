@@ -16,6 +16,7 @@ sap.ui.define(
     "sap/ui/core/message/Message",
     "sap/ui/core/format/DateFormat",
     "sap/m/Column",
+    "sap/tnt/InfoLabel",
   ],
   function (
     BaseController,
@@ -33,7 +34,8 @@ sap.ui.define(
     library,
     Message,
     DateFormat,
-    Column
+    Column,
+    InfoLabel
   ) {
     "use strict";
     var MessageType = library.MessageType;
@@ -617,6 +619,30 @@ sap.ui.define(
                 setRow = new sap.m.Text({
                   text: { path: "GRBatch>Size" },
                 });
+              } else if (val.valueID === "ItemNo") {
+                setRow = new sap.m.HBox();
+                var columnItem = new sap.m.Text({
+                  text: {
+                    path: "GRBatch>" + val.valueID,
+                  },
+                });
+                var columnLabel = new InfoLabel({
+                  visible: {
+                    path: "GRBatch>temp",
+                    formatter: function (sValue) {
+                      var setVisible = false;
+                      if (sValue === true) {
+                        setVisible = true;
+                      }
+                      return setVisible;
+                    },
+                  },
+                  text: "New",
+                  renderMode: "Narrow",
+                  colorScheme: 1,
+                });
+                setRow.addItem(columnItem);
+                setRow.addItem(columnLabel);
               } else {
                 setRow = new sap.m.Text({
                   text: {

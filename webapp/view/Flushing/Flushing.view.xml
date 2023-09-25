@@ -1,5 +1,5 @@
 <mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout"
-    controllerName="zppe0021.controller.Flushing.Flushing">
+    controllerName="zppe0021.controller.Flushing.Flushing" xmlns:tnt="sap.tnt">
     <uxap:ObjectPageLayout id="Flushing" upperCaseAnchorBar="false" showFooter="false">
         <uxap:headerTitle>
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
@@ -99,7 +99,14 @@
                                         <cells>
                                             <FlexBox id="_IDGenFlexBox3" alignItems="Center"
                                                 justifyContent="SpaceBetween">
-                                                <ObjectIdentifier id="_IDGenTextDisplay1" title="{Flushing>Material}" text="ItemNo: {Flushing>ItemNo}" />
+                                                <HBox id="_IDGenHBox1">
+                                                    <ObjectIdentifier id="_IDGenTextDisplay1" title="{Flushing>Material}" text="ItemNo: {Flushing>ItemNo}" />
+                                                        <tnt:InfoLabel id="il1"
+                                                        visible="{= ${Flushing>temp} === true }"
+                                                        text="New" renderMode="Narrow"
+                                                        colorScheme="1" />
+                                                    </HBox>
+                                               
                                                 <Switch id="_IDGenSwitch1" state="{Flushing>InOut}" customTextOn="IN"
                                                     customTextOff="OUT" enabled="false" />
                                             </FlexBox>
