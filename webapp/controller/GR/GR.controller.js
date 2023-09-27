@@ -300,6 +300,7 @@ sap.ui.define(
           this.getOwnerComponent()
             .getModel("ObjModel")
             .setProperty("/component", newComponent, null, true);
+
           // this.oRouter.navTo("RouteGRBatch", {
           //   Plant: this._Plant,
           //   PO: this._POId,

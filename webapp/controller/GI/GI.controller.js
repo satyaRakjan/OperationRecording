@@ -203,7 +203,6 @@ sap.ui.define(
         );
       },
       FormatCostCenter: function (sVal) {
-        console.log(sVal);
         var result = sVal.replace(/^0+/, "");
         return result;
       },
@@ -331,6 +330,7 @@ sap.ui.define(
             BatchFlag: this._getPoCodeObject.getProperty("BatchFlag"),
             temp: true,
           };
+          console.log(this._getPoCodeObject.getObject());
           // this._refreshView();
           ProductCodeIuput.setValue("");
           this.oDialog.close();

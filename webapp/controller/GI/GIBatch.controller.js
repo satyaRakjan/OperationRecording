@@ -118,6 +118,7 @@ sap.ui.define(
           .getProperty("/component");
         this.haveReqQty =
           parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
+
         this._refreshView();
       },
       _refreshView: function () {
@@ -132,11 +133,118 @@ sap.ui.define(
           new Filter("ProductCode", "EQ", this._PCId),
         ];
         var oModel = this.getView().getModel("GIBatch");
+        oModel.setProperty("/ComponentList", []);
+        var defaultBatch = {
+          Actual: "0.000",
+          BOM: this.haveReqQty,
+          Batch: this._PassDB.Batch,
+          DeleteFlag: false,
+          Density: "0.000",
+          DocDate: this._PassDB.RequirementDate.replace(/-/g, ""),
+          // GI: false,
+          GI: false,
+          GI_CANCEL: false,
+          GainLoss: "0.000",
+          ItemNo: this.generateRunningItemNo(
+            oModel.getProperty("/ComponentList")
+          ),
+          ItemText: "",
+          Location: "",
+          MRPController: this._PassDB.MRPController,
+          Material: this._PCId,
+          MeterAfter: "0000000000",
+          MeterBefore: "0000000000",
+          NetQty: "0.000",
+          Order: this._POId,
+          PartFull: "0.000",
+          Plant: this._PlantId,
+          PostingDate: "00000000",
+          Qty: "0.000",
+          Size: "0.000",
+          Temperature: "0.00",
+          TransType: "01",
+          Unit: this._PassDB.Unit,
+          temp: true,
+        };
         var getOdata = this.fetchOdata("ZPPE002LogSet", oFilter);
+        var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterHelpBatch);
+
+        var oDataPromises = [getBatchHelpList, getOdata];
         var getStorageList = this.fetchOdata("SlocHelpSet", [
           new Filter("Plant", "EQ", this._PlantId),
         ]);
-        var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterHelpBatch);
+
+        var that = this;
+        Promise.all(oDataPromises)
+          .then(async function (results) {
+            console.log(results);
+            var batchDB = results[0].results;
+            oModel.setProperty("/BatchHelpList", [...batchDB]);
+
+            var TableFilterBatch = Fragment.byId(
+              that.createId("filterBatch"),
+              "BatchNoDialog"
+            );
+            TableFilterBatch.setModel(oModel);
+
+            var oDataDB = results[1].results;
+            var ComponentTemp = oModel.getProperty("/ComponentList");
+            if (that.haveReqQty === true) {
+              if (defaultBatch.Batch !== "") {
+                var getBatch = [...oDataDB].filter(function (obj) {
+                  return (
+                    obj.DeleteFlag === false && obj.Batch === defaultBatch.Batch
+                  );
+                });
+                if (getBatch.length == 0) {
+                  var filterBatch = [...batchDB].find(function (obj) {
+                    return obj.Batch === defaultBatch.Batch;
+                  });
+                  if (filterBatch) {
+                    defaultBatch.Location = filterBatch.StorageLocation;
+                  }
+                  if (that._PassDB.MRPController === "R01") {
+                    var getBatchObj = {
+                      ProductCode: defaultBatch.Material,
+                      Plant: defaultBatch.Plant,
+                      Batch: defaultBatch.Batch,
+                    };
+
+                    var getDen = await that.findDensity(getBatchObj);
+                    defaultBatch.Density = getDen;
+                  } else if (that._PassDB.MRPController === "R02") {
+                    var findSize = await that.findSize(
+                      defaultBatch.Material,
+                      defaultBatch.Plant,
+                      defaultBatch.Batch,
+                      defaultBatch.Location
+                    );
+                    console.log(findSize);
+                    defaultBatch.Size = findSize;
+                    // findSize: async function (Material, Plant, Batch, Location) {
+                  }
+                  ComponentTemp.push(defaultBatch);
+                }
+              }
+            }
+
+            var Order = that._POId,
+              Material = that._PCId,
+              filterTemp = ComponentTemp.filter(function (component) {
+                return (
+                  component.Order === Order && component.Material === Material
+                );
+              });
+            var addTempToDataCopie = [...oDataDB].concat([...filterTemp]);
+            oModel.setProperty("/PO", that._POId);
+            oModel.setProperty("/GI", that._PassDB);
+            oModel.setProperty("/ComponentList", addTempToDataCopie);
+            that._setBidingForm();
+          })
+          .catch(function (error) {
+            // Handle error if any of the OData requests fail
+            console.error("At least one OData request failed:", error);
+          });
 
         getStorageList
           .then(
@@ -148,7 +256,6 @@ sap.ui.define(
                 this.createId("filterStroage"),
                 "StorageLocationDialog"
               );
-
               TableFilterStroage.setModel(oModel);
             }.bind(this)
           )
@@ -156,50 +263,58 @@ sap.ui.define(
             alert(oError);
           });
 
-        getBatchHelpList
-          .then(
-            function (data) {
-              var oDataCopie = [...data.results];
+        // getBatchHelpList
+        //   .then(
+        //     function (data) {
+        //       var oDataCopie = [...data.results];
 
-              oModel.setProperty("/BatchHelpList", oDataCopie);
-              var TableFilterBatch = Fragment.byId(
-                this.createId("filterBatch"),
-                "BatchNoDialog"
-              );
+        //       oModel.setProperty("/BatchHelpList", oDataCopie);
+        //       var TableFilterBatch = Fragment.byId(
+        //         this.createId("filterBatch"),
+        //         "BatchNoDialog"
+        //       );
+        //       var filterBatch = oDataCopie.find(function (obj) {
+        //         return obj.Batch === defaultBatch.Batch;
+        //       });
+        //       console.log(filterBatch);
+        //       defaultBatch.Location = filterBatch.StorageLocation;
+        //       // console.log(defaultBatch.Location);
+        //       TableFilterBatch.setModel(oModel);
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     alert(oError);
+        //   });
 
-              TableFilterBatch.setModel(oModel);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            alert(oError);
-          });
+        // getOdata
+        //   .then(
+        //     function (data) {
+        //       var oDataCopie = [...data.results];
+        //       console.log(oDataCopie);
+        //       var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        //       if (oDataCopie.length == 0) {
+        //         ComponentTemp.push(defaultBatch);
+        //       }
+        //       console.log(defaultBatch);
+        //       var Order = this._POId,
+        //         Material = this._PCId,
+        //         filterTemp = ComponentTemp.filter(function (component) {
+        //           return (
+        //             component.Order === Order && component.Material === Material
+        //           );
+        //         });
+        //       var addTempToDataCopie = oDataCopie.concat([...filterTemp]);
+        //       console.log(addTempToDataCopie);
+        //       oModel.setProperty("/PO", this._POId);
+        //       oModel.setProperty("/GI", this._PassDB);
+        //       oModel.setProperty("/ComponentList", addTempToDataCopie);
 
-        getOdata
-          .then(
-            function (data) {
-              var oDataCopie = [...data.results];
-              console.log(oDataCopie);
-              var Order = this._POId,
-                Material = this._PCId,
-                ComponentTemp = oModel
-                  .getProperty("/ComponentTemp")
-                  .filter(function (component) {
-                    return (
-                      component.Order === Order &&
-                      component.Material === Material
-                    );
-                  });
-              var addTempToDataCopie = oDataCopie.concat([...ComponentTemp]);
-              oModel.setProperty("/PO", this._POId);
-              oModel.setProperty("/GI", this._PassDB);
-              oModel.setProperty("/ComponentList", addTempToDataCopie);
-
-              this._setBidingForm();
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            alert(oError);
-          });
+        //       this._setBidingForm();
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     alert(oError);
+        //   });
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
@@ -335,35 +450,126 @@ sap.ui.define(
           StroageLocation.setValueState("None");
           checkValidate.push(true);
         }
-
         if (batchObj.MRPController == "R01") {
           var meTerBefore = this._FormElement(batchForm, 1, 0);
-
-          if (batchObj.MeterAfter <= batchObj.MeterBefore) {
+          var meTerAfter = this._FormElement(batchForm, 1, 1);
+          var Temperature = this._FormElement(batchForm, 1, 3);
+          if (
+            isNaN(batchObj.MeterBefore) ||
+            parseInt(batchObj.MeterBefore) === 0
+          ) {
             meTerBefore.setValueState("Error");
-            meTerBefore.setValueStateText(
-              "After Used  ต้องมากกว่า Before Used "
-            );
+            meTerBefore.setValueStateText("โปรดระบุ Before Used ");
+          } else {
+            if (batchObj.MeterAfter <= batchObj.MeterBefore) {
+              meTerBefore.setValueState("Error");
+              meTerBefore.setValueStateText(
+                "Before Used  ต้องน้อยกว่า After Used "
+              );
+              checkValidate.push(false);
+            } else {
+              meTerBefore.setValueState("None");
+              checkValidate.push(true);
+            }
+          }
+          if (
+            isNaN(batchObj.MeterAfter) ||
+            parseInt(batchObj.MeterAfter) === 0
+          ) {
+            meTerAfter.setValueState("Error");
+            meTerAfter.setValueStateText("โปรดระบุ After Used ");
+          } else {
+            if (batchObj.MeterAfter <= batchObj.MeterBefore) {
+              meTerAfter.setValueState("Error");
+              meTerAfter.setValueStateText(
+                "After Used  ต้องมากว่า Before Used "
+              );
+              checkValidate.push(false);
+            } else {
+              meTerAfter.setValueState("None");
+              checkValidate.push(true);
+            }
+          }
+
+          if (
+            isNaN(batchObj.Temperature) ||
+            parseInt(batchObj.Temperature) === 0
+          ) {
+            Temperature.setValueState("Error");
+            Temperature.setValueStateText("โปรดระบุ Temp Observe");
             checkValidate.push(false);
           } else {
-            meTerBefore.setValueState("None");
+            Temperature.setValueState("None");
             checkValidate.push(true);
           }
         } else if (batchObj.MRPController == "R02") {
           var meTerBefore = this._FormElement(batchForm, 1, 0);
+          var meTerAfter = this._FormElement(batchForm, 1, 1);
+          var Qty = this._FormElement(batchForm, 0, 3);
 
-          if (batchObj.MeterBefore <= batchObj.MeterAfter) {
+          if (
+            isNaN(batchObj.MeterBefore) ||
+            parseInt(batchObj.MeterBefore) === 0
+          ) {
             meTerBefore.setValueState("Error");
-            meTerBefore.setValueStateText(
-              "Before Used   ต้องมากกว่า  After Used "
-            );
-            checkValidate.push(false);
+            meTerBefore.setValueStateText("โปรดระบุ Before Used ");
           } else {
-            meTerBefore.setValueState("None");
+            if (batchObj.MeterBefore <= batchObj.MeterAfter) {
+              meTerBefore.setValueState("Error");
+              meTerBefore.setValueStateText(
+                "Before Used ต้องมากกว่า  After Used"
+              );
+              checkValidate.push(false);
+            } else {
+              meTerBefore.setValueState("None");
+              checkValidate.push(true);
+            }
+          }
+          if (
+            isNaN(batchObj.MeterAfter) ||
+            parseInt(batchObj.MeterAfter) === 0
+          ) {
+            meTerAfter.setValueState("Error");
+            meTerAfter.setValueStateText("โปรดระบุ After Used ");
+          } else {
+            if (batchObj.MeterAfter >= batchObj.MeterBefore) {
+              meTerAfter.setValueState("Error");
+              meTerAfter.setValueStateText(
+                "After Used ต้องน้อยกว่า Before Used "
+              );
+              checkValidate.push(false);
+            } else {
+              meTerAfter.setValueState("None");
+              checkValidate.push(true);
+            }
+          }
+
+          if (isNaN(batchObj.Qty) || parseInt(batchObj.Qty) === 0) {
+            // Qty.setEnabled(true);
+            Qty.setValueState("Error");
+            Qty.setValueStateText("โปรดระบุ Qty");
+            checkValidate.push(false);
+            // Qty.setEnabled(false);
+          } else {
+            Qty.setValueState("None");
+            checkValidate.push(true);
+          }
+        } else {
+          var Qty = this._FormElement(batchForm, 0, 4);
+
+          if (isNaN(batchObj.Qty) || parseInt(batchObj.Qty) === 0) {
+            // Qty.setEnabled(true);
+
+            Qty.setValueState("Error");
+            Qty.setValueStateText("โปรดระบุ Entry Qty");
+            checkValidate.push(false);
+            // Qty.setEnabled(false);
+          } else {
+            Qty.setValueState("None");
             checkValidate.push(true);
           }
         }
-
+        console.log(checkValidate);
         var allTrue = checkValidate.every(function (value) {
           return value === true;
         });
@@ -493,15 +699,120 @@ sap.ui.define(
 
         if (BatchObj.MRPController == "R01") {
           var meTerBefore = this._FormElement(AddbatchForm, 1, 0);
-
-          if (BatchObj.MeterAfter <= BatchObj.MeterBefore) {
+          var meTerAfter = this._FormElement(AddbatchForm, 1, 1);
+          var Temperature = this._FormElement(AddbatchForm, 1, 3);
+          if (
+            isNaN(BatchObj.MeterBefore) ||
+            parseInt(BatchObj.MeterBefore) === 0
+          ) {
             meTerBefore.setValueState("Error");
-            meTerBefore.setValueStateText(
-              "After Used  ต้องมีค่ามากกว่า Before Used "
-            );
+            meTerBefore.setValueStateText("โปรดระบุ Before Used ");
+          } else {
+            if (BatchObj.MeterAfter <= BatchObj.MeterBefore) {
+              meTerBefore.setValueState("Error");
+              meTerBefore.setValueStateText(
+                "Before Used  ต้องน้อยกว่า After Used "
+              );
+              checkValidate.push(false);
+            } else {
+              meTerBefore.setValueState("None");
+              checkValidate.push(true);
+            }
+          }
+          if (
+            isNaN(BatchObj.MeterAfter) ||
+            parseInt(BatchObj.MeterAfter) === 0
+          ) {
+            meTerAfter.setValueState("Error");
+            meTerAfter.setValueStateText("โปรดระบุ After Used ");
+          } else {
+            if (BatchObj.MeterAfter <= BatchObj.MeterBefore) {
+              meTerAfter.setValueState("Error");
+              meTerAfter.setValueStateText(
+                "After Used  ต้องมากว่า Before Used "
+              );
+              checkValidate.push(false);
+            } else {
+              meTerAfter.setValueState("None");
+              checkValidate.push(true);
+            }
+          }
+
+          if (
+            isNaN(BatchObj.Temperature) ||
+            parseInt(BatchObj.Temperature) === 0
+          ) {
+            Temperature.setValueState("Error");
+            Temperature.setValueStateText("โปรดระบุ Temp Observe");
             checkValidate.push(false);
           } else {
-            meTerBefore.setValueState("None");
+            Temperature.setValueState("None");
+            checkValidate.push(true);
+          }
+        } else if (BatchObj.MRPController == "R02") {
+          var meTerBefore = this._FormElement(AddbatchForm, 1, 0);
+          var meTerAfter = this._FormElement(AddbatchForm, 1, 1);
+          var Qty = this._FormElement(AddbatchForm, 0, 3);
+
+          if (
+            isNaN(BatchObj.MeterBefore) ||
+            parseInt(BatchObj.MeterBefore) === 0
+          ) {
+            meTerBefore.setValueState("Error");
+            meTerBefore.setValueStateText("โปรดระบุ Before Used ");
+          } else {
+            if (BatchObj.MeterBefore <= BatchObj.MeterAfter) {
+              meTerBefore.setValueState("Error");
+              meTerBefore.setValueStateText(
+                "Before Used ต้องมากกว่า  After Used"
+              );
+              checkValidate.push(false);
+            } else {
+              meTerBefore.setValueState("None");
+              checkValidate.push(true);
+            }
+          }
+          if (
+            isNaN(BatchObj.MeterAfter) ||
+            parseInt(BatchObj.MeterAfter) === 0
+          ) {
+            meTerAfter.setValueState("Error");
+            meTerAfter.setValueStateText("โปรดระบุ After Used ");
+          } else {
+            if (BatchObj.MeterAfter >= BatchObj.MeterBefore) {
+              meTerAfter.setValueState("Error");
+              meTerAfter.setValueStateText(
+                "After Used ต้องน้อยกว่า Before Used "
+              );
+              checkValidate.push(false);
+            } else {
+              meTerAfter.setValueState("None");
+              checkValidate.push(true);
+            }
+          }
+
+          if (isNaN(BatchObj.Qty) || parseInt(BatchObj.Qty) === 0) {
+            // Qty.setEnabled(true);
+            Qty.setValueState("Error");
+            Qty.setValueStateText("โปรดระบุ Qty");
+            checkValidate.push(false);
+            // Qty.setEnabled(false);
+          } else {
+            Qty.setValueState("None");
+            checkValidate.push(true);
+          }
+        } else {
+          var Qty = this._FormElement(AddbatchForm, 0, 4);
+
+          if (isNaN(BatchObj.Qty) || parseInt(BatchObj.Qty) === 0) {
+            // Qty.setEnabled(true);
+
+            Qty.setValueState("Error");
+            Qty.setValueStateText("โปรดระบุ Entry Qty");
+            checkValidate.push(false);
+            // Qty.setEnabled(false);
+          } else {
+            Qty.setValueState("None");
             checkValidate.push(true);
           }
         }
@@ -521,8 +832,10 @@ sap.ui.define(
         this.oBatchDialog.close();
       },
       generateRunningItemNo: function (arr) {
+        console.log(arr);
         var highestItemNo = 0;
         arr.forEach(function (obj) {
+          console.log(obj);
           var itemNo = parseInt(obj.ItemNo, 10);
           if (!isNaN(itemNo) && itemNo > highestItemNo) {
             highestItemNo = itemNo;
@@ -1694,10 +2007,22 @@ sap.ui.define(
                 copieObject.MeterBefore = copieObject.MeterBefore.toString();
                 copieObject.NetQty = copieObject.NetQty.toString();
                 copieObject.PartFull = copieObject.PartFull.toString();
-                copieObject.Qty = copieObject.Qty.toString();
                 copieObject.Temperature = copieObject.Temperature.toString();
                 copieObject.GainLoss = copieObject.GainLoss.toString();
-                upDateList.push(copieObject);
+                if (parseInt(copieObject.Qty) !== 0) {
+                  copieObject.Qty = copieObject.Qty.toString();
+                  upDateList.push(copieObject);
+                } else {
+                  oMessage = {
+                    title: "รายการ: " + copieObject.ItemNo,
+                    subtitle: "",
+                    type: MessageType.Error,
+                    message: "ไม่สามารถโพพสต์ได้เนื่องจากไม่ได้ระบุ Qty",
+                    description: "โปรดทำการะบุ Qty ก่อนทำรายการ",
+                  };
+                  getNotis.push(oMessage);
+                }
+
                 // if (detectBatchFlag == true) {
                 //   upDateList.push(copieObject);
                 //   if (copieObject.Batch !== "") {

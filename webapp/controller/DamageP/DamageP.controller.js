@@ -103,6 +103,7 @@ sap.ui.define(
               console.log(oDataCopie);
               oModel.setProperty("/PO", this._POId);
               oModel.setProperty("/ComponentList", oDataCopie);
+              oModel.refresh(true);
             }.bind(this)
           )
           .catch(function (oError) {
@@ -247,7 +248,6 @@ sap.ui.define(
         getPageTitle.setText("Components(" + count + ")");
       },
       FormatCostCenter: function (sVal) {
-        console.log(sVal);
         var result = sVal.replace(/^0+/, "");
         return result;
       },

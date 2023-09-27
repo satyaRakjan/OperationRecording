@@ -314,6 +314,7 @@ sap.ui.define(
         console.log(this._PassDB);
         var newBatch = {
           Batch: "",
+          BatchFlag: false,
           DeleteFlag: false,
           DocDate: this._PassDB.ScheduledDate,
           ItemNo: "",
@@ -387,6 +388,25 @@ sap.ui.define(
         )[0];
         var StroageLocation = this._FormElement(AddbatchForm, 0, 2);
         var BatchNo = this._FormElement(AddbatchForm, 0, 3);
+        if (BatchObj.BatchFlag == true) {
+          if (BatchObj.Batch !== "") {
+            BatchNo.setValueState("None");
+            checkValidate.push(true);
+          } else {
+            BatchNo.setValueState("Error");
+            BatchNo.setValueStateText("โปรดระบุ Batch No.");
+            checkValidate.push(false);
+          }
+          if (BatchObj.Location !== "") {
+            StroageLocation.setValueState("None");
+            checkValidate.push(true);
+          } else {
+            StroageLocation.setValueState("Error");
+            StroageLocation.setValueStateText("โปรดระบุ StroageLocation");
+            checkValidate.push(false);
+          }
+        }
+
         if (BatchObj.Material !== "") {
           Material.setValueState("None");
           checkValidate.push(true);
@@ -395,22 +415,7 @@ sap.ui.define(
           Material.setValueStateText("โปรดระบุ Material");
           checkValidate.push(false);
         }
-        if (BatchObj.Batch !== "") {
-          BatchNo.setValueState("None");
-          checkValidate.push(true);
-        } else {
-          BatchNo.setValueState("Error");
-          BatchNo.setValueStateText("โปรดระบุ Batch No.");
-          checkValidate.push(false);
-        }
-        if (BatchObj.Location !== "") {
-          StroageLocation.setValueState("None");
-          checkValidate.push(true);
-        } else {
-          StroageLocation.setValueState("Error");
-          StroageLocation.setValueStateText("โปรดระบุ StroageLocation");
-          checkValidate.push(false);
-        }
+
         var allTrue = checkValidate.every(function (value) {
           return value === true;
         });
@@ -570,8 +575,8 @@ sap.ui.define(
           //   this.setBatchNo.setValue(getBatchObj.Batch);
           // }
         } else if (oDailogName == "Code") {
-          console.log(getObj);
           batchDialogModel.setProperty("/Material", getObj.ProductCode);
+          batchDialogModel.setProperty("/BatchFlag", getObj.BatchFlag);
           batchDialogModel.setProperty(
             "/ItemNo",
             this.generateRunningItemNo(getObj.ProductCode)
@@ -846,6 +851,26 @@ sap.ui.define(
         )[0];
         var StroageLocation = this._FormElement(batchForm, 0, 2);
         var BatchNo = this._FormElement(batchForm, 0, 3);
+
+        if (batchObj.BatchFlag == true) {
+          if (batchObj.Batch !== "") {
+            BatchNo.setValueState("None");
+            checkValidate.push(true);
+          } else {
+            BatchNo.setValueState("Error");
+            BatchNo.setValueStateText("โปรดระบุ Batch No.");
+            checkValidate.push(false);
+          }
+          if (batchObj.Location !== "") {
+            StroageLocation.setValueState("None");
+            checkValidate.push(true);
+          } else {
+            StroageLocation.setValueState("Error");
+            StroageLocation.setValueStateText("โปรดระบุ StroageLocation");
+            checkValidate.push(false);
+          }
+        }
+
         if (batchObj.Material !== "") {
           Material.setValueState("None");
           checkValidate.push(true);
@@ -854,22 +879,7 @@ sap.ui.define(
           Material.setValueStateText("โปรดระบุ Material");
           checkValidate.push(false);
         }
-        if (batchObj.Batch !== "") {
-          BatchNo.setValueState("None");
-          checkValidate.push(true);
-        } else {
-          BatchNo.setValueState("Error");
-          BatchNo.setValueStateText("โปรดระบุ Batch No.");
-          checkValidate.push(false);
-        }
-        if (batchObj.Location !== "") {
-          StroageLocation.setValueState("None");
-          checkValidate.push(true);
-        } else {
-          StroageLocation.setValueState("Error");
-          StroageLocation.setValueStateText("โปรดระบุ StroageLocation");
-          checkValidate.push(false);
-        }
+
         var allTrue = checkValidate.every(function (value) {
           return value === true;
         });

@@ -81,6 +81,10 @@
                                         demandPopin="true">
                                         <Text id="_IDGenText5" text="Requirement Date" />
                                     </Column>
+                                    <Column id="_IDGenColumn6" popinDisplay="Inline" minScreenWidth="Tablet"
+                                    demandPopin="true">
+                                    <Text id="_IDGenText6" text="Batch No." />
+                                </Column>
                                 </columns>
                                 <items>
                                 <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
@@ -102,6 +106,7 @@
                                 }" unit="{GI>Unit}" />
                                             <Text id="_IDGenTextDisplay6" text="{path: 'GI>RequirementDate',type: 'sap.ui.model.odata.type.Date',
                   constraints: { displayFormat: 'Date' }}" />
+                  <Text id="_IDGenTextDisplay7" text="{path: 'GI>Batch'}" />
                                         </cells>
                                     </ColumnListItem>
                                 </items>

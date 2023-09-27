@@ -137,7 +137,15 @@ sap.ui.define(
           new Filter("TransType", "EQ", "04"),
           new Filter("Material", "EQ", this._PCId),
         ];
-
+        this.fetchOdata("ZPPE002LogSet", [
+          new Filter("Order", "EQ", this._POId),
+          new Filter("TransType", "EQ", "04"),
+        ]).then(function (results) {
+          console.log(results);
+        });
+        this.fetchOdata("MasterHelpSet", []).then(function (results) {
+          console.log(results);
+        });
         oDataPromises.push(this.fetchOdata("ZPPE002LogSet", oFilter));
         oDataPromises.push(this.fetchOdata("MasterHelpSet", filter));
         var that = this;

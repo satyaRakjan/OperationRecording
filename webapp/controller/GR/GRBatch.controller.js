@@ -115,6 +115,9 @@ sap.ui.define(
         this._PassDB = this.getOwnerComponent()
           .getModel("ObjModel")
           .getProperty("/component");
+        this._POModel = this.getOwnerComponent()
+          .getModel("ListPOModel")
+          .getProperty("/component");
         this.haveReqQty =
           parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
         this._refreshView();
@@ -133,11 +136,97 @@ sap.ui.define(
           new Filter("ProductCode", "EQ", this._PCId),
         ];
         var oModel = this.getView().getModel("GRBatch");
+        oModel.setProperty("/ComponentList", []);
+        var defaultBatch = {
+          Actual: "0.000",
+          BOM: this.haveReqQty,
+          Batch: this._POModel.BatchNo,
+          DeleteFlag: false,
+          Density: "0.000",
+          DocDate: this._PassDB.RequirementDate.replace(/-/g, ""),
+          // GI: false,
+          GI: false,
+          GI_CANCEL: false,
+          GainLoss: "0.000",
+          ItemNo: this.generateRunningItemNo(
+            oModel.getProperty("/ComponentList")
+          ),
+          ItemText: "",
+          Location: "",
+          MRPController: this._PassDB.MRPController,
+          Material: this._PCId,
+          MeterAfter: "0000000000",
+          MeterBefore: "0000000000",
+          NetQty: "0.000",
+          Order: this._POId,
+          PartFull: "0.000",
+          Plant: this._PlantId,
+          PostingDate: "00000000",
+          Qty: "0.000",
+          Size: "0.000",
+          Temperature: "0.00",
+          TransType: "02",
+          Unit: this._PassDB.Unit,
+          temp: true,
+        };
+        // this._POModel.BatchNo
         var getOdata = this.fetchOdata("ZPPE002LogSet", oFilter);
+        var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterHelpBatch);
+        var oDataPromises = [getBatchHelpList, getOdata];
         var getStorageList = this.fetchOdata("SlocHelpSet", [
           new Filter("Plant", "EQ", this._PlantId),
         ]);
-        var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterHelpBatch);
+
+        var that = this;
+        Promise.all(oDataPromises)
+          .then(function (results) {
+            var batchDB = results[0].results;
+            oModel.setProperty("/BatchHelpList", [...batchDB]);
+
+            var TableFilterBatch = Fragment.byId(
+              that.createId("filterBatch"),
+              "BatchNoDialog"
+            );
+            TableFilterBatch.setModel(oModel);
+
+            var oDataDB = results[1].results;
+            var ComponentTemp = oModel.getProperty("/ComponentList");
+            if (that.haveReqQty === true) {
+              if (defaultBatch.Batch !== "") {
+                var getBatch = [...oDataDB].filter(function (obj) {
+                  return (
+                    obj.DeleteFlag === false && obj.Batch === defaultBatch.Batch
+                  );
+                });
+                if (getBatch.length == 0) {
+                  var filterBatch = [...batchDB].find(function (obj) {
+                    return obj.Batch === defaultBatch.Batch;
+                  });
+                  if (filterBatch) {
+                    defaultBatch.Location = filterBatch.StorageLocation;
+                  }
+                  ComponentTemp.push(defaultBatch);
+                }
+              }
+            }
+
+            var Order = that._POId,
+              Material = that._PCId,
+              filterTemp = ComponentTemp.filter(function (component) {
+                return (
+                  component.Order === Order && component.Material === Material
+                );
+              });
+            var addTempToDataCopie = [...oDataDB].concat([...filterTemp]);
+            oModel.setProperty("/PO", that._POId);
+            oModel.setProperty("/GR", that._PassDB);
+            oModel.setProperty("/ComponentList", addTempToDataCopie);
+            that._setBidingForm();
+          })
+          .catch(function (error) {
+            // Handle error if any of the OData requests fail
+            console.error("At least one OData request failed:", error);
+          });
 
         getStorageList
           .then(
@@ -157,50 +246,50 @@ sap.ui.define(
             alert(oError);
           });
 
-        getBatchHelpList
-          .then(
-            function (data) {
-              var oDataCopie = [...data.results];
-              console.log(oDataCopie);
-              oModel.setProperty("/BatchHelpList", oDataCopie);
-              var TableFilterBatch = Fragment.byId(
-                this.createId("filterBatch"),
-                "BatchNoDialog"
-              );
+        // getBatchHelpList
+        //   .then(
+        //     function (data) {
+        //       var oDataCopie = [...data.results];
+        //       console.log(oDataCopie);
+        //       oModel.setProperty("/BatchHelpList", oDataCopie);
+        //       var TableFilterBatch = Fragment.byId(
+        //         this.createId("filterBatch"),
+        //         "BatchNoDialog"
+        //       );
 
-              TableFilterBatch.setModel(oModel);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            alert(oError);
-          });
+        //       TableFilterBatch.setModel(oModel);
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     alert(oError);
+        //   });
 
-        getOdata
-          .then(
-            function (data) {
-              var oDataCopie = [...data.results];
-              console.log(oDataCopie);
-              var Order = this._POId,
-                Material = this._PCId,
-                ComponentTemp = oModel
-                  .getProperty("/ComponentTemp")
-                  .filter(function (component) {
-                    return (
-                      component.Order === Order &&
-                      component.Material === Material
-                    );
-                  });
-              var addTempToDataCopie = oDataCopie.concat([...ComponentTemp]);
-              oModel.setProperty("/PO", this._POId);
-              oModel.setProperty("/GR", this._PassDB);
-              oModel.setProperty("/ComponentList", addTempToDataCopie);
+        // getOdata
+        //   .then(
+        //     function (data) {
+        //       var oDataCopie = [...data.results];
+        //       console.log(oDataCopie);
+        //       var Order = this._POId,
+        //         Material = this._PCId,
+        //         ComponentTemp = oModel
+        //           .getProperty("/ComponentTemp")
+        //           .filter(function (component) {
+        //             return (
+        //               component.Order === Order &&
+        //               component.Material === Material
+        //             );
+        //           });
+        //       var addTempToDataCopie = oDataCopie.concat([...ComponentTemp]);
+        //       oModel.setProperty("/PO", this._POId);
+        //       oModel.setProperty("/GR", this._PassDB);
+        //       oModel.setProperty("/ComponentList", addTempToDataCopie);
 
-              this._setBidingForm();
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            alert(oError);
-          });
+        //       this._setBidingForm();
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     alert(oError);
+        //   });
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
@@ -458,6 +547,7 @@ sap.ui.define(
         if (allTrue) {
           ComponentList.push(BatchObj);
           ComponentTemp.push(BatchObj);
+          console.log(ComponentList);
           oModel.refresh(true);
           this.oBatchDialog.close();
         }
