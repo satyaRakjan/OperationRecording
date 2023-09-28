@@ -97,12 +97,12 @@ sap.ui.define(
         this._Operation = oEvent.getParameter("arguments").PC;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
-        this._ListPO = this.getOwnerComponent()
-          .getModel("ListPOModel")
-          .getProperty("/component");
-        this._PassDB = this.getOwnerComponent()
-          .getModel("ObjModel")
-          .getProperty("/component");
+        this._ListPO = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("ListPOModel");
+        this._PassDB = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("ObjModel");
         this._refreshView();
       },
       _refreshView: function () {
@@ -186,7 +186,12 @@ sap.ui.define(
         var oSorter = [new Sorter("Material", false)];
         oBinding.sort(oSorter);
       },
-
+      FormatCostCenter: function (sVal) {
+        if (sVal !== undefined) {
+          sVal = sVal.replace(/^0+/, "");
+        }
+        return sVal;
+      },
       _handleAdd: function (oEvent) {
         var setoBJ = {
           Order: this._PassDB.Order,

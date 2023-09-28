@@ -13,7 +13,8 @@
 									text="{TimeCon>/POInfo/OrderTypeDesc}" />
 							</HBox>
 							<ObjectStatus id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize"
-								title="Product Code" text="{TimeCon>/POInfo/ProductCode}" />
+								title="Product Code" text="{path: 'TimeCon>/POInfo/ProductCode', formatter: '.FormatCostCenter'}" />
+								
 							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code : {ProductCode}" /> -->
 							<Text id="_IDGenText7" class="sapThemeFontSize secondHeaderSize"
 								text="{TimeCon>/POInfo/ProductName}" />
@@ -35,7 +36,7 @@
 									text="{TimeCon>/POInfo/OrderTypeDesc}" />
 							</HBox>
 							<ObjectStatus id="_IDGenTextDisplaysnappedHeading10" class="sapThemeFontSize HeadetTextSize"
-								title="Product Code" text="{TimeCon>/POInfo/ProductCode}" />
+								title="Product Code" text="{path: 'TimeCon>/POInfo/ProductCode', formatter: '.FormatCostCenter'}" />
 							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code : {ProductCode}" /> -->
 							<Text id="_IDGenTextsnappedHeading2" class="sapThemeFontSize secondHeaderSize"
 								text="{TimeCon>/POInfo/ProductName}" />

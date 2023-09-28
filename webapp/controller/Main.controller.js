@@ -88,48 +88,6 @@ sap.ui.define(
         this._bIsOpen = false;
       },
 
-      onClose: function (oEvt) {
-        var sReason = oEvt.getParameter("reason");
-        MessageToast.show("Dialog close reason: " + sReason);
-      },
-      onContainerOpen: function (oEvt) {
-        var getModel = this.getView().getModel("Main");
-        var oView = this.getView();
-
-        var oPopup = oView.byId("p13nPopup");
-        if (!this._bIsOpen) {
-          this._setInitialData();
-          this._bIsOpen = true;
-        }
-
-        oPopup.open(oEvt.getSource());
-      },
-      _setInitialData: function () {
-        var oView = this.getView();
-        var oSelectionPanel = oView.byId("columnsPanel");
-        var oSortPanel = oView.byId("sortPanel");
-        var oGroupPanel = oView.byId("groupPanel");
-        var oFilterPanel = oView.byId("BasePanel");
-        // oFilterPanel.setP13nData(this._initialData.filter);
-        oSelectionPanel.setP13nData(this._initialData.columns);
-        oSortPanel.setP13nData(this._initialData.sort);
-        oGroupPanel.setP13nData(this._initialData.group);
-        this._initialData.filters.forEach(function (oFilterData) {
-          var oFilterItem = new sap.m.P13nFilterItem(oFilterData);
-          oFilterPanel.addFilterItem(oFilterItem);
-        });
-        // oFilterPanel.bindAggregation("items", {
-        //   path: "Main>/filterItems",
-        //   template: new sap.m.P13nFilterItem({
-        //     key: "{key}",
-        //     columnKey: "{columnKey}",
-        //     text: "{text}",
-        //     tooltip: "{tooltip}",
-        //   }),
-        // });
-        // oFilterPanel.bindFilterItems(this._initialData.filter);
-      },
-
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
         return new Promise(function (resolve, reject) {
@@ -240,12 +198,9 @@ sap.ui.define(
           return object.getValue() !== "";
         });
         if (allValid == true) {
-          this.getOwnerComponent()
-            .getModel("FilterModel")
-            .setProperty("/Filter", setFilter, null, true);
-
-          // {Plant}/{WorkCenter}/{Date}
-          // sap.ui.getCore().setModel(setFilter, "goabalFilter");
+          // this.getOwnerComponent()
+          //   .getModel("FilterModel")
+          //   .setProperty("/Filter", setFilter, null, true);
           this.oRouter.navTo("RouteListPO", {
             Plant: getPlantValue.getValue(),
             WorkCenter: getWCValue.getValue(),

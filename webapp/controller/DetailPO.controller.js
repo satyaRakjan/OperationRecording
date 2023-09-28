@@ -30,38 +30,12 @@ sap.ui.define(
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
-        this._PassDB = this.getOwnerComponent()
-          .getModel("ListPOModel")
-          .getProperty("/component");
+        this._PassDB = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("ListPOModel");
+
         var oModel = this.getView().getModel("DetailPo");
         oModel.setProperty("/ProductionOrder", this._PassDB);
-
-        // var oFilter = [
-        //   new Filter("ProductionOrder", "EQ", this._POId),
-        //   new Filter("ScheduledDate", "EQ", this._SchedDate),
-        //   new Filter("Plant", "EQ", this._Plant),
-        //   new Filter("WorkCenter", "EQ", this._WorkCenter),
-        //   new Filter("ProductCode", "EQ", "I000000003"),
-        // ];
-        // var getOdata = this.fetchOdata("ProductionOrderListSet", oFilter);
-        // getOdata
-        //   .then(
-        //     function (data) {
-        //       console.log(data);
-
-        //     }.bind(this)
-        //   )
-        //   .catch(function (oError) {
-        //     console.log(oError);
-        //   });
-        // this.Product = this.getOwnerComponent().getModel("Product").oData;
-        // const foundID = this.Product.findIndex(
-        //   (element) => element.productionOrder == this._POId
-        // );
-        // this.getView().bindElement("Product>/" + foundID);
-        // this.getView().bindElement(
-        //   "/ProductionOrderListSet('" + this._POId + "')"
-        // );
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;

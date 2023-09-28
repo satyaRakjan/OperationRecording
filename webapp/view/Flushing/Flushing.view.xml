@@ -100,7 +100,7 @@
                                             <FlexBox id="_IDGenFlexBox3" alignItems="Center"
                                                 justifyContent="SpaceBetween">
                                                 <HBox id="_IDGenHBox1">
-                                                    <ObjectIdentifier id="_IDGenTextDisplay1" title="{Flushing>Material}" text="ItemNo: {Flushing>ItemNo}" />
+                                                    <ObjectIdentifier id="_IDGenTextDisplay1" title="{path: 'Flushing>Material', formatter: '.FormatCostCenter'}" text="ItemNo: {Flushing>ItemNo}" />
                                                         <tnt:InfoLabel id="il1"
                                                         visible="{= ${Flushing>temp} === true }"
                                                         text="New" renderMode="Narrow"

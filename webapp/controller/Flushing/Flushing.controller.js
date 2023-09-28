@@ -43,12 +43,6 @@ sap.ui.define(
       style: "medium",
       // calendarType: "Buddhist",
     });
-    var oDateFormatDisplay = DateFormat.getInstance({
-      pattern: "dd-MM-yyyy",
-      style: "medium",
-      // calendarType: "Buddhist",
-    });
-    var DocDateFormat = DateFormat.getInstance({ pattern: "MMddyyyy" });
 
     var MessageType = library.MessageType;
 
@@ -130,9 +124,9 @@ sap.ui.define(
       _onProductMatched: function (oEvent) {
         this._POId = oEvent.getParameter("arguments").PO;
         this._Plant = oEvent.getParameter("arguments").Plant;
-        this._PassDB = this.getOwnerComponent()
-          .getModel("ListPOModel")
-          .getProperty("/component");
+        this._PassDB = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("ListPOModel");
 
         console.log(this._PassDB);
         this._refreshView();
@@ -331,6 +325,7 @@ sap.ui.define(
           TransType: "03",
           Unit: "L",
           ProdnSup: "",
+          MatGrp: "",
           OrderType: this._PassDB.OrderType,
           temp: true,
         };
@@ -352,27 +347,10 @@ sap.ui.define(
             oDialog.open();
           }.bind(this)
         );
-
-        // if (!this.oMPDialog) {
-        //   this.oMPDialog = this.loadFragment({
-        //     id: this.createId("addPoFragment"),
-        //     name: "zppe0021.view.fragment.addComponent",
-        //     controller: this,
-        //   });
-        // }
-
-        // this.oMPDialog.then(
-        //   function (oDialog) {
-        //     this.oDialog = oDialog;
-        //     this.oDialog.open();
-        //     Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(
-        //       false
-        //     );
-        //   }.bind(this)
-        // );
       },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("Flushing");
+        console.log(oCell.getObject());
         var batchForm = Fragment.byId(
           this.createId("BatchDialog"),
           "batchForm"
@@ -454,7 +432,7 @@ sap.ui.define(
           checkValidate.push(true);
         } else {
           StroageLocation.setValueState("Error");
-          StroageLocation.setValueStateText("โปรดระบุ StroageLocation");
+          StroageLocation.setValueStateText("โปรดระบุ Storage Location");
           checkValidate.push(false);
         }
         if (isNaN(BatchObj.Qty) || BatchObj.Qty === 0) {
@@ -617,16 +595,7 @@ sap.ui.define(
             "/MRPController",
             filteredProducts.MRPController
           );
-          console.log(filteredProducts.ProdnSup);
-          // if (this.setBatchNo.getValue() == "") {
-          //   this.setStroageHelp.setValue(
-          //     oSelectedItem[0].getProperty("StorageLocation")
-          //   );
-
-          //   this.setBatchNo.setValue(getBatchObj.Batch);
-          // } else {
-          //   this.setBatchNo.setValue(getBatchObj.Batch);
-          // }
+          batchDialogModel.setProperty("/MatGrp", filteredProducts.MatGrp);
         } else if (oDailogName == "Code") {
           batchDialogModel.setProperty("/Material", getObj.ProductCode);
           batchDialogModel.setProperty("/BatchFlag", getObj.BatchFlag);
@@ -636,31 +605,7 @@ sap.ui.define(
           );
           batchDialogModel.setProperty("/MRPController", getObj.MRPController);
           batchDialogModel.setProperty("/ProdnSup", getObj.ProdnSup);
-          // if (typeof oSelectedItem !== "undefined") {
-          //   Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(
-          //     true
-          //   );
-
-          //   var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
-          //   ProductCodeIuput.setValue(
-          //     oSelectedItem[0].getProperty("ProductCode")
-          //   );
-          //   console.log(ProductCodeIuput);
-          //   console.log(oSelectedItem[0].getProperty("ProductCode"));
-          //   var ProductDes = this._getFragMentbyID("ProductDes");
-          //   ProductDes.setValue(oSelectedItem[0].getProperty("ProductDesc"));
-
-          //   var ReqDate = this._getFragMentbyID("ReqDate");
-          //   ReqDate.setValue(oDateFormat.format(new Date()));
-          //   this._getPoCodeObject = oSelectedItem[0];
-          // }
-
-          // batchDialogModel.setProperty("/Material", getObj.ProductCode);
-
-          // batchDialogModel.setProperty("/Unit", getObj.Unit);
-          // this.setProductCode.setValue(
-          //   oSelectedItem[0].getProperty("ProductCode")
-          // );
+          batchDialogModel.setProperty("/MatGrp", getObj.MatGrp);
         }
       },
       _getFragMentbyID: function (sID) {
@@ -875,6 +820,13 @@ sap.ui.define(
               valueHelpRequest: this.onValueHelpProductCode.bind(this),
               value: {
                 path: "/Material",
+                formatter: function (sValue) {
+                  console.log(sValue);
+                  if (sValue !== undefined) {
+                    sValue = sValue.replace(/^0+/, "");
+                  }
+                  return sValue;
+                },
               },
             });
 

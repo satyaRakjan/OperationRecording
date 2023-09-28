@@ -250,6 +250,11 @@ sap.ui.define([], function () {
             form: Packaging,
           });
           break;
+        case "F30":
+          Form.push({
+            form: Packaging,
+          });
+          break;
         case "F20":
           Form.push({
             form: GR,

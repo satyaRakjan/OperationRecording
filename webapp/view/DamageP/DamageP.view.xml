@@ -75,7 +75,7 @@
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Navigation"
                                         press="_onItemPress" >
                                         <cells>
-                                            <ObjectIdentifier id="_IDGenTextDisplay1" title="{DamageP>ProductCode}" />
+                                            <ObjectIdentifier id="_IDGenTextDisplay1" title="{path: 'DamageP>ProductCode', formatter: '.FormatCostCenter'}" />
                                             <Text id="_IDGenTextDisplay2" class="sapThemeBrand-asColor textColorBlue"
                                                 text="{DamageP>ProductName}" />
                                             <ObjectNumber id="_IDGenTextDisplay4" number="{

@@ -37,7 +37,7 @@
 			</Column>
 			<Column id="_IDGenColumn">
 				<header>
-					<Text id="_IDGenTexta" text="Stroage" />
+					<Text id="_IDGenTexta" text="Storage" />
 				</header>
 			</Column>
 	

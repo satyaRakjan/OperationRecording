@@ -19,16 +19,6 @@ sap.ui.define(
         });
 
         this.getView().setModel(oModel, "ListPO");
-        // var filterbar = this.fetchOdata("SlocHelpSet", false, false);
-        // filterbar
-        //   .then(
-        //     function (data) {
-        //       console.log(this._oModel);
-        //     }.bind(this)
-        //   )
-        //   .catch(function (oError) {
-        //     alert(oError);
-        //   });
         this.oRouter
           .getRoute("RouteListPO")
           .attachPatternMatched(this._onProductMatched, this);
@@ -38,26 +28,21 @@ sap.ui.define(
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
         // var getFilter = sap.ui.getCore().getModel("goabalFilter");
-        this._getFilter = this.getOwnerComponent()
-          .getModel("FilterModel")
-          .getProperty("/Filter");
+        // this._getFilter = this.getOwnerComponent()
+        //   .getModel("FilterModel")
+        //   .getProperty("/Filter");
         var oModel = this.getView().getModel("ListPO");
-        // var getFilter = [
-        //   new Filter("ScheduledDate", "EQ", "20230605"),
-        //   new Filter("Plant", "EQ", "2001"),
-        //   new Filter("WorkCenter", "EQ", "TEST-BL2"),
-        // ];
-        // if (getFilter == undefined) {
-        //   getFilter = [
-        //     new Filter("ScheduledDate", "EQ", "20230605"),
-        //     new Filter("Plant", "EQ", "2001"),
-        //     new Filter("WorkCenter", "EQ", "TEST-BL2"),
-        //   ];
-        // }
+        var getFilter = [
+          new Filter("ScheduledDate", "EQ", this._SchedDate),
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("WorkCenter", "EQ", this._WorkCenter),
+        ];
+
         var getOdata = this.fetchOdata(
           "ProductionOrderListSet",
           false,
-          this._getFilter
+          getFilter
+          // this._getFilter
         );
         getOdata
           .then(
@@ -65,22 +50,11 @@ sap.ui.define(
               oModel.setProperty("/ProductionOrderListSet", data.results);
               console.log(data.results);
               oModel.refresh(true);
-              // console.log(data.results);
-              // sap.ui.getCore().setModel(setFilter, "goabalFilter");
             }.bind(this)
           )
           .catch(function (oError) {
             console.log(oError);
           });
-        // var getTabel = this.getView().byId("tablePO");
-
-        // var oBinding = getTabel.getBinding("items");
-        // oBinding.filter(getFilter);
-
-        // console.log(this._oModel);
-        // this.Product = this.getOwnerComponent().getModel("Procuct");
-        // var oModel = new JSONModel(this.Product);oEvent.getParameter("arguments")
-        // this.getView().setModel(this.Product, "Product");
       },
       fetchOdata: function (EntityName, oExpand, oFilter) {
         var setFilter = [],
@@ -140,16 +114,12 @@ sap.ui.define(
             return val.ProductionOrder === passPO;
           });
 
-        this.getOwnerComponent()
-          .getModel("ListPOModel")
-          .setProperty("/component", ComponentTemp, null, true);
-        // aItems.forEach(function (oItem) {
-        //   var oBindingContext = oItem.getBindingContext(); // Get the binding context for the item
-        //   if (oBindingContext) {
-        //     var oData = oBindingContext.getObject(); // Retrieve the binding context's data object
-        //     console.log(oData); // Output the data object for each item
-        //   }
-        // });
+        // this.getOwnerComponent()
+        //   .getModel("ListPOModel")
+        //   .setProperty("/component", ComponentTemp, null, true);
+        jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .put("ListPOModel", ComponentTemp);
 
         this.oRouter.navTo("RouteDetailPO", {
           PO: passPO,

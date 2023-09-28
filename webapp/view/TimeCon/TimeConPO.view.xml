@@ -16,7 +16,8 @@
 							</HBox>
 							<ObjectStatus id="_IDGenTextDisplay10"
 								class="sapThemeFontSize HeadetTextSize"
-								title="Product Code" text="{TimeConPO>/POInfo/ProductCode}" />
+								
+								title="Product Code" text="{path: 'TimeConPO>/POInfo/ProductCode', formatter: '.FormatCostCenter'}" />
 							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize
 							HeadetTextSize" text="Product Code : {ProductCode}" /> -->
 							<Text id="_IDGenText7" class="sapThemeFontSize secondHeaderSize"
@@ -40,7 +41,7 @@
 							</HBox>
 							<ObjectStatus id="_IDGenTextDisplaysnappedHeading10"
 								class="sapThemeFontSize HeadetTextSize"
-								title="Product Code" text="{TimeConPO>/POInfo/ProductCode}" />
+								title="Product Code" text="{path: 'TimeConPO>/POInfo/ProductCode', formatter: '.FormatCostCenter'}" />
 							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize
 							HeadetTextSize" text="Product Code : {ProductCode}" /> -->
 							<Text id="_IDGenTextsnappedHeading2"

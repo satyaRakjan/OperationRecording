@@ -73,9 +73,9 @@ sap.ui.define(
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
-        this._PassDB = this.getOwnerComponent()
-          .getModel("ListPOModel")
-          .getProperty("/component");
+        this._PassDB = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("ListPOModel");
         this._refreshView();
       },
       _refreshView: function () {
@@ -190,7 +190,12 @@ sap.ui.define(
         GIPage.setShowFooter(footerState);
         // TableGI.setMode("MultiSelect");
       },
-
+      FormatCostCenter: function (sVal) {
+        if (sVal !== undefined) {
+          sVal = sVal.replace(/^0+/, "");
+        }
+        return sVal;
+      },
       onSelectionChange: function (oEvent) {
         // var aSelectedItems = oEvent.getParameter("listItems");
         // var bSelectionAllowed = true;
@@ -313,9 +318,11 @@ sap.ui.define(
           // this._refreshView();
           ProductCodeIuput.setValue("");
           this.oDialog.close();
-          this.getOwnerComponent()
-            .getModel("ObjModel")
-            .setProperty("/component", newComponent, null, true);
+
+          jQuery.sap
+            .storage(jQuery.sap.storage.Type.local)
+            .put("ObjModel", newComponent);
+
           this.oRouter.navTo("RouteGIBatch", {
             Plant: this._Plant,
             PO: this._POId,
@@ -341,98 +348,6 @@ sap.ui.define(
 
       _handleDelete: async function (oEvent) {
         this._handleUpdateOdata("Delete");
-        // var oTable = this.getView().byId("tableGI");
-        // var aSelectedItems = oTable.getSelectedItems();
-        // var oModel = this.getView().getModel("GI");
-        // oModel.setProperty("/messageNoti", []);
-        // var getNotis = oModel.getProperty("/messageNoti");
-        // var oMessage;
-        // var that = this;
-        // this._oModel.setUseBatch(true);
-        // var filterList = [];
-        // var qtyList = [];
-        // aSelectedItems.forEach(async function (oItem) {
-        //   var oCell = oItem.getBindingContext("GI");
-        //   var obj = oCell.getObject();
-        //   var haveReqQty = parseFloat(obj.RequirementQty) > 0 ? true : false;
-
-        //   if (obj.GI == false) {
-        //     var oFilter = [
-        //       new Filter("Order", "EQ", obj.ProductionOrder),
-        //       new Filter("TransType", "EQ", "01"),
-        //       new Filter("Material", "EQ", obj.ProductCode),
-        //     ];
-        //     qtyList.push(haveReqQty);
-        //     filterList.push(oFilter);
-        //   } else {
-        //     oMessage = {
-        //       title: "รายการ " + obj.ProductCode,
-        //       subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
-        //       type: MessageType.Error,
-        //       message: "ลบไม่สำเร็จ",
-        //       description:
-        //         "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GI ก่อนทำการลบ",
-        //     };
-
-        //     getNotis.push(oMessage);
-        //     that._handleRefresh(oModel);
-        //   }
-        // });
-        // if (filterList.length > 0) {
-        //   var delList = [];
-        //   const readPromises = filterList.map(async function (oFilter) {
-        //     var result = await that.fetchOdata("ZPPE002LogSet", oFilter);
-        //     return result;
-        //   });
-        //   Promise.all(readPromises)
-        //     .then(async function (results) {
-        //       // console.log(results);
-        //       results.forEach((oResult, index) => {
-        //         console.log(qtyList[index]);
-        //         if (oResult.Data.results.length > 0) {
-        //           const filteredResults = oResult.Data.results.filter(
-        //             (item) =>
-        //               item.BOM === qtyList[index] && item.DeleteFlag !== true
-        //           );
-        //           filteredResults.forEach((oVal, index2) => {
-        //             var copieObject = { ...oVal };
-        //             delete copieObject.ItemSet;
-        //             delete copieObject.__metadata;
-        //             copieObject["DeleteFlag"] = true;
-        //             if (copieObject["DeleteFlag"] === true) {
-        //               delList.push(copieObject);
-        //             }
-        //           });
-        //         } else {
-        //           oMessage = {
-        //             title: "รายการ " + oResult.Filter[2].oValue1,
-        //             subtitle: "ไม่มีรายการ Batch ให้ลบ",
-        //             type: MessageType.Error,
-        //             message: "ลบไม่สำเร็จ",
-        //             description: "ไม่มีรายการ Batch ให้ลบ",
-        //           };
-
-        //           getNotis.push(oMessage);
-        //           that._handleRefresh(oModel);
-        //         }
-        //       });
-        //       if (delList.length > 0) {
-        //         var deltetFetch = await that.createOdata("ZPPE002LogSet", {
-        //           ItemSet: delList,
-        //         });
-        //         deltetFetch.forEach((msg, index3) => {
-        //           getNotis.push(msg);
-        //           if (deltetFetch.length == index3 + 1) {
-        //             that._handleRefresh(oModel);
-        //           }
-        //         });
-        //       } else {
-        //       }
-        //     })
-        //     .catch((error) => {
-        //       console.error("Error during read operations:", error);
-        //     });
-        // }
       },
       _handleUpdateOdata: async function (oType) {
         var oTable = this.getView().byId("tableGI");
@@ -604,6 +519,11 @@ sap.ui.define(
         this.getOwnerComponent()
           .getModel("ObjModel")
           .setProperty("/component", oCell.getObject(), null, true);
+
+        jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .put("ObjModel", oCell.getObject());
+
         this.oRouter.navTo("RouteTimeConPO", {
           Plant: this._Plant,
           PO: this._POId,

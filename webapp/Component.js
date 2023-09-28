@@ -31,7 +31,7 @@ sap.ui.define(
         this.setModel(models.createDeviceModel(), "device");
         this.setModel(this.getModel("ZPPE002_Product"));
 
-        window.addEventListener("beforeunload", this.onBeforeUnload.bind(this));
+        // window.addEventListener("beforeunload", this.onBeforeUnload.bind(this));
         // window.addEventListener("unload", this.onUnload.bind(this));
       },
       onBeforeUnload: function (event) {

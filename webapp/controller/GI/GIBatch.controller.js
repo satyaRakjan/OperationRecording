@@ -52,6 +52,7 @@ sap.ui.define(
           GI: "",
           ComponentList: [],
           ComponentTemp: [],
+          ProductCodeList: [],
           StorageList: [],
           BatchHelpList: [],
           messageNoti: [],
@@ -113,9 +114,14 @@ sap.ui.define(
         this._PlantId = oEvent.getParameter("arguments").Plant;
         this._POId = oEvent.getParameter("arguments").PO;
         this._PCId = oEvent.getParameter("arguments").PC;
-        this._PassDB = this.getOwnerComponent()
-          .getModel("ObjModel")
-          .getProperty("/component");
+        this._PassDB = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("ObjModel");
+
+        this._ListPO = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("ListPOModel");
+
         this.haveReqQty =
           parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
 
@@ -164,12 +170,18 @@ sap.ui.define(
           Temperature: "0.00",
           TransType: "01",
           Unit: this._PassDB.Unit,
+          OrderType: this._ListPO.OrderType,
+          ProdnSup: "",
+          MatGrp: "",
           temp: true,
         };
         var getOdata = this.fetchOdata("ZPPE002LogSet", oFilter);
         var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterHelpBatch);
+        var getProductList = this.fetchOdata("ProductListSet", [
+          new Filter("Plant", "EQ", this._PlantId),
+        ]);
 
-        var oDataPromises = [getBatchHelpList, getOdata];
+        var oDataPromises = [getBatchHelpList, getProductList, getOdata];
         var getStorageList = this.fetchOdata("SlocHelpSet", [
           new Filter("Plant", "EQ", this._PlantId),
         ]);
@@ -187,7 +199,10 @@ sap.ui.define(
             );
             TableFilterBatch.setModel(oModel);
 
-            var oDataDB = results[1].results;
+            var ProductCodeDB = results[1].results;
+            oModel.setProperty("/ProductCodeList", [...ProductCodeDB]);
+
+            var oDataDB = results[2].results;
             var ComponentTemp = oModel.getProperty("/ComponentList");
             if (that.haveReqQty === true) {
               if (defaultBatch.Batch !== "") {
@@ -203,6 +218,12 @@ sap.ui.define(
                   if (filterBatch) {
                     defaultBatch.Location = filterBatch.StorageLocation;
                   }
+                  var productCodeList = oModel.getProperty("/ProductCodeList");
+                  var filteredProducts = productCodeList.find(
+                    (product) => product.ProductCode === filterBatch.ProductCode
+                  );
+                  defaultBatch.ProdnSup = filteredProducts.ProdnSup;
+                  defaultBatch.MatGrp = filteredProducts.MatGrp;
                   if (that._PassDB.MRPController === "R01") {
                     var getBatchObj = {
                       ProductCode: defaultBatch.Material,
@@ -219,10 +240,10 @@ sap.ui.define(
                       defaultBatch.Batch,
                       defaultBatch.Location
                     );
-                    console.log(findSize);
                     defaultBatch.Size = findSize;
                     // findSize: async function (Material, Plant, Batch, Location) {
                   }
+                  console.log(defaultBatch);
                   ComponentTemp.push(defaultBatch);
                 }
               }
@@ -371,9 +392,13 @@ sap.ui.define(
           });
         });
       },
-
+      FormatCostCenter: function (sVal) {
+        var result = sVal.replace(/^0+/, "");
+        return result;
+      },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GIBatch");
+        console.log(oCell.getObject());
         var batchForm = Fragment.byId(
           this.createId("BatchDialog"),
           "batchForm"
@@ -458,6 +483,9 @@ sap.ui.define(
           Temperature: "0.00",
           TransType: "01",
           Unit: this._PassDB.Unit,
+          OrderType: this._ListPO.OrderType,
+          ProdnSup: "",
+          MatGrp: "",
           temp: true,
         };
 
@@ -534,7 +562,7 @@ sap.ui.define(
           checkValidate.push(true);
         } else {
           StroageLocation.setValueState("Error");
-          StroageLocation.setValueStateText("โปรดระบุ StroageLocation");
+          StroageLocation.setValueStateText("โปรดระบุ Storage Location");
           checkValidate.push(false);
         }
 
@@ -1709,6 +1737,14 @@ sap.ui.define(
             "/Location",
             getBatchObj.StorageLocation
           );
+
+          var oModel = this.getView().getModel("GIBatch");
+          var productCodeList = oModel.getProperty("/ProductCodeList");
+          var filteredProducts = productCodeList.find(
+            (product) => product.ProductCode === getBatchObj.ProductCode
+          );
+          batchDialogModel.setProperty("/ProdnSup", filteredProducts.ProdnSup);
+          batchDialogModel.setProperty("/MatGrp", filteredProducts.MatGrp);
           var getDen = await this.findDensity(getBatchObj);
           if (parseFloat(getDen) > 0) {
             batchDialogModel.setProperty("/Density", getDen);
@@ -1856,50 +1892,6 @@ sap.ui.define(
                   };
                   getNotis.push(oMessage);
                 }
-
-                // if (detectBatchFlag == true) {
-                //   upDateList.push(copieObject);
-                //   if (copieObject.Batch !== "") {
-                //     if (copieObject.Location !== "") {
-                //       upDateList.push(copieObject);
-                //     } else {
-                //       oMessage = {
-                //         title: "รายการ: " + copieObject.ItemNo,
-                //         subtitle: "",
-                //         type: MessageType.Error,
-                //         message:
-                //           "ไม่สามารถโพพสต์ได้เนื่องจากไม่มี  Stroage Location",
-                //         description:
-                //           "โปรดทำการเลือก Stroage Location ก่อนทำรายการ",
-                //       };
-                //       getNotis.push(oMessage);
-                //     }
-                //   } else {
-                //     oMessage = {
-                //       title: "รายการ: " + copieObject.ItemNo,
-                //       subtitle: "",
-                //       type: MessageType.Error,
-                //       message: "ไม่สามารถโพสต์ได้เนื่องจากไม่มี Batch No",
-                //       description: "โปรดทำการเลือก Batch No ก่อนทำรายการ",
-                //     };
-                //     getNotis.push(oMessage);
-                //   }
-                // } else {
-                //   if (copieObject.Location !== "") {
-                //     upDateList.push(copieObject);
-                //   } else {
-                //     oMessage = {
-                //       title: "รายการ: " + copieObject.ItemNo,
-                //       subtitle: "",
-                //       type: MessageType.Error,
-                //       message:
-                //         "ไม่สามารถโพพสต์ได้เนื่องจากไม่มี  Stroage Location",
-                //       description:
-                //         "โปรดทำการเลือก Stroage Location ก่อนทำรายการ",
-                //     };
-                //     getNotis.push(oMessage);
-                //   }
-                // }
               }
             }
           }

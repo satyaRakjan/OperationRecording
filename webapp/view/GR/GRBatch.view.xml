@@ -36,7 +36,7 @@
                     text="Order Components" />
 
                 <FlexBox id="_IDGenFlexBox2" alignItems="Start">
-                    <Text id="text2" class="sapThemeFontSize HeadetTextSize" text="{GRBatch>/GR/ProductCode}">
+                    <Text id="text2" class="sapThemeFontSize HeadetTextSize" text="{path: 'GRBatch>/GR/ProductCode', formatter: '.FormatCostCenter'}">
                         <layoutData>
                             <FlexItemData id="_IDGenFlexItemData1" growFactor="1" />
                         </layoutData>
