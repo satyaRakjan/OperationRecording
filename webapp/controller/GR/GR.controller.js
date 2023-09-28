@@ -465,8 +465,7 @@ sap.ui.define(
               // that._handleRefresh(oModel);
             }
           } else if (oType == "Delete") {
-            msgText = "ลบ";
-            if (obj.GI == false) {
+            if (obj.GR == false) {
               qtyList.push(haveReqQty);
               filterList.push(oFilter);
             } else {
@@ -492,6 +491,7 @@ sap.ui.define(
           });
           Promise.all(readPromises)
             .then(async function (results) {
+              console.log(results);
               // console.log(results);
               results.forEach((oResult, index) => {
                 if (oResult.Data.results.length > 0) {

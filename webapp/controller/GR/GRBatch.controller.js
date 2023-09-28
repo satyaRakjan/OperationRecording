@@ -389,45 +389,11 @@ sap.ui.define(
         );
       },
       _onSaveBatchchange: function (event) {
-        var batchDialogModel = this.oBatchDialog.getModel();
-        var batchObj = batchDialogModel.getObject("/");
         var batchForm = Fragment.byId(
           this.createId("BatchDialog"),
           "batchForm"
         );
-
-        var checkValidate = [];
-        var StroageLocation = this._FormElement(batchForm, 0, 0);
-        var BatchNo = this._FormElement(batchForm, 0, 1);
-        if (this._PassDB.BatchFlag === true) {
-          if (BatchNo.getValue() === "") {
-            BatchNo.setValueState("Error");
-            BatchNo.setValueStateText("โปรดระบุ Batch No");
-            checkValidate.push(false);
-          } else {
-            BatchNo.setValueState("None");
-            checkValidate.push(true);
-          }
-        }
-        if (StroageLocation.getValue() === "") {
-          StroageLocation.setValueState("Error");
-          StroageLocation.setValueStateText("โปรดระบุ Stroage Location");
-          checkValidate.push(false);
-        } else {
-          StroageLocation.setValueState("None");
-          checkValidate.push(true);
-        }
-
-        var allTrue = checkValidate.every(function (value) {
-          return value === true;
-        });
-        if (allTrue) {
-          var getPath = this.oBatchDialog.getModel("Path");
-          var oModel = this.getView().getModel("GRBatch");
-          oModel.setProperty(getPath, batchObj);
-          oModel.refresh(true);
-          this.oBatchDialog.close();
-        }
+        this._checkValidate(batchForm, "Edit");
       },
       _onCancelBatchchange: function (sEvent) {
         var oModel = this.getView().getModel("GRBatch");
@@ -446,7 +412,6 @@ sap.ui.define(
           DeleteFlag: false,
           Density: "0.000",
           DocDate: this._PassDB.RequirementDate.replace(/-/g, ""),
-          // GI: false,
           GI: false,
           GI_CANCEL: false,
           GainLoss: "0.000",
@@ -502,24 +467,26 @@ sap.ui.define(
             oDialog.open();
           }.bind(this)
         );
-
-        // aComponentList.push(newBatch);
-
-        // this._refreshView();
       },
       _onAddNewBatch: function (oEvent) {
-        var addBatchModel = this.oBatchDialog.getModel();
-        var BatchObj = addBatchModel.getObject("/");
         var AddbatchForm = Fragment.byId(
           this.createId("addBatchDialog"),
           "addBatchForm"
         );
+        this._checkValidate(AddbatchForm, "New");
+      },
+      _checkValidate: function (sForm, sType) {
+        var addBatchModel = this.oBatchDialog.getModel();
+        var BatchObj = addBatchModel.getObject("/");
+        BatchObj.Qty = parseFloat(BatchObj.Qty);
+
         var oModel = this.getView().getModel("GRBatch");
         var ComponentList = oModel.getProperty("/ComponentList");
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var checkValidate = [];
-        var StroageLocation = this._FormElement(AddbatchForm, 0, 0);
-        var BatchNo = this._FormElement(AddbatchForm, 0, 1);
+        var StroageLocation = this._FormElement(sForm, 0, 0);
+        var BatchNo = this._FormElement(sForm, 0, 1);
+        var Qty = this._FormElement(sForm, 0, 3);
 
         if (this._PassDB.BatchFlag == true) {
           if (BatchObj.Batch !== "") {
@@ -541,18 +508,32 @@ sap.ui.define(
           checkValidate.push(false);
         }
 
+        if (isNaN(BatchObj.Qty) || BatchObj.Qty === 0) {
+          Qty.setValueState("Error");
+          Qty.setValueStateText("โปรดระบุ Receipt Qty");
+          checkValidate.push(false);
+        } else {
+          Qty.setValueState("None");
+          checkValidate.push(true);
+        }
+
         var allTrue = checkValidate.every(function (value) {
           return value === true;
         });
         if (allTrue) {
-          ComponentList.push(BatchObj);
-          ComponentTemp.push(BatchObj);
-          console.log(ComponentList);
+          if (sType === "Edit") {
+            var getPath = this.oBatchDialog.getModel("Path");
+            var oModel = this.getView().getModel("GRBatch");
+            oModel.setProperty(getPath, BatchObj);
+          } else if (sType === "New") {
+            ComponentList.push(BatchObj);
+            ComponentTemp.push(BatchObj);
+          }
+
           oModel.refresh(true);
           this.oBatchDialog.close();
         }
       },
-
       _onCancelAdd: function (event) {
         this.oBatchDialog.close();
       },
@@ -1662,8 +1643,18 @@ sap.ui.define(
                 copieObject.Qty = copieObject.Qty.toString();
                 copieObject.Temperature = copieObject.Temperature.toString();
                 copieObject.GainLoss = copieObject.GainLoss.toString();
-
-                upDateList.push(copieObject);
+                if (parseInt(copieObject.Qty) !== 0) {
+                  upDateList.push(copieObject);
+                } else {
+                  oMessage = {
+                    title: "รายการ: " + copieObject.ItemNo,
+                    subtitle: "",
+                    type: MessageType.Error,
+                    message: "ไม่สามารถโพพสต์ได้เนื่องจากไม่ได้ระบุ Qty",
+                    description: "โปรดทำการะบุ Qty ก่อนทำรายการ",
+                  };
+                  getNotis.push(oMessage);
+                }
               }
             }
           }

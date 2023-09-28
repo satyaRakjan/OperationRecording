@@ -53,6 +53,7 @@ sap.ui.define(
           PO: "",
           TimeCon: "",
           ComponentList: [],
+          ComponentTemp: [],
           ProductCodeList: [],
           messageNoti: [],
         });
@@ -231,45 +232,109 @@ sap.ui.define(
         });
         this._addBatchDialog.then(
           function (oDialog) {
-            this.oAddBatchDialog = oDialog;
+            this.oBatchDialog = oDialog;
             oDialog.setModel(oDialogModel);
             oDialog.open();
           }.bind(this)
         );
       },
       _onAddNewBatch: function (event) {
-        var TimeConModel = this.oAddBatchDialog.getModel();
-        var timeConObj = TimeConModel.getObject("/");
-        var oModel = this.getView().getModel("TimeConPO");
-        var ComponentList = oModel.getProperty("/ComponentList");
-        var batchForm = Fragment.byId(
+        var AddbatchForm = Fragment.byId(
           this.createId("addBatchDialog"),
           "addBatchForm"
         );
+        this._checkValidate(AddbatchForm, "New");
+      },
+      _onSaveBatchchange: function (event) {
+        // this.getView().getModel("TimeConPO").refresh(true);
+        // this.oBatchDialog.close();
+        var batchForm = Fragment.byId(
+          this.createId("BatchDialog"),
+          "batchForm"
+        );
+        this._checkValidate(batchForm, "Edit");
+      },
+      _checkValidate: function (sForm, sType) {
+        var batchDialogModel = this.oBatchDialog.getModel();
+        var BatchObj = batchDialogModel.getObject("/");
+        BatchObj.BreakTime = parseFloat(BatchObj.BreakTime);
 
+        var oModel = this.getView().getModel("TimeConPO");
+        var ComponentList = oModel.getProperty("/ComponentList");
+        var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var checkValidate = [];
+        var StartDate = this._FormElement(sForm, 0, 0);
+        var StartTime = this._FormElement(sForm, 0, 1);
+        var EndDate = this._FormElement(sForm, 1, 0);
+        var EndTime = this._FormElement(sForm, 1, 1);
+        var BreakTime = this._FormElement(sForm, 2, 0);
+        // console.log(BreakTime);
 
-        var EndTime = this._FormElement(batchForm, 1, 1);
-
-        var setStartDate = new Date(timeConObj.ExeStartDate);
-        setStartDate.setMilliseconds(timeConObj.ExeStartTime.ms);
-
-        var setEndDate = new Date(timeConObj.ExeEndDate);
-        setEndDate.setMilliseconds(timeConObj.ExeEndTime.ms);
-        if (setStartDate.getTime() == setEndDate.getTime()) {
-          EndTime.setValueState("Error");
-          EndTime.setValueStateText(
-            "Start Date/Time และ Finished Date/Time ไม่ควรเท่ากัน"
-          );
-          checkValidate.push(false);
-        } else if (setEndDate.getTime() < setStartDate.getTime()) {
-          EndTime.setValueState("Error");
-          EndTime.setValueStateText(
-            "Finished Date/Time ไม่ควรน้อยกว่า Start Date/Time"
-          );
+        console.log(BatchObj);
+        if (BatchObj.StartDate === "") {
+          StartDate.setValueState("Error");
+          StartDate.setValueStateText("โปรดระบุ Start Date");
           checkValidate.push(false);
         } else {
-          EndTime.setValueState("None");
+          StartDate.setValueState("None");
+          checkValidate.push(true);
+        }
+
+        if (BatchObj.ExeStartTime === null) {
+          StartTime.setValueState("Error");
+          StartTime.setValueStateText("โปรดระบุ Start Time");
+          checkValidate.push(false);
+        } else {
+          var setStartDate = new Date(BatchObj.ExeStartDate);
+          setStartDate.setMilliseconds(BatchObj.ExeStartTime.ms);
+
+          StartTime.setValueState("None");
+          checkValidate.push(true);
+        }
+
+        if (BatchObj.EndDate === "") {
+          EndDate.setValueState("Error");
+          EndDate.setValueStateText("โปรดระบุ End Date");
+          checkValidate.push(false);
+        } else {
+          EndDate.setValueState("None");
+          checkValidate.push(true);
+        }
+
+        if (BatchObj.ExeEndTime === null) {
+          EndTime.setValueState("Error");
+          EndTime.setValueStateText("โปรดระบุ Start Time");
+          checkValidate.push(false);
+        } else {
+          var setEndDate = new Date(BatchObj.ExeEndDate);
+          setEndDate.setMilliseconds(BatchObj.ExeEndTime.ms);
+
+          if (setStartDate.getTime() == setEndDate.getTime()) {
+            EndTime.setValueState("Error");
+            EndTime.setValueStateText(
+              "Start Date/Time และ Finished Date/Time ไม่ควรเท่ากัน"
+            );
+            checkValidate.push(false);
+          } else if (setEndDate.getTime() < setStartDate.getTime()) {
+            EndTime.setValueState("Error");
+            EndTime.setValueStateText(
+              "Finished Date/Time ไม่ควรน้อยกว่า Start Date/Time"
+            );
+            checkValidate.push(false);
+          } else {
+            EndTime.setValueState("None");
+            checkValidate.push(true);
+          }
+          // EndTime.setValueState("None");
+          // checkValidate.push(true);
+        }
+
+        if (isNaN(BatchObj.BreakTime) || BatchObj.BreakTime === 0) {
+          BreakTime.setValueState("Error");
+          BreakTime.setValueStateText("โปรดระบุ Break Time");
+          checkValidate.push(false);
+        } else {
+          BreakTime.setValueState("None");
           checkValidate.push(true);
         }
 
@@ -277,13 +342,32 @@ sap.ui.define(
           return value === true;
         });
         if (allTrue) {
-          ComponentList.push(timeConObj);
+          if (sType === "Edit") {
+            var getPath = this.oBatchDialog.getModel("Path");
+            var oModel = this.getView().getModel("TimeConPO");
+            oModel.setProperty(getPath, BatchObj);
+          } else if (sType === "New") {
+            ComponentList.push(BatchObj);
+            ComponentTemp.push(BatchObj);
+          }
+
           oModel.refresh(true);
-          this.oAddBatchDialog.close();
+          this.oBatchDialog.close();
         }
       },
+      _FormElement: function (SForm, sIndex1, sIndex2) {
+        console.log(SForm);
+        // console.log(batchForm.getAggregation("formContainers"));
+        var feildElement = SForm.getAggregation("formContainers")
+          [sIndex1].getAggregation("formElements")
+          [sIndex2].getAggregation("fields")[0];
+        return feildElement;
+      },
+      _onCancelBatchchange: function (sEvent) {
+        this.oBatchDialog.close();
+      },
       _onCancelAdd: function (event) {
-        this.oAddBatchDialog.close();
+        this.oBatchDialog.close();
       },
       JSFormatDate: function (sDate) {
         var year = sDate.substring(0, 4);
@@ -524,74 +608,7 @@ sap.ui.define(
 
         tableTimeConPO.setMode("None");
       },
-      _onSaveBatchchange: function (event) {
-        // this.getView().getModel("TimeConPO").refresh(true);
-        // this.oBatchDialog.close();
-        var batchDialogModel = this.oBatchDialog.getModel();
-        var batchObj = batchDialogModel.getObject("/");
-        var batchForm = Fragment.byId(
-          this.createId("BatchDialog"),
-          "batchForm"
-        );
 
-        var checkValidate = [];
-        var StartDate = this._FormElement(batchForm, 0, 0);
-        var StartTime = this._FormElement(batchForm, 0, 1);
-        var EndDate = this._FormElement(batchForm, 1, 0);
-        var EndTime = this._FormElement(batchForm, 1, 1);
-
-        var setStartDate = new Date(batchObj.ExeStartDate);
-        setStartDate.setMilliseconds(batchObj.ExeStartTime.ms);
-
-        var setEndDate = new Date(batchObj.ExeEndDate);
-        setEndDate.setMilliseconds(batchObj.ExeEndTime.ms);
-        if (setStartDate.getTime() == setEndDate.getTime()) {
-          EndTime.setValueState("Error");
-          EndTime.setValueStateText(
-            "Start Date/Time และ Finished Date/Time ไม่ควรเท่ากัน"
-          );
-          checkValidate.push(false);
-        } else if (setEndDate.getTime() < setStartDate.getTime()) {
-          EndTime.setValueState("Error");
-          EndTime.setValueStateText(
-            "Finished Date/Time ไม่ควรน้อยกว่า Start Date/Time"
-          );
-          checkValidate.push(false);
-        } else {
-          EndTime.setValueState("None");
-          checkValidate.push(true);
-        }
-
-        var allTrue = checkValidate.every(function (value) {
-          return value === true;
-        });
-        if (allTrue) {
-          var getPath = this.oBatchDialog.getModel("Path");
-          var oModel = this.getView().getModel("TimeConPO");
-          oModel.setProperty(getPath, batchObj);
-          oModel.refresh(true);
-          this.oBatchDialog.close();
-        }
-      },
-      _onCancelBatchchange: function (sEvent) {
-        // var batchDialogModel = this.oBatchDialog.getModel();
-        // var batchObj = batchDialogModel.getObject("/");
-        // if (batchObj.temp === true) {
-        //   var oModel = this.getView().getModel("GIBatch");
-        //   var listTemp = oModel.getProperty("/ComponentTemp");
-        //   console.log(batchObj);
-        //   console.log(listTemp);
-        // }
-        // this._refreshView();
-        this.oBatchDialog.close();
-      },
-      _FormElement: function (SForm, sIndex1, sIndex2) {
-        // console.log(batchForm.getAggregation("formContainers"));
-        var feildElement = SForm.getAggregation("formContainers")
-          [sIndex1].getAggregation("formElements")
-          [sIndex2].getAggregation("fields")[0];
-        return feildElement;
-      },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("TimeConPO");
         var batchForm = Fragment.byId(
