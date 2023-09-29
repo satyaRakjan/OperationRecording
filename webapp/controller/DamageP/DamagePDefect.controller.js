@@ -79,6 +79,8 @@ sap.ui.define(
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        this.getTable = this.getView().byId("listId");
+        this.getTable.setBusy(true);
         var oModel = this.getView().getModel("Defect");
         oModel.setProperty("/PO", this._POId);
         oModel.setProperty("/Defect", this._PassDB);
@@ -158,13 +160,14 @@ sap.ui.define(
                 }
               }
             });
-
+            that.getTable.setBusy(false);
             var resultArray = Object.values(resultMap);
             oModel.setProperty("/ComponentList", resultArray);
           })
           .catch(function (error) {
+            MessageBox.error(error);
+            console.error(error);
             // Handle error if any of the OData requests fail
-            console.error("At least one OData request failed:", error);
           });
       },
       generateRunningItemNo: function (arr) {
@@ -190,7 +193,8 @@ sap.ui.define(
               resolve(oData);
             },
             error: (oError) => {
-              console.log(oError);
+              MessageBox.error(oError);
+              console.error(oError);
               reject(oError);
             },
           });
@@ -245,6 +249,9 @@ sap.ui.define(
       FormatCostCenter: function (sVal) {
         var result = sVal.replace(/^0+/, "");
         return result;
+      },
+      _handleCancel: function (event) {
+        this._refreshView();
       },
       _onTableUpate: function (event) {
         // var getPageTitle = this.getView().byId("ObjectPageSectionDamageP");

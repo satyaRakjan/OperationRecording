@@ -3,9 +3,7 @@ sap.ui.define(
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
     "sap/ui/model/Filter",
-    "sap/ui/model/FilterOperator",
     "sap/m/Label",
-    "sap/m/Text",
     "sap/m/Input",
     "sap/ui/layout/form/FormContainer",
     "sap/ui/layout/form/FormElement",
@@ -14,16 +12,13 @@ sap.ui.define(
     "sap/ui/model/Sorter",
     "sap/ui/core/library",
     "sap/ui/core/message/Message",
-    "sap/ui/core/format/DateFormat",
-    "sap/m/Column",
+    "sap/m/MessageBox",
   ],
   function (
     BaseController,
     JSONModel,
     Filter,
-    FilterOperator,
     Label,
-    Text,
     Input,
     FormContainer,
     FormElement,
@@ -32,15 +27,9 @@ sap.ui.define(
     Sorter,
     library,
     Message,
-    DateFormat,
-    Column
+    MessageBox
   ) {
     "use strict";
-    var oDateFormat = DateFormat.getInstance({
-      pattern: "yyyy-MM-dd",
-      style: "medium",
-      // calendarType: "Buddhist",
-    });
 
     var MessageType = library.MessageType;
 
@@ -103,10 +92,15 @@ sap.ui.define(
         this._PassDB = jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .get("ObjModel");
+
+        this._onClearMsg();
         this._refreshView();
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        this.getTable = this.getView().byId("tableTimeConPO");
+        this.getTable.setBusy(true);
+
         var oModel = this.getView().getModel("TimeConPO");
         var oFilter = [new Filter("Order", "EQ", this._POId)];
 
@@ -119,11 +113,14 @@ sap.ui.define(
             function (data) {
               var oDataCopie = [...data.Data.results];
               console.log(oDataCopie);
+              this.getTable.setBusy(false);
+
               oModel.setProperty("/ComponentList", oDataCopie);
             }.bind(this)
           )
           .catch(function (oError) {
-            alert(oError);
+            MessageBox.error(oError);
+            console.error(oError);
           });
       },
       fetchOdata: function (EntityName, oFilter) {
@@ -137,6 +134,8 @@ sap.ui.define(
               resolve(result);
             },
             error: (oError) => {
+              MessageBox.error(oError);
+              console.error(oError);
               reject(oError);
             },
           });
@@ -186,11 +185,17 @@ sap.ui.define(
         var oSorter = [new Sorter("Material", false)];
         oBinding.sort(oSorter);
       },
+
       FormatCostCenter: function (sVal) {
         if (sVal !== undefined) {
           sVal = sVal.replace(/^0+/, "");
         }
         return sVal;
+      },
+      _onClearMsg: function (event) {
+        var oModel = this.getView().getModel("TimeConPO");
+        oModel.setProperty("/messageNoti", []);
+        oModel.refresh(true);
       },
       _handleAdd: function (oEvent) {
         var setoBJ = {
@@ -560,23 +565,28 @@ sap.ui.define(
       },
       onDelete: function (oEvent) {
         var getDelete = oEvent.getParameters("listItem").listItem;
-        var getpath = getDelete.getBindingContext("TimeConPO").sPath;
+        var getpath = getDelete.getBindingContext("TimeConPO").getObject();
         var oModel = this.getView().getModel("TimeConPO");
         var ComponentList = oModel.getProperty("/ComponentList");
-        console.log(oModel);
-        var nIndexToRemove = ComponentList.findIndex(function (item, index) {
-          return oModel.resolve(getpath, item) === getpath;
+        var that = this;
+        MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getpath.ItemNo, {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if (sAction === "OK") {
+              var iIndexToRemove = ComponentList.findIndex(function (item) {
+                return item === getpath;
+              });
+              if (iIndexToRemove !== -1) {
+                ComponentList.splice(iIndexToRemove, 1);
+
+                oModel.setProperty("/ComponentList", ComponentList);
+              }
+
+              oModel.refresh(true);
+            }
+          },
         });
-
-        if (nIndexToRemove !== -1) {
-          // Remove the item from the array by its index
-          ComponentList.splice(nIndexToRemove, 1);
-
-          // Set the modified array back into the model
-          oModel.setProperty("/ComponentList", ComponentList);
-        } else {
-          // Handle the case when the specified sPath doesn't exist in the array
-        }
       },
       _handleRefresh: function (oModel) {
         oModel.refresh(true);
@@ -623,7 +633,7 @@ sap.ui.define(
 
         var getFormat = this._setFormatForm(oCell);
 
-        var oDialogModel = new JSONModel(oCell.getObject());
+        var oDialogModel = new JSONModel({ ...oCell.getObject() });
 
         batchForm.removeAllFormContainers();
         var fContainer;
@@ -645,6 +655,7 @@ sap.ui.define(
           function (oDialog) {
             this.oBatchDialog = oDialog;
             oDialog.setModel(oDialogModel);
+            oDialog.setModel(oCell.sPath, "Path");
             oDialog.open();
           }.bind(this)
         );

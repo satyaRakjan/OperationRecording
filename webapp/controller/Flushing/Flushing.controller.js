@@ -128,11 +128,13 @@ sap.ui.define(
           .storage(jQuery.sap.storage.Type.local)
           .get("ListPOModel");
 
-        console.log(this._PassDB);
+        this._onClearMsg();
         this._refreshView();
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        this.getTable = this.getView().byId("tableFlushing");
+        this.getTable.setBusy(true);
         var oModel = this.getView().getModel("Flushing");
         // oModel.setProperty("/ComponentTemp", []);
         // var oFilter = [new Filter("ProductionOrder", "EQ", this._POId)];
@@ -153,7 +155,7 @@ sap.ui.define(
             function (data) {
               var oDataCopie = [...data.results];
               console.log(oDataCopie);
-
+              this.getTable.setBusy(false);
               var Order = this._POId,
                 ComponentTemp = oModel
                   .getProperty("/ComponentTemp")
@@ -168,7 +170,8 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            alert(oError);
+            MessageBox.error(oError);
+            console.error(oError);
           });
 
         getStorageList
@@ -186,7 +189,8 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            alert(oError);
+            MessageBox.error(oError);
+            console.error(oError);
           });
 
         getBatchHelpList
@@ -204,7 +208,8 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            alert(oError);
+            MessageBox.error(oError);
+            console.error(oError);
           });
 
         getProductList
@@ -222,7 +227,8 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            alert(oError);
+            MessageBox.error(oError);
+            console.error(oError);
           });
       },
       fetchOdata: function (EntityName, oFilter) {
@@ -235,6 +241,8 @@ sap.ui.define(
               resolve(oData);
             },
             error: (oError) => {
+              MessageBox.error(oError);
+              console.error(oError);
               reject(oError);
             },
           });
@@ -285,6 +293,11 @@ sap.ui.define(
           });
         });
       },
+      _onClearMsg: function (event) {
+        var oModel = this.getView().getModel("Flushing");
+        oModel.setProperty("/messageNoti", []);
+        oModel.refresh(true);
+      },
       refreshTable: function (oModel) {
         oModel.refresh(true);
         var tableFlushing = this.getView().byId("tableFlushing");
@@ -292,6 +305,7 @@ sap.ui.define(
         var oSorter = [
           new Sorter("temp", false),
           new Sorter("Material", false),
+          new Sorter("itemNo", false),
         ];
 
         var getFilter = [new Filter("DeleteFlag", "NE", true)];
@@ -613,113 +627,224 @@ sap.ui.define(
         return result;
       },
 
+      _handleCancelGI: function (oEvent) {
+        MessageBox.warning("คุณแน่ใจที่จะ Cancel รายการที่เลือก", {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if (sAction === "OK") {
+              that._handleUpdateOdata("Cancel");
+            }
+          },
+        });
+      },
+
       _handleDelete: async function (oEvent) {
+        var that = this;
+        MessageBox.warning("คุณแน่ใจที่จะลบรายการที่เลือก", {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if (sAction === "OK") {
+              that._handleUpdateOdata("Delete");
+            }
+          },
+        });
+        // var oTable = this.getView().byId("tableFlushing");
+        // var aSelectedItems = oTable.getSelectedItems();
+        // var oModel = this.getView().getModel("Flushing");
+        // oModel.setProperty("/messageNoti", []);
+        // var getNotis = oModel.getProperty("/messageNoti");
+        // var oMessage;
+        // var that = this;
+        // var delList = [];
+        // aSelectedItems.forEach(function (oSelectedItem, index) {
+        //   var oContext = oSelectedItem.getBindingContext("Flushing");
+        //   var sItemPath = oContext.getObject();
+        //   var copieObject = {
+        //     ...sItemPath,
+        //   };
+        //   if (sItemPath.temp == true) {
+        //     var aItems = oModel.getProperty("/ComponentTemp");
+        //     var iIndexToRemove = aItems.findIndex(function (item) {
+        //       return item === sItemPath;
+        //     });
+        //     if (iIndexToRemove !== -1) {
+        //       aItems.splice(iIndexToRemove, 1);
+        //       oModel.setProperty("/ComponentTemp", aItems);
+        //       oMessage = {
+        //         title: "รายการ: " + sItemPath.Material,
+        //         subtitle: "",
+        //         type: MessageType.Success,
+        //         message: "ลบสำเร็จ",
+        //         description: "รายการ: " + sItemPath.Material + "ลบสำเร็จ",
+        //       };
+        //       getNotis.push(oMessage);
+        //     }
+        //   } else {
+        //     copieObject["DeleteFlag"] = true;
+        //     if (copieObject["DeleteFlag"] === true) {
+        //       delList.push(copieObject);
+        //     }
+        //   }
+        // });
+        // if (delList.length > 0) {
+        //   var result = await that.createOdata(
+        //     "ZPPE002LogSet",
+        //     { ItemSet: delList },
+        //     "Delete"
+        //   );
+        //   // console.log(result);
+        //   result.forEach((msg, index) => {
+        //     getNotis.push(msg);
+        //     if (aSelectedItems.length == index + 1) {
+        //       console.log(msg);
+        //       that._handleRefresh(oModel);
+        //     }
+        //   });
+        // } else {
+        //   that._handleRefresh(oModel);
+        // }
+      },
+      _handlePost: async function (oEvent) {
+        this._handleUpdateOdata("Post");
+        // var getList = this.getView().byId("tableFlushing");
+        // var aSelectedItems = getList.getSelectedItems();
+        // var oModel = this.getView().getModel("Flushing");
+        // oModel.setProperty("/messageNoti", []);
+        // var getNotis = oModel.getProperty("/messageNoti");
+        // var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        // var that = this;
+        // var postlist = [];
+        // aSelectedItems.forEach(async function (oSelectedItem, index) {
+        //   var oContext = oSelectedItem.getBindingContext("Flushing");
+        //   var oSelectedObject = oContext.getObject();
+        //   var copieObject = {
+        //     ...oSelectedObject,
+        //   };
+        //   delete copieObject.temp;
+        //   delete copieObject.BatchFlag;
+        //   if (oSelectedObject.temp === true) {
+        //     const indexTemp = ComponentTemp.findIndex(
+        //       (item) => item.ItemNo === oSelectedObject.ItemNo
+        //     );
+        //     ComponentTemp.splice(indexTemp, 1);
+        //   }
+        //   copieObject.PostingDate = oDateFormat.format(new Date());
+        //   if (copieObject.Material !== "") {
+        //     if (copieObject.ItemNo !== "") {
+        //       if (parseFloat(copieObject.Qty) !== 0) {
+        //         copieObject.Qty = copieObject.Qty.toString();
+        //         postlist.push(copieObject);
+        //       }
+        //     }
+        //   }
+        // });
+        // var result = await that.createOdata(
+        //   "ZPPE002LogSet",
+        //   { ItemSet: postlist },
+        //   "Post"
+        // );
+        // if (postlist.length > 0) {
+        //   result.forEach((msg, index) => {
+        //     getNotis.push(msg);
+        //     if (aSelectedItems.length == index + 1) {
+        //       that._handleRefresh(oModel);
+        //     }
+        //   });
+        // }
+      },
+      _handleUpdateOdata: async function (oType) {
         var oTable = this.getView().byId("tableFlushing");
         var aSelectedItems = oTable.getSelectedItems();
         var oModel = this.getView().getModel("Flushing");
+        var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        var ComponentList = oModel.getProperty("/ComponentList");
+
         oModel.setProperty("/messageNoti", []);
         var getNotis = oModel.getProperty("/messageNoti");
         var oMessage;
         var that = this;
-        var delList = [];
-        aSelectedItems.forEach(function (oSelectedItem, index) {
-          var oContext = oSelectedItem.getBindingContext("Flushing");
-          var sItemPath = oContext.getObject();
-          var copieObject = {
-            ...sItemPath,
-          };
-          if (sItemPath.temp == true) {
-            var aItems = oModel.getProperty("/ComponentTemp");
-            var iIndexToRemove = aItems.findIndex(function (item) {
-              return item === sItemPath;
-            });
-            if (iIndexToRemove !== -1) {
-              aItems.splice(iIndexToRemove, 1);
-              oModel.setProperty("/ComponentTemp", aItems);
-              oMessage = {
-                title: "รายการ: " + sItemPath.Material,
-                subtitle: "",
-                type: MessageType.Success,
-                message: "ลบสำเร็จ",
-                description: "รายการ: " + sItemPath.Material + "ลบสำเร็จ",
-              };
-
-              getNotis.push(oMessage);
-            }
-          } else {
-            copieObject["DeleteFlag"] = true;
-
-            if (copieObject["DeleteFlag"] === true) {
-              delList.push(copieObject);
-            }
-          }
-        });
-
-        if (delList.length > 0) {
-          var result = await that.createOdata(
-            "ZPPE002LogSet",
-            { ItemSet: delList },
-            "Delete"
-          );
-          // console.log(result);
-          result.forEach((msg, index) => {
-            getNotis.push(msg);
-            if (aSelectedItems.length == index + 1) {
-              console.log(msg);
-              that._handleRefresh(oModel);
-            }
-          });
-        } else {
-          that._handleRefresh(oModel);
-        }
-      },
-      _handlePost: async function (oEvent) {
-        var getList = this.getView().byId("tableFlushing");
-        var aSelectedItems = getList.getSelectedItems();
-
-        var oModel = this.getView().getModel("Flushing");
-        oModel.setProperty("/messageNoti", []);
-        var getNotis = oModel.getProperty("/messageNoti");
-        var ComponentTemp = oModel.getProperty("/ComponentTemp");
-        var that = this;
-        var postlist = [];
+        var UpdateList = [];
         aSelectedItems.forEach(async function (oSelectedItem, index) {
           var oContext = oSelectedItem.getBindingContext("Flushing");
           var oSelectedObject = oContext.getObject();
           var copieObject = {
             ...oSelectedObject,
           };
-          delete copieObject.temp;
-          delete copieObject.BatchFlag;
-          if (oSelectedObject.temp === true) {
-            const indexTemp = ComponentTemp.findIndex(
-              (item) => item.ItemNo === oSelectedObject.ItemNo
-            );
-            ComponentTemp.splice(indexTemp, 1);
-          }
+          if (oType == "Post") {
+            delete copieObject.temp;
+            delete copieObject.BatchFlag;
+            if (oSelectedObject.temp === true) {
+              const indexTemp = ComponentTemp.findIndex(
+                (item) => item.ItemNo === oSelectedObject.ItemNo
+              );
+              ComponentTemp.splice(indexTemp, 1);
+            }
 
-          copieObject.PostingDate = oDateFormat.format(new Date());
-          if (copieObject.Material !== "") {
-            if (copieObject.ItemNo !== "") {
-              if (parseFloat(copieObject.Qty) !== 0) {
-                copieObject.Qty = copieObject.Qty.toString();
-                postlist.push(copieObject);
+            copieObject.PostingDate = oDateFormat.format(new Date());
+            if (copieObject.Material !== "") {
+              if (copieObject.ItemNo !== "") {
+                if (parseFloat(copieObject.Qty) !== 0) {
+                  copieObject.Qty = copieObject.Qty.toString();
+                  UpdateList.push(copieObject);
+                }
+              }
+            }
+          } else if (oType == "Delete") {
+            if (oSelectedObject.temp == true) {
+              var iIndexToRemove = ComponentTemp.findIndex(function (item) {
+                return item === oSelectedObject;
+              });
+
+              var iIndexToRemoveList = ComponentList.findIndex(function (item) {
+                return item === oSelectedObject;
+              });
+              if (iIndexToRemove !== -1 && iIndexToRemoveList !== -1) {
+                ComponentTemp.splice(iIndexToRemove, 1);
+                oModel.setProperty("/ComponentTemp", ComponentTemp);
+
+                ComponentList.splice(iIndexToRemoveList, 1);
+                oModel.setProperty("/ComponentList", ComponentList);
+
+                oMessage = {
+                  title: "รายการ: " + oSelectedObject.Material,
+                  subtitle: "",
+                  type: MessageType.Success,
+                  message: "ลบสำเร็จ",
+                  description:
+                    "รายการ: " + oSelectedObject.Material + "ลบสำเร็จ",
+                };
+
+                getNotis.push(oMessage);
+              }
+            } else {
+              copieObject["DeleteFlag"] = true;
+
+              if (copieObject["DeleteFlag"] === true) {
+                UpdateList.push(copieObject);
               }
             }
           }
         });
-        var result = await that.createOdata(
-          "ZPPE002LogSet",
-          { ItemSet: postlist },
-          "Post"
-        );
-        if (postlist.length > 0) {
+
+        if (UpdateList.length > 0) {
+          var result = await that.createOdata(
+            "ZPPE002LogSet",
+            {
+              ItemSet: UpdateList,
+            },
+            oType
+          );
           result.forEach((msg, index) => {
             getNotis.push(msg);
             if (aSelectedItems.length == index + 1) {
               that._handleRefresh(oModel);
+              this._refreshView();
             }
           });
+        } else {
+          that._handleRefresh(oModel);
         }
       },
       generateRunningItemNo: function (oMaterial) {

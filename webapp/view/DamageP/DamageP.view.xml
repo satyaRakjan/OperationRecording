@@ -40,13 +40,13 @@
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
                                         <Title id="listTitle" text="Components" level="H2" />
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
-                                          <Button id="_IDGenButton5" ariaHasPopup="Dialog" icon="sap-icon://alert"
+                                          <!-- <Button id="_IDGenButton5" ariaHasPopup="Dialog" icon="sap-icon://alert"
                     text="{= ${DamageP>/messageNoti}.length }" visible="{= ${DamageP>/messageNoti}.length > 0 }" type="Emphasized"
                     press="_onMessagePopoverPress" />
                                         <Button ariaHasPopup="Dialog" type="Default" id="_IDGenButton1" text="Add"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
                                         <Button ariaHasPopup="Dialog" id="_IDGenButton" tooltip="edit" text="Edit"
-                                            icon="sap-icon://user-edit" press="_handleEdit" />
+                                            icon="sap-icon://user-edit" press="_handleEdit" /> -->
                                     </OverflowToolbar>
                                 </headerToolbar>
                                 <columns>
@@ -99,19 +99,15 @@
                 </uxap:subSections>
             </uxap:ObjectPageSection>
         </uxap:sections>
-        <uxap:footer>
+        <!-- <uxap:footer>
             <OverflowToolbar id="_IDGenOverflowToolbar2">
-                <!-- <Button id="_IDGenButton5" ariaHasPopup="Dialog" icon="sap-icon://alert"
-                    text="{= ${GI>/messageNoti}.length }" visible="{= ${GI>/messageNoti}.length > 0 }" type="Emphasized"
-                    press="_onMessagePopoverPress" /> -->
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" />
+                <Button id="_IDGenButton3" type="Critical" text="Cancel Doc." press="_handleCancelGI" />
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
                     type="Reject" />
-                <!-- <Button id="_IDGenButton3" type="Accept" text="Save" press="_onCancel"  /> -->
                 <Button id="_IDGenButton4" type="Default" text="Cancel" press="_handleCancel" />
             </OverflowToolbar>
-        </uxap:footer>
+        </uxap:footer> -->
     </uxap:ObjectPageLayout>
 
 

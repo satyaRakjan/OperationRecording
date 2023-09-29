@@ -17,6 +17,7 @@ sap.ui.define(
     "sap/ui/core/format/DateFormat",
     "sap/m/Column",
     "sap/tnt/InfoLabel",
+    "sap/m/MessageBox",
   ],
   function (
     BaseController,
@@ -35,7 +36,8 @@ sap.ui.define(
     Message,
     DateFormat,
     Column,
-    InfoLabel
+    InfoLabel,
+    MessageBox
   ) {
     "use strict";
     var MessageType = library.MessageType;
@@ -122,10 +124,13 @@ sap.ui.define(
           .get("ListPOModel");
         this.haveReqQty =
           parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
+        this._onClearMsg();
         this._refreshView();
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        this.getTable = this.getView().byId("tableGRBatch");
+        this.getTable.setBusy(true);
         // this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
         var oFilter = [
@@ -201,6 +206,7 @@ sap.ui.define(
             oModel.setProperty("/ProductCodeList", [...ProductCodeDB]);
 
             var oDataDB = results[2].results;
+            that.getTable.setBusy(false);
             var ComponentTemp = oModel.getProperty("/ComponentList");
             if (that.haveReqQty === true) {
               if (defaultBatch.Batch !== "") {
@@ -242,8 +248,9 @@ sap.ui.define(
             that._setBidingForm();
           })
           .catch(function (error) {
+            MessageBox.error(error);
+            console.error(error);
             // Handle error if any of the OData requests fail
-            console.error("At least one OData request failed:", error);
           });
 
         getStorageList
@@ -261,7 +268,8 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            alert(oError);
+            MessageBox.error(oError);
+            console.error(oError);
           });
       },
       fetchOdata: function (EntityName, oFilter) {
@@ -274,6 +282,8 @@ sap.ui.define(
               resolve(oData);
             },
             error: (oError) => {
+              MessageBox.error(oError);
+              console.error(oError);
               reject(oError);
             },
           });
@@ -319,9 +329,11 @@ sap.ui.define(
           });
         });
       },
-      // handleRefresh: function (oEvent) {
-      //   console.log(oEvent);
-      // },
+      _onClearMsg: function (event) {
+        var oModel = this.getView().getModel("GRBatch");
+        oModel.setProperty("/messageNoti", []);
+        oModel.refresh(true);
+      },
       FormatCostCenter: function (sVal) {
         var result = sVal.replace(/^0+/, "");
         return result;
@@ -337,9 +349,7 @@ sap.ui.define(
         var getFormat = this._setFormatForm(oCell.getObject(), "Edit");
 
         var oDialogModel = new JSONModel({ ...oCell.getObject() });
-        // fContainer = new FormContainer({
-        //   formElements: FormEML,
-        // });
+
         batchForm.removeAllFormContainers();
         var fContainer;
         Object.entries(getFormat).forEach(([key, val]) => {
@@ -1537,10 +1547,28 @@ sap.ui.define(
         this._handleUpdateOdata("Post");
       },
       _handleDelete: function (oEvent) {
-        this._handleUpdateOdata("Delete");
+        var that = this;
+        MessageBox.warning("คุณแน่ใจที่จะลบรายการที่เลือก", {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if (sAction === "OK") {
+              that._handleUpdateOdata("Delete");
+            }
+          },
+        });
       },
       _handleCancelGI: function (oEvent) {
-        this._handleUpdateOdata("Cancel");
+        var that = this;
+        MessageBox.warning("คุณแน่ใจที่จะ Cancel รายการที่เลือก", {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if (sAction === "OK") {
+              that._handleUpdateOdata("Cancel");
+            }
+          },
+        });
       },
 
       _handleUpdateOdata: async function (oType) {
@@ -1556,7 +1584,7 @@ sap.ui.define(
           var oContext = oSelectedItem.getBindingContext("GRBatch");
           var oSelectedObject = oContext.getObject();
           var ComponentTemp = oModel.getProperty("/ComponentTemp");
-
+          var ComponentList = oModel.getProperty("/ComponentList");
           var copieObject = {
             ...oSelectedObject,
           };
@@ -1585,9 +1613,18 @@ sap.ui.define(
                   var iIndexToRemove = ComponentTemp.findIndex(function (item) {
                     return item === oSelectedObject;
                   });
-                  if (iIndexToRemove !== -1) {
+
+                  var iIndexToRemoveList = ComponentList.findIndex(function (
+                    item
+                  ) {
+                    return item === oSelectedObject;
+                  });
+                  if (iIndexToRemove !== -1 && iIndexToRemoveList !== -1) {
                     ComponentTemp.splice(iIndexToRemove, 1);
                     oModel.setProperty("/ComponentTemp", ComponentTemp);
+
+                    ComponentList.splice(iIndexToRemoveList, 1);
+                    oModel.setProperty("/ComponentList", ComponentList);
                     oMessage = {
                       title: "รายการ: " + oSelectedObject.ItemNo,
                       subtitle: "",

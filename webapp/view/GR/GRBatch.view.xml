@@ -65,31 +65,11 @@
             </VBox>
         </uxap:headerContent>
         <uxap:sections>
-            <uxap:ObjectPageSection id="objectPageGRBatch" titleUppercase="false" >
+            <uxap:ObjectPageSection id="objectPageGRBatch" titleUppercase="false" showTitle="false" >
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
                         <uxap:blocks>
                        <VBox id="_IDGenVBox3">
-                                <!-- <List id="BatchList" mode="MultiSelect" growing="true" growingThreshold="5"
-                                    growingScrollToLoad="false" sticky="HeaderToolbar" keyboardMode="Edit"
-                                    showSeparators="Inner" selectionChange="onListItemPress" updateFinished="._onTableUpate" >
-
-                                    <headerToolbar>
-                                        <OverflowToolbar id="_IDGenOverflowToolbar2">
-                                            <content>
-                                                <Title id="listTitle" text="Batch List" level="H2" />
-                                                <ToolbarSpacer id="_IDGenToolbarSpacer3" />
-                                                <Button id="_IDGenButton6" ariaHasPopup="Dialog" icon="sap-icon://alert"
-                                                    text="{= ${GIBatch>/messageNoti}.length }"
-                                                    visible="{= ${GIBatch>/messageNoti}.length > 0 }" type="Emphasized"
-                                                    press="_onMessagePopoverPress" />
-
-                                                <Button ariaHasPopup="Dialog" id="_IDGenButton" tooltip="edit"
-                                                    icon="sap-icon://edit" press="_handleEdit" />
-                                            </content>
-                                        </OverflowToolbar>
-                                    </headerToolbar>
-                                </List> -->
                                 <Table id="tableGRBatch" inset="false" sticky="HeaderToolbar,ColumnHeaders"
                                     mode="MultiSelect" selectionChange="onSelectionChange"
                                     items="{path: 'GRBatch>/ComponentList'}" updateFinished="._onTableUpate">
@@ -97,15 +77,20 @@
                                         <OverflowToolbar id="_IDGenOverflowToolbar2">
                                             <Title id="listTitle" text="Batch List()" level="H2" />
                                             <ToolbarSpacer id="_IDGenToolbarSpacer1" />
-                                            <Button id="_IDGenButton6" ariaHasPopup="Dialog" icon="sap-icon://alert"
-                                                text="{= ${GRBatch>/messageNoti}.length }"
-                                                visible="{= ${GRBatch>/messageNoti}.length > 0 }" type="Emphasized"
-                                                press="_onMessagePopoverPress" />
-
                                             <Button ariaHasPopup="Dialog" id="_IDGenButton" tooltip="edit"
                                                 icon="sap-icon://user-edit" text="Edit" press="_handleEdit" />
                                         </OverflowToolbar>
                                     </headerToolbar>
+                                    <infoToolbar>
+                                        <OverflowToolbar id="_IDGenOverflowToolbar3">
+                                            <ToolbarSpacer id="_IDGenToolbarSpacer3" />
+                                            <Button id="clearBtn"  visible="{= ${GRBatch>/messageNoti}.length > 0 }"  text="Clear Message" press="_onClearMsg" />
+                                                <Button id="_IDGenButton6" ariaHasPopup="Dialog" icon="sap-icon://alert"
+                                                text="{= ${GRBatch>/messageNoti}.length }"
+                                                visible="{= ${GRBatch>/messageNoti}.length > 0 }" type="Emphasized"
+                                                press="_onMessagePopoverPress" />
+                                        </OverflowToolbar>
+                                    </infoToolbar>
                           
                                     <items>
                                         <ColumnListItem id="tableColumnList" vAlign="Middle" type="DetailAndActive"
@@ -131,7 +116,7 @@
         <uxap:footer>
              <OverflowToolbar id="_IDGenOverflowToolbar1">
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" />
+                <Button id="_IDGenButton3" type="Critical" text="Cancel Doc." press="_handleCancelGI" />
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
                     type="Reject" />
                 <Button id="_IDGenButton5" text="Cancel" press="_handleCancel" />

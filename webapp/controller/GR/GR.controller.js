@@ -5,9 +5,9 @@ sap.ui.define(
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
     "sap/ui/core/Fragment",
-    "sap/ui/core/format/DateFormat",
     "sap/ui/core/message/Message",
     "sap/ui/core/library",
+    "sap/m/MessageBox",
   ],
   function (
     BaseController,
@@ -15,16 +15,11 @@ sap.ui.define(
     Filter,
     FilterOperator,
     Fragment,
-    DateFormat,
     Message,
-    library
+    library,
+    MessageBox
   ) {
     "use strict";
-    var oDateFormat = DateFormat.getInstance({
-      pattern: "yyyy-MM-dd",
-      style: "medium",
-      // calendarType: "Buddhist",
-    });
 
     var MessageType = library.MessageType;
 
@@ -71,12 +66,13 @@ sap.ui.define(
         this._PassDB = jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .get("ListPOModel");
-
+        this._onClearMsg();
         this._refreshView();
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-
+        this.getTable = this.getView().byId("tableGR");
+        this.getTable.setBusy(true);
         var oFilter = [new Filter("ProductionOrder", "EQ", this._POId)];
         var getOdata = this.fetchOdata("ComponentListGRSet", oFilter);
         var getProductList = this.fetchOdata("ProductListSet", [
@@ -89,12 +85,14 @@ sap.ui.define(
             function (data) {
               var oDataCopie = [...data.Data.results];
               console.log(oDataCopie);
+              this.getTable.setBusy(false);
               oModel.setProperty("/PO", this._POId);
               oModel.setProperty("/ComponentList", oDataCopie);
             }.bind(this)
           )
           .catch(function (oError) {
-            alert(oError);
+            MessageBox.error(oError);
+            console.error(oError);
           });
 
         getProductList
@@ -111,7 +109,8 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            alert(oError);
+            MessageBox.error(oError);
+            console.error(oError);
           });
       },
       fetchOdata: function (EntityName, oFilter) {
@@ -125,6 +124,8 @@ sap.ui.define(
               resolve(result);
             },
             error: (oError) => {
+              MessageBox.error(oError);
+              console.error(oError);
               reject(oError);
             },
           });
@@ -161,6 +162,7 @@ sap.ui.define(
               resolve(msgList);
             },
             error: (oError) => {
+              console.error(oError);
               reject(
                 new Message({
                   message: "Error ",
@@ -190,6 +192,11 @@ sap.ui.define(
             );
           }.bind(this)
         );
+      },
+      _onClearMsg: function (event) {
+        var oModel = this.getView().getModel("GR");
+        oModel.setProperty("/messageNoti", []);
+        oModel.refresh(true);
       },
       _onTableUpate: function (event) {
         var getPageTitle = this.getView().byId("listTitle");
@@ -311,11 +318,28 @@ sap.ui.define(
         }
       },
       _handleCancelGR: function (oEvent) {
-        this._handleUpdateOdata("Cancel");
+        MessageBox.warning("คุณแน่ใจที่จะ Cancel รายการที่เลือก", {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if (sAction === "OK") {
+              that._handleUpdateOdata("Cancel");
+            }
+          },
+        });
       },
 
       _handleDelete: async function (oEvent) {
-        this._handleUpdateOdata("Delete");
+        var that = this;
+        MessageBox.warning("คุณแน่ใจที่จะลบรายการที่เลือก", {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if (sAction === "OK") {
+              that._handleUpdateOdata("Delete");
+            }
+          },
+        });
       },
       _handleUpdateOdata: async function (oType) {
         var oTable = this.getView().byId("tableGR");
@@ -476,8 +500,6 @@ sap.ui.define(
         var GRPage = this.getView().byId("GR"),
           footerState = GRPage.getShowFooter() ? false : true;
         GRPage.setShowFooter(footerState);
-        var oModel = this.getView().getModel("GR");
-        oModel.setProperty("/messageNoti", []);
       },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GR");

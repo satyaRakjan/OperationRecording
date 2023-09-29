@@ -59,6 +59,20 @@
                                             icon="sap-icon://user-edit" press="_handleEdit" />
                                     </OverflowToolbar>
                                 </headerToolbar>
+                                <infoToolbar>
+                                    <OverflowToolbar id="_IDGenOverflowToolbar3">
+                                        <ToolbarSpacer id="_IDGenToolbarSpacer3" />
+                                        <Button id="clearBtn"
+                                            visible="{= ${GR>/messageNoti}.length > 0 }"
+                                            text="Clear Message" press="_onClearMsg" />
+                                        <Button id="_IDGenButton5" ariaHasPopup="Dialog"
+                                            icon="sap-icon://alert"
+                                            text="{= ${GR>/messageNoti}.length }"
+                                            visible="{= ${GR>/messageNoti}.length > 0 }"
+                                            type="Emphasized"
+                                            press="_onMessagePopoverPress" />
+                                    </OverflowToolbar>
+                                </infoToolbar>
                                 <columns>
                                     <Column id="_IDGenColumn1" demandPopin="true">
                                         <Text id="_IDGenText1" text="Item No" />
@@ -113,7 +127,7 @@
             <OverflowToolbar id="_IDGenOverflowToolbar2">
               
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" />
+                <Button id="_IDGenButton3" type="Critical" text="Cancel Doc." press="_handleCancelGI" />
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
                     type="Reject" />
                 <!-- <Button id="_IDGenButton3" type="Accept" text="Save" press="_onCancel"  /> -->

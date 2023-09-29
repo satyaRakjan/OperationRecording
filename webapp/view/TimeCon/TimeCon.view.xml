@@ -89,7 +89,7 @@
 					<uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
 						<uxap:blocks>
 							<Table id="tableTimeCon" inset="false" sticky="HeaderToolbar,ColumnHeaders"
-								mode="MultiSelect" selectionChange="onSelectionChange"
+								mode="None" selectionChange="onSelectionChange"
 								items="{path: 'TimeCon>/ComponentList'}" updateFinished="._onTableUpate">
 								<headerToolbar>
 									<OverflowToolbar id="_IDGenOverflowToolbar1">

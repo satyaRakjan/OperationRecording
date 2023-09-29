@@ -80,6 +80,8 @@ sap.ui.define(
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        this.getTable = this.getView().byId("tableTimeCon");
+        this.getTable.setBusy(true);
         var oModel = this.getView().getModel("TimeCon");
         var oFilter = [new Filter("Order", "EQ", this._POId)];
         oModel.setProperty("/PO", this._POId);
@@ -89,12 +91,14 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
+              this.getTable.setBusy(false);
               console.log(oDataCopie);
               oModel.setProperty("/ComponentList", oDataCopie);
             }.bind(this)
           )
           .catch(function (oError) {
-            alert(oError);
+            MessageBox.error(oError);
+            console.error(oError);
           });
       },
       fetchOdata: function (EntityName, oFilter) {
@@ -108,7 +112,8 @@ sap.ui.define(
               resolve(result);
             },
             error: (oError) => {
-              reject(oError);
+              MessageBox.error(oError);
+              console.error(oError);
             },
           });
         });
@@ -144,6 +149,7 @@ sap.ui.define(
               resolve(msgList);
             },
             error: (oError) => {
+              console.log(oError);
               reject(
                 new Message({
                   message: "Error ",

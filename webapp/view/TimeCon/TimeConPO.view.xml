@@ -142,12 +142,7 @@
 									<OverflowToolbar id="_IDGenOverflowToolbar1">
 										<Title id="listTitle" text="Processing Time" level="H2" />
 										<ToolbarSpacer id="_IDGenToolbarSpacer1" />
-										<Button id="_IDGenButton5" ariaHasPopup="Dialog"
-											icon="sap-icon://alert"
-											text="{= ${TimeConPO>/messageNoti}.length }"
-											visible="{= ${TimeConPO>/messageNoti}.length > 0 }"
-											type="Emphasized"
-											press="_onMessagePopoverPress" />
+										
 										<Button ariaHasPopup="Dialog" type="Default"
 											id="_IDGenButton1" text="Add"
 											tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
@@ -156,6 +151,18 @@
 											icon="sap-icon://delete" press="_handleDelete" />
 									</OverflowToolbar>
 								</headerToolbar>
+								<infoToolbar>
+									<OverflowToolbar id="_IDGenOverflowToolbar3">
+										<ToolbarSpacer id="_IDGenToolbarSpacer3" />
+										<Button id="clearBtn"  visible="{= ${TimeConPO>/messageNoti}.length > 0 }"  text="Clear Message" press="_onClearMsg" />
+											<Button id="_IDGenButton5" ariaHasPopup="Dialog"
+											icon="sap-icon://alert"
+											text="{= ${TimeConPO>/messageNoti}.length }"
+											visible="{= ${TimeConPO>/messageNoti}.length > 0 }"
+											type="Emphasized"
+											press="_onMessagePopoverPress" />
+									</OverflowToolbar>
+								</infoToolbar>
 								<columns>
 									<Column id="_IDGenColumn" importance="High">
 										<Text id="_IDGenText" text="ItemNo" />
@@ -262,13 +269,13 @@
 				</uxap:subSections>
 			</uxap:ObjectPageSection>
 		</uxap:sections>
-		<uxap:footer>
+		<!-- <uxap:footer>
 			<OverflowToolbar id="_IDGenOverflowToolbar2">
 
 				<ToolbarSpacer id="_IDGenToolbarSpacer2" />
 				<Button id="_IDGenButton4" type="Default" text="Cancel" press="_handleCancel" />
 			</OverflowToolbar>
-		</uxap:footer>
+		</uxap:footer> -->
 	</uxap:ObjectPageLayout>
 
 

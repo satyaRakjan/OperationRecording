@@ -17,6 +17,7 @@ sap.ui.define(
     "sap/ui/core/format/DateFormat",
     "sap/m/Column",
     "sap/tnt/InfoLabel",
+    "sap/m/MessageBox",
   ],
   function (
     BaseController,
@@ -35,14 +36,14 @@ sap.ui.define(
     Message,
     DateFormat,
     Column,
-    InfoLabel
+    InfoLabel,
+    MessageBox
   ) {
     "use strict";
     var MessageType = library.MessageType;
     var oDateFormat = DateFormat.getInstance({
       pattern: "yyyyMMdd",
       style: "medium",
-      // calendarType: "Buddhist",
     });
     return BaseController.extend("zppe0021.controller.GI.GIBatch", {
       onInit() {
@@ -124,11 +125,14 @@ sap.ui.define(
 
         this.haveReqQty =
           parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
-
+        this._onClearMsg();
         this._refreshView();
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        this.getTable = this.getView().byId("tableGIBatch");
+        this.getTable.setBusy(true);
+
         var oFilter = [
           new Filter("Order", "EQ", this._POId),
           new Filter("TransType", "EQ", "01"),
@@ -147,7 +151,6 @@ sap.ui.define(
           DeleteFlag: false,
           Density: "0.000",
           DocDate: this._PassDB.RequirementDate.replace(/-/g, ""),
-          // GI: false,
           GI: false,
           GI_CANCEL: false,
           GainLoss: "0.000",
@@ -203,6 +206,7 @@ sap.ui.define(
             oModel.setProperty("/ProductCodeList", [...ProductCodeDB]);
 
             var oDataDB = results[2].results;
+            that.getTable.setBusy(false);
             var ComponentTemp = oModel.getProperty("/ComponentList");
             if (that.haveReqQty === true) {
               if (defaultBatch.Batch !== "") {
@@ -241,7 +245,6 @@ sap.ui.define(
                       defaultBatch.Location
                     );
                     defaultBatch.Size = findSize;
-                    // findSize: async function (Material, Plant, Batch, Location) {
                   }
                   console.log(defaultBatch);
                   ComponentTemp.push(defaultBatch);
@@ -263,8 +266,8 @@ sap.ui.define(
             that._setBidingForm();
           })
           .catch(function (error) {
-            // Handle error if any of the OData requests fail
-            console.error("At least one OData request failed:", error);
+            MessageBox.error(error);
+            console.error(error);
           });
 
         getStorageList
@@ -281,7 +284,8 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            alert(oError);
+            MessageBox.error(oError);
+            console.log(oError);
           });
 
         // getBatchHelpList
@@ -347,6 +351,8 @@ sap.ui.define(
               resolve(oData);
             },
             error: (oError) => {
+              MessageBox.error(oError);
+              console.log(oError);
               reject(oError);
             },
           });
@@ -398,7 +404,6 @@ sap.ui.define(
       },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GIBatch");
-        console.log(oCell.getObject());
         var batchForm = Fragment.byId(
           this.createId("BatchDialog"),
           "batchForm"
@@ -689,12 +694,15 @@ sap.ui.define(
           this.oBatchDialog.close();
         }
       },
-
+      _onClearMsg: function (event) {
+        var oModel = this.getView().getModel("GIBatch");
+        oModel.setProperty("/messageNoti", []);
+        oModel.refresh(true);
+      },
       _onCancelAdd: function (event) {
         this.oBatchDialog.close();
       },
       generateRunningItemNo: function (arr) {
-        console.log(arr);
         var highestItemNo = 0;
         arr.forEach(function (obj) {
           console.log(obj);
@@ -1671,7 +1679,6 @@ sap.ui.define(
               );
               inputControl.setValueState("Error");
             }
-            // batchDialogModel.setProperty("/MeterAfter", sNewValue);
           } else if (getLabelText.includes("Qty")) {
             batchDialogModel.setProperty("/Qty", sNewValue);
           }
@@ -1680,7 +1687,6 @@ sap.ui.define(
       onValueHelpStorage: function (oEvent) {
         // this.setStroageLocate = oEvent.getSource();
         var sInputValue = oEvent.getSource().getValue();
-        // var that = this;
         this._StroageDialog.then(function (oDialog) {
           oDialog.open(sInputValue);
         });
@@ -1761,8 +1767,6 @@ sap.ui.define(
         var GIBatchPage = this.getView().byId("GIBatch"),
           footerState = GIBatchPage.getShowFooter() ? false : true;
         GIBatchPage.setShowFooter(footerState);
-        var oModel = this.getView().getModel("GIBatch");
-        oModel.setProperty("/messageNoti", []);
       },
       _onMessagePopoverPress: function (oEvent) {
         var oSourceControl = oEvent.getSource();
@@ -1786,10 +1790,28 @@ sap.ui.define(
         this._handleUpdateOdata("Post");
       },
       _handleDelete: function (oEvent) {
-        this._handleUpdateOdata("Delete");
+        var that = this;
+        MessageBox.warning("คุณแน่ใจที่จะลบรายการที่เลือก", {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if (sAction === "OK") {
+              that._handleUpdateOdata("Delete");
+            }
+          },
+        });
       },
       _handleCancelGI: function (oEvent) {
-        this._handleUpdateOdata("Cancel");
+        var that = this;
+        MessageBox.warning("คุณแน่ใจที่จะ Cancel รายการที่เลือก", {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if (sAction === "OK") {
+              that._handleUpdateOdata("Cancel");
+            }
+          },
+        });
       },
 
       _handleUpdateOdata: async function (oType) {
@@ -1806,6 +1828,7 @@ sap.ui.define(
           var oContext = oSelectedItem.getBindingContext("GIBatch");
           var oSelectedObject = oContext.getObject();
           var ComponentTemp = oModel.getProperty("/ComponentTemp");
+          var ComponentList = oModel.getProperty("/ComponentList");
 
           var copieObject = {
             ...oSelectedObject,
@@ -1835,9 +1858,19 @@ sap.ui.define(
                   var iIndexToRemove = ComponentTemp.findIndex(function (item) {
                     return item === oSelectedObject;
                   });
-                  if (iIndexToRemove !== -1) {
+
+                  var iIndexToRemoveList = ComponentList.findIndex(function (
+                    item
+                  ) {
+                    return item === oSelectedObject;
+                  });
+                  if (iIndexToRemove !== -1 && iIndexToRemoveList !== -1) {
                     ComponentTemp.splice(iIndexToRemove, 1);
                     oModel.setProperty("/ComponentTemp", ComponentTemp);
+
+                    ComponentList.splice(iIndexToRemoveList, 1);
+                    oModel.setProperty("/ComponentList", ComponentList);
+
                     oMessage = {
                       title: "รายการ: " + oSelectedObject.ItemNo,
                       subtitle: "",

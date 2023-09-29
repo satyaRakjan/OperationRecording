@@ -2,12 +2,13 @@ sap.ui.define(
   [
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",
     "sap/ui/model/json/JSONModel",
   ],
   /**
    * @param {typeof sap.ui.core.mvc.Controller} Controller
    */
-  function (Controller, Filter, JSONModel) {
+  function (Controller, Filter, FilterOperator, JSONModel) {
     "use strict";
 
     return Controller.extend("zppe0021.controller.ListPO", {
@@ -27,6 +28,8 @@ sap.ui.define(
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
+        this.getTable = this.getView().byId("tablePO");
+        this.getTable.setBusy(true);
         // var getFilter = sap.ui.getCore().getModel("goabalFilter");
         // this._getFilter = this.getOwnerComponent()
         //   .getModel("FilterModel")
@@ -47,8 +50,9 @@ sap.ui.define(
         getOdata
           .then(
             function (data) {
+              console.log(data);
               oModel.setProperty("/ProductionOrderListSet", data.results);
-              console.log(data.results);
+              this.getTable.setBusy(false);
               oModel.refresh(true);
             }.bind(this)
           )
@@ -88,6 +92,37 @@ sap.ui.define(
       _handleEdit: function () {
         this._oModel.removeData();
       },
+      onSearch: function () {
+        var filterrBar = this.getView().byId("filterbar");
+        var aTableFilters = filterrBar
+          .getFilterGroupItems()
+          .reduce(function (aResult, oFilterGroupItem) {
+            var oControl = oFilterGroupItem.getControl(),
+              aSelectedKeys = oControl.getSelectedKeys(),
+              aFilters = aSelectedKeys.map(function (sSelectedKey) {
+                return new Filter({
+                  path: oFilterGroupItem.getName(),
+                  operator: FilterOperator.Contains,
+                  value1: sSelectedKey,
+                });
+              });
+
+            if (aSelectedKeys.length > 0) {
+              aResult.push(
+                new Filter({
+                  filters: aFilters,
+                  and: false,
+                })
+              );
+            }
+
+            return aResult;
+          }, []);
+
+        var TablePO = this.getView().byId("tablePO");
+        TablePO.getBinding("items").filter(aTableFilters);
+      },
+
       _onTableUpate: function (event) {
         var getlistTitle = this.getView().byId("listTitle");
         //reason
@@ -96,8 +131,6 @@ sap.ui.define(
         getlistTitle.setText("Production List (" + count + ")");
       },
       onPOPress: function (oEvent) {
-        // var oCell = oEvent.getSource().getBindingContext("Product");
-        // var PO = oCell.getProperty("productionOrder");
         var oModel = this.getView().getModel("ListPO");
         var oCell = oEvent.getSource().getBindingContext("ListPO");
         var CombinationOrder = oCell.getProperty("CombinationOrder");

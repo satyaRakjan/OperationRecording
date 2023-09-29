@@ -72,12 +72,14 @@
                                         id="_IDGenMultiComboBox2"
                                         name="Production Order"
                                         selectionChange=".onSelectionChange"
-                                        items=""
+                                        items="{
+                                            path: 'ListPO>/ProductionOrderListSet'
+                                        }"
                                     >
                                         <core:Item
                                             id="_IDGenItem2"
-                                            key="{key}"
-                                            text="{name}"
+                                            key="{ListPO>ProductionOrder}"
+                                            text="{ListPO>ProductionOrder}"
                                         />
                                     </MultiComboBox>
                                 </fb:control>
