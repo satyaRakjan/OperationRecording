@@ -18,17 +18,7 @@
         <f:header>
             <f:DynamicPageHeader id="_IDGenDynamicPageHeader1">
                 <f:content>
-                    <!-- <smartFilterBar:SmartFilterBar id="smartFilterBar" advancedMode="false" entitySet="BatchHelpSet" considerAnalyticalParameters="true"
-                        persistencyKey="SmartFilter_Explored" basicSearchFieldName="Plant"  enableBasicSearch="true">
-                        <smartFilterBar:controlConfiguration>
-                            <smartFilterBar:ControlConfiguration id="_IDGenControlConfiguration1" key="Plant" label="Plant" groupId="GeneralInformation"
-                                visibleInAdvancedArea="true" preventInitialDataFetchInValueHelpDialog="false"
-                                displayBehaviour="descriptionAndId" hasValueHelpDialog="true" />
-                        </smartFilterBar:controlConfiguration>
-                        <smartFilterBar:layoutData>
-                            <FlexItemData id="_IDGenFlexItemData1" shrinkFactor="0" />
-                        </smartFilterBar:layoutData>
-                    </smartFilterBar:SmartFilterBar> -->
+                   
                     <fb:FilterBar
                         id="filterbar"
                         persistencyKey="myPersKey"

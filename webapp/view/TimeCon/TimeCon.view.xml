@@ -93,7 +93,7 @@
 								items="{path: 'TimeCon>/ComponentList'}" updateFinished="._onTableUpate">
 								<headerToolbar>
 									<OverflowToolbar id="_IDGenOverflowToolbar1">
-										<Title id="listTitle" text="Components" level="H2" />
+										<Title id="listTitle" text="Operation" level="H2" />
 										<ToolbarSpacer id="_IDGenToolbarSpacer1" />
 										<!-- <Button id="_IDGenButton5" ariaHasPopup="Dialog" icon="sap-icon://alert"
 											text="{= ${TimeCon>/messageNoti}.length }"

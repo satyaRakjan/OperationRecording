@@ -224,7 +224,7 @@ sap.ui.define(
         //reason
         //actual
         const count = event.getParameter("total");
-        getPageTitle.setText("Components(" + count + ")");
+        getPageTitle.setText("Operation(" + count + ")");
       },
 
       _onHelpRequest: function (oEvent, oDailogName) {

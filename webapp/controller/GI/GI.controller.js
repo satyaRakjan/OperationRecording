@@ -336,7 +336,7 @@ sap.ui.define(
           };
           ProductCodeIuput.setValue("");
           this.oDialog.close();
-
+          console.log(newComponent);
           jQuery.sap
             .storage(jQuery.sap.storage.Type.local)
             .put("ObjModel", newComponent);

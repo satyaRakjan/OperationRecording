@@ -93,6 +93,7 @@ sap.ui.define(
           .storage(jQuery.sap.storage.Type.local)
           .get("ObjModel");
 
+        console.log(this._PassDB);
         this._onClearMsg();
         this._refreshView();
       },
@@ -339,7 +340,7 @@ sap.ui.define(
           // checkValidate.push(true);
         }
 
-        if (isNaN(BatchObj.BreakTime) || BatchObj.BreakTime === 0) {
+        if (isNaN(BatchObj.BreakTime) || BatchObj.BreakTime < 0) {
           BreakTime.setValueState("Error");
           BreakTime.setValueStateText("โปรดระบุ Break Time");
           checkValidate.push(false);
@@ -509,7 +510,7 @@ sap.ui.define(
         //reason
         //actual
         const count = event.getParameter("total");
-        getPageTitle.setText("Components(" + count + ")");
+        getPageTitle.setText("Processing Time(" + count + ")");
       },
       _handlePost: async function (oEvent) {
         var tableTimeConPO = this.getView().byId("tableTimeConPO");

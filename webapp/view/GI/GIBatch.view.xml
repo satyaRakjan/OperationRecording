@@ -87,7 +87,15 @@
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
                         <uxap:blocks>
+                      
                             <VBox id="_IDGenVBox3">
+                                <IconTabHeader  visible="{= ${GIBatch>/GI/MRPController} === 'R01' || ${GIBatch>/GI/MRPController} === 'I01' }" id="ScreenType" mode="Inline" select="onSelectMRP" selectedKey="{= ${GIBatch>/GI/MRPController} === 'R01'? '01' :'02'}">
+                                    <items>
+                                        <IconTabFilter id="_IDGenIconTabFilter1" key="01" visible="{= ${GIBatch>/GI/MRPController} !== 'I01' }" text="Meter" />
+                                        <IconTabFilter id="_IDGenIconTabFilter2" key="02" text="Net Weight"/>
+                                        <IconTabFilter id="_IDGenIconTabFilter3" key="03" text="Day Tank"/>
+                                    </items>
+                                </IconTabHeader>
                                 <Table id="tableGIBatch" inset="false" sticky="HeaderToolbar,ColumnHeaders"
                                     mode="MultiSelect" selectionChange="onSelectionChange"
                                     items="{path: 'GIBatch>/ComponentList'}" updateFinished="._onTableUpate">

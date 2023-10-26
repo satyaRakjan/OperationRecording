@@ -119,7 +119,7 @@
         <footer>
             <Toolbar id="toolbar">
                 <ToolbarSpacer id="toobarSpace1" />
-                <Button id="btnExcute" type="Emphasized" text="Excute" press="onExcutePress" />
+                <Button id="btnExcute" type="Emphasized" text="Execute" press="onExcutePress" />
             </Toolbar>
         </footer>
     </Page>

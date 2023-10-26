@@ -230,12 +230,27 @@ sap.ui.define([], function () {
             form: BaseOil,
           });
           break;
+        case "01":
+          Form.push({
+            form: BaseOil,
+          });
+          break;
         case "R02":
           Form.push({
             form: Additive,
           });
           break;
+        case "02":
+          Form.push({
+            form: Additive,
+          });
+          break;
         case "P01":
+          Form.push({
+            form: Packaging,
+          });
+          break;
+        case "03":
           Form.push({
             form: Packaging,
           });

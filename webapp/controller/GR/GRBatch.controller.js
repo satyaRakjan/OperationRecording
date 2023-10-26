@@ -175,8 +175,8 @@ sap.ui.define(
           TransType: "02",
           Unit: this._PassDB.Unit,
           OrderType: this._POModel.OrderType,
-          ProdnSup: "",
-          MatGrp: "",
+          ProdnSup: this._PassDB.ProdnSup,
+          MatGrp: this._PassDB.MatGrp,
           temp: true,
         };
         // this._POModel.BatchNo
@@ -420,8 +420,8 @@ sap.ui.define(
           Temperature: "0.00",
           TransType: "02",
           OrderType: this._POModel.OrderType,
-          ProdnSup: "",
-          MatGrp: "",
+          ProdnSup: this._PassDB.ProdnSup,
+          MatGrp: this._PassDB.MatGrp,
           Unit: this._PassDB.Unit,
           temp: true,
         };

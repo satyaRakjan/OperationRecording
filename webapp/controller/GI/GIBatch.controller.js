@@ -174,9 +174,11 @@ sap.ui.define(
           TransType: "01",
           Unit: this._PassDB.Unit,
           OrderType: this._ListPO.OrderType,
-          ProdnSup: "",
-          MatGrp: "",
+          ProdnSup: this._PassDB.ProdnSup,
+          MatGrp: this._PassDB.MatGrp,
+          ScreenType: this._detectScreenType(),
           temp: true,
+          default: true,
         };
         var getOdata = this.fetchOdata("ZPPE002LogSet", oFilter);
         var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterHelpBatch);
@@ -246,7 +248,6 @@ sap.ui.define(
                     );
                     defaultBatch.Size = findSize;
                   }
-                  console.log(defaultBatch);
                   ComponentTemp.push(defaultBatch);
                 }
               }
@@ -263,7 +264,7 @@ sap.ui.define(
             oModel.setProperty("/PO", that._POId);
             oModel.setProperty("/GI", that._PassDB);
             oModel.setProperty("/ComponentList", addTempToDataCopie);
-            that._setBidingForm();
+            that._setBidingForm(that._PassDB.MRPController);
           })
           .catch(function (error) {
             MessageBox.error(error);
@@ -438,6 +439,7 @@ sap.ui.define(
           }.bind(this)
         );
       },
+
       _onCancelBatchchange: function (sEvent) {
         var oModel = this.getView().getModel("GIBatch");
         oModel.refresh(true);
@@ -489,11 +491,11 @@ sap.ui.define(
           TransType: "01",
           Unit: this._PassDB.Unit,
           OrderType: this._ListPO.OrderType,
-          ProdnSup: "",
-          MatGrp: "",
+          ProdnSup: this._PassDB.ProdnSup,
+          MatGrp: this._PassDB.MatGrp,
+          ScreenType: this._detectScreenType(),
           temp: true,
         };
-
         var batchForm = Fragment.byId(
           this.createId("addBatchDialog"),
           "addBatchForm"
@@ -534,6 +536,25 @@ sap.ui.define(
         );
         this._checkValidate(AddbatchForm, "New");
       },
+      _detectScreenType: function () {
+        var result = "";
+        if (
+          this._PassDB.MRPController === "R01" ||
+          this._PassDB.MRPController === "I01"
+        ) {
+          var getSelectKey = this.getView().byId("ScreenType").getSelectedKey();
+          result = getSelectKey;
+        } else if (this._PassDB.MRPController === "R02") {
+          result = "02";
+        } else if (
+          this._PassDB.MRPController === "P01" ||
+          this._PassDB.MRPController === "S01" ||
+          this._PassDB.MRPController === "F30"
+        ) {
+          result = "03";
+        }
+        return result;
+      },
       _checkValidate: function (sForm, sType) {
         var BatchModel = this.oBatchDialog.getModel();
         var BatchObj = BatchModel.getObject("/");
@@ -570,8 +591,8 @@ sap.ui.define(
           StroageLocation.setValueStateText("โปรดระบุ Storage Location");
           checkValidate.push(false);
         }
-
-        if (BatchObj.MRPController == "R01") {
+        var detectScreen = this._detectScreenType();
+        if (detectScreen == "01") {
           meTerBefore = this._FormElement(sForm, 1, 0);
           meTerAfter = this._FormElement(sForm, 1, 1);
           Temperature = this._FormElement(sForm, 1, 3);
@@ -614,7 +635,7 @@ sap.ui.define(
             Temperature.setValueState("None");
             checkValidate.push(true);
           }
-        } else if (BatchObj.MRPController == "R02") {
+        } else if (detectScreen == "02") {
           meTerBefore = this._FormElement(sForm, 1, 0);
           meTerAfter = this._FormElement(sForm, 1, 1);
           Qty = this._FormElement(sForm, 0, 3);
@@ -684,13 +705,22 @@ sap.ui.define(
             var getPath = this.oBatchDialog.getModel("Path");
             var oModel = this.getView().getModel("GIBatch");
             oModel.setProperty(getPath, BatchObj);
-            oModel.refresh(true);
+            // oModel.refresh(true);
           } else if (sType === "New") {
+            // if (
+            //   BatchObj.MRPController == "R01" ||
+            //   BatchObj.MRPController == "I01"
+            // ) {
+            //   BatchObj.ScreenType = this.getView()
+            //     .byId("ScreenType")
+            //     .getSelectedKey();
+            // }
             ComponentList.push(BatchObj);
             ComponentTemp.push(BatchObj);
           }
 
           oModel.refresh(true);
+          this.getView().byId("ScreenType").setSelectedKey(detectScreen);
           this.oBatchDialog.close();
         }
       },
@@ -718,15 +748,19 @@ sap.ui.define(
       _oncCancelGI: function () {
         console.log(true);
       },
+      onSelectMRP: function (oEvent) {
+        var getMRP = oEvent.getParameters("key");
+        this._setBidingForm(getMRP.selectedKey);
+      },
 
-      _setBidingForm: function () {
+      _setBidingForm: function (sMRP) {
         var oTable = this.getView().byId("tableGIBatch");
         oTable.removeAllColumns();
-        var getColumns = this.createColumnTable("Column");
+        var getColumns = this.createColumnTable("Column", sMRP);
         Object.entries(getColumns).forEach(([key, value]) => {
           oTable.addColumn(value);
         });
-        var getRows = this.createColumnTable("Row");
+        var getRows = this.createColumnTable("Row", sMRP);
         oTable.bindAggregation("items", {
           path: "GIBatch>/ComponentList",
           template: new sap.m.ColumnListItem({
@@ -743,11 +777,25 @@ sap.ui.define(
           new Filter("BOM", "EQ", this.haveReqQty),
         ];
 
+        if (
+          this._PassDB.MRPController == "R01" ||
+          this._PassDB.MRPController == "I01"
+        ) {
+          getFilter.push(
+            new Filter(
+              "ScreenType",
+              "EQ",
+              this.getView().byId("ScreenType").getSelectedKey()
+            )
+          );
+        }
+        console.log(getFilter);
+
         oBinding.filter(getFilter);
         oBinding.sort(oSorter);
       },
-      createColumnTable: function (sType) {
-        var MRPController = this._PassDB.MRPController;
+      createColumnTable: function (sType, sMRP) {
+        var MRPController = sMRP;
         var result = GIForm.findFormName(MRPController);
         var column = [];
         var row = [];
@@ -1139,7 +1187,18 @@ sap.ui.define(
       },
 
       _setFormatForm: function (oContext, sType) {
-        var MRPController = this._PassDB.MRPController;
+        var MRPController;
+        if (
+          this._PassDB.MRPController == "R01" ||
+          this._PassDB.MRPController == "I01"
+        ) {
+          var getSelectedIcontab = this.getView().byId("ScreenType");
+
+          MRPController = getSelectedIcontab.getSelectedKey();
+        } else {
+          MRPController = this._PassDB.MRPController;
+        }
+
         var result = GIForm.findFormName(MRPController);
         var fElements = [];
         var element;
@@ -1613,7 +1672,8 @@ sap.ui.define(
         var AfterModel = batchDialogModel.getProperty("/MeterAfter");
         // var getObj = batchDialogModel.getProperty("/");
         var sNewValue = parseFloat(oEvent.getParameter("value"));
-        if (this._PassDB.MRPController === "R01") {
+        var getScreenType = this._detectScreenType();
+        if (getScreenType === "01") {
           if (getLabelText.includes("Before")) {
             this._BeforeControl = oEvent.getSource();
             if (parseFloat(AfterModel) > sNewValue) {
@@ -1648,7 +1708,7 @@ sap.ui.define(
             batchDialogModel.setProperty("/Temperature", sNewValue);
           }
           this.calculateQtyL30(batchDialogModel.getObject("/"));
-        } else if (this._PassDB.MRPController === "R02") {
+        } else if (getScreenType === "02") {
           if (getLabelText.includes("Before")) {
             this._BeforeControl = oEvent.getSource();
             if (parseFloat(AfterModel) < sNewValue) {
@@ -1762,11 +1822,46 @@ sap.ui.define(
         var GIBatchPage = this.getView().byId("GIBatch"),
           footerState = GIBatchPage.getShowFooter() ? false : true;
         GIBatchPage.setShowFooter(footerState);
+
+        var oTable = this.getView().byId("tableGIBatch");
+        var oBinding = oTable.getBinding("items");
+        if (footerState == true) {
+          var getFilter = [new Filter("default", "NE", true)];
+          oBinding.filter(getFilter);
+        } else {
+          this._setBidingForm(this._PassDB.MRPController);
+        }
+
+        // var oBinding = oTable.getBinding("items");
+        // var oSorter = [new Sorter("temp", false), new Sorter("ItemNo", false)];
+
+        // var getFilter = [
+        //   new Filter("DeleteFlag", "NE", true),
+        //   new Filter("BOM", "EQ", this.haveReqQty),
+        // ];
+
+        // if (
+        //   this._PassDB.MRPController == "R01" ||
+        //   this._PassDB.MRPController == "I01"
+        // ) {
+        //   getFilter.push(
+        //     new Filter(
+        //       "ScreenType",
+        //       "EQ",
+        //       this.getView().byId("ScreenType").getSelectedKey()
+        //     )
+        //   );
+        // }
+        // console.log(getFilter);
+
+        // oBinding.filter(getFilter);
       },
       _handleCancel: function (oEvent) {
         var GIBatchPage = this.getView().byId("GIBatch"),
           footerState = GIBatchPage.getShowFooter() ? false : true;
         GIBatchPage.setShowFooter(footerState);
+
+        this._setBidingForm(this._PassDB.MRPController);
       },
       _onMessagePopoverPress: function (oEvent) {
         var oSourceControl = oEvent.getSource();
@@ -1891,6 +1986,7 @@ sap.ui.define(
                 }
               } else if (oType == "Post") {
                 delete copieObject.temp;
+                delete copieObject.default;
                 if (that.haveReqQty === true) {
                   copieObject.BOM = true;
                 } else {
@@ -1912,6 +2008,17 @@ sap.ui.define(
                 copieObject.PartFull = copieObject.PartFull.toString();
                 copieObject.Temperature = copieObject.Temperature.toString();
                 copieObject.GainLoss = copieObject.GainLoss.toString();
+                copieObject.ScreenType = that._detectScreenType();
+                // if (
+                //   copieObject.MRPController == "R01" ||
+                //   BatchObj.MRPController == "I01"
+                // ) {
+                //   copieObject.ScreenType = that
+                //     .getView()
+                //     .byId("ScreenType")
+                //     .getSelectedKey();
+                // }
+                // copieObject.ScreenType
                 if (parseInt(copieObject.Qty) !== 0) {
                   copieObject.Qty = copieObject.Qty.toString();
                   upDateList.push(copieObject);
