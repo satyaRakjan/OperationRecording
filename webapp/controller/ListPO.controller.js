@@ -36,9 +36,9 @@ sap.ui.define(
         //   .getProperty("/Filter");
         var oModel = this.getView().getModel("ListPO");
         var getFilter = [
-          // new Filter("ScheduledDate", "EQ", this._SchedDate),
-          // new Filter("Plant", "EQ", this._Plant),
-          // new Filter("WorkCenter", "EQ", this._WorkCenter),
+          new Filter("ScheduledDate", "EQ", this._SchedDate),
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("WorkCenter", "EQ", this._WorkCenter),
         ];
 
         var getOdata = this.fetchOdata(

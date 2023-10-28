@@ -161,8 +161,8 @@ sap.ui.define(
           Location: "",
           MRPController: this._PassDB.MRPController,
           Material: this._PCId,
-          MeterAfter: "0000000000",
-          MeterBefore: "0000000000",
+          MeterAfter: 0,
+          MeterBefore: 0,
           NetQty: "0.000",
           Order: this._POId,
           PartFull: "0.000",
@@ -264,7 +264,12 @@ sap.ui.define(
             oModel.setProperty("/PO", that._POId);
             oModel.setProperty("/GI", that._PassDB);
             oModel.setProperty("/ComponentList", addTempToDataCopie);
-            that._setBidingForm(that._PassDB.MRPController);
+            var getSelectedIcontab = that.getView().byId("ScreenType");
+
+            var result = GIForm.findFormName(that._PassDB.MRPController)[0];
+            console.log(result);
+            getSelectedIcontab.setSelectedKey(result.default);
+            that._setBidingForm(getSelectedIcontab.getSelectedKey());
           })
           .catch(function (error) {
             MessageBox.error(error);
@@ -478,8 +483,8 @@ sap.ui.define(
           Location: "",
           MRPController: this._PassDB.MRPController,
           Material: this._PCId,
-          MeterAfter: "0000000000",
-          MeterBefore: "0000000000",
+          MeterAfter: 0,
+          MeterBefore: 0,
           NetQty: "0.000",
           Order: this._POId,
           PartFull: "0.000",
@@ -538,21 +543,22 @@ sap.ui.define(
       },
       _detectScreenType: function () {
         var result = "";
-        if (
-          this._PassDB.MRPController === "R01" ||
-          this._PassDB.MRPController === "I01"
-        ) {
-          var getSelectKey = this.getView().byId("ScreenType").getSelectedKey();
-          result = getSelectKey;
-        } else if (this._PassDB.MRPController === "R02") {
-          result = "02";
-        } else if (
-          this._PassDB.MRPController === "P01" ||
-          this._PassDB.MRPController === "S01" ||
-          this._PassDB.MRPController === "F30"
-        ) {
-          result = "03";
-        }
+        var getSelectKey = this.getView().byId("ScreenType").getSelectedKey();
+        result = getSelectKey;
+        // if (
+        //   this._PassDB.MRPController === "R01" ||
+        //   this._PassDB.MRPController === "I01" ||
+        //   this._PassDB.MRPController === "R02"
+        // ) {
+        //   var getSelectKey = this.getView().byId("ScreenType").getSelectedKey();
+        //   result = getSelectKey;
+        // } else if (
+        //   this._PassDB.MRPController === "P01" ||
+        //   this._PassDB.MRPController === "S01" ||
+        //   this._PassDB.MRPController === "F30"
+        // ) {
+        //   result = "03";
+        // }
         return result;
       },
       _checkValidate: function (sForm, sType) {
@@ -600,30 +606,43 @@ sap.ui.define(
             meTerBefore.setValueState("Error");
             meTerBefore.setValueStateText("โปรดระบุ Before Used ");
           } else {
-            if (BatchObj.MeterAfter <= BatchObj.MeterBefore) {
+            if (detectDecimal == true) {
               meTerBefore.setValueState("Error");
-              meTerBefore.setValueStateText(
-                "Before Used  ต้องน้อยกว่า After Used "
-              );
+              meTerBefore.setValueStateText("ห้ามใส่เลขทศนิยม");
               checkValidate.push(false);
             } else {
-              meTerBefore.setValueState("None");
-              checkValidate.push(true);
+              if (BatchObj.MeterAfter <= BatchObj.MeterBefore) {
+                meTerBefore.setValueState("Error");
+                meTerBefore.setValueStateText(
+                  "Before Used  ต้องน้อยกว่า After Used "
+                );
+                checkValidate.push(false);
+              } else {
+                meTerBefore.setValueState("None");
+                checkValidate.push(true);
+              }
             }
           }
           if (isNaN(BatchObj.MeterAfter) || BatchObj.MeterAfter === 0) {
             meTerAfter.setValueState("Error");
             meTerAfter.setValueStateText("โปรดระบุ After Used ");
           } else {
-            if (BatchObj.MeterAfter <= BatchObj.MeterBefore) {
+            var detectDecimal = !Number.isInteger(BatchObj.MeterAfter);
+            if (detectDecimal == true) {
               meTerAfter.setValueState("Error");
-              meTerAfter.setValueStateText(
-                "After Used  ต้องมากว่า Before Used "
-              );
+              meTerAfter.setValueStateText("ห้ามใส่เลขทศนิยม");
               checkValidate.push(false);
             } else {
-              meTerAfter.setValueState("None");
-              checkValidate.push(true);
+              if (BatchObj.MeterAfter <= BatchObj.MeterBefore) {
+                meTerAfter.setValueState("Error");
+                meTerAfter.setValueStateText(
+                  "After Used  ต้องมากว่า Before Used "
+                );
+                checkValidate.push(false);
+              } else {
+                meTerAfter.setValueState("None");
+                checkValidate.push(true);
+              }
             }
           }
 
@@ -671,7 +690,7 @@ sap.ui.define(
             }
           }
 
-          if (isNaN(BatchObj.Qty) || BatchObj.Qty === 0) {
+          if (isNaN(BatchObj.Qty) || BatchObj.Qty < 0) {
             // Qty.setEnabled(true);
             Qty.setValueState("Error");
             Qty.setValueStateText("โปรดระบุ Qty");
@@ -754,6 +773,19 @@ sap.ui.define(
       },
 
       _setBidingForm: function (sMRP) {
+        // MRPController = getSelectedIcontab.getSelectedKey();
+        // if (
+        //   this._PassDB.MRPController == "R01" ||
+        //   this._PassDB.MRPController == "I01" ||
+        //   this._PassDB.MRPController == "R02"
+        // ) {
+        //   var getSelectedIcontab = this.getView().byId("ScreenType");
+
+        //   MRPController = getSelectedIcontab.getSelectedKey();
+        // } else {
+        //   MRPController = this._PassDB.MRPController;
+        // }
+
         var oTable = this.getView().byId("tableGIBatch");
         oTable.removeAllColumns();
         var getColumns = this.createColumnTable("Column", sMRP);
@@ -775,21 +807,26 @@ sap.ui.define(
         var getFilter = [
           new Filter("DeleteFlag", "NE", true),
           new Filter("BOM", "EQ", this.haveReqQty),
+          new Filter(
+            "ScreenType",
+            "EQ",
+            this.getView().byId("ScreenType").getSelectedKey()
+          ),
         ];
 
-        if (
-          this._PassDB.MRPController == "R01" ||
-          this._PassDB.MRPController == "I01"
-        ) {
-          getFilter.push(
-            new Filter(
-              "ScreenType",
-              "EQ",
-              this.getView().byId("ScreenType").getSelectedKey()
-            )
-          );
-        }
-        console.log(getFilter);
+        // if (
+        //   this._PassDB.MRPController == "R01" ||
+        //   this._PassDB.MRPController == "I01"
+        // ) {
+        //   getFilter.push(
+        //     new Filter(
+        //       "ScreenType",
+        //       "EQ",
+        //       this.getView().byId("ScreenType").getSelectedKey()
+        //     )
+        //   );
+        // }
+        // console.log(getFilter);
 
         oBinding.filter(getFilter);
         oBinding.sort(oSorter);
@@ -968,15 +1005,16 @@ sap.ui.define(
         return result;
       },
       calculateActual: function (Before, After) {
+        // .toFixed(2)
         var result = parseFloat(Before) - parseFloat(After);
         if (isNaN(result)) {
           result = 0;
         }
         if (typeof this.oBatchDialog !== "undefined") {
           var batchDialogModel = this.oBatchDialog.getModel();
-          batchDialogModel.setProperty("/Actual", result);
+          batchDialogModel.setProperty("/Actual", result.toFixed(2));
         }
-        return result;
+        return result.toFixed(2);
       },
       calculatePartFull: function (Qty, Size, Before, After) {
         var ActualUsed = this.calculateActual(Before, After);
@@ -1046,6 +1084,8 @@ sap.ui.define(
             ",Density=" +
             encodedDensity +
             ")";
+
+          console.log(setPath);
           this._oModel.read(setPath, {
             method: "GET",
             success: (oData) => {
@@ -1188,16 +1228,19 @@ sap.ui.define(
 
       _setFormatForm: function (oContext, sType) {
         var MRPController;
-        if (
-          this._PassDB.MRPController == "R01" ||
-          this._PassDB.MRPController == "I01"
-        ) {
-          var getSelectedIcontab = this.getView().byId("ScreenType");
+        var getSelectedIcontab = this.getView().byId("ScreenType");
+        MRPController = getSelectedIcontab.getSelectedKey();
+        // if (
+        //   this._PassDB.MRPController == "R01" ||
+        //   this._PassDB.MRPController == "I01" ||
+        //   this._PassDB.MRPController == "R02"
+        // ) {
+        //   var getSelectedIcontab = this.getView().byId("ScreenType");
 
-          MRPController = getSelectedIcontab.getSelectedKey();
-        } else {
-          MRPController = this._PassDB.MRPController;
-        }
+        //   MRPController = getSelectedIcontab.getSelectedKey();
+        // } else {
+        //   MRPController = this._PassDB.MRPController;
+        // }
 
         var result = GIForm.findFormName(MRPController);
         var fElements = [];
@@ -1673,36 +1716,50 @@ sap.ui.define(
         // var getObj = batchDialogModel.getProperty("/");
         var sNewValue = parseFloat(oEvent.getParameter("value"));
         var getScreenType = this._detectScreenType();
+        var detectDecimal = !Number.isInteger(sNewValue);
+
         if (getScreenType === "01") {
           if (getLabelText.includes("Before")) {
             this._BeforeControl = oEvent.getSource();
-            if (parseFloat(AfterModel) > sNewValue) {
+            if (detectDecimal == true) {
               batchDialogModel.setProperty("/MeterBefore", sNewValue);
-              inputControl.setValueState("None");
-              if (this._AfterControl) {
-                this._AfterControl.setValueState("None");
-              }
-            } else {
-              batchDialogModel.setProperty("/MeterBefore", sNewValue);
-              inputControl.setValueStateText(
-                "Before Used ต้องน้อยกว่า After Used"
-              );
+              inputControl.setValueStateText("ห้ามใส่เลขทศนิยม");
               inputControl.setValueState("Error");
+            } else {
+              if (parseFloat(AfterModel) > sNewValue) {
+                batchDialogModel.setProperty("/MeterBefore", sNewValue);
+                inputControl.setValueState("None");
+                if (this._AfterControl) {
+                  this._AfterControl.setValueState("None");
+                }
+              } else {
+                batchDialogModel.setProperty("/MeterBefore", sNewValue);
+                inputControl.setValueStateText(
+                  "Before Used ต้องน้อยกว่า After Used"
+                );
+                inputControl.setValueState("Error");
+              }
             }
           } else if (getLabelText.includes("After")) {
             this._AfterControl = oEvent.getSource();
-            if (parseFloat(BeforeModel) < sNewValue) {
+            if (detectDecimal == true) {
               batchDialogModel.setProperty("/MeterAfter", sNewValue);
-              inputControl.setValueState("None");
-              if (this._BeforeControl) {
-                this._BeforeControl.setValueState("None");
-              }
-            } else {
-              batchDialogModel.setProperty("/MeterAfter", sNewValue);
-              inputControl.setValueStateText(
-                "After Used ต้องมากกว่า Before Used"
-              );
+              inputControl.setValueStateText("ห้ามใส่เลขทศนิยม");
               inputControl.setValueState("Error");
+            } else {
+              if (parseFloat(BeforeModel) < sNewValue) {
+                batchDialogModel.setProperty("/MeterAfter", sNewValue);
+                inputControl.setValueState("None");
+                if (this._BeforeControl) {
+                  this._BeforeControl.setValueState("None");
+                }
+              } else {
+                batchDialogModel.setProperty("/MeterAfter", sNewValue);
+                inputControl.setValueStateText(
+                  "After Used ต้องมากกว่า Before Used"
+                );
+                inputControl.setValueState("Error");
+              }
             }
           } else {
             batchDialogModel.setProperty("/Temperature", sNewValue);
@@ -2009,29 +2066,23 @@ sap.ui.define(
                 copieObject.Temperature = copieObject.Temperature.toString();
                 copieObject.GainLoss = copieObject.GainLoss.toString();
                 copieObject.ScreenType = that._detectScreenType();
-                // if (
-                //   copieObject.MRPController == "R01" ||
-                //   BatchObj.MRPController == "I01"
-                // ) {
-                //   copieObject.ScreenType = that
-                //     .getView()
-                //     .byId("ScreenType")
-                //     .getSelectedKey();
+                copieObject.Qty = copieObject.Qty.toString();
+                console.log(copieObject);
+                upDateList.push(copieObject);
+                // if (parseInt(copieObject.Qty) < 0) {
+                //   copieObject.Qty = copieObject.Qty.toString();
+                //   console.log(copieObject);
+                //   upDateList.push(copieObject);
+                // } else {
+                //   oMessage = {
+                //     title: "รายการ: " + copieObject.ItemNo,
+                //     subtitle: "",
+                //     type: MessageType.Error,
+                //     message: "ไม่สามารถโพพสต์ได้เนื่องจากไม่ได้ระบุ Qty",
+                //     description: "โปรดทำการะบุ Qty ก่อนทำรายการ",
+                //   };
+                //   getNotis.push(oMessage);
                 // }
-                // copieObject.ScreenType
-                if (parseInt(copieObject.Qty) !== 0) {
-                  copieObject.Qty = copieObject.Qty.toString();
-                  upDateList.push(copieObject);
-                } else {
-                  oMessage = {
-                    title: "รายการ: " + copieObject.ItemNo,
-                    subtitle: "",
-                    type: MessageType.Error,
-                    message: "ไม่สามารถโพพสต์ได้เนื่องจากไม่ได้ระบุ Qty",
-                    description: "โปรดทำการะบุ Qty ก่อนทำรายการ",
-                  };
-                  getNotis.push(oMessage);
-                }
               }
             }
           }

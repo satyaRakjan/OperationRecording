@@ -54,9 +54,12 @@ sap.ui.define(
         var oModel = new JSONModel({
           PO: "",
           Defect: "",
+          Batch: "",
+          Sloc: "",
           ComponentList: [],
           ComponentTemp: [],
           masterHelpList: [],
+          StorageList: [],
           BatchHelpList: [],
           messageNoti: [],
         });
@@ -66,6 +69,26 @@ sap.ui.define(
         this.oRouter
           .getRoute("RouteDamagePDefect")
           .attachPatternMatched(this._onProductMatched, this);
+
+        var oView = this.getView();
+
+        this._StroageDialog = Fragment.load({
+          id: this.createId("filterStroage"),
+          name: "zppe0021.view.fragment.filterStorageLocation",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._BatchNoDialog = Fragment.load({
+          id: this.createId("filterBatch"),
+          name: "zppe0021.view.fragment.filterBatchNo",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
       },
       _onProductMatched: function (oEvent) {
         this._PlantId = oEvent.getParameter("arguments").Plant;
@@ -92,21 +115,80 @@ sap.ui.define(
           new Filter("TransType", "EQ", "04"),
           new Filter("Material", "EQ", this._PCId),
         ];
-        this.fetchOdata("ZPPE002LogSet", [
-          new Filter("Order", "EQ", this._POId),
-          new Filter("TransType", "EQ", "04"),
-        ]).then(function (results) {
-          console.log(results);
-        });
-        this.fetchOdata("MasterHelpSet", []).then(function (results) {
-          console.log(results);
-        });
+        // this.fetchOdata("ZPPE002LogSet", [
+        //   new Filter("Order", "EQ", this._POId),
+        //   new Filter("TransType", "EQ", "04"),
+        // ]).then(function (results) {
+        //   console.log(results);
+        // });
+        // this.fetchOdata("MasterHelpSet", []).then(function (results) {
+        //   console.log(results);
+        // });
+        var filterHelpBatch = [
+          new Filter("Plant", "EQ", this._PlantId),
+          new Filter("ProductCode", "EQ", this._PCId),
+        ];
+        var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterHelpBatch);
+        var getStorageList = this.fetchOdata("SlocHelpSet", [
+          new Filter("Plant", "EQ", this._PlantId),
+        ]);
+
+        getStorageList
+          .then(
+            function (data) {
+              var oDataCopie = [...data.results];
+              console.log(oDataCopie);
+              oModel.setProperty("/StorageList", oDataCopie);
+              var TableFilterStroage = Fragment.byId(
+                this.createId("filterStroage"),
+                "StorageLocationDialog"
+              );
+              TableFilterStroage.setModel(oModel);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            MessageBox.error(oError);
+            console.log(oError);
+          });
+
+        getBatchHelpList
+          .then(
+            function (data) {
+              var oDataCopie = [...data.results];
+              console.log(oDataCopie);
+              oModel.setProperty("/BatchHelpList", oDataCopie);
+              var TableFilterBatch = Fragment.byId(
+                this.createId("filterBatch"),
+                "BatchNoDialog"
+              );
+              // var filterBatch = oDataCopie.find(function (obj) {
+              //   return obj.Batch === defaultBatch.Batch;
+              // });
+              // console.log(filterBatch);
+              // defaultBatch.Location = filterBatch.StorageLocation;
+              // // console.log(defaultBatch.Location);
+              TableFilterBatch.setModel(oModel);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            alert(oError);
+          });
+
         oDataPromises.push(this.fetchOdata("ZPPE002LogSet", oFilter));
         oDataPromises.push(this.fetchOdata("MasterHelpSet", filter));
+
         var that = this;
         Promise.all(oDataPromises)
           .then(function (results) {
             var oDataLog = results[0].results;
+            if (oDataLog.length > 0) {
+              oModel.setProperty("/Batch", oDataLog[0].Batch);
+              oModel.setProperty("/Sloc", oDataLog[0].Location);
+            } else {
+              oModel.setProperty("/Batch", "");
+              oModel.setProperty("/Sloc", "");
+            }
+
             var oDataMasterHelp = results[1].results;
             console.log(results);
             var merageData = oDataMasterHelp.concat(oDataLog);
@@ -115,6 +197,7 @@ sap.ui.define(
 
             var resultMap = {};
             merageData.forEach(function (item) {
+              console.log(item);
               var key = `${item.MatGrp}-${item.ReasonCat}`;
               var setObj = {
                 Order: that._POId,
@@ -128,6 +211,8 @@ sap.ui.define(
                 Actual: 0,
                 Qty: that._PassDB.RequirementQty,
                 // BatchFlag: "",
+                Batch: oDataLog[0].Batch,
+                Location: oDataLog[0].Location,
                 GI: false,
                 GI_CANCEL: false,
                 MatGrp: item.MatGrp,
@@ -140,6 +225,8 @@ sap.ui.define(
               if (!resultMap[key]) {
                 // setObj.ItemNo = that.generateRunningItemNo(oModel);
                 resultMap[key] = {
+                  Batch: oDataLog[0].Batch,
+                  Location: oDataLog[0].Location,
                   MatGrp: item.MatGrp,
                   MatGrpDesc: item.MatGrpDesc,
                   ReasonCat: item.ReasonCat,
@@ -162,6 +249,10 @@ sap.ui.define(
             });
             that.getTable.setBusy(false);
             var resultArray = Object.values(resultMap);
+            console.log(resultArray);
+            // if(resultArray[0].DefectList[0].Batch === undefined ){
+
+            // }else
             oModel.setProperty("/ComponentList", resultArray);
           })
           .catch(function (error) {
@@ -246,6 +337,63 @@ sap.ui.define(
           });
         });
       },
+      _onFilterSearch: function (oEvent, oDailogName) {
+        var sValue = oEvent.getParameter("value");
+        var oFilter = [];
+        if (oDailogName == "Stroage") {
+          oFilter.push(
+            new Filter("StorageLocation", FilterOperator.Contains, sValue)
+          );
+        } else if (oDailogName == "Batch") {
+          oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
+        }
+
+        var oBinding = oEvent.getParameter("itemsBinding");
+        oBinding.filter(oFilter);
+      },
+
+      onValueHelpStorage: function (oEvent) {
+        // this.setStroageLocate = oEvent.getSource();
+        var sInputValue = oEvent.getSource().getValue();
+        this._StroageDialog.then(function (oDialog) {
+          oDialog.open(sInputValue);
+        });
+      },
+      onValueHelpBatchNo: function (oEvent) {
+        // var batchDialogModel = this.oBatchDialog.getModel();
+        var oModel = this.getView().getModel("Defect");
+        // oModel.getProperty("/Sloc", this._POId);
+        var oFilter = [
+          new Filter(
+            "StorageLocation",
+            FilterOperator.Contains,
+            oModel.getProperty("/Sloc")
+          ),
+        ];
+
+        var sInputValue = oEvent.getSource().getValue();
+        this._BatchNoDialog.then(function (oDialog) {
+          oDialog.getBinding("items").filter(oFilter);
+          oDialog.open(sInputValue);
+        });
+      },
+      _onFilterConfirm: async function (oEvent, oDailogName) {
+        var oModel = this.getView().getModel("Defect");
+        var oSelectedItem = oEvent.getParameter("selectedContexts");
+        oEvent.getSource().getBinding("items").filter([]);
+        if (!oSelectedItem) {
+          return;
+        }
+        var getBatchObj = oSelectedItem[0].getObject();
+
+        if (oDailogName == "Stroage") {
+          oModel.setProperty("/Sloc", getBatchObj.StorageLocation);
+        } else if (oDailogName == "Batch") {
+          oModel.setProperty("/Batch", getBatchObj.Batch);
+          oModel.setProperty("/Sloc", getBatchObj.StorageLocation);
+          // oModel.refresh(true);
+        }
+      },
       FormatCostCenter: function (sVal) {
         var result = sVal.replace(/^0+/, "");
         return result;
@@ -273,36 +421,63 @@ sap.ui.define(
         var getNotis = oModel.getProperty("/messageNoti");
         var oMessage;
         var that = this;
-        var upDateList = [];
+        var checkValidate = [];
         var getAllDefectList = [];
-        getComponetList.forEach(function (oVal, index) {
-          oVal.DefectList.forEach(function (oSecondVal, Secondindex) {
-            getAllDefectList.push(oSecondVal);
-          });
-        });
-        getAllDefectList.forEach(async function (oVal, index) {
-          if (oVal.ItemNo === "") {
-            oVal.ItemNo = that.generateRunningItemNo(getAllDefectList);
-          }
-          oVal.PostingDate = oDateFormat.format(new Date());
-          oVal.Actual = oVal.Actual.toString();
-        });
-        if (getAllDefectList.length > 0) {
-          console.log(getAllDefectList);
-          var result = await that.createOdata(
-            "ZPPE002LogSet",
-            {
-              ItemSet: getAllDefectList,
-            },
-            oType
-          );
-          if (result.type == "Success") {
-            MessageBox.success(result.description);
-          } else {
-            MessageBox.error(result.description);
-          }
+        var BatchInput = this.getView().byId("BatchInput");
+        var SlocInput = this.getView().byId("SlocInput");
+        console.log(BatchInput.getValue());
+        if (BatchInput.getValue() === "") {
+          BatchInput.setValueState("Error");
+          BatchInput.setValueStateText("โปรดระบุ Batch No.");
+          checkValidate.push(false);
+        } else {
+          BatchInput.setValueState("None");
+          checkValidate.push(true);
+        }
+        if (SlocInput.getValue() === "") {
+          SlocInput.setValueState("Error");
+          SlocInput.setValueStateText("โปรดระบุ Storage Location.");
+          checkValidate.push(false);
+        } else {
+          SlocInput.setValueState("None");
+          checkValidate.push(true);
+        }
 
-          this._refreshView();
+        var allTrue = checkValidate.every(function (value) {
+          return value === true;
+        });
+        if (allTrue) {
+          getComponetList.forEach(function (oVal, index) {
+            oVal.DefectList.forEach(function (oSecondVal, Secondindex) {
+              oSecondVal.Batch = oModel.getProperty("/Batch");
+              oSecondVal.Location = oModel.getProperty("/Sloc");
+              getAllDefectList.push(oSecondVal);
+            });
+          });
+          getAllDefectList.forEach(async function (oVal, index) {
+            if (oVal.ItemNo === "") {
+              oVal.ItemNo = that.generateRunningItemNo(getAllDefectList);
+            }
+            oVal.PostingDate = oDateFormat.format(new Date());
+            oVal.Actual = oVal.Actual.toString();
+          });
+          if (getAllDefectList.length > 0) {
+            console.log(getAllDefectList);
+            var result = await that.createOdata(
+              "ZPPE002LogSet",
+              {
+                ItemSet: getAllDefectList,
+              },
+              oType
+            );
+            if (result.type == "Success") {
+              MessageBox.success(result.description);
+            } else {
+              MessageBox.error(result.description);
+            }
+
+            this._refreshView();
+          }
         }
       },
       calculateTotal: function (oVal) {

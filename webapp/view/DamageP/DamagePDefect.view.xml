@@ -1,7 +1,8 @@
-
-<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout"
-    controllerName="zppe0021.controller.DamageP.DamagePDefect" xmlns:f="sap.ui.layout.form" xmlns:core="sap.ui.core">
-    <uxap:ObjectPageLayout id="Defect" upperCaseAnchorBar="false" showFooter="true">
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap"
+    xmlns:layout="sap.ui.layout"
+    controllerName="zppe0021.controller.DamageP.DamagePDefect" xmlns:f="sap.ui.layout.form"
+    xmlns:core="sap.ui.core">
+    <uxap:ObjectPageLayout id="Defect" upperCaseAnchorBar="false" showFooter="false">
         <uxap:headerTitle>
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
@@ -32,12 +33,14 @@
                     <Title id="_IDGenOnMobileTitle" text="{GIBatch>/ProductCode}"></Title>
                 </uxap:snappedTitleOnMobile> -->
                 <uxap:actions>
-                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post" type="Emphasized"
+                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post"
+                        type="Emphasized"
                         tooltip="Upload" press="_handlePost" />
                 </uxap:actions>
 
             </uxap:ObjectPageDynamicHeaderTitle>
-            <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{GIBatch>/PO}" showTitleSelector="false"
+            <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{GIBatch>/PO}"
+            showTitleSelector="false"
                 titleSelectorPress="handleTitleSelectorPress" objectSubtitle="Production Order"
                 titleSelectorTooltip="Custom Tooltip">
                 <uxap:actions>
@@ -49,16 +52,19 @@
         <uxap:headerContent>
             <VBox id="_IDGenVBox2">
 
-                <Title id="text" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+                <Title id="text"
+                    class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
                     text="Components" />
 
                 <FlexBox id="_IDGenFlexBox2" alignItems="Start">
-                    <Text id="text2" class="sapThemeFontSize HeadetTextSize" text="{path: 'Defect>/Defect/ProductCode', formatter: '.FormatCostCenter'}">
+                    <Text id="text2" class="sapThemeFontSize HeadetTextSize"
+                        text="{path: 'Defect>/Defect/ProductCode', formatter: '.FormatCostCenter'}">
                         <layoutData>
                             <FlexItemData id="_IDGenFlexItemData1" growFactor="1" />
                         </layoutData>
                     </Text>
-                    <Text id="text3" class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue"
+                    <Text id="text3"
+                        class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue"
                         text="{Defect>/Defect/ProductName}">
                         <layoutData>
                             <FlexItemData id="_IDGenFlexItemData2" growFactor="3" />
@@ -78,17 +84,22 @@
                     </Text>
                 </FlexBox>
                 <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween">
-                    <Text id="text6" class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue"
+                    <Text id="text6"
+                        class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue"
                         text="Reason of Defective">
                     </Text>
-                    <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom" number="{path:'Defect>/ComponentList', formatter: '.calculateTotal'} / {path:'Defect>/Defect/RequirementQty', formatter: '.currencyFormatter'}" unit="PC" />
-                    <!-- <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom" number="{
+                    <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom"
+                        number="{path:'Defect>/ComponentList', formatter: '.calculateTotal'} / {path:'Defect>/Defect/RequirementQty', formatter: '.currencyFormatter'}"
+                        unit="PC" />
+                    <!-- <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom"
+                    number="{
 						parts:[{path:'GIBatch>/GI/RequirementQty'},{path:'GIBatch>/GI/Unit'}],
 						type: 'sap.ui.model.type.Currency',
 						formatOptions: {showMeasure: false}
 					}" unit="{=${GIBatch>/GI/MRPController}==='R02' ? 'KG' : ${GIBatch>/GI/Unit}}" /> -->
                 </FlexBox>
-                <!-- <Text id="text5" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="{ItemText}" /> -->
+                <!-- <Text id="text5" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize
+                HeadetTextSize" text="{ItemText}" /> -->
 
             </VBox>
 
@@ -96,50 +107,94 @@
         <uxap:sections>
             <uxap:ObjectPageSection id="objectPageDefect" titleUppercase="false" showTitle="false">
                 <uxap:subSections>
-                    <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
+                    <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1"
+                        titleUppercase="false">
                         <uxap:blocks>
-                            <List id="listId" items="{path: 'Defect>/ComponentList'}" showSeparators="Inner">
-                                <items>
-                                    <CustomListItem id="_IDGenCustomListItem1">
-                                        <Panel id="_IDGenPanel2" expandable="true" headerText="{Defect>ReasonCatDesc} ({path:'Defect>DefectList', formatter: '.calculateTotalType'})">
-                                            <content>
-                                                <List id="_IDGenList1" items="{path: 'Defect>DefectList'}">
-                                                    <items>
-                                                        <CustomListItem id="_IDGenCustomListItem2">
-                                                            <HBox id="_IDGenHBox1" class="sapUiTinyMargin"
-                                                                justifyContent="SpaceBetween" alignItems="Center">
-                                                                <VBox id="_IDGenVBox4" class="sapUiSmallMarginEnd">
-                                                                    <Text id="_IDGenText1" text="{Defect>ReasonMvt}"></Text>
-                                                                    <Label id="_IDGenLabel1" text="{Defect>ReasonMvtDesc}"
-                                                                        wrapping="true" />
-                                                                </VBox>
-                                                                <VBox id="_IDGenVBox5">
-                                                                    <StepInput id="_IDGenStepInput1" value="{Defect>Actual}"
-                                                                        min="0" max="{max}" width="120px"
-                                                                        step="{step}" largerStep="{largerStep}"
-                                                                        stepMode="{stepMode}" valueState="{valueState}"
-                                                                        description="{description}"
-                                                                        fieldWidth="{fieldWidth}"
-                                                                        textAlign="{textAlign}"
-                                                                        validationMode="{validationMode}"
-                                                                        change="onChange" />
-                                                                </VBox>
-                                                            </HBox>
-                                                        </CustomListItem>
-                                                    </items>
-                                                </List>
-                                            </content>
-                                        </Panel>
-                                    </CustomListItem>
-                                </items>
-                            </List>
+                            <VBox id="_IDGenHBox2">
+                                <Label id="_IDGenLabel2" text="Batch" labelFor="BatchInput" />
+                                <Input
+                                    id="BatchInput"
+                                    placeholder="Enter Batch"
+                                    showSuggestion="true"
+                                    showValueHelp="true"
+                                    value="{Defect>/Batch}"
+                                    valueHelpRequest="onValueHelpBatchNo"
+                                    suggestionItems="{path:'Defect>/BatchHelpList'}">
+                                    <suggestionItems>
+                                        <core:Item id="_IDGenItem1" text="{Defect>Batch}" />
+                                    </suggestionItems>
+                                </Input>
+                                <Label id="_IDGenLabel3" text="Storage Location" labelFor="SlocInput" />
+                                <Input
+                                    id="SlocInput"
+                                    placeholder="Enter Storage Location"
+                                    showSuggestion="true"
+                                    showValueHelp="true"
+                                    value="{Defect>/Sloc}"
+                                    valueHelpRequest="onValueHelpStorage"
+                                    suggestionItems="{path:'Defect>/StorageList'}">
+                                    <suggestionItems>
+                                        <core:Item id="_IDGenItem2" text="{Defect>StorageLocation}" />
+                                    </suggestionItems>
+                                </Input>
+                                <List id="listId" items="{path: 'Defect>/ComponentList'}"
+                                    showSeparators="Inner">
+                                    <items>
+                                        <CustomListItem id="_IDGenCustomListItem1">
+                                            <Panel id="_IDGenPanel2" expandable="true"
+                                                headerText="{Defect>ReasonCatDesc} ({path:'Defect>DefectList', formatter: '.calculateTotalType'})">
+                                                <content>
+                                                    <List id="_IDGenList1"
+                                                        items="{path: 'Defect>DefectList'}">
+                                                        <items>
+                                                            <CustomListItem
+                                                                id="_IDGenCustomListItem2">
+                                                                <HBox id="_IDGenHBox1"
+                                                                    class="sapUiTinyMargin"
+                                                                    justifyContent="SpaceBetween"
+                                                                    alignItems="Center">
+                                                                    <VBox id="_IDGenVBox4"
+                                                                        class="sapUiSmallMarginEnd">
+                                                                        <Text id="_IDGenText1"
+                                                                            text="{Defect>ReasonMvt}"></Text>
+                                                                        <Label id="_IDGenLabel1"
+                                                                            text="{Defect>ReasonMvtDesc}"
+                                                                            wrapping="true" />
+                                                                    </VBox>
+                                                                    <VBox id="_IDGenVBox5">
+                                                                        <StepInput
+                                                                            id="_IDGenStepInput1"
+                                                                            value="{Defect>Actual}"
+                                                                            min="0" max="{max}"
+                                                                            width="120px"
+                                                                            step="{step}"
+                                                                            largerStep="{largerStep}"
+                                                                            stepMode="{stepMode}"
+                                                                            valueState="{valueState}"
+                                                                            description="{description}"
+                                                                            fieldWidth="{fieldWidth}"
+                                                                            textAlign="{textAlign}"
+                                                                            validationMode="{validationMode}"
+                                                                            change="onChange" />
+                                                                    </VBox>
+                                                                </HBox>
+                                                            </CustomListItem>
+                                                        </items>
+                                                    </List>
+                                                </content>
+                                            </Panel>
+                                        </CustomListItem>
+                                    </items>
+                                </List>
+                            </VBox>
                             <!-- 
                                 <Panel id="_IDGenPanel1" expandable="true" headerText="Panel with a header text"
                                     width="auto" class="sapUiResponsiveMargin">
                                   
                                 </Panel> -->
                             <!-- <VBox id="_IDGenVBox3"> -->
-                            <!-- <Tree id="Tree" items="{path: 'Defect>/ComponentList'}" mode="None">
+                            <!-- <Tree id="Tree" items="{path: 'Defect>/ComponentList'}"
+                            mode="None">
                                 <CustomTreeItem id="_IDGenCustomTreeItem1">
                                     <FlexBox id="_IDGenFlexBox5" alignItems="Start" width="100%">
                                         <items>
@@ -174,13 +229,14 @@
             </uxap:ObjectPageSection>
 
 
-
         </uxap:sections>
         <uxap:footer>
             <OverflowToolbar id="_IDGenOverflowToolbar1">
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" /> -->
-                <!-- <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
+                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel GI"
+                press="_handleCancelGI" /> -->
+                <!-- <Button id="_IDGenButton2" tooltip="Delete" text="Delete"
+                icon="sap-icon://delete" press="_handleDelete"
                     type="Reject" /> -->
                 <Button id="_IDGenButton5" text="Cancel" press="_handleCancel" />
             </OverflowToolbar>

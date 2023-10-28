@@ -78,8 +78,8 @@
                 <Property Name="MVTType" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Movement Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ItemText" Type="Edm.String" Nullable="false" MaxLength="50" sap:unicode="false" sap:label="Item Text" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="BOM" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="Mat BOM" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="MeterBefore" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Meter - Before Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="MeterAfter" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Meter - After Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MeterBefore" Type="Edm.Decimal" Nullable="false" Precision="16" Scale="2" sap:unicode="false" sap:label="Meter - Before Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MeterAfter" Type="Edm.Decimal" Nullable="false" Precision="16" Scale="2" sap:unicode="false" sap:label="Meter - After Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Temperature" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Temp. Degree (°C)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="NetQty" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Net Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Actual" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Actual Use" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -255,8 +255,8 @@
                 <Property Name="Unit" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Unit of Entry" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="MVTType" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Movement Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Text" Type="Edm.String" Nullable="false" MaxLength="50" sap:unicode="false" sap:label="Text" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="MeterBefore" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Meter - Before Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="MeterAfter" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Meter - After Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MeterBefore" Type="Edm.Decimal" Nullable="false" Precision="16" Scale="2" sap:unicode="false" sap:label="Meter - Before Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MeterAfter" Type="Edm.Decimal" Nullable="false" Precision="16" Scale="2" sap:unicode="false" sap:label="Meter - After Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Temperature" Type="Edm.Decimal" Nullable="false" Precision="6" Scale="2" sap:unicode="false" sap:label="Temp. Degree (°C)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="NetQty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Net Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Actual" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Actual Use" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -265,6 +265,7 @@
                 <Property Name="Size" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Unrestricted" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Density" Type="Edm.Decimal" Nullable="false" Precision="9" Scale="4" sap:unicode="false" sap:label="Density @15C (Kg/l)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="MatGrp" Type="Edm.String" Nullable="false" MaxLength="9" sap:unicode="false" sap:label="Material Group" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ScreenType" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Screen Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="GRDetail" sap:content-version="1">
                 <Key>
@@ -440,8 +441,8 @@
                 <Property Name="MVTType" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Movement Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ItemText" Type="Edm.String" Nullable="false" MaxLength="50" sap:unicode="false" sap:label="Text" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="BOM" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="Boolean Variable (X = True, - = False, Space = Unknown)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="MeterBefore" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Meter - Before Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="MeterAfter" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Meter - After Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MeterBefore" Type="Edm.Decimal" Nullable="false" Precision="16" Scale="2" sap:unicode="false" sap:label="Meter - Before Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MeterAfter" Type="Edm.Decimal" Nullable="false" Precision="16" Scale="2" sap:unicode="false" sap:label="Meter - After Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Temperature" Type="Edm.Decimal" Nullable="false" Precision="6" Scale="2" sap:unicode="false" sap:label="Temp. Degree (°C)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="NetQty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Net Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Actual" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Actual Use" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -690,16 +691,16 @@
                 <End Type="ZPPE002_SRV.CostFlushDetail" Multiplicity="*" Role="ToRole_AssoCostFlushDetail"/>
                 <ReferentialConstraint>
                     <Principal Role="FromRole_AssoCostFlushDetail">
-                        <PropertyRef Name="WorkCenter"/>
-                        <PropertyRef Name="CostCenter"/>
-                        <PropertyRef Name="Plant"/>
                         <PropertyRef Name="ScheduledDate"/>
+                        <PropertyRef Name="Plant"/>
+                        <PropertyRef Name="CostCenter"/>
+                        <PropertyRef Name="WorkCenter"/>
                     </Principal>
                     <Dependent Role="ToRole_AssoCostFlushDetail">
-                        <PropertyRef Name="WorkCenter"/>
-                        <PropertyRef Name="CostCenter"/>
-                        <PropertyRef Name="Plant"/>
                         <PropertyRef Name="ScheduledDate"/>
+                        <PropertyRef Name="Plant"/>
+                        <PropertyRef Name="CostCenter"/>
+                        <PropertyRef Name="WorkCenter"/>
                     </Dependent>
                 </ReferentialConstraint>
             </Association>

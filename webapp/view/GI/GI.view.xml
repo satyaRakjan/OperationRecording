@@ -1,5 +1,5 @@
 <mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap"
-    xmlns:layout="sap.ui.layout"
+    xmlns:layout="sap.ui.layout"  xmlns:ndc="sap.ndc"
     controllerName="zppe0021.controller.GI.GI">
     <uxap:ObjectPageLayout id="GI" upperCaseAnchorBar="false" showFooter="false">
         <uxap:headerTitle>
@@ -31,6 +31,13 @@
                 <!-- <uxap:snappedTitleOnMobile>
                     <Title id="_IDGenOnMobileTitle" text="{GI>/PO}"></Title>
                 </uxap:snappedTitleOnMobile> -->
+                <uxap:actions>
+                    <!-- <ndc:BarcodeScannerButton id="sampleBarcodeScannerButton"  scanSuccess="onScanSuccess"
+                        scanFail="onScanError" inputLiveUpdate="onScanLiveupdate" 
+                        dialogTitle="QR CODE Scanner" tooltip="Scan" /> -->
+                    <!-- <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post" type="Emphasized"
+                        tooltip="Upload" press="_handlePost" /> -->
+                </uxap:actions>
             </uxap:ObjectPageDynamicHeaderTitle>
             <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/PO}"
             showTitleSelector="true"
@@ -51,7 +58,7 @@
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1"
                         titleUppercase="false">
                         <uxap:blocks>
-                            <Table id="tableGI" inset="false" sticky="HeaderToolbar,ColumnHeaders"
+                            <Table id="tableGI" inset="false" sticky="HeaderToolbar,ColumnHeaders,InfoToolbar"
                                 mode="MultiSelect"
                                 selectionChange="onSelectionChange"
                                 items="{path: 'GI>/ComponentList'}"
@@ -60,7 +67,7 @@
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
                                         <Title id="listTitle" text="Components" level="H2" />
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
-
+                                        
                                         <Button ariaHasPopup="Dialog" type="Default"
                                             id="_IDGenButton1" text="Add"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
@@ -71,7 +78,11 @@
                                 </headerToolbar>
                                 <infoToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar3">
+                                        
                                         <ToolbarSpacer id="_IDGenToolbarSpacer3" />
+                                        <ndc:BarcodeScannerButton id="sampleBarcodeScannerButton"  scanSuccess="onScanSuccess"
+                                        scanFail="onScanError" inputLiveUpdate="onScanLiveupdate" 
+                                        dialogTitle="QR CODE Scanner" tooltip="Scan" />
                                         <Button id="clearBtn"
                                             visible="{= ${GI>/messageNoti}.length > 0 }"
                                             text="Clear Message" press="_onClearMsg" />

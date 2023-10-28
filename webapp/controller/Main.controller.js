@@ -39,7 +39,10 @@ sap.ui.define(
         var datePicker = this.getView().byId("Date");
         datePicker.setDateValue(currentDate);
 
-        var getPlant = this.fetchOdata("PlantInitSet", []);
+        var getPlant = this.fetchOdata("PlantInitSet", [
+          new sap.ui.model.Filter("Plant", FilterOperator.NotContains, "QM00"),
+          new sap.ui.model.Filter("Plant", FilterOperator.NotContains, "1001"),
+        ]);
         var getWorkCenter = this.fetchOdata("WorkCenterInitSet", []);
         getPlant
           .then(

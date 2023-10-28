@@ -99,12 +99,12 @@ sap.ui.define([], function () {
       unit: true,
       headerText: "Net Weight",
     },
-    {
-      label: "Prod Used",
-      valueID: "Prod",
-      unit: true,
-      headerText: "Net Weight",
-    },
+    // {
+    //   label: "Prod Used",
+    //   valueID: "Prod",
+    //   unit: true,
+    //   headerText: "Net Weight",
+    // },
     {
       label: "Part Full",
       valueID: "PartFull",
@@ -228,6 +228,7 @@ sap.ui.define([], function () {
         case "R01":
           Form.push({
             form: BaseOil,
+            default: "01",
           });
           break;
         case "01":
@@ -238,6 +239,7 @@ sap.ui.define([], function () {
         case "R02":
           Form.push({
             form: Additive,
+            default: "02",
           });
           break;
         case "02":
@@ -248,6 +250,7 @@ sap.ui.define([], function () {
         case "P01":
           Form.push({
             form: Packaging,
+            default: "03",
           });
           break;
         case "03":
@@ -258,16 +261,25 @@ sap.ui.define([], function () {
         case "S01":
           Form.push({
             form: Packaging,
+            default: "03",
           });
           break;
         case "I01":
           Form.push({
             form: Packaging,
+            default: "03",
+          });
+          break;
+        case "I02":
+          Form.push({
+            form: Packaging,
+            default: "03",
           });
           break;
         case "F30":
           Form.push({
             form: Packaging,
+            default: "03",
           });
           break;
         case "F20":
