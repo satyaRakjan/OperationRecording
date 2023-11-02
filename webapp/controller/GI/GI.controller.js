@@ -66,9 +66,23 @@ sap.ui.define(
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
-        this._PassDB = jQuery.sap
+        // this._PassDB = jQuery.sap
+        //   .storage(jQuery.sap.storage.Type.local)
+        //   .get("ListPOModel");
+        this._POModel = jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .get("ListPOModel");
+        this._Combine = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("ListCombineModel");
+        if (this._POModel.CombinationOrder !== "") {
+          this._PassDB = this._Combine;
+        } else {
+          this._PassDB = this._POModel;
+        }
+
+        // this._PassDB
+
         this._onClearMsg();
         this._refreshView();
       },
@@ -264,8 +278,10 @@ sap.ui.define(
         var oFilter = [];
         if (oDailogName == "Code") {
           oFilter.push(
-            new Filter("ProductCode", FilterOperator.Contains, sValue)
+            new Filter("ProductCode", FilterOperator.Contains, sValue),
+            new Filter("ProductDesc", FilterOperator.Contains, sValue)
           );
+          oFilter = new sap.ui.model.Filter(oFilter, false);
         } else if (oDailogName == "Stroage") {
         }
 

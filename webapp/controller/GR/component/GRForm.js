@@ -7,6 +7,12 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Status",
+      valueID: "Status",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Stroage Location",
       valueID: "Location",
       unit: "StorageUnit",

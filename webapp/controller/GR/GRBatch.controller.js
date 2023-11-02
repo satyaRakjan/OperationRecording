@@ -207,7 +207,7 @@ sap.ui.define(
 
             var oDataDB = results[2].results;
             that.getTable.setBusy(false);
-            var ComponentTemp = oModel.getProperty("/ComponentList");
+            var ComponentTemp = oModel.getProperty("/ComponentTemp");
             if (that.haveReqQty === true) {
               if (defaultBatch.Batch !== "") {
                 var getBatch = [...oDataDB].filter(function (obj) {
@@ -223,13 +223,16 @@ sap.ui.define(
                     defaultBatch.Location = filterBatch.StorageLocation;
                   }
                   var productCodeList = oModel.getProperty("/ProductCodeList");
-                  var filteredProducts = productCodeList.find(
-                    (product) => product.ProductCode === filterBatch.ProductCode
-                  );
-                  defaultBatch.ProdnSup = filteredProducts.ProdnSup;
-                  defaultBatch.MatGrp = filteredProducts.MatGrp;
-                  console.log(defaultBatch);
-                  ComponentTemp.push(defaultBatch);
+                  console.log(filterBatch);
+                  if (filterBatch !== undefined) {
+                    var filteredProducts = productCodeList.find(
+                      (product) =>
+                        product.ProductCode === filterBatch.ProductCode
+                    );
+                    defaultBatch.ProdnSup = filteredProducts.ProdnSup;
+                    defaultBatch.MatGrp = filteredProducts.MatGrp;
+                    ComponentTemp.push(defaultBatch);
+                  }
                 }
               }
             }
@@ -340,41 +343,46 @@ sap.ui.define(
       },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GRBatch");
-        console.log(oCell.getObject());
         var batchForm = Fragment.byId(
           this.createId("BatchDialog"),
           "batchForm"
         );
+        var getApprove = oCell.getProperty("GI");
+        if (getApprove == true) {
+          MessageBox.warning(
+            "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้ ต้องทำกากร Cancel ก่อน"
+          );
+        } else {
+          var getFormat = this._setFormatForm(oCell.getObject(), "Edit");
 
-        var getFormat = this._setFormatForm(oCell.getObject(), "Edit");
+          var oDialogModel = new JSONModel({ ...oCell.getObject() });
 
-        var oDialogModel = new JSONModel({ ...oCell.getObject() });
+          batchForm.removeAllFormContainers();
+          var fContainer;
+          Object.entries(getFormat).forEach(([key, val]) => {
+            if (val.header == false) {
+              fContainer = new FormContainer({
+                formElements: val.element,
+              });
+            } else {
+              fContainer = new FormContainer({
+                title: val.header,
+                formElements: val.element,
+              });
+            }
 
-        batchForm.removeAllFormContainers();
-        var fContainer;
-        Object.entries(getFormat).forEach(([key, val]) => {
-          if (val.header == false) {
-            fContainer = new FormContainer({
-              formElements: val.element,
-            });
-          } else {
-            fContainer = new FormContainer({
-              title: val.header,
-              formElements: val.element,
-            });
-          }
-
-          batchForm.addFormContainer(fContainer);
-        });
-        this._BatchDialog.then(
-          function (oDialog) {
-            this.oBatchDialog = oDialog;
-            oDialog.setModel(oDialogModel);
-            oDialog.setModel(oCell.sPath, "Path");
-            oDialog.setTitle("ItemNo:" + oCell.getProperty("ItemNo"));
-            oDialog.open();
-          }.bind(this)
-        );
+            batchForm.addFormContainer(fContainer);
+          });
+          this._BatchDialog.then(
+            function (oDialog) {
+              this.oBatchDialog = oDialog;
+              oDialog.setModel(oDialogModel);
+              oDialog.setModel(oCell.sPath, "Path");
+              oDialog.setTitle("ItemNo:" + oCell.getProperty("ItemNo"));
+              oDialog.open();
+            }.bind(this)
+          );
+        }
       },
       _onSaveBatchchange: function (event) {
         var batchForm = Fragment.byId(
@@ -567,6 +575,18 @@ sap.ui.define(
             type: "DetailAndActive",
             detailPress: this._onItemPress.bind(this),
             cells: getRows,
+
+            highlight: {
+              parts: [
+                {
+                  path: "GRBatch>GI",
+                },
+                {
+                  path: "GRBatch>temp",
+                },
+              ],
+              formatter: this.highlightFormatter.bind(this),
+            },
           }),
         });
         var oBinding = oTable.getBinding("items");
@@ -705,6 +725,31 @@ sap.ui.define(
                 });
                 setRow.addItem(columnItem);
                 setRow.addItem(columnLabel);
+              } else if (val.valueID === "Status") {
+                setRow = new sap.m.ObjectStatus({
+                  text: {
+                    parts: [
+                      {
+                        path: "GRBatch>GI",
+                      },
+                      {
+                        path: "GRBatch>temp",
+                      },
+                    ],
+                    formatter: this.statusFormatter.bind(this),
+                  },
+                  state: {
+                    parts: [
+                      {
+                        path: "GRBatch>GI",
+                      },
+                      {
+                        path: "GRBatch>temp",
+                      },
+                    ],
+                    formatter: this.highlightFormatter.bind(this),
+                  },
+                });
               } else {
                 setRow = new sap.m.Text({
                   text: {
@@ -721,6 +766,28 @@ sap.ui.define(
           return column;
         } else if (sType === "Row") {
           return row;
+        }
+      },
+      highlightFormatter: function (sGI, sTemp) {
+        if (sTemp == true) {
+          return sap.ui.core.MessageType.None;
+        } else {
+          if (sGI == true) {
+            return sap.ui.core.MessageType.Success;
+          } else {
+            return sap.ui.core.MessageType.Warning;
+          }
+        }
+      },
+      statusFormatter: function (sGI, sTemp) {
+        if (sTemp == true) {
+          return "";
+        } else {
+          if (sGI == true) {
+            return "Approved";
+          } else {
+            return "Pending";
+          }
         }
       },
       calculateNetQty: function (Qty, Size) {
@@ -1472,8 +1539,10 @@ sap.ui.define(
         var oFilter = [];
         if (oDailogName == "Stroage") {
           oFilter.push(
-            new Filter("StorageLocation", FilterOperator.Contains, sValue)
+            new Filter("StorageLocation", FilterOperator.Contains, sValue),
+            new Filter("Description", FilterOperator.Contains, sValue)
           );
+          oFilter = new sap.ui.model.Filter(oFilter, false);
         } else if (oDailogName == "Batch") {
           oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
         }
@@ -1636,12 +1705,29 @@ sap.ui.define(
                     getNotis.push(oMessage);
                   }
                 } else {
-                  copieObject["DeleteFlag"] = true;
-                  delete copieObject.ItemSet;
-                  delete copieObject.__metadata;
-                  if (copieObject["DeleteFlag"] === true) {
-                    upDateList.push(copieObject);
+                  if (oSelectedObject.GI == true) {
+                    oMessage = {
+                      title: "รายการ: " + oSelectedObject.ItemNo,
+                      subtitle: "",
+                      type: MessageType.Warning,
+                      message: "ไม่สามารถลบได้เนื่องจากมีการนำไปออกเอกสารแล้ว",
+                      description: "โปรดทำการ Cancel ก่อนทำรายการ",
+                    };
+                    getNotis.push(oMessage);
+                  } else {
+                    copieObject["DeleteFlag"] = true;
+                    delete copieObject.ItemSet;
+                    delete copieObject.__metadata;
+                    if (copieObject["DeleteFlag"] === true) {
+                      upDateList.push(copieObject);
+                    }
                   }
+                  // copieObject["DeleteFlag"] = true;
+                  // delete copieObject.ItemSet;
+                  // delete copieObject.__metadata;
+                  // if (copieObject["DeleteFlag"] === true) {
+                  //   upDateList.push(copieObject);
+                  // }
                 }
               } else if (oType == "Post") {
                 delete copieObject.temp;
@@ -1669,18 +1755,31 @@ sap.ui.define(
                 copieObject.Qty = copieObject.Qty.toString();
                 copieObject.Temperature = copieObject.Temperature.toString();
                 copieObject.GainLoss = copieObject.GainLoss.toString();
-                if (parseInt(copieObject.Qty) !== 0) {
-                  upDateList.push(copieObject);
-                } else {
+                if (copieObject.GI == true) {
                   oMessage = {
                     title: "รายการ: " + copieObject.ItemNo,
                     subtitle: "",
                     type: MessageType.Error,
-                    message: "ไม่สามารถโพพสต์ได้เนื่องจากไม่ได้ระบุ Qty",
-                    description: "โปรดทำการะบุ Qty ก่อนทำรายการ",
+                    message:
+                      "ไม่สามารถโพสต์ได้เนื่องจากมีการนำรายการไปออกเอกสารแล้ว",
+                    description: "โปรดทำการ Cancel ก่อนทำรายการ",
                   };
                   getNotis.push(oMessage);
+                } else {
+                  upDateList.push(copieObject);
                 }
+                // if (parseInt(copieObject.Qty) !== 0) {
+                //   upDateList.push(copieObject);
+                // } else {
+                //   oMessage = {
+                //     title: "รายการ: " + copieObject.ItemNo,
+                //     subtitle: "",
+                //     type: MessageType.Error,
+                //     message: "ไม่สามารถโพพสต์ได้เนื่องจากไม่ได้ระบุ Qty",
+                //     description: "โปรดทำการะบุ Qty ก่อนทำรายการ",
+                //   };
+                //   getNotis.push(oMessage);
+                // }
               }
             }
           }

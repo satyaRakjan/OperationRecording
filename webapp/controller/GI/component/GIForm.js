@@ -7,6 +7,12 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Status",
+      valueID: "Status",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Storage Location",
       valueID: "Location",
       unit: false,
@@ -48,6 +54,12 @@ sap.ui.define([], function () {
     {
       label: "Item No",
       valueID: "ItemNo",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Status",
+      valueID: "Status",
       unit: false,
       headerText: false,
     },
@@ -127,6 +139,12 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Status",
+      valueID: "Status",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Storage  Location",
       valueID: "Location",
       unit: false,
@@ -186,6 +204,12 @@ sap.ui.define([], function () {
     {
       label: "Item No",
       valueID: "ItemNo",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Status",
+      valueID: "Status",
       unit: false,
       headerText: false,
     },

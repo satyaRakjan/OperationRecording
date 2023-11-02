@@ -313,8 +313,31 @@ sap.ui.define(
         oBinding.filter(getFilter);
         oBinding.sort(oSorter);
       },
+      highlightFormatter: function (sGI, sTemp) {
+        console.log(sTemp);
+        if (sTemp == true) {
+          return sap.ui.core.MessageType.None;
+        } else {
+          if (sGI == true) {
+            return sap.ui.core.MessageType.Success;
+          } else {
+            return sap.ui.core.MessageType.Warning;
+          }
+        }
+      },
+      statusFormatter: function (sGI, sTemp) {
+        if (sTemp == true) {
+          return "";
+        } else {
+          if (sGI == true) {
+            return "Approved";
+          } else {
+            return "Pending";
+          }
+        }
+      },
       FormatCostCenter: function (sVal) {
-        console.log(sVal);
+        // console.log(sVal);
         var result = sVal.replace(/^0+/, "");
         return result;
       },
@@ -362,6 +385,7 @@ sap.ui.define(
           }.bind(this)
         );
       },
+
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("Flushing");
         console.log(oCell.getObject());
@@ -369,19 +393,27 @@ sap.ui.define(
           this.createId("BatchDialog"),
           "batchForm"
         );
-        var getFormat = this._setFormatForm(oCell, "Edit");
-        var oDialogModel = new JSONModel({ ...oCell.getObject() });
-        batchForm.removeAllFormContainers();
+        var getApprove = oCell.getProperty("GI");
+        if (getApprove == true) {
+          MessageBox.warning(
+            "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้ ต้องทำกากร Cancel ก่อน"
+          );
+        } else {
+          var getFormat = this._setFormatForm(oCell, "Edit");
+          var oDialogModel = new JSONModel({ ...oCell.getObject() });
+          batchForm.removeAllFormContainers();
 
-        batchForm.addFormContainer(getFormat);
-        this._BatchDialog.then(
-          function (oDialog) {
-            this.oBatchDialog = oDialog;
-            oDialog.setModel(oDialogModel);
-            oDialog.setModel(oCell.sPath, "Path");
-            oDialog.open();
-          }.bind(this)
-        );
+          batchForm.addFormContainer(getFormat);
+          this._BatchDialog.then(
+            function (oDialog) {
+              this.oBatchDialog = oDialog;
+              oDialog.setModel(oDialogModel);
+              oDialog.setModel(oCell.sPath, "Path");
+              oDialog.open();
+            }.bind(this)
+          );
+        }
+
         // this.getOwnerComponent()
         //   .getModel("ObjModel")
         //   .setProperty("/component", oCell.getObject(), null, true);
@@ -554,14 +586,18 @@ sap.ui.define(
         var oFilter = [];
         if (oDailogName == "Stroage") {
           oFilter.push(
-            new Filter("StorageLocation", FilterOperator.Contains, sValue)
+            new Filter("StorageLocation", FilterOperator.Contains, sValue),
+            new Filter("Description", FilterOperator.Contains, sValue)
           );
+          oFilter = new sap.ui.model.Filter(oFilter, false);
         } else if (oDailogName == "Batch") {
           oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
         } else if (oDailogName == "Code") {
           oFilter.push(
-            new Filter("ProductCode", FilterOperator.Contains, sValue)
+            new Filter("ProductCode", FilterOperator.Contains, sValue),
+            new Filter("ProductDesc", FilterOperator.Contains, sValue)
           );
+          oFilter = new sap.ui.model.Filter(oFilter, false);
         }
 
         var oBinding = oEvent.getParameter("itemsBinding");
@@ -785,10 +821,24 @@ sap.ui.define(
             copieObject.PostingDate = oDateFormat.format(new Date());
             if (copieObject.Material !== "") {
               if (copieObject.ItemNo !== "") {
-                if (parseFloat(copieObject.Qty) !== 0) {
+                if (copieObject.GI == true) {
+                  oMessage = {
+                    title: "รายการ: " + copieObject.ItemNo,
+                    subtitle: "",
+                    type: MessageType.Warning,
+                    message:
+                      "ไม่สามารถโพสต์ได้เนื่องจากมีการนำรายการไปออกเอกสารแล้ว",
+                    description: "โปรดทำการ Cancel ก่อนทำรายการ",
+                  };
+                  getNotis.push(oMessage);
+                } else {
                   copieObject.Qty = copieObject.Qty.toString();
                   UpdateList.push(copieObject);
                 }
+                // if (parseFloat(copieObject.Qty) !== 0) {
+                //   copieObject.Qty = copieObject.Qty.toString();
+                //   UpdateList.push(copieObject);
+                // }
               }
             }
           } else if (oType == "Delete") {
@@ -819,11 +869,28 @@ sap.ui.define(
                 getNotis.push(oMessage);
               }
             } else {
-              copieObject["DeleteFlag"] = true;
-
-              if (copieObject["DeleteFlag"] === true) {
-                UpdateList.push(copieObject);
+              if (oSelectedObject.GI == true) {
+                oMessage = {
+                  title: "รายการ: " + oSelectedObject.ItemNo,
+                  subtitle: "",
+                  type: MessageType.Warning,
+                  message: "ไม่สามารถลบได้เนื่องจากมีการนำไปออกเอกสารแล้ว",
+                  description: "โปรดทำการ Cancel ก่อนทำรายการ",
+                };
+                getNotis.push(oMessage);
+              } else {
+                copieObject["DeleteFlag"] = true;
+                delete copieObject.ItemSet;
+                delete copieObject.__metadata;
+                if (copieObject["DeleteFlag"] === true) {
+                  UpdateList.push(copieObject);
+                }
               }
+              // copieObject["DeleteFlag"] = true;
+
+              // if (copieObject["DeleteFlag"] === true) {
+              //   UpdateList.push(copieObject);
+              // }
             }
           }
         });
@@ -960,6 +1027,7 @@ sap.ui.define(
               customTextOn: "IN",
               customTextOff: "OUT",
             });
+            // setSwitch.addStyleClass("sapThemeBaseBG	sapMSwtOff");
             setFlexBox.addItem(oInputHelp);
             setFlexBox.addItem(setSwitch);
             result = new FormElement({

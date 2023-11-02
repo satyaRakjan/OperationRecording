@@ -233,8 +233,10 @@ sap.ui.define(
         var oFilter = [];
         if (oDailogName == "Code") {
           oFilter.push(
-            new Filter("ProductCode", FilterOperator.Contains, sValue)
+            new Filter("ProductCode", FilterOperator.Contains, sValue),
+            new Filter("ProductDesc", FilterOperator.Contains, sValue)
           );
+          oFilter = new sap.ui.model.Filter(oFilter, false);
         } else if (oDailogName == "Stroage") {
         }
 

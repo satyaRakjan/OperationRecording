@@ -1,4 +1,5 @@
-<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout"
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap"
+    xmlns:layout="sap.ui.layout"
     controllerName="zppe0021.controller.Flushing.Flushing" xmlns:tnt="sap.tnt">
     <uxap:ObjectPageLayout id="Flushing" upperCaseAnchorBar="false" showFooter="false">
         <uxap:headerTitle>
@@ -17,7 +18,8 @@
                     </VBox>
                 </uxap:snappedHeading>
                 <uxap:actions>
-                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post" type="Emphasized"
+                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post"
+                        type="Emphasized"
                         tooltip="Upload" press="_handlePost" />
                 </uxap:actions>
                 <!-- <uxap:expandedContent>
@@ -34,34 +36,44 @@
                     <Title id="_IDGenOnMobileTitle" text="{GI>/PO}"></Title>
                 </uxap:snappedTitleOnMobile> -->
             </uxap:ObjectPageDynamicHeaderTitle>
-            <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/PO}" showTitleSelector="true"
+            <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/PO}"
+            showTitleSelector="true"
                 titleSelectorPress="handleTitleSelectorPress" objectSubtitle="Production Order"
                 titleSelectorTooltip="Custom Tooltip">
             </uxap:ObjectPageHeader> -->
         </uxap:headerTitle>
         <uxap:headerContent>
-            <Text id="text" class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize" text="Flushing" />
+            <Text id="text"
+                class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
+                text="Flushing" />
         </uxap:headerContent>
         <uxap:sections>
             <!-- {= ${ComponentListReserSet}.length} -->
-            <uxap:ObjectPageSection showTitle="false" id="ObjectPageSectionFlushing" titleUppercase="false">
+            <uxap:ObjectPageSection showTitle="false" id="ObjectPageSectionFlushing"
+                titleUppercase="false">
                 <uxap:subSections>
-                    <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
+                    <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1"
+                        titleUppercase="false">
                         <uxap:blocks>
-                            <Table id="tableFlushing" inset="false" sticky="HeaderToolbar,ColumnHeaders"
+                            <Table id="tableFlushing" inset="false"
+                                sticky="HeaderToolbar,ColumnHeaders"
                                 mode="MultiSelect" selectionChange="onSelectionChange"
-                                items="{path: 'Flushing>/ComponentList'}" updateFinished="._onTableUpate">
+                                items="{path: 'Flushing>/ComponentList'}"
+                                updateFinished="._onTableUpate">
                                 <headerToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
                                         <Title id="listTitle" text="Order" level="H2" />
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
-                                         <!-- <Button id="_IDGenButton6" ariaHasPopup="Dialog" icon="sap-icon://alert"
+                                        <!-- <Button id="_IDGenButton6" ariaHasPopup="Dialog"
+                                        icon="sap-icon://alert"
                                                 text="{= ${Flushing>/messageNoti}.length }"
                                                 visible="{= ${Flushing>/messageNoti}.length > 0 }" type="Emphasized"
                                                 press="_onMessagePopoverPress" /> -->
-                                        <Button ariaHasPopup="Dialog" type="Default" id="_IDGenButton1" text="Add"
+                                        <Button ariaHasPopup="Dialog" type="Default"
+                                            id="_IDGenButton1" text="Add"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
-                                        <Button ariaHasPopup="Dialog" id="_IDGenButton" tooltip="edit" text="Edit"
+                                        <Button ariaHasPopup="Dialog" id="_IDGenButton"
+                                            tooltip="edit" text="Edit"
                                             icon="sap-icon://user-edit" press="_handleEdit" />
                                     </OverflowToolbar>
                                 </headerToolbar>
@@ -89,49 +101,69 @@
                                     <!-- <Column id="_INOutCol" hAlign="End">
                                         <Text id="_INOutText" text="MoveMent" />
                                     </Column> -->
-                                    <Column id="_IDGenColumn3" popinDisplay="Inline" minScreenWidth="Tablet"
+                                    <Column id="_IDGenColumn7" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenText7" text="Status" />
+                                    </Column>
+                                    <Column id="_IDGenColumn3" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
                                         demandPopin="true">
                                         <Text id="_IDGenText3" text="Stroage Location" />
                                     </Column>
-                                    <Column id="_IDGenColumn4" popinDisplay="Inline" minScreenWidth="Tablet"
+                                    <Column id="_IDGenColumn4" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
                                         demandPopin="true">
                                         <Text id="_IDGenText4" text="Batch No" />
                                     </Column>
-                                    <Column id="_IDGenColumn5" popinDisplay="Inline" minScreenWidth="Tablet"
+                                    <Column id="_IDGenColumn5" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
                                         demandPopin="true">
                                         <Text id="_IDGenText5" text="Withdrawal Qty" />
                                     </Column>
-                                    <Column id="_IDGenColumn6" popinDisplay="Inline" minScreenWidth="Tablet"
+                                    <Column id="_IDGenColumn6" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
                                         demandPopin="true">
                                         <Text id="_IDGenText6" text="Remark" />
                                     </Column>
                                 </columns>
                                 <items>
                                     <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
-                                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="DetailAndActive"
-                                        detailPress="_onItemPress">
+                                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
+                                        type="DetailAndActive"
+                                        detailPress="_onItemPress"
+                                        highlight="{ parts: [{path: 'Flushing>GI'},{path: 'Flushing>temp'}],formatter: '.highlightFormatter'}">
                                         <cells>
                                             <FlexBox id="_IDGenFlexBox3" alignItems="Center"
                                                 justifyContent="SpaceBetween">
                                                 <HBox id="_IDGenHBox1">
-                                                    <ObjectIdentifier id="_IDGenTextDisplay1" title="{path: 'Flushing>Material', formatter: '.FormatCostCenter'}" text="ItemNo: {Flushing>ItemNo}" />
-                                                        <tnt:InfoLabel id="il1"
+                                                    <ObjectIdentifier id="_IDGenTextDisplay1"
+                                                        title="{path: 'Flushing>Material', formatter: '.FormatCostCenter'}"
+                                                        text="ItemNo: {Flushing>ItemNo}" />
+                                                    <tnt:InfoLabel id="il1"
                                                         visible="{= ${Flushing>temp} === true }"
                                                         text="New" renderMode="Narrow"
                                                         colorScheme="1" />
-                                                    </HBox>
-                                               
-                                                <Switch id="_IDGenSwitch1" state="{Flushing>InOut}" customTextOn="IN"
+                                                </HBox>
+
+                                                <Switch id="_IDGenSwitch1" state="{Flushing>InOut}"
+                                                    customTextOn="IN"
                                                     customTextOff="OUT" enabled="false" />
                                             </FlexBox>
+                                            <ObjectStatus id="_IDGenTextDisplay4"
+                                                text="{parts: [{path: 'Flushing>GI'},{path: 'Flushing>temp'}], formatter: '.statusFormatter'}"
+                                                state="{parts: [{path: 'Flushing>GI'},{path: 'Flushing>temp'}], formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2" text="{Flushing>Location}" />
                                             <Text id="_IDGenTextDisplay3" text="{Flushing>Batch}" />
-                                            <ObjectNumber id="_IDGenTextDisplay5" number="{
+                                            <ObjectNumber id="_IDGenTextDisplay5"
+                                                number="{
                                     parts:[{path:'Flushing>Qty'}],
                                     type: 'sap.ui.model.type.Currency',
                                     formatOptions: {showMeasure: false}
-                                }" unit="Lts." />
-                                            <Text id="_IDGenTextDisplay6" text="{path: 'Flushing>ItemText'}" />
+                                }"
+                                                unit="Lts." />
+                                            <Text id="_IDGenTextDisplay6"
+                                                text="{path: 'Flushing>ItemText'}" />
                                         </cells>
                                     </ColumnListItem>
                                 </items>
@@ -147,8 +179,10 @@
                     text="{= ${Flushing>/messageNoti}.length }" visible="{= ${Flushing>/messageNoti}.length > 0 }"
                     type="Emphasized" press="_onMessagePopoverPress" /> -->
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" type="Critical" text="Cancel Doc." press="_handleCancelGI" />
-                <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
+                <Button id="_IDGenButton3" type="Critical" text="Cancel Doc."
+                    press="_handleCancelGI" />
+                <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete"
+                    press="_handleDelete"
                     type="Reject" />
                 <!-- <Button id="_IDGenButton3" type="Accept" text="Save" press="_onCancel"  /> -->
                 <Button id="_IDGenButton4" type="Default" text="Cancel" press="_handleCancel" />

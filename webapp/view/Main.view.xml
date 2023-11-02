@@ -80,7 +80,7 @@
                             <f:FormElement id="_IDGenFormElement2" label="Plant">
                                 <f:fields>
                                     <Input id="PlantInput" required="true" showSuggestion="true"
-                                        valueHelpRequest="_onValueHelpRequest($event ,'Plant')" showValueHelp="true"
+                                        valueHelpRequest="_onValueHelpRequest($event ,'Plant')" showValueHelp="true" valueHelpOnly="true"
                                         suggestionItems="{path:'Main>/filterPlant'}">
                                     <suggestionItems>
                                         <core:Item id="_IDGenListItemPlant" text="{Main>Plant}" />
@@ -91,7 +91,7 @@
                             <f:FormElement id="_IDGenFormElement3" label="Work Center">
                                 <f:fields>
                                     <Input id="WCInput" required="true" showSuggestion="true"
-                                        valueHelpRequest="_onValueHelpRequest($event ,'WC')" showValueHelp="true"
+                                        valueHelpRequest="_onValueHelpRequest($event ,'WC')" showValueHelp="true" valueHelpOnly="true" 
                                         suggestionItems="{path:'Main>/filterWorkCenter'}">
                                     <suggestionItems>
                                         <core:Item id="_IDGenListItemWC" text="{filter>WorkCenter}" />

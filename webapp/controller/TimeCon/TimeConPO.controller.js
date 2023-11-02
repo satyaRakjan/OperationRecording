@@ -103,7 +103,10 @@ sap.ui.define(
         this.getTable.setBusy(true);
 
         var oModel = this.getView().getModel("TimeConPO");
-        var oFilter = [new Filter("Order", "EQ", this._POId)];
+        var oFilter = [
+          new Filter("Order", "EQ", this._POId),
+          new Filter("Operation", "EQ", this._PassDB.Operation),
+        ];
 
         oModel.setProperty("/PO", this._POId);
         oModel.setProperty("/POInfo", this._ListPO);
@@ -115,8 +118,17 @@ sap.ui.define(
               var oDataCopie = [...data.Data.results];
               console.log(oDataCopie);
               this.getTable.setBusy(false);
-
-              oModel.setProperty("/ComponentList", oDataCopie);
+              var ComponentTemp = oModel.getProperty("/ComponentTemp");
+              var Order = this._POId,
+                Operation = this._PassDB.Operation,
+                filterTemp = ComponentTemp.filter(function (component) {
+                  return (
+                    component.Order === Order &&
+                    component.Operation === Operation
+                  );
+                });
+              var addTempToDataCopie = [...oDataCopie].concat([...filterTemp]);
+              oModel.setProperty("/ComponentList", addTempToDataCopie);
             }.bind(this)
           )
           .catch(function (oError) {
@@ -205,6 +217,7 @@ sap.ui.define(
           ItemNo: this.generateRunningItemNo(),
           Plant: this._Plant,
           WorkCenter: this._PassDB.WorkCenter,
+          Confirmation: "0000000000",
           OrderType: "",
           MRPController: "",
           ExeStartDate: this.JSFormatDate(this._SchedDate),
@@ -406,6 +419,43 @@ sap.ui.define(
         // this.oBatchDialog.getModel().setProperty("/ItemNo", runningItemNo);
         return runningItemNo;
       },
+      highlightFormatter: function (sGI, sTemp) {
+        console.log(sTemp);
+        if (sTemp == true) {
+          return sap.ui.core.MessageType.None;
+        } else {
+          if (sGI !== "0000000000") {
+            return sap.ui.core.MessageType.Success;
+          } else {
+            return sap.ui.core.MessageType.Warning;
+          }
+        }
+      },
+      statusFormatter: function (sGI, sTemp) {
+        if (sTemp == true) {
+          return "";
+        } else {
+          if (sGI !== "0000000000") {
+            return "Approved";
+          } else {
+            return "Pending";
+          }
+        }
+      },
+      // highlightFormatter: function (sGI) {
+      //   if (sGI !== "0000000000") {
+      //     return sap.ui.core.MessageType.Success;
+      //   } else {
+      //     return sap.ui.core.MessageType.Warning;
+      //   }
+      // },
+      // statusFormatter: function (sGI) {
+      //   if (sGI !== "0000000000") {
+      //     return "Approved";
+      //   } else {
+      //     return "Pending";
+      //   }
+      // },
       _formatTime: function (sEvent) {
         console.log(sEvent);
         // Split the time string into hours, minutes, and seconds

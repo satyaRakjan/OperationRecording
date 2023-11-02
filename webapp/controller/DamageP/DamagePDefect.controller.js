@@ -181,6 +181,7 @@ sap.ui.define(
         Promise.all(oDataPromises)
           .then(function (results) {
             var oDataLog = results[0].results;
+
             if (oDataLog.length > 0) {
               oModel.setProperty("/Batch", oDataLog[0].Batch);
               oModel.setProperty("/Sloc", oDataLog[0].Location);
@@ -211,8 +212,8 @@ sap.ui.define(
                 Actual: 0,
                 Qty: that._PassDB.RequirementQty,
                 // BatchFlag: "",
-                Batch: oDataLog[0].Batch,
-                Location: oDataLog[0].Location,
+                Batch: oModel.getProperty("/Batch"),
+                Location: oModel.getProperty("/Sloc"),
                 GI: false,
                 GI_CANCEL: false,
                 MatGrp: item.MatGrp,
@@ -225,8 +226,8 @@ sap.ui.define(
               if (!resultMap[key]) {
                 // setObj.ItemNo = that.generateRunningItemNo(oModel);
                 resultMap[key] = {
-                  Batch: oDataLog[0].Batch,
-                  Location: oDataLog[0].Location,
+                  Batch: oModel.getProperty("/Batch"),
+                  Location: oModel.getProperty("/Sloc"),
                   MatGrp: item.MatGrp,
                   MatGrpDesc: item.MatGrpDesc,
                   ReasonCat: item.ReasonCat,
@@ -342,8 +343,10 @@ sap.ui.define(
         var oFilter = [];
         if (oDailogName == "Stroage") {
           oFilter.push(
-            new Filter("StorageLocation", FilterOperator.Contains, sValue)
+            new Filter("StorageLocation", FilterOperator.Contains, sValue),
+            new Filter("Description", FilterOperator.Contains, sValue)
           );
+          oFilter = new sap.ui.model.Filter(oFilter, false);
         } else if (oDailogName == "Batch") {
           oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
         }

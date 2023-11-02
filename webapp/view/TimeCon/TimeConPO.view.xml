@@ -167,6 +167,11 @@
 									<Column id="_IDGenColumn" importance="High">
 										<Text id="_IDGenText" text="ItemNo" />
 									</Column>
+									<Column id="_IDGenColumn12" popinDisplay="Inline"
+									minScreenWidth="Tablet"
+									demandPopin="true">
+									<Text id="_IDGenText12" text="Status" />
+								</Column>
 									<Column id="_IDGenColumn11" popinDisplay="Inline"
 										minScreenWidth="Tablet"
 										demandPopin="true">
@@ -210,7 +215,8 @@
 								</columns>
 								<items>
 									<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
-										type="DetailAndActive"
+									
+										type="DetailAndActive" highlight="{ parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>temp'}],formatter: '.highlightFormatter'}"
 										detailPress="_onItemPress">
 										<cells>
 											<HBox id="_IDGenHBox3">
@@ -221,7 +227,7 @@
 													text="New" renderMode="Narrow"
 													colorScheme="1" />
 											</HBox>
-
+											<ObjectStatus id="_IDGenTextDisplay6" text="{parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>temp'}], formatter: '.statusFormatter'}"  state="{path: 'TimeConPO>Confirmation', formatter: '.highlightFormatter'}" />
 											<Text id="_IDGenTextDisplay2"
 												text="{path: 'TimeConPO>ExeStartDate',type: 'sap.ui.model.odata.type.Date',
                   constraints: { displayFormat: 'Date' }} {path: 'TimeConPO>ExeStartTime',type: 'sap.ui.model.odata.type.Time',

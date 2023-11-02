@@ -34,6 +34,10 @@ sap.ui.define(
           .storage(jQuery.sap.storage.Type.local)
           .get("ListPOModel");
 
+        this._ListPO = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("ProductionOrderList");
+
         var oModel = this.getView().getModel("DetailPo");
         oModel.setProperty("/ProductionOrder", this._PassDB);
       },
@@ -59,12 +63,12 @@ sap.ui.define(
         const label = oEvent.getSource().getLabel();
         let route, routeName;
         switch (label) {
-          case "GI":
+          case "Goods Issue":
             // route = "GI";
             routeName = "RouteGI";
 
             break;
-          case "GR":
+          case "Goods Receipt":
             // route = "GR";
             routeName = "RouteGR";
             break;
@@ -88,13 +92,33 @@ sap.ui.define(
         // this.oRouter.getTargets().addTarget(tragetName, oTargetOptions);
         // this.oRouter._oRoutes["RouteItem"]._oConfig.target = [];
         // this.oRouter._oRoutes["RouteItem"]._oConfig.target.push(tragetName);
+        var passPO;
+        console.log(this._PassDB);
+        if (this._PassDB.CombinationOrder !== "") {
+          if (routeName === "RouteGI") {
+            var getCombined = this._PassDB.CombinationOrder;
+            var ComponentTemp = this._ListPO.find(function (val) {
+              return val.ProductionOrder === getCombined;
+            });
+
+            passPO = ComponentTemp.ProductionOrder;
+
+            jQuery.sap
+              .storage(jQuery.sap.storage.Type.local)
+              .put("ListCombineModel", ComponentTemp);
+          } else {
+            passPO = this._POId;
+          }
+        } else {
+          passPO = this._POId;
+        }
+
         var oRouter = this.getOwnerComponent().getRouter();
         oRouter.navTo(routeName, {
-          PO: this._POId,
+          PO: passPO,
           Plant: this._Plant,
           WorkCenter: this._WorkCenter,
           Date: this._SchedDate,
-          // Item: route,
         });
         // this.oRouter.navTo("RouteItem", {
         //   para: this._para,

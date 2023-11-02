@@ -16,3 +16,19 @@
 .TextBold {
   font-weight: bold;
 }
+
+.myCustomSwitchColor {
+  background-color: #ff5733; /* Set your desired color here */
+  color: white; /* Text color */
+}
+.sapMSwt.sapMSwtOff:not(.sapMSwtAcceptReject) {
+  background: #a60a0e;
+  border: 0.0625rem solid #788fa6;
+  box-sizing: border-box;
+}
+
+.sapMSwt.sapMSwtOn:not(.sapMSwtAcceptReject) {
+  background: green;
+  border: 0.0625rem solid #0070f2;
+  box-sizing: border-box;
+}

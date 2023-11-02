@@ -135,12 +135,12 @@ sap.ui.define(
         var oCell = oEvent.getSource().getBindingContext("ListPO");
         var CombinationOrder = oCell.getProperty("CombinationOrder");
         var PO = oCell.getProperty("ProductionOrder");
-        var passPO;
-        if (CombinationOrder !== "") {
-          passPO = CombinationOrder;
-        } else {
-          passPO = PO;
-        }
+        var passPO = PO;
+        // if (CombinationOrder !== "") {
+        //   passPO = CombinationOrder;
+        // } else {
+        //   passPO = PO;
+        // }
         var ComponentTemp = oModel
           .getProperty("/ProductionOrderListSet")
           .find(function (val) {
@@ -150,6 +150,13 @@ sap.ui.define(
         // this.getOwnerComponent()
         //   .getModel("ListPOModel")
         //   .setProperty("/component", ComponentTemp, null, true);
+        jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .put(
+            "ProductionOrderList",
+            oModel.getProperty("/ProductionOrderListSet")
+          );
+
         jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .put("ListPOModel", ComponentTemp);

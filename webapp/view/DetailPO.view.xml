@@ -81,16 +81,17 @@
                         <uxap:blocks>
                          <VBox id="_IDGenVBox3">
                             <List id="_IDGenList1">
-                                <DisplayListItem id="listGI" label="GI" value="" type="Navigation"
-                                    press="onListPress" />
-                                <DisplayListItem id="listGR" label="GR" value="" type="Navigation"
-                                    press="onListPress" />
                                 <DisplayListItem id="listFlushing" label="Flushing" value="" type="Navigation"
+                                press="onListPress" />
+                                <DisplayListItem id="listGI" label="Goods Issue" value="" type="Navigation"
+                                    press="onListPress" />
+                                <DisplayListItem id="listGR" label="Goods Receipt" value="" type="Navigation"
+                                    press="onListPress" />
+                                    <DisplayListItem id="listTC" label="Time Confirmation" value="" type="Navigation"
                                     press="onListPress" />
                                 <DisplayListItem id="ListDP" label="Damaged Package" value="" type="Navigation"
                                     press="onListPress" />
-                                <DisplayListItem id="listTC" label="Time Confirmation" value="" type="Navigation"
-                                    press="onListPress" />
+                         
                             </List>
                             </VBox>
                         </uxap:blocks>

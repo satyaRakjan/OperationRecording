@@ -7,6 +7,7 @@ sap.ui.define(
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
     "sap/ui/core/format/DateFormat",
+    "sap/m/MessageToast",
   ],
   /**
    * @param {typeof sap.ui.core.mvc.Controller} Controller
@@ -145,17 +146,26 @@ sap.ui.define(
           PlantValue = this.getView().byId("PlantInput").getValue();
         var oFilter = [];
         if (oType == "Plant") {
-          oFilter.push(new Filter("Plant", FilterOperator.Contains, sValue));
-        } else if (oType == "WC") {
           oFilter.push(
-            new Filter("Plant", FilterOperator.Contains, PlantValue)
+            new Filter("Plant", FilterOperator.Contains, sValue)
+            // new Filter("Name", FilterOperator.Contains, sValue)
           );
-          oFilter.push(
-            new Filter("WorkCenter", FilterOperator.Contains, sValue)
-          );
-        }
 
-        oEvent.getSource().getBinding("items").filter(oFilter);
+          oFilter = new sap.ui.model.Filter(oFilter, false);
+        } else if (oType == "WC") {
+          // oFilter.push(
+          //   new Filter("Plant", FilterOperator.Contains, PlantValue)
+          // );
+          oFilter.push(
+            new Filter("Plant", FilterOperator.EQ, PlantValue),
+            new Filter("WorkCenter", FilterOperator.Contains, sValue)
+            // new Filter("Description", FilterOperator.Contains, sValue)
+          );
+          // oFilter = new sap.ui.model.Filter(oFilter, false);
+        }
+        var oBinding = oEvent.getParameter("itemsBinding");
+        oBinding.filter(oFilter);
+        // oEvent.getSource().getBinding("items").filter(oFilter);
       },
 
       _onValueHelpClose: function (oEvent, oType) {
@@ -213,7 +223,8 @@ sap.ui.define(
       },
       onScanSuccess: function (oEvent) {
         var setPlantValue = this.getView().byId("PlantInput"),
-          getWCValue = this.getView().byId("WCInput");
+          getWCValue = this.getView().byId("WCInput"),
+          getDateValue = this.getView().byId("Date");
         if (oEvent.getParameter("cancelled")) {
           MessageToast.show("Scan cancelled", { duration: 1000 });
         } else {
@@ -225,6 +236,12 @@ sap.ui.define(
             };
             setPlantValue.setValue(resultObject.Plant);
             getWCValue.setValue(resultObject.WorkCenter);
+            var formatDate = oDateFormat.format(getDateValue.getDateValue());
+            this.oRouter.navTo("RouteListPO", {
+              Plant: setPlantValue.getValue(),
+              WorkCenter: getWCValue.getValue(),
+              Date: formatDate,
+            });
             // oScanResultText.setText(oEvent.getParameter("text"));
           } else {
             // oScanResultText.setText('');

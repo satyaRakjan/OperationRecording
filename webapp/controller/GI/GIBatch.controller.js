@@ -209,7 +209,7 @@ sap.ui.define(
 
             var oDataDB = results[2].results;
             that.getTable.setBusy(false);
-            var ComponentTemp = oModel.getProperty("/ComponentList");
+            var ComponentTemp = oModel.getProperty("/ComponentTemp");
             if (that.haveReqQty === true) {
               if (defaultBatch.Batch !== "") {
                 var getBatch = [...oDataDB].filter(function (obj) {
@@ -414,35 +414,42 @@ sap.ui.define(
           this.createId("BatchDialog"),
           "batchForm"
         );
-        var getFormat = this._setFormatForm(oCell.getObject(), "Edit");
+        var getApprove = oCell.getProperty("GI");
+        if (getApprove == true) {
+          MessageBox.warning(
+            "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้ ต้องทำกากร Cancel ก่อน"
+          );
+        } else {
+          var getFormat = this._setFormatForm(oCell.getObject(), "Edit");
 
-        var oDialogModel = new JSONModel({ ...oCell.getObject() });
+          var oDialogModel = new JSONModel({ ...oCell.getObject() });
 
-        batchForm.removeAllFormContainers();
-        var fContainer;
-        Object.entries(getFormat).forEach(([key, val]) => {
-          if (val.header == false) {
-            fContainer = new FormContainer({
-              formElements: val.element,
-            });
-          } else {
-            fContainer = new FormContainer({
-              title: val.header,
-              formElements: val.element,
-            });
-          }
+          batchForm.removeAllFormContainers();
+          var fContainer;
+          Object.entries(getFormat).forEach(([key, val]) => {
+            if (val.header == false) {
+              fContainer = new FormContainer({
+                formElements: val.element,
+              });
+            } else {
+              fContainer = new FormContainer({
+                title: val.header,
+                formElements: val.element,
+              });
+            }
 
-          batchForm.addFormContainer(fContainer);
-        });
-        this._BatchDialog.then(
-          function (oDialog) {
-            this.oBatchDialog = oDialog;
-            oDialog.setModel(oDialogModel);
-            oDialog.setModel(oCell.sPath, "Path");
-            oDialog.setTitle("ItemNo:" + oCell.getProperty("ItemNo"));
-            oDialog.open();
-          }.bind(this)
-        );
+            batchForm.addFormContainer(fContainer);
+          });
+          this._BatchDialog.then(
+            function (oDialog) {
+              this.oBatchDialog = oDialog;
+              oDialog.setModel(oDialogModel);
+              oDialog.setModel(oCell.sPath, "Path");
+              oDialog.setTitle("ItemNo:" + oCell.getProperty("ItemNo"));
+              oDialog.open();
+            }.bind(this)
+          );
+        }
       },
 
       _onCancelBatchchange: function (sEvent) {
@@ -545,20 +552,7 @@ sap.ui.define(
         var result = "";
         var getSelectKey = this.getView().byId("ScreenType").getSelectedKey();
         result = getSelectKey;
-        // if (
-        //   this._PassDB.MRPController === "R01" ||
-        //   this._PassDB.MRPController === "I01" ||
-        //   this._PassDB.MRPController === "R02"
-        // ) {
-        //   var getSelectKey = this.getView().byId("ScreenType").getSelectedKey();
-        //   result = getSelectKey;
-        // } else if (
-        //   this._PassDB.MRPController === "P01" ||
-        //   this._PassDB.MRPController === "S01" ||
-        //   this._PassDB.MRPController === "F30"
-        // ) {
-        //   result = "03";
-        // }
+
         return result;
       },
       _checkValidate: function (sForm, sType) {
@@ -799,8 +793,20 @@ sap.ui.define(
             type: "DetailAndActive",
             detailPress: this._onItemPress.bind(this),
             cells: getRows,
+            highlight: {
+              parts: [
+                {
+                  path: "GIBatch>GI",
+                },
+                {
+                  path: "GIBatch>temp",
+                },
+              ],
+              formatter: this.highlightFormatter.bind(this),
+            },
           }),
         });
+
         var oBinding = oTable.getBinding("items");
         var oSorter = [new Sorter("temp", false), new Sorter("ItemNo", false)];
 
@@ -975,6 +981,31 @@ sap.ui.define(
                 });
                 setRow.addItem(columnItem);
                 setRow.addItem(columnLabel);
+              } else if (val.valueID === "Status") {
+                setRow = new sap.m.ObjectStatus({
+                  text: {
+                    parts: [
+                      {
+                        path: "GIBatch>GI",
+                      },
+                      {
+                        path: "GIBatch>temp",
+                      },
+                    ],
+                    formatter: this.statusFormatter.bind(this),
+                  },
+                  state: {
+                    parts: [
+                      {
+                        path: "GIBatch>GI",
+                      },
+                      {
+                        path: "GIBatch>temp",
+                      },
+                    ],
+                    formatter: this.highlightFormatter.bind(this),
+                  },
+                });
               } else {
                 setRow = new sap.m.Text({
                   text: {
@@ -991,6 +1022,29 @@ sap.ui.define(
           return column;
         } else if (sType === "Row") {
           return row;
+        }
+      },
+      highlightFormatter: function (sGI, sTemp) {
+        console.log(sTemp);
+        if (sTemp == true) {
+          return sap.ui.core.MessageType.None;
+        } else {
+          if (sGI == true) {
+            return sap.ui.core.MessageType.Success;
+          } else {
+            return sap.ui.core.MessageType.Warning;
+          }
+        }
+      },
+      statusFormatter: function (sGI, sTemp) {
+        if (sTemp == true) {
+          return "";
+        } else {
+          if (sGI == true) {
+            return "Approved";
+          } else {
+            return "Pending";
+          }
         }
       },
       calculateNetQty: function (Qty, Size) {
@@ -1830,8 +1884,10 @@ sap.ui.define(
         var oFilter = [];
         if (oDailogName == "Stroage") {
           oFilter.push(
-            new Filter("StorageLocation", FilterOperator.Contains, sValue)
+            new Filter("StorageLocation", FilterOperator.Contains, sValue),
+            new Filter("Description", FilterOperator.Contains, sValue)
           );
+          oFilter = new sap.ui.model.Filter(oFilter, false);
         } else if (oDailogName == "Batch") {
           oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
         }
@@ -1880,14 +1936,14 @@ sap.ui.define(
           footerState = GIBatchPage.getShowFooter() ? false : true;
         GIBatchPage.setShowFooter(footerState);
 
-        var oTable = this.getView().byId("tableGIBatch");
-        var oBinding = oTable.getBinding("items");
-        if (footerState == true) {
-          var getFilter = [new Filter("default", "NE", true)];
-          oBinding.filter(getFilter);
-        } else {
-          this._setBidingForm(this._PassDB.MRPController);
-        }
+        // var oTable = this.getView().byId("tableGIBatch");
+        // var oBinding = oTable.getBinding("items");
+        // if (footerState == true) {
+        //   var getFilter = [new Filter("default", "NE", true)];
+        //   oBinding.filter(getFilter);
+        // } else {
+        //   this._setBidingForm(this._PassDB.MRPController);
+        // }
 
         // var oBinding = oTable.getBinding("items");
         // var oSorter = [new Sorter("temp", false), new Sorter("ItemNo", false)];
@@ -1918,7 +1974,7 @@ sap.ui.define(
           footerState = GIBatchPage.getShowFooter() ? false : true;
         GIBatchPage.setShowFooter(footerState);
 
-        this._setBidingForm(this._PassDB.MRPController);
+        // this._setBidingForm(this._PassDB.MRPController);
       },
       _onMessagePopoverPress: function (oEvent) {
         var oSourceControl = oEvent.getSource();
@@ -2001,7 +2057,7 @@ sap.ui.define(
                 subtitle: "",
                 type: MessageType.Warning,
                 message: "ไม่สามารถทำรายการได้เนื่องจากมีการนำไปออกเอกสารแล้ว",
-                description: "โปรดทำการ CancelGI ก่อนทำรายการ",
+                description: "โปรดทำการ Cancel ก่อนทำรายการ",
               };
               getNotis.push(oMessage);
             } else {
@@ -2034,11 +2090,22 @@ sap.ui.define(
                     getNotis.push(oMessage);
                   }
                 } else {
-                  copieObject["DeleteFlag"] = true;
-                  delete copieObject.ItemSet;
-                  delete copieObject.__metadata;
-                  if (copieObject["DeleteFlag"] === true) {
-                    upDateList.push(copieObject);
+                  if (oSelectedObject.GI == true) {
+                    oMessage = {
+                      title: "รายการ: " + oSelectedObject.ItemNo,
+                      subtitle: "",
+                      type: MessageType.Warning,
+                      message: "ไม่สามารถลบได้เนื่องจากมีการนำไปออกเอกสารแล้ว",
+                      description: "โปรดทำการ Cancel ก่อนทำรายการ",
+                    };
+                    getNotis.push(oMessage);
+                  } else {
+                    copieObject["DeleteFlag"] = true;
+                    delete copieObject.ItemSet;
+                    delete copieObject.__metadata;
+                    if (copieObject["DeleteFlag"] === true) {
+                      upDateList.push(copieObject);
+                    }
                   }
                 }
               } else if (oType == "Post") {
@@ -2067,22 +2134,20 @@ sap.ui.define(
                 copieObject.GainLoss = copieObject.GainLoss.toString();
                 copieObject.ScreenType = that._detectScreenType();
                 copieObject.Qty = copieObject.Qty.toString();
-                console.log(copieObject);
-                upDateList.push(copieObject);
-                // if (parseInt(copieObject.Qty) < 0) {
-                //   copieObject.Qty = copieObject.Qty.toString();
-                //   console.log(copieObject);
-                //   upDateList.push(copieObject);
-                // } else {
-                //   oMessage = {
-                //     title: "รายการ: " + copieObject.ItemNo,
-                //     subtitle: "",
-                //     type: MessageType.Error,
-                //     message: "ไม่สามารถโพพสต์ได้เนื่องจากไม่ได้ระบุ Qty",
-                //     description: "โปรดทำการะบุ Qty ก่อนทำรายการ",
-                //   };
-                //   getNotis.push(oMessage);
-                // }
+
+                if (copieObject.GI == true) {
+                  oMessage = {
+                    title: "รายการ: " + copieObject.ItemNo,
+                    subtitle: "",
+                    type: MessageType.Error,
+                    message:
+                      "ไม่สามารถโพสต์ได้เนื่องจากมีการนำรายการไปออกเอกสารแล้ว",
+                    description: "โปรดทำการ Cancel ก่อนทำรายการ",
+                  };
+                  getNotis.push(oMessage);
+                } else {
+                  upDateList.push(copieObject);
+                }
               }
             }
           }
