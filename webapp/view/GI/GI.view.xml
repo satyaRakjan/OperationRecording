@@ -1,5 +1,5 @@
 <mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap"
-    xmlns:layout="sap.ui.layout"  xmlns:ndc="sap.ndc"
+    xmlns:layout="sap.ui.layout" xmlns:ndc="sap.ndc"
     controllerName="zppe0021.controller.GI.GI">
     <uxap:ObjectPageLayout id="GI" upperCaseAnchorBar="false" showFooter="false">
         <uxap:headerTitle>
@@ -32,11 +32,6 @@
                     <Title id="_IDGenOnMobileTitle" text="{GI>/PO}"></Title>
                 </uxap:snappedTitleOnMobile> -->
                 <uxap:actions>
-                    <!-- <ndc:BarcodeScannerButton id="sampleBarcodeScannerButton"  scanSuccess="onScanSuccess"
-                        scanFail="onScanError" inputLiveUpdate="onScanLiveupdate" 
-                        dialogTitle="QR CODE Scanner" tooltip="Scan" /> -->
-                    <!-- <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post" type="Emphasized"
-                        tooltip="Upload" press="_handlePost" /> -->
                 </uxap:actions>
             </uxap:ObjectPageDynamicHeaderTitle>
             <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/PO}"
@@ -46,9 +41,36 @@
             </uxap:ObjectPageHeader> -->
         </uxap:headerTitle>
         <uxap:headerContent>
-            <Text id="text"
-                class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
-                text="Order Components" />
+            <VBox id="_IDGenVBox2">
+                <!-- <FlexBox id="_IDGenFlexBox2" alignItems="Start"> -->
+                <ObjectAttribute id="_IDGenObjectAttribute1" active="true" title="Tank"
+                    text="{GI>/GI/WorkCenter}" />
+                <ObjectAttribute id="_IDGenObjectAttribute2" active="true" title="Product Code"
+                    text="{GI>/GI/ProductCode}" />
+                <ObjectAttribute id="_IDGenObjectAttribute3" title="Product Name"
+                    text="{GI>/GI/ProductName}" />
+                <ObjectAttribute id="_IDGenObjectAttribute4" title="Batch" text="{GI>/GI/BatchNo}" />
+                <ObjectAttribute id="_IDGenObjectAttribute5" title="Customer Name"
+                    text="{GI>/GI/CustomerName}" />
+                <!-- <Text id="text2" class="sapThemeFontSize HeadetTextSize" text="Tank :{path:
+                    'GI>/GI/WorkCenter'}">
+                        <layoutData>
+                            <FlexItemData id="_IDGenFlexItemData1" growFactor="1" />
+                        </layoutData>
+                    </Text> -->
+                <Text id="text3"
+                    class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue"
+                    text="{GIBatch>/GI/ProductName}">
+                    <layoutData>
+                        <FlexItemData id="_IDGenFlexItemData2" growFactor="3" />
+                    </layoutData>
+                </Text>
+                <!-- </FlexBox> -->
+                <Title id="text"
+                    class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
+                    text="Order Components" />
+            </VBox>
+
         </uxap:headerContent>
         <uxap:sections>
             <!-- {= ${ComponentListReserSet}.length} -->
@@ -58,7 +80,8 @@
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1"
                         titleUppercase="false">
                         <uxap:blocks>
-                            <Table id="tableGI" inset="false" sticky="HeaderToolbar,ColumnHeaders,InfoToolbar"
+                            <Table id="tableGI" inset="false"
+                                sticky="HeaderToolbar,ColumnHeaders,InfoToolbar"
                                 mode="MultiSelect"
                                 selectionChange="onSelectionChange"
                                 items="{path: 'GI>/ComponentList'}"
@@ -67,7 +90,7 @@
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
                                         <Title id="listTitle" text="Components" level="H2" />
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
-                                        
+
                                         <Button ariaHasPopup="Dialog" type="Default"
                                             id="_IDGenButton1" text="Add"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
@@ -78,11 +101,13 @@
                                 </headerToolbar>
                                 <infoToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar3">
-                                        
+
                                         <ToolbarSpacer id="_IDGenToolbarSpacer3" />
-                                        <ndc:BarcodeScannerButton id="sampleBarcodeScannerButton"  scanSuccess="onScanSuccess"
-                                        scanFail="onScanError" inputLiveUpdate="onScanLiveupdate" 
-                                        dialogTitle="QR CODE Scanner" tooltip="Scan" />
+                                        <ndc:BarcodeScannerButton id="sampleBarcodeScannerButton"
+                                            scanSuccess="onScanSuccess"
+                                            scanFail="onScanError"
+                                            inputLiveUpdate="onScanLiveupdate"
+                                            dialogTitle="QR CODE Scanner" tooltip="Scan" />
                                         <Button id="clearBtn"
                                             visible="{= ${GI>/messageNoti}.length > 0 }"
                                             text="Clear Message" press="_onClearMsg" />
@@ -97,6 +122,11 @@
                                 <columns>
                                     <Column id="_IDGenColumn1" demandPopin="true">
                                         <Text id="_IDGenText1" text="Item No" />
+                                    </Column>
+                                    <Column id="_IDGenColumnStatus" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextStatus" text="Status" />
                                     </Column>
                                     <Column id="_IDGenColumn2" popinDisplay="Inline"
                                         minScreenWidth="Tablet"
@@ -127,11 +157,13 @@
                                 <items>
                                     <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
-                                        type="Navigation"
+                                        type="Navigation" highlight="{path: 'GI>GI', formatter: '.highlightFormatter'}"
                                         press="_onItemPress">
                                         <cells>
                                             <ObjectIdentifier id="_IDGenTextDisplay1"
                                                 title="{path: 'GI>ProductCode', formatter: '.FormatCostCenter'}" />
+                                            <ObjectStatus id="_IDGenObjectStatus1"    text="{path: 'GI>GI', formatter: '.statusFormatter'}"
+                                                state="{path: 'GI>GI', formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2"
                                                 class="sapThemeBrand-asColor textColorBlue"
                                                 text="{GI>ProductName}" />

@@ -25,6 +25,12 @@
                 <Property Name="AlterBOM" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Alternative BOM" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="AlterText" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Alternative Text" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Family" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Family" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Shift" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Shift" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="UserID" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="User Name" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="Remark" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Remark" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="SamplingQty" Type="Edm.String" Nullable="false" sap:unicode="false" sap:unit="SamplingUnit" sap:label="Sampling Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="SamplingUnit" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Sampling Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="OrderStatus" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Order Status" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="WorkCenterInit" sap:label="Work Center" sap:content-version="1">
                 <Key>
@@ -47,6 +53,7 @@
                 <Property Name="RequirementQty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:unit="Unit" sap:label="Requirement Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="WithdrawalQty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:unit="Unit" sap:label="Withdrawal Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Unit" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="BaseUnit" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Base Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="RequirementDate" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Requitement Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false"/>
                 <Property Name="MRPController" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="MRP Controller" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -73,7 +80,7 @@
                 <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Location" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Location" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Batch" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Batch" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="Qty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:unit="Unit" sap:label="Quantity in UnE" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Qty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:unit="BaseUnit" sap:label="Quantity in UnE" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Unit" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Unit of Entry" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="MVTType" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Movement Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ItemText" Type="Edm.String" Nullable="false" MaxLength="50" sap:unicode="false" sap:label="Item Text" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -81,7 +88,8 @@
                 <Property Name="MeterBefore" Type="Edm.Decimal" Nullable="false" Precision="16" Scale="2" sap:unicode="false" sap:label="Meter - Before Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="MeterAfter" Type="Edm.Decimal" Nullable="false" Precision="16" Scale="2" sap:unicode="false" sap:label="Meter - After Used" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Temperature" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Temp. Degree (°C)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="NetQty" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Net Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="NetQty" Type="Edm.String" Nullable="false" sap:unicode="false" sap:unit="BaseUnit" sap:label="Net Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="BaseUnit" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Base Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Actual" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Actual Use" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="PartFull" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Part Full" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="GainLoss" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="L/G" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -98,6 +106,7 @@
                 <Property Name="MatGrpDesc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Material Group Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ReasonCatDesc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Reason Category Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ReasonMvtDesc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Reason for Mvmt Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="EmptyTank" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="Empty Tank" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <NavigationProperty Name="ItemSet" Relationship="ZPPE002_SRV.AssoItem" FromRole="FromRole_AssoItem" ToRole="ToRole_AssoItem"/>
             </EntityType>
             <EntityType Name="SlocHelp" sap:content-version="1">
@@ -229,11 +238,11 @@
                 <Property Name="SalesOrder" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Sales Order" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="CustomerName" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Customer Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="DeliveryName" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Delivery Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <NavigationProperty Name="GRDetail" Relationship="ZPPE002_SRV.AssoGRDetail" FromRole="FromRole_AssoGRDetail" ToRole="ToRole_AssoGRDetail"/>
-                <NavigationProperty Name="GIDetail" Relationship="ZPPE002_SRV.AssoGIDetail" FromRole="FromRole_AssoGIDetail" ToRole="ToRole_AssoGIDetail"/>
-                <NavigationProperty Name="FlushingDetail" Relationship="ZPPE002_SRV.AssoFlushingDetail" FromRole="FromRole_AssoFlushingDetail" ToRole="ToRole_AssoFlushingDetail"/>
-                <NavigationProperty Name="DamageDetail" Relationship="ZPPE002_SRV.AssoDamageDetail" FromRole="FromRole_AssoDamageDetail" ToRole="ToRole_AssoDamageDetail"/>
                 <NavigationProperty Name="TimeDetail" Relationship="ZPPE002_SRV.AssoTimeDetail" FromRole="FromRole_AssoTimeDetail" ToRole="ToRole_AssoTimeDetail"/>
+                <NavigationProperty Name="DamageDetail" Relationship="ZPPE002_SRV.AssoDamageDetail" FromRole="FromRole_AssoDamageDetail" ToRole="ToRole_AssoDamageDetail"/>
+                <NavigationProperty Name="FlushingDetail" Relationship="ZPPE002_SRV.AssoFlushingDetail" FromRole="FromRole_AssoFlushingDetail" ToRole="ToRole_AssoFlushingDetail"/>
+                <NavigationProperty Name="GIDetail" Relationship="ZPPE002_SRV.AssoGIDetail" FromRole="FromRole_AssoGIDetail" ToRole="ToRole_AssoGIDetail"/>
+                <NavigationProperty Name="GRDetail" Relationship="ZPPE002_SRV.AssoGRDetail" FromRole="FromRole_AssoGRDetail" ToRole="ToRole_AssoGRDetail"/>
             </EntityType>
             <EntityType Name="GIDetail" sap:content-version="1">
                 <Key>
@@ -266,6 +275,9 @@
                 <Property Name="Density" Type="Edm.Decimal" Nullable="false" Precision="9" Scale="4" sap:unicode="false" sap:label="Density @15C (Kg/l)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="MatGrp" Type="Edm.String" Nullable="false" MaxLength="9" sap:unicode="false" sap:label="Material Group" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ScreenType" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Screen Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocNo" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Material Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocYear" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Mat. Doc. Year" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocItem" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Mat. Doc.Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="GRDetail" sap:content-version="1">
                 <Key>
@@ -288,6 +300,9 @@
                 <Property Name="MVTType" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Movement Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Text" Type="Edm.String" Nullable="false" MaxLength="50" sap:unicode="false" sap:label="Text" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="MatGrp" Type="Edm.String" Nullable="false" MaxLength="9" sap:unicode="false" sap:label="Material Group" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocNo" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Material Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocYear" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Mat. Doc. Year" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocItem" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Mat. Doc.Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="FlushingDetail" sap:content-version="1">
                 <Key>
@@ -311,6 +326,9 @@
                 <Property Name="Text" Type="Edm.String" Nullable="false" MaxLength="50" sap:unicode="false" sap:label="Text" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="MatGrp" Type="Edm.String" Nullable="false" MaxLength="9" sap:unicode="false" sap:label="Material Group" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="InOut" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="IN/OUT" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocNo" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Material Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocYear" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Mat. Doc. Year" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocItem" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Mat. Doc.Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="DamageDetail" sap:content-version="1">
                 <Key>
@@ -325,6 +343,8 @@
                 <Property Name="DocDate" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Document Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="PostingDate" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Posting Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Location" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Location" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Batch" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Batch" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Qty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:unit="Unit" sap:label="Quantity in UnE" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Actual" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Actual Use" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Unit" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Unit of Entry" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -335,6 +355,9 @@
                 <Property Name="ReasonCatDesc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Reason Category Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ReasonMvt" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Reason for Mvmt" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ReasonMvtDesc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Reason for Mvmt Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocNo" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Material Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocYear" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Mat. Doc. Year" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocItem" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Mat. Doc.Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="TimeDetail" sap:content-version="1">
                 <Key>
@@ -346,6 +369,8 @@
                 <Property Name="Operation" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Activity" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ItemNo" Type="Edm.String" Nullable="false" MaxLength="5" sap:unicode="false" sap:label="Item Number" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Location" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Location" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Batch" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Batch" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="WorkCenter" Type="Edm.String" Nullable="false" MaxLength="8" sap:unicode="false" sap:label="Work Center" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="PostingDate" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Posting Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ExeStartDate" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Execution Start Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -357,6 +382,9 @@
                 <Property Name="ShortText" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Op. Short Text" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Confirmation" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Confirmation" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Counter" Type="Edm.String" Nullable="false" MaxLength="8" sap:unicode="false" sap:label="Counter" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocNo" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Material Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocYear" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Mat. Doc. Year" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocItem" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Mat. Doc.Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="CostCenterMaster" sap:content-version="1">
                 <Key>
@@ -459,6 +487,7 @@
                 <Property Name="ReasonCat" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Reason Category" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ReasonMvt" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Reason for Mvmt" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <NavigationProperty Name="ItemRefOrder" Relationship="ZPPE002_SRV.AssoCreateRefOrder" FromRole="FromRole_AssoCreateRefOrder" ToRole="ToRole_AssoCreateRefOrder"/>
+                <NavigationProperty Name="TimeRefOrder" Relationship="ZPPE002_SRV.AssoTimeRefOrder" FromRole="FromRole_AssoTimeRefOrder" ToRole="ToRole_AssoTimeRefOrder"/>
             </EntityType>
             <EntityType Name="ProductList" sap:content-version="1">
                 <Key>
@@ -602,6 +631,48 @@
                 <Property Name="PlanConfirmUnit" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Planned for Confirmed Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Confirm" Type="Edm.Decimal" Nullable="false" Precision="9" Scale="3" sap:unicode="false" sap:label="Confirmed to Date (H)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
+            <EntityType Name="AuthAppv" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="NoAuth"/>
+                </Key>
+                <Property Name="NoAuth" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="No Auth. for Approve" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="ProdOrdConf" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="ProductionOrder"/>
+                    <PropertyRef Name="Operation"/>
+                    <PropertyRef Name="ItemNo"/>
+                </Key>
+                <Property Name="Return" Type="ZPPE002_SRV.Return" Nullable="false"/>
+                <Property Name="ProductionOrder" Type="Edm.String" Nullable="false" MaxLength="12" sap:unicode="false" sap:label="Production Order" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Operation" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Activity" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ItemNo" Type="Edm.String" Nullable="false" MaxLength="5" sap:unicode="false" sap:label="Item Number" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Location" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Location" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Batch" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Batch" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="WorkCenter" Type="Edm.String" Nullable="false" MaxLength="8" sap:unicode="false" sap:label="Work Center" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="PostingDate" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Posting Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ExeStartDate" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Execution Start Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ExeStartTime" Type="Edm.Time" Nullable="false" Precision="0" sap:unicode="false" sap:label="Execution Start Time" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ExeEndDate" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Execution End Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ExeEndTime" Type="Edm.Time" Nullable="false" Precision="0" sap:unicode="false" sap:label="Execution End Time" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="BreakTime" Type="Edm.Decimal" Nullable="false" Precision="9" Scale="3" sap:unicode="false" sap:label="Conf Break Time" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="BreakTimeUnit" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Break Time Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ShortText" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Op. Short Text" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Confirmation" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Confirmation" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Counter" Type="Edm.String" Nullable="false" MaxLength="8" sap:unicode="false" sap:label="Counter" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocNo" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Material Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocYear" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Mat. Doc. Year" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MatDocItem" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Mat. Doc.Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="ShiftHelp" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Shift"/>
+                </Key>
+                <Property Name="Shift" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Shift" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="Desc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Shift Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <NavigationProperty Name="LineItem" Relationship="ZPPE002_SRV.AssoShiftItem" FromRole="FromRole_AssoShiftItem" ToRole="ToRole_AssoShiftItem"/>
+            </EntityType>
             <ComplexType Name="Return">
                 <Property Name="Type" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Message type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Id" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Message Class" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -686,27 +757,35 @@
                 <End Type="ZPPE002_SRV.FlushingList" Multiplicity="0..1" Role="FromRole_FlushingAsso"/>
                 <End Type="ZPPE002_SRV.FlushingList" Multiplicity="*" Role="ToRole_FlushingAsso"/>
             </Association>
+            <Association Name="AssoShiftItem" sap:content-version="1">
+                <End Type="ZPPE002_SRV.ShiftHelp" Multiplicity="0..1" Role="FromRole_AssoShiftItem"/>
+                <End Type="ZPPE002_SRV.ShiftHelp" Multiplicity="*" Role="ToRole_AssoShiftItem"/>
+            </Association>
             <Association Name="AssoCostFlushDetail" sap:content-version="1">
                 <End Type="ZPPE002_SRV.CostCenterDetail" Multiplicity="1" Role="FromRole_AssoCostFlushDetail"/>
                 <End Type="ZPPE002_SRV.CostFlushDetail" Multiplicity="*" Role="ToRole_AssoCostFlushDetail"/>
                 <ReferentialConstraint>
                     <Principal Role="FromRole_AssoCostFlushDetail">
-                        <PropertyRef Name="ScheduledDate"/>
-                        <PropertyRef Name="Plant"/>
-                        <PropertyRef Name="CostCenter"/>
                         <PropertyRef Name="WorkCenter"/>
+                        <PropertyRef Name="CostCenter"/>
+                        <PropertyRef Name="Plant"/>
+                        <PropertyRef Name="ScheduledDate"/>
                     </Principal>
                     <Dependent Role="ToRole_AssoCostFlushDetail">
-                        <PropertyRef Name="ScheduledDate"/>
-                        <PropertyRef Name="Plant"/>
-                        <PropertyRef Name="CostCenter"/>
                         <PropertyRef Name="WorkCenter"/>
+                        <PropertyRef Name="CostCenter"/>
+                        <PropertyRef Name="Plant"/>
+                        <PropertyRef Name="ScheduledDate"/>
                     </Dependent>
                 </ReferentialConstraint>
             </Association>
             <Association Name="AssoCreateRefOrder" sap:content-version="1">
                 <End Type="ZPPE002_SRV.CreateRefOrder" Multiplicity="0..1" Role="FromRole_AssoCreateRefOrder"/>
                 <End Type="ZPPE002_SRV.CreateRefOrder" Multiplicity="*" Role="ToRole_AssoCreateRefOrder"/>
+            </Association>
+            <Association Name="AssoTimeRefOrder" sap:content-version="1">
+                <End Type="ZPPE002_SRV.CreateRefOrder" Multiplicity="0..1" Role="FromRole_AssoTimeRefOrder"/>
+                <End Type="ZPPE002_SRV.ProdOrdConf" Multiplicity="*" Role="ToRole_AssoTimeRefOrder"/>
             </Association>
             <Association Name="ConfirmationAsso" sap:content-version="1">
                 <End Type="ZPPE002_SRV.ConfirmationList" Multiplicity="0..1" Role="FromRole_ConfirmationAsso"/>
@@ -723,6 +802,9 @@
                 <EntitySet Name="ComponentListDamageSet" EntityType="ZPPE002_SRV.ComponentListDamage" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
                 <EntitySet Name="ConfirmationListSet" EntityType="ZPPE002_SRV.ConfirmationList" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
                 <EntitySet Name="OperationListSet" EntityType="ZPPE002_SRV.OperationList" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="AuthAppvSet" EntityType="ZPPE002_SRV.AuthAppv" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ProdOrdConfSet" EntityType="ZPPE002_SRV.ProdOrdConf" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
+                <EntitySet Name="ShiftHelpSet" EntityType="ZPPE002_SRV.ShiftHelp" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
                 <EntitySet Name="ProductionOrderListSet" EntityType="ZPPE002_SRV.ProductionOrderList" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
                 <EntitySet Name="WorkCenterInitSet" EntityType="ZPPE002_SRV.WorkCenterInit" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
                 <EntitySet Name="ComponentListReserSet" EntityType="ZPPE002_SRV.ComponentListReser" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
@@ -770,9 +852,17 @@
                     <End EntitySet="OrderDetailSet" Role="FromRole_AssoFlushingDetail"/>
                     <End EntitySet="FlushingDetailSet" Role="ToRole_AssoFlushingDetail"/>
                 </AssociationSet>
+                <AssociationSet Name="AssoShiftItemSet" Association="ZPPE002_SRV.AssoShiftItem" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+                    <End EntitySet="ShiftHelpSet" Role="FromRole_AssoShiftItem"/>
+                    <End EntitySet="ShiftHelpSet" Role="ToRole_AssoShiftItem"/>
+                </AssociationSet>
                 <AssociationSet Name="AssoCostFlushDetailSet" Association="ZPPE002_SRV.AssoCostFlushDetail" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
                     <End EntitySet="CostCenterDetailSet" Role="FromRole_AssoCostFlushDetail"/>
                     <End EntitySet="CostFlushDetailSet" Role="ToRole_AssoCostFlushDetail"/>
+                </AssociationSet>
+                <AssociationSet Name="AssoTimeRefOrderSet" Association="ZPPE002_SRV.AssoTimeRefOrder" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+                    <End EntitySet="CreateRefOrderSet" Role="FromRole_AssoTimeRefOrder"/>
+                    <End EntitySet="ProdOrdConfSet" Role="ToRole_AssoTimeRefOrder"/>
                 </AssociationSet>
                 <AssociationSet Name="AssoDamageDetailSet" Association="ZPPE002_SRV.AssoDamageDetail" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
                     <End EntitySet="OrderDetailSet" Role="FromRole_AssoDamageDetail"/>

@@ -178,6 +178,11 @@
           "name": "RouteTimeConPO",
           "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Time_Confirmation/{PC}",
           "target": ["TargetTimeConPO"]
+        },
+        {
+          "name": "RouteSampling",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Product_Sampling",
+          "target": ["TargetSampling"]
         }
       ],
       "targets": {
@@ -292,6 +297,14 @@
           "viewId": "TimeConPO",
           "viewName": "TimeCon.TimeConPO",
           "viewLevel": 4
+        },
+        "TargetSampling": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "Sampling",
+          "viewName": "Sampling.Sampling",
+          "viewLevel": 3
         }
       }
     },

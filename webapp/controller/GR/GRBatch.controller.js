@@ -14,10 +14,11 @@ sap.ui.define(
     "sap/ui/model/Sorter",
     "sap/ui/core/library",
     "sap/ui/core/message/Message",
-    "sap/ui/core/format/DateFormat",
     "sap/m/Column",
     "sap/tnt/InfoLabel",
     "sap/m/MessageBox",
+    "sap/ui/layout/GridData",
+    "zppe0021/baseController/formatDateInput",
   ],
   function (
     BaseController,
@@ -34,18 +35,15 @@ sap.ui.define(
     Sorter,
     library,
     Message,
-    DateFormat,
     Column,
     InfoLabel,
-    MessageBox
+    MessageBox,
+    GridData,
+    formatDateInput
   ) {
     "use strict";
     var MessageType = library.MessageType;
-    var oDateFormat = DateFormat.getInstance({
-      pattern: "yyyyMMdd",
-      style: "medium",
-      // calendarType: "Buddhist",
-    });
+
     return BaseController.extend("zppe0021.controller.GR.GRBatch", {
       onInit() {
         this.oRouter = this.getOwnerComponent().getRouter();
@@ -105,6 +103,15 @@ sap.ui.define(
         this._addBatchDialog = Fragment.load({
           id: this.createId("addBatchDialog"),
           name: "zppe0021.view.fragment.addBatch",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._PostDateDialog = Fragment.load({
+          id: this.createId("PostingDateDialog"),
+          name: "zppe0021.view.fragment.PostingDate",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -248,7 +255,9 @@ sap.ui.define(
             oModel.setProperty("/PO", that._POId);
             oModel.setProperty("/GR", that._PassDB);
             oModel.setProperty("/ComponentList", addTempToDataCopie);
-            that._setBidingForm();
+            console.log(oDataDB);
+            var getSelectedIcontab = that.getView().byId("ScreenType");
+            that._setBidingForm(getSelectedIcontab.getSelectedKey());
           })
           .catch(function (error) {
             MessageBox.error(error);
@@ -332,6 +341,11 @@ sap.ui.define(
           });
         });
       },
+      onSelectMRP: function (oEvent) {
+        var getMRP = oEvent.getParameters("key");
+        this._setBidingForm(getMRP.selectedKey);
+      },
+
       _onClearMsg: function (event) {
         var oModel = this.getView().getModel("GRBatch");
         oModel.setProperty("/messageNoti", []);
@@ -396,7 +410,13 @@ sap.ui.define(
         oModel.refresh(true);
         this.oBatchDialog.close();
       },
+      _detectScreenType: function () {
+        var result = "";
+        var getSelectKey = this.getView().byId("ScreenType").getSelectedKey();
+        result = getSelectKey;
 
+        return result;
+      },
       _onAddBatch: function () {
         var oModel = this.getView().getModel("GRBatch");
         var aComponentList = oModel.getProperty("/ComponentTemp");
@@ -431,6 +451,7 @@ sap.ui.define(
           ProdnSup: this._PassDB.ProdnSup,
           MatGrp: this._PassDB.MatGrp,
           Unit: this._PassDB.Unit,
+          ScreenType: this._detectScreenType(),
           temp: true,
         };
         var batchForm = Fragment.byId(
@@ -507,13 +528,15 @@ sap.ui.define(
           checkValidate.push(false);
         }
 
-        if (isNaN(BatchObj.Qty) || BatchObj.Qty === 0) {
-          Qty.setValueState("Error");
-          Qty.setValueStateText("โปรดระบุ Receipt Qty");
-          checkValidate.push(false);
-        } else {
-          Qty.setValueState("None");
-          checkValidate.push(true);
+        if (this._detectScreenType === "01") {
+          if (isNaN(BatchObj.Qty) || BatchObj.Qty === 0) {
+            Qty.setValueState("Error");
+            Qty.setValueStateText("โปรดระบุ Receipt Qty");
+            checkValidate.push(false);
+          } else {
+            Qty.setValueState("None");
+            checkValidate.push(true);
+          }
         }
 
         var allTrue = checkValidate.every(function (value) {
@@ -561,14 +584,14 @@ sap.ui.define(
         console.log(true);
       },
 
-      _setBidingForm: function () {
+      _setBidingForm: function (sMRP) {
         var oTable = this.getView().byId("tableGRBatch");
         oTable.removeAllColumns();
-        var getColumns = this.createColumnTable("Column");
+        var getColumns = this.createColumnTable("Column", sMRP);
         Object.entries(getColumns).forEach(([key, value]) => {
           oTable.addColumn(value);
         });
-        var getRows = this.createColumnTable("Row");
+        var getRows = this.createColumnTable("Row", sMRP);
         oTable.bindAggregation("items", {
           path: "GRBatch>/ComponentList",
           template: new sap.m.ColumnListItem({
@@ -595,13 +618,18 @@ sap.ui.define(
         var getFilter = [
           new Filter("DeleteFlag", "NE", true),
           new Filter("BOM", "EQ", this.haveReqQty),
+          new Filter(
+            "ScreenType",
+            "EQ",
+            this.getView().byId("ScreenType").getSelectedKey()
+          ),
         ];
 
         oBinding.filter(getFilter);
         oBinding.sort(oSorter);
       },
-      createColumnTable: function (sType) {
-        var MRPController = this._PassDB.MRPController;
+      createColumnTable: function (sType, sMRP) {
+        var MRPController = sMRP;
         var result = GRForm.findFormName(MRPController);
         var column = [];
         var row = [];
@@ -994,7 +1022,8 @@ sap.ui.define(
       },
 
       _setFormatForm: function (oContext, sType) {
-        var MRPController = this._PassDB.MRPController;
+        var getSelectedIcontab = this.getView().byId("ScreenType");
+        var MRPController = getSelectedIcontab.getSelectedKey();
         var result = GRForm.findFormName(MRPController);
         var fElements = [];
         var element;
@@ -1029,6 +1058,8 @@ sap.ui.define(
         return transformedArray;
       },
       _detectBidingID: function (oValForm, oContext) {
+        var getScreenType = this.getView().byId("ScreenType").getSelectedKey();
+
         var result, oInputHelp;
         var getGI = oContext.GI;
         var setEnable = true;
@@ -1096,11 +1127,30 @@ sap.ui.define(
 
             break;
           case "Qty":
-            result = new FormElement({
-              label: new Label({
-                text: oValForm.label,
-              }),
-              fields: [
+            var setFeild = [];
+            if (getScreenType === "01") {
+              setFeild = [
+                new Input({
+                  value: {
+                    path: "/Qty",
+                  },
+                  enabled: true,
+                  layoutData: new GridData({
+                    span: "XL1 L2 M2 S4",
+                  }),
+                }),
+                new sap.m.Select({
+                  layoutData: new GridData({
+                    span: "XL1 L2 M2 S4",
+                  }),
+                  value: {
+                    path: "/ConvertQty",
+                  },
+                  enabled: true,
+                }),
+              ];
+            } else {
+              setFeild = [
                 new Input({
                   value: {
                     path: "/Qty",
@@ -1112,7 +1162,14 @@ sap.ui.define(
                   description: setUnit,
                   fieldWidth: "60%",
                 }),
-              ],
+              ];
+            }
+
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: setFeild,
             });
             break;
           case "WithdrawalQty":
@@ -1421,6 +1478,166 @@ sap.ui.define(
                 }),
               ],
             });
+            break;
+          case "ConvertQty":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    path: "/ConvertQty",
+                  },
+                  enabled: false,
+                  layoutData: new GridData({
+                    span: "XL1 L2 M2 S4",
+                  }),
+                }),
+                new sap.m.Select({
+                  layoutData: new GridData({
+                    span: "XL1 L2 M2 S4",
+                  }),
+                  value: {
+                    path: "/ConvertQty",
+                  },
+                  enabled: true,
+                }),
+              ],
+            });
+            break;
+          case "DipBefore":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: setEnable,
+                  value: {
+                    path: "/DipBefore",
+                    formatter: function (sValue) {
+                      return parseFloat(sValue);
+                    },
+                  },
+                  liveChange: this.onChange.bind(this),
+                  type: "Number",
+                  editable: true,
+                  description: "mm",
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "DipAfter":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: setEnable,
+                  value: {
+                    path: "/DipAfter",
+                    formatter: function (sValue) {
+                      return parseFloat(sValue);
+                    },
+                  },
+                  liveChange: this.onChange.bind(this),
+                  type: "Number",
+                  editable: true,
+                  description: "mm",
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "TempBefore":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: setEnable,
+                  value: {
+                    path: "/TempBefore",
+                    formatter: function (sValue) {
+                      return parseFloat(sValue);
+                    },
+                  },
+                  liveChange: this.onChange.bind(this),
+                  type: "Number",
+                  editable: true,
+                  description: "C",
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "TempAfter":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: setEnable,
+                  value: {
+                    path: "/TempAfter",
+                    formatter: function (sValue) {
+                      return parseFloat(sValue);
+                    },
+                  },
+                  liveChange: this.onChange.bind(this),
+                  type: "Number",
+                  editable: true,
+                  description: "C",
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "LastBatch":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [new Input({})],
+            });
+            break;
+          case "QtyObs":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [new Input({})],
+            });
+            break;
+          case "Estimate":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [new Input({})],
+            });
+            break;
+          case "GainQty":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [new Input({})],
+            });
+            break;
+          case "GainPercent":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [new Input({})],
+            });
+            break;
         }
 
         return result;
@@ -1613,7 +1830,24 @@ sap.ui.define(
         oMessagePopover.setModel(oModel);
       },
       _handlePost: function (oEvent) {
+        this._PostDateDialog.then(
+          function (oDialog) {
+            Fragment.byId(
+              this.createId("PostingDateDialog"),
+              "PostingDate"
+            ).setDateValue(new Date());
+            this.oBatchDialog = oDialog;
+            oDialog.open();
+          }.bind(this)
+        );
+        // this._handleUpdateOdata("Post");
+      },
+      _ConfirmPostDate: function (oEvent) {
+        this.oBatchDialog.close();
         this._handleUpdateOdata("Post");
+      },
+      _onCancelPost: function (event) {
+        this.oBatchDialog.close();
       },
       _handleDelete: function (oEvent) {
         var that = this;
@@ -1649,6 +1883,10 @@ sap.ui.define(
         var oMessage;
         var that = this;
         var upDateList = [];
+        var PostDate = Fragment.byId(
+          this.createId("PostingDateDialog"),
+          "PostingDate"
+        ).getDateValue();
         aSelectedItems.forEach(function (oSelectedItem, index) {
           var oContext = oSelectedItem.getBindingContext("GRBatch");
           var oSelectedObject = oContext.getObject();
@@ -1745,7 +1983,8 @@ sap.ui.define(
                   ComponentTemp.splice(indexTemp, 1);
                 }
 
-                copieObject.PostingDate = oDateFormat.format(new Date());
+                // copieObject.PostingDate = oDateFormat.format(new Date());
+                copieObject.PostingDate = formatDateInput.DateFormat(PostDate);
                 copieObject.Density = copieObject.Density.toString();
                 copieObject.Actual = copieObject.Actual.toString();
                 copieObject.MeterAfter = copieObject.MeterAfter.toString();

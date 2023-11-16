@@ -1,6 +1,24 @@
 sap.ui.define([], function () {
   var Form = [
     {
+      label: "Work Center",
+      valueID: "actualWC",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "No. of Employee (PSP)",
+      valueID: "PSP",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "No. of Employee (Outsource)",
+      valueID: "Outsource",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Date",
       valueID: "ExeStartDate",
       unit: false,
@@ -28,13 +46,19 @@ sap.ui.define([], function () {
       label: "Break Time",
       valueID: "BreakTime",
       unit: true,
-      headerText: false,
+      headerText: "Finished Date/Time",
     },
     {
       label: "Total Processing Time",
       valueID: "Total",
       unit: true,
-      headerText: false,
+      headerText: "Finished Date/Time",
+    },
+    {
+      label: "Remark",
+      valueID: "Remark",
+      unit: true,
+      headerText: "Finished Date/Time",
     },
   ];
 

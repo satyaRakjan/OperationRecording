@@ -13,6 +13,7 @@ sap.ui.define(
     "sap/ui/core/library",
     "sap/ui/core/message/Message",
     "sap/m/MessageBox",
+    "zppe0021/baseController/formatDateInput",
   ],
   function (
     BaseController,
@@ -27,7 +28,8 @@ sap.ui.define(
     Sorter,
     library,
     Message,
-    MessageBox
+    MessageBox,
+    formatDateInput
   ) {
     "use strict";
 
@@ -73,6 +75,15 @@ sap.ui.define(
         this._addBatchDialog = Fragment.load({
           id: this.createId("addBatchDialog"),
           name: "zppe0021.view.fragment.addBatch",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._PostDateDialog = Fragment.load({
+          id: this.createId("PostingDateDialog"),
+          name: "zppe0021.view.fragment.PostingDate",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -287,11 +298,11 @@ sap.ui.define(
         var ComponentList = oModel.getProperty("/ComponentList");
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var checkValidate = [];
-        var StartDate = this._FormElement(sForm, 0, 0);
-        var StartTime = this._FormElement(sForm, 0, 1);
-        var EndDate = this._FormElement(sForm, 1, 0);
-        var EndTime = this._FormElement(sForm, 1, 1);
-        var BreakTime = this._FormElement(sForm, 2, 0);
+        var StartDate = this._FormElement(sForm, 1, 0);
+        var StartTime = this._FormElement(sForm, 1, 1);
+        var EndDate = this._FormElement(sForm, 2, 0);
+        var EndTime = this._FormElement(sForm, 2, 1);
+        var BreakTime = this._FormElement(sForm, 2, 2);
         // console.log(BreakTime);
 
         console.log(BatchObj);
@@ -422,7 +433,7 @@ sap.ui.define(
       highlightFormatter: function (sGI, sTemp) {
         console.log(sTemp);
         if (sTemp == true) {
-          return sap.ui.core.MessageType.None;
+          return sap.ui.core.MessageType.Information;
         } else {
           if (sGI !== "0000000000") {
             return sap.ui.core.MessageType.Success;
@@ -433,7 +444,7 @@ sap.ui.define(
       },
       statusFormatter: function (sGI, sTemp) {
         if (sTemp == true) {
-          return "";
+          return "New";
         } else {
           if (sGI !== "0000000000") {
             return "Approved";
@@ -562,13 +573,36 @@ sap.ui.define(
         const count = event.getParameter("total");
         getPageTitle.setText("Processing Time(" + count + ")");
       },
-      _handlePost: async function (oEvent) {
+      _handlePost: function (oEvent) {
+        this._PostDateDialog.then(
+          function (oDialog) {
+            Fragment.byId(
+              this.createId("PostingDateDialog"),
+              "PostingDate"
+            ).setDateValue(new Date());
+            this.oBatchDialog = oDialog;
+            oDialog.open();
+          }.bind(this)
+        );
+      },
+      _ConfirmPostDate: function (oEvent) {
+        this.oBatchDialog.close();
+        this._handleUpdateOdata("Post");
+      },
+      _onCancelPost: function (event) {
+        this.oBatchDialog.close();
+      },
+      _handleUpdateOdata: async function (sType) {
         var tableTimeConPO = this.getView().byId("tableTimeConPO");
         var aSelectedItems = tableTimeConPO.getItems();
-
+        var PostDate = Fragment.byId(
+          this.createId("PostingDateDialog"),
+          "PostingDate"
+        ).getDateValue();
         var oModel = this.getView().getModel("TimeConPO");
         oModel.setProperty("/messageNoti", []);
         var getNotis = oModel.getProperty("/messageNoti");
+        var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var that = this;
         var postlist = [];
         aSelectedItems.forEach(async function (oSelectedItem, index) {
@@ -578,23 +612,20 @@ sap.ui.define(
             ...oSelectedObject,
           };
 
-          var year = new Date().getFullYear();
-          var month = (new Date().getMonth() + 1).toString().padStart(2, "0");
-          var day = new Date().getDate().toString().padStart(2, "0");
-          copieObject.PostingDate = `${year}-${month}-${day}`;
+          copieObject.PostingDate = formatDateInput.DateFormat2(PostDate);
+          console.log(copieObject.PostingDate);
           copieObject.BreakTime = copieObject.BreakTime.toString();
-          console.log(copieObject);
-          delete copieObject.temp;
-          // copieObject.BreakTimeUnit = "Min";
-          //สูตร endDatetime-startDatetime-BreakTime = total Process
-          // oMessage = {
-          //   title: "รายการ: " + copieObject.ItemNo,
-          //   subtitle: "",
-          //   type: MessageType.Error,
-          //   message: "ไม่สามารถโพพสต์ได้เนื่องจากไม่มี  Stroage Location",
-          //   description: "โปรดทำการเลือก Stroage Location ก่อนทำรายการ",
-          // };
-          // getNotis.push(oMessage);
+          if (copieObject.temp == true) {
+            const indexTemp = ComponentTemp.findIndex((obj) =>
+              Object.entries(copieObject).every(
+                ([key, value]) => obj[key] === value
+              )
+            );
+
+            ComponentTemp.splice(indexTemp, 1);
+            delete copieObject.temp;
+          }
+
           postlist.push(copieObject);
         });
 
@@ -604,13 +635,9 @@ sap.ui.define(
             { ConfirmationItem: postlist },
             "Post"
           );
-          // console.log(result);
           result.forEach((msg, index) => {
             getNotis.push(msg);
-            // if (aSelectedItems.length == index + 1) {
             that._handleRefresh(oModel);
-            // that._refreshView();
-            // }
           });
         }
       },
@@ -892,6 +919,38 @@ sap.ui.define(
                   enabled: false,
                 }),
               ],
+            });
+            break;
+          case "actualWC":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [new Input({})],
+            });
+            break;
+          case "PSP":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [new Input({})],
+            });
+            break;
+          case "Outsource":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [new Input({})],
+            });
+            break;
+          case "Remark":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [new Input({})],
             });
             break;
         }

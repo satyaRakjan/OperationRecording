@@ -52,22 +52,36 @@
                             </fb:FilterGroupItem>
                             <fb:FilterGroupItem
                                 id="_IDGenFilterGroupItem2"
-                                name="ProductionOrder"
-                                label="Production Order"
+                                name="Date"
+                                label="Order Start"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                            >
+                                <fb:control>
+                                    <DynamicDateRange  required="true"
+                                    id="dynamic-range"
+                                    options="DATE,TODAY,YESTERDAY,TOMORROW,FIRSTDAYWEEK,LASTDAYWEEK,FIRSTDAYMONTH,LASTDAYMONTH, FIRSTDAYQUARTER,LASTDAYQUARTER,FIRSTDAYYEAR,LASTDAYYEAR,DATERANGE,YEARTODATE,DATETOYEAR,LASTDAYS,LASTWEEKS,LASTMONTHS,LASTQUARTERS,LASTYEARS,NEXTDAYS,NEXTWEEKS,NEXTMONTHS,NEXTQUARTERS,NEXTYEARS,TODAYFROMTO,THISWEEK,LASTWEEK,NEXTWEEK,SPECIFICMONTH,SPECIFICMONTHINYEAR,THISMONTH,LASTMONTH,NEXTMONTH,THISQUARTER,LASTQUARTER,NEXTQUARTER,QUARTER1,QUARTER2,QUARTER3,QUARTER4,THISYEAR,LASTYEAR,NEXTYEAR"
+                                    change=".onChange"/>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                            <fb:FilterGroupItem
+                                id="_IDGenFilterGroupUser"
+                                name="User"
+                                label="User"
                                 groupName="Group1"
                                 visibleInFilterBar="true"
                             >
                                 <fb:control>
                                     <MultiComboBox
-                                        id="_IDGenMultiComboBox2"
-                                        name="Production Order"
+                                        id="_IDGenMultiComboBoxUser"
+                                        name="User"
                                         selectionChange=".onSelectionChange"
                                         items="{
                                             path: 'ListPO>/ProductionOrderListSet'
                                         }"
                                     >
                                         <core:Item
-                                            id="_IDGenItem2"
+                                            id="_IDGenItemUser"
                                             key="{ListPO>ProductionOrder}"
                                             text="{ListPO>ProductionOrder}"
                                         />
@@ -93,11 +107,26 @@
                     <Column id="_IDGenColumn1" demandPopin="true">
                         <Text id="_IDGenText1" text="Production Order" />
                     </Column>
+                    <Column id="_IDGenColumn10"  hAlign="End">
+                        <Text id="_IDGenText10" text="Schedule Start" />
+                    </Column>
+                    <Column id="_IDGenColumnOrderStatus" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                        <Text id="_IDGenOrderStatus" text="Order Status" />
+                    </Column>
+                    <Column id="_IDGenColumnTank" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                        <Text id="_IDGenTank" text="Tank" />
+                    </Column>
                     <Column id="_IDGenColumn2" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
                         <Text id="_IDGenText2" text="Product Name" />
                     </Column>
                     <Column id="_IDGenColumn3" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
                         <Text id="_IDGenText3" text="Product" />
+                    </Column>
+                    <Column id="_IDGenColumn6" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                        <Text id="_IDGenText6" text="Batch" />
+                    </Column>
+                    <Column id="_IDGenColumnFam" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                        <Text id="_IDGenTextFam" text="Family" />
                     </Column>
                     <Column id="_IDGenColumn4" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
                         <Text id="_IDGenText4" text="Total Qty" />
@@ -105,28 +134,41 @@
                     <Column id="_IDGenColumn5" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
                         <Text id="_IDGenText5" text="Delivery Qty" />
                     </Column>
-                    <Column id="_IDGenColumn6" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
-                        <Text id="_IDGenText6" text="Batch No" />
-                    </Column>
-                    <Column id="_IDGenColumn7" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+               
+                    <!-- <Column id="_IDGenColumn7" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
                         <Text id="_IDGenText7" text="Sales Order" />
-                    </Column>
-                    <Column id="_IDGenColumn8" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                    </Column> -->
+                    <!-- <Column id="_IDGenColumn8" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
                         <Text id="_IDGenText8" text="Customer Name" />
+                    </Column> -->
+                    <Column id="_IDGenColumn8" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                        <Text id="_IDGenText8" text="Remark" />
                     </Column>
                     <Column id="_IDGenColumn9" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
                         <Text id="_IDGenText9" text="Combined Order" />
                     </Column>
+                    <Column id="_IDGenColumnStatus" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                        <Text id="_IDGenTextStatus" text="Status" />
+                    </Column>
+              
                 </columns>
 
                 <items>
                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Navigation" press="onPOPress">
                         <cells>
                             <ObjectIdentifier id="_IDGenTextDisplay1" title="{ListPO>ProductionOrder}" />
+                            <Text id="_IDGenTextDisplay10" text="{path: 'ListPO>ScheduledDate',type: 'sap.ui.model.odata.type.Date',
+                                    constraints: { displayFormat: 'Date' }}" />
+                            <Text id="_IDGenTextDisplayOrderStatus" text="{ListPO>OrderStatus}" />
+                            <Text id="_IDGenTextDisplayTank" class="sapThemeBrand-asColor textColorBlue"
+                                text="{ListPO>WorkCenter}" />
                             <Text id="_IDGenTextDisplay2" class="sapThemeBrand-asColor textColorBlue"
                                 text="{ListPO>ProductName}" />
                             <Text id="_IDGenTextDisplay3" class="sapThemeBrand-asColor textColorBlue"
                                 text="{ListPO>ProductCode}" />
+                            <Text id="_IDGenTextDisplay6" 
+                                text="{ListPO>BatchNo}" />
+                            <Text id="_IDGenTextDisplayFam" text="{ListPO>Family}" />
                             <ObjectNumber id="_IDGenTextDisplay4" number="{
                                     parts:[{path:'ListPO>Quantity'},{path:'ListPO>Quantity'}],
                                     type: 'sap.ui.model.type.Currency',
@@ -138,15 +180,14 @@
                                     type: 'sap.ui.model.type.Currency',
                                     formatOptions: {showMeasure: false}
                                 }" unit="{ListPO>Unit}" />
-                            <Text id="_IDGenTextDisplay6" class="sapThemeBrand-asColor textColorBlue"
-                                text="{ListPO>BatchNo}" />
-
-                            <Text id="_IDGenTextDisplay7" text="{ListPO>SalesOrder}" />
+                        
+                            <Text id="_IDGenTextDisplay7" text="{ListPO>Remark}" />
+                            <!-- <Text id="_IDGenTextDisplay7" text="{ListPO>SalesOrder}" />
                             <Text id="_IDGenTextDisplay8" class="sapThemeBrand-asColor textColorBlue"
-                                text="{ListPO>CustomerName}" />
+                                text="{ListPO>CustomerName}" /> -->
                             <Text id="_IDGenTextDisplay9" class="sapThemeBrand-asColor textColorBlue"
                                 text="{ListPO>CombinationOrder}" />
-
+                            <Text id="_IDGenTextDisplayStatus" text="{ListPO>Status}" />
                             <!-- <FormattedText id="_IDGenTextDisplay8" class="sapThemeBrand-asColor textColorBlue" htmlText="{Product>CustomerName}" /> -->
                             <!-- <FormattedText id="_IDGenTextDisplay9" class="sapThemeBrand-asColor textColorBlue" htmlText="{Product>CombinedOrder}" /> -->
                         </cells>

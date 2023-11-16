@@ -69,7 +69,7 @@
                     <Title id="_IDGenOnMobileTitle" text="{GI>/PO}"></Title>
                 </uxap:snappedTitleOnMobile> -->
 				<uxap:actions>
-					<Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post"
+					<Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
 						type="Emphasized"
 						tooltip="Upload" press="_handlePost" />
 				</uxap:actions>
@@ -168,10 +168,20 @@
 										<Text id="_IDGenText" text="ItemNo" />
 									</Column>
 									<Column id="_IDGenColumn12" popinDisplay="Inline"
-									minScreenWidth="Tablet"
-									demandPopin="true">
-									<Text id="_IDGenText12" text="Status" />
-								</Column>
+										minScreenWidth="Tablet"
+										demandPopin="true">
+										<Text id="_IDGenText12" text="Status" />
+									</Column>
+									<Column id="_IDGenColumnEmPsP" popinDisplay="Inline"
+										minScreenWidth="Tablet"
+										demandPopin="true">
+										<Text id="_IDGenTextEmPsP" text="No. of Employee (PSP)" />
+									</Column>
+									<Column id="_IDGenColumnEmOS" popinDisplay="Inline"
+										minScreenWidth="Tablet"
+										demandPopin="true">
+										<Text id="_IDGenTextEmOS" text="No. of Employee (Outsource)" />
+									</Column>
 									<Column id="_IDGenColumn11" popinDisplay="Inline"
 										minScreenWidth="Tablet"
 										demandPopin="true">
@@ -190,6 +200,10 @@
 									<Column id="_IDGenColumn3" popinDisplay="Inline"
 										minScreenWidth="Tablet" demandPopin="true">
 										<Text id="_IDGenText3" text="Total Processing Time" />
+									</Column>
+									<Column id="_IDGenColumnRemark" popinDisplay="Inline"
+										minScreenWidth="Tablet" demandPopin="true">
+										<Text id="_IDGenTextRemark" text="Remark" />
 									</Column>
 									<!-- <Column id="_IDGenColumn1" popinDisplay="Inline"
 									minScreenWidth="Tablet"
@@ -219,15 +233,21 @@
 										type="DetailAndActive" highlight="{ parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>temp'}],formatter: '.highlightFormatter'}"
 										detailPress="_onItemPress">
 										<cells>
-											<HBox id="_IDGenHBox3">
+											<ObjectIdentifier id="_IDGenTextDisplay1"
+											title="{TimeConPO>ItemNo}" />
+											<!-- <HBox id="_IDGenHBox3">
 												<ObjectIdentifier id="_IDGenTextDisplay1"
 													title="{TimeConPO>ItemNo}" />
 												<tnt:InfoLabel id="il1"
 													visible="{= ${TimeConPO>temp} === true }"
 													text="New" renderMode="Narrow"
 													colorScheme="1" />
-											</HBox>
-											<ObjectStatus id="_IDGenTextDisplay6" text="{parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>temp'}], formatter: '.statusFormatter'}"  state="{path: 'TimeConPO>Confirmation', formatter: '.highlightFormatter'}" />
+											</HBox> -->
+											<ObjectStatus id="_IDGenTextDisplay6" text="{parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>temp'}], formatter: '.statusFormatter'}"  state="{ parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>temp'}], formatter: '.highlightFormatter'}" />
+											<Text id="_IDGenTextDisplayPSP"
+												text="{TimeConPO>PSP}" />
+											<Text id="_IDGenTextDisplayOutSource"
+												text="{TimeConPO>OutSource}" />
 											<Text id="_IDGenTextDisplay2"
 												text="{path: 'TimeConPO>ExeStartDate',type: 'sap.ui.model.odata.type.Date',
                   constraints: { displayFormat: 'Date' }} {path: 'TimeConPO>ExeStartTime',type: 'sap.ui.model.odata.type.Time',
@@ -240,7 +260,9 @@
 												text="{= parseInt(${path:'TimeConPO>BreakTime'})} {path:'TimeConPO>BreakTimeUnit'}" />
 											<Text id="_IDGenTextDisplay4"
 												text="{parts:[ {path:'TimeConPO>ExeStartDate'},{path:'TimeConPO>ExeStartTime'},{path:'TimeConPO>ExeEndDate'},{path:'TimeConPO>ExeEndTime'},{path:'TimeConPO>BreakTime'}], formatter: '._formatProcessTime'}" />
-											<!-- , formatter: '._formatTime' -->
+											<Text id="_IDGenTextDisplayRemark"
+												text="{TimeConPO>Remark}" />
+												<!-- , formatter: '._formatTime' -->
 											<!-- <Text id="_IDGenTextDisplay3" text="{path:
 											'TimeConPO>ExeStartTime',type:
 											'sap.ui.model.odata.type.Time',

@@ -77,6 +77,11 @@
                                     <Column id="_IDGenColumn1" demandPopin="true">
                                         <Text id="_IDGenText1" text="Item No" />
                                     </Column>
+                                    <Column id="_IDGenColumnStatus" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextStatus" text="Status" />
+                                    </Column>
                                     <Column id="_IDGenColumn2" popinDisplay="Inline" minScreenWidth="Tablet"
                                         demandPopin="true">
                                         <Text id="_IDGenText2" text="Description" />
@@ -97,9 +102,11 @@
                                 <items>
                                 <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Navigation"
-                                        press="_onItemPress" >
+                                        press="_onItemPress" highlight="{path: 'GR>GR', formatter: '.highlightFormatter'}" >
                                         <cells>
                                             <ObjectIdentifier id="_IDGenTextDisplay1" title="{path: 'GR>ProductCode', formatter: '.FormatCostCenter'}" />
+                                            <ObjectStatus id="_IDGenObjectStatus1"  text="{path: 'GR>GR', formatter: '.statusFormatter'}"
+                                                    state="{path: 'GR>GR', formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2" class="sapThemeBrand-asColor textColorBlue"
                                                 text="{GR>ProductName}" />
                                             <ObjectNumber id="_IDGenTextDisplay4" number="{

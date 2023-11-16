@@ -71,12 +71,26 @@
                 <f:formContainers>
                     <f:FormContainer id="_IDGenFormContainer1">
                         <f:formElements>
-                            <f:FormElement id="_IDGenFormElement1" label="Scheduled Date">
+                            <f:FormElement id="_IDGenFormElement4" label="Order Start">
+                                <f:fields>
+                                    <DynamicDateRange  required="true"
+                                    id="dynamic-range"
+                                    options="DATE,TODAY,YESTERDAY,TOMORROW,FIRSTDAYWEEK,LASTDAYWEEK,FIRSTDAYMONTH,LASTDAYMONTH, FIRSTDAYQUARTER,LASTDAYQUARTER,FIRSTDAYYEAR,LASTDAYYEAR,DATERANGE,YEARTODATE,DATETOYEAR,LASTDAYS,LASTWEEKS,LASTMONTHS,LASTQUARTERS,LASTYEARS,NEXTDAYS,NEXTWEEKS,NEXTMONTHS,NEXTQUARTERS,NEXTYEARS,TODAYFROMTO,THISWEEK,LASTWEEK,NEXTWEEK,SPECIFICMONTH,SPECIFICMONTHINYEAR,THISMONTH,LASTMONTH,NEXTMONTH,THISQUARTER,LASTQUARTER,NEXTQUARTER,QUARTER1,QUARTER2,QUARTER3,QUARTER4,THISYEAR,LASTYEAR,NEXTYEAR"
+                                    change=".onChange"/>
+                                </f:fields>
+                            </f:FormElement>
+                            <!-- <f:FormElement id="_IDGenFormElement1" label="Scheduled Date Form">
                                 <f:fields>
                                     <DatePicker id="Date" required="true" placeholder="Enter Date" change="handleChange"
                                         class="sapUiSmallMarginBottom" />
                                 </f:fields>
                             </f:FormElement>
+                            <f:FormElement id="_IDGenFormElementto" label="Scheduled Date To">
+                                <f:fields>
+                                    <DatePicker id="DateTo" required="true" placeholder="Enter Date" change="handleChange"
+                                        class="sapUiSmallMarginBottom" />
+                                </f:fields>
+                            </f:FormElement> -->
                             <f:FormElement id="_IDGenFormElement2" label="Plant">
                                 <f:fields>
                                     <Input id="PlantInput" required="true" showSuggestion="true"
@@ -98,6 +112,39 @@
                                     </suggestionItems>
                                     </Input>
 
+                                </f:fields>
+                            </f:FormElement>
+                            <f:FormElement id="_IDGenFormElement5" label="Shift">
+                                <f:fields>
+                                    <Select  id="Shift"
+                                    items="{
+                                        path: 'Main>/filterShift',
+                                        sorter: { path: 'Shift' }
+                                    }">
+                                    <core:ListItem id="_IDGenListItem1" key="{Main>Shift}" text="{Main>Desc}" />
+                                </Select>
+                                    <!-- <Input id="Shift" required="false" showSuggestion="true"
+                                        valueHelpRequest="_onValueHelpRequest($event ,'Shift')" showValueHelp="true" valueHelpOnly="true" 
+                                        suggestionItems="{path:'Main>/filterShift'}">
+                                    <suggestionItems>
+                                        <core:Item id="_IDGenListItemShift" text="{filter>Shift}" />
+                                    </suggestionItems>
+                                    </Input> -->
+
+                                </f:fields>
+                            </f:FormElement>
+                            <f:FormElement id="_IDGenFormElement6" label="User">
+                                <f:fields>
+                                    <MultiInput  id="multiInput"
+                                    suggestionItems="{
+                                        path: '/ProductCollection',
+                                        sorter: { path: 'Name' }
+                                    }"
+                                    valueHelpRequest="handleValueHelp">
+                                    <core:Item id="_IDGenItem1" key="{ProductId}" text="{Name}" />
+                                </MultiInput>
+                                    <!-- <Input id="User" required="false" value="{Main>/User}" showSuggestion="true" enabled="false">
+                                    </Input> -->
                                 </f:fields>
                             </f:FormElement>
                         </f:formElements>

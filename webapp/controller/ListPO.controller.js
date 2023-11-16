@@ -17,6 +17,7 @@ sap.ui.define(
         this.oRouter = this.getOwnerComponent().getRouter();
         var oModel = new JSONModel({
           ProductionOrderListSet: [],
+          TempOrderListSet: [],
         });
 
         this.getView().setModel(oModel, "ListPO");
@@ -34,9 +35,22 @@ sap.ui.define(
         // this._getFilter = this.getOwnerComponent()
         //   .getModel("FilterModel")
         //   .getProperty("/Filter");
+        var dateArray = this._SchedDate.split("to");
+        var setDateFilter;
+        if (dateArray.length > 1) {
+          setDateFilter = new Filter(
+            "ScheduledDate",
+            "BT",
+            dateArray[0],
+            dateArray[1]
+          );
+        } else {
+          setDateFilter = new Filter("ScheduledDate", "EQ", this._SchedDate);
+        }
+
         var oModel = this.getView().getModel("ListPO");
         var getFilter = [
-          new Filter("ScheduledDate", "EQ", this._SchedDate),
+          setDateFilter,
           new Filter("Plant", "EQ", this._Plant),
           new Filter("WorkCenter", "EQ", this._WorkCenter),
         ];
@@ -50,8 +64,36 @@ sap.ui.define(
         getOdata
           .then(
             function (data) {
-              console.log(data);
-              oModel.setProperty("/ProductionOrderListSet", data.results);
+              // console.log(data);
+              console.log(data.results);
+              var getCombine = [];
+              var conpieObje = [...data.results];
+              Object.entries(data.results).forEach(([key, value]) => {
+                if (value.CombinationOrder !== "") {
+                  getCombine.push(value.CombinationOrder);
+                }
+              });
+              var uniqueArray = getCombine.filter(function (item, pos) {
+                return getCombine.indexOf(item) == pos;
+              });
+              const filteredArray = conpieObje.filter(
+                (obj) => !uniqueArray.includes(obj.ProductionOrder)
+              );
+
+              // Object.entries(getCombine).forEach(([key, value]) => {
+              //   const indexToRemove = conpieObje.findIndex(
+              //     (obj) => obj.ProductionOrder === value
+              //   );
+
+              //   if (indexToRemove !== -1) {
+              //     // Use the splice() method to remove the element at the found index
+              //     conpieObje.splice(indexToRemove, 1);
+              //   }
+              // });
+              // console.log(conpieObje);
+              oModel.setProperty("/TempOrderListSet", data.results);
+              oModel.setProperty("/ProductionOrderListSet", filteredArray);
+
               this.getTable.setBusy(false);
               oModel.refresh(true);
             }.bind(this)
@@ -152,10 +194,7 @@ sap.ui.define(
         //   .setProperty("/component", ComponentTemp, null, true);
         jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
-          .put(
-            "ProductionOrderList",
-            oModel.getProperty("/ProductionOrderListSet")
-          );
+          .put("ProductionOrderList", oModel.getProperty("/TempOrderListSet"));
 
         jQuery.sap
           .storage(jQuery.sap.storage.Type.local)

@@ -16,22 +16,8 @@
                         <Text id="_IDGenTextDisplaysnappedHeading" text="Production Order" />
                     </VBox>
                 </uxap:snappedHeading>
-
-                <!-- <uxap:expandedContent>
-                    <VBox id="_IDGenVerticalLayout1">
-                        <Text id="_IDGenTextDisplay" text="Production Order" />
-                    </VBox>
-
-                </uxap:expandedContent>
-
-                <uxap:snappedContent>
-                </uxap:snappedContent> -->
-                <!-- 
-                <uxap:snappedTitleOnMobile>
-                    <Title id="_IDGenOnMobileTitle" text="{GIBatch>/ProductCode}"></Title>
-                </uxap:snappedTitleOnMobile> -->
                 <uxap:actions>
-                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post" type="Emphasized"
+                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send" type="Emphasized"
                         tooltip="Upload" press="_handlePost" />
                 </uxap:actions>
 
@@ -64,18 +50,15 @@
                         </layoutData>
                     </Text>
                 </FlexBox>
-                <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween"
-                    visible="{= ${GIBatch>/GI/MRPController} === 'R01' || ${GIBatch>/GI/MRPController} === 'R02' }">
-                    <Text id="text4" class="sapThemeFontSize HeadetTextSize" text="Plan">
+                <!-- visible="{= ${GIBatch>/GI/MRPController} === 'R01' || ${GIBatch>/GI/MRPController} === 'R02' }" -->
+                <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween">
+                    <Text id="text4" class="sapThemeFontSize HeadetTextSize" text="Requirement Qty">
                     </Text>
                     <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom" number="{
 						parts:[{path:'GIBatch>/GI/RequirementQty'},{path:'GIBatch>/GI/Unit'}],
 						type: 'sap.ui.model.type.Currency',
 						formatOptions: {showMeasure: false}
 					}" unit="{=${GIBatch>/GI/MRPController}==='R02' ? 'KG' : ${GIBatch>/GI/Unit}}" />
-                    
-                    <!-- <Text id="text5" class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue" text="{GIBatch>/GI/RequirementQty}">
-                </Text> -->
                 </FlexBox>
                 <!-- <Text id="text5" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="{ItemText}" /> -->
 
@@ -93,10 +76,11 @@
                                 <IconTabHeader id="ScreenType" mode="Inline" select="onSelectMRP" >
                                     <items>
                                         <!-- visible="{= ${GIBatch>/GI/MRPController} !== 'I01' }" -->
-                                        <IconTabFilter id="_IDGenIconTabFilter1" key="01"   text="Meter" />
+                                        <IconTabFilter id="_IDGenIconTabFilter1" key="01"   text="Meter (D/L)" />
                                         <IconTabFilter id="_IDGenIconTabFilter2" key="02"  text="Net Weight"/>
                                         <!-- visible="{= ${GIBatch>/GI/MRPController} !== 'R02' }" -->
-                                        <IconTabFilter id="_IDGenIconTabFilter3" key="03"  text="Day Tank"/>
+                                        <IconTabFilter id="_IDGenIconTabFilter3" key="03"  text="Net Qty"/>
+                                        <IconTabFilter id="_IDGenIconTabFilter4" key="04"   text="Mass Flow Meter " />
                                     </items>
                                 </IconTabHeader>
                                 <Table id="tableGIBatch" inset="false" sticky="HeaderToolbar,ColumnHeaders"

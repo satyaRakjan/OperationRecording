@@ -18,7 +18,7 @@
                     </VBox>
                 </uxap:snappedHeading>
                 <uxap:actions>
-                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post"
+                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
                         type="Emphasized"
                         tooltip="Upload" press="_handlePost" />
                 </uxap:actions>
@@ -92,15 +92,9 @@
                                     </OverflowToolbar>
                                 </infoToolbar>
                                 <columns>
-                                    <!-- <Column id="_IDGenColumn1" demandPopin="true">
-                                        <Text id="_IDGenText1" text="Item No" />
-                                    </Column> -->
                                     <Column id="_IDGenColumn2">
                                         <Text id="_IDGenText2" text="Material" />
                                     </Column>
-                                    <!-- <Column id="_INOutCol" hAlign="End">
-                                        <Text id="_INOutText" text="MoveMent" />
-                                    </Column> -->
                                     <Column id="_IDGenColumn7" popinDisplay="Inline"
                                         minScreenWidth="Tablet"
                                         demandPopin="true">
@@ -116,10 +110,30 @@
                                         demandPopin="true">
                                         <Text id="_IDGenText4" text="Batch No" />
                                     </Column>
+                                    <Column id="_IDGenColumnScreenType" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextScreenType" text="Screen Type" />
+                                    </Column>
                                     <Column id="_IDGenColumn5" popinDisplay="Inline"
                                         minScreenWidth="Tablet"
                                         demandPopin="true">
                                         <Text id="_IDGenText5" text="Withdrawal Qty" />
+                                    </Column>
+                                    <Column id="_IDGenColumnBefore" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextBefore" text="Before Used" />
+                                    </Column>
+                                    <Column id="_IDGenColumnAfter" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextAfter" text="After Used" />
+                                    </Column>
+                                    <Column id="_IDGenColumnActual" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextActual" text="Actual Use" />
                                     </Column>
                                     <Column id="_IDGenColumn6" popinDisplay="Inline"
                                         minScreenWidth="Tablet"
@@ -134,16 +148,19 @@
                                         detailPress="_onItemPress"
                                         highlight="{ parts: [{path: 'Flushing>GI'},{path: 'Flushing>temp'}],formatter: '.highlightFormatter'}">
                                         <cells>
+                                            <!-- <ObjectIdentifier id="_IDGenTextDisplay1"
+                                            title="{path: 'Flushing>Material', formatter: '.FormatCostCenter'}"
+                                            text="ItemNo: {Flushing>ItemNo}" /> -->
                                             <FlexBox id="_IDGenFlexBox3" alignItems="Center"
                                                 justifyContent="SpaceBetween">
                                                 <HBox id="_IDGenHBox1">
                                                     <ObjectIdentifier id="_IDGenTextDisplay1"
                                                         title="{path: 'Flushing>Material', formatter: '.FormatCostCenter'}"
                                                         text="ItemNo: {Flushing>ItemNo}" />
-                                                    <tnt:InfoLabel id="il1"
+                                                    <!-- <tnt:InfoLabel id="il1"
                                                         visible="{= ${Flushing>temp} === true }"
                                                         text="New" renderMode="Narrow"
-                                                        colorScheme="1" />
+                                                        colorScheme="1" /> -->
                                                 </HBox>
 
                                                 <Switch id="_IDGenSwitch1" state="{Flushing>InOut}"
@@ -155,13 +172,32 @@
                                                 state="{parts: [{path: 'Flushing>GI'},{path: 'Flushing>temp'}], formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2" text="{Flushing>Location}" />
                                             <Text id="_IDGenTextDisplay3" text="{Flushing>Batch}" />
+                                            <Text id="_IDGenTextDisplayScreenType" text="{path: 'Flushing>ScreenType', formatter: '.fommatterScreenType'}" />
                                             <ObjectNumber id="_IDGenTextDisplay5"
-                                                number="{
-                                    parts:[{path:'Flushing>Qty'}],
-                                    type: 'sap.ui.model.type.Currency',
-                                    formatOptions: {showMeasure: false}
-                                }"
-                                                unit="Lts." />
+                                                            number="{
+                                                parts:[{path:'Flushing>Qty'}],
+                                                type: 'sap.ui.model.type.Currency',
+                                                formatOptions: {showMeasure: false}
+                                            }" unit="{Flushing>Unit}" />
+                                            <ObjectNumber id="_IDGenTextDisplayBefore"
+                                            number="{
+                                                parts:[{path:'Flushing>MeterBefore'}],
+                                                type: 'sap.ui.model.type.Currency',
+                                                formatOptions: {showMeasure: false}
+                                            }" unit="{Flushing>Unit}" />
+                                            <ObjectNumber id="_IDGenTextDisplayAfter"
+                                            number="{
+                                                parts:[{path:'Flushing>MeterAfter'}],
+                                                type: 'sap.ui.model.type.Currency',
+                                                formatOptions: {showMeasure: false}
+                                            }" unit="{Flushing>Unit}" />
+                                            <ObjectNumber id="_IDGenTextDisplayActual"
+                                            number="{
+                                                parts:[{path:'Flushing>Actual'}],
+                                                type: 'sap.ui.model.type.Currency',
+                                                formatOptions: {showMeasure: false}
+                                            }" unit="{Flushing>Unit}" />
+                                            
                                             <Text id="_IDGenTextDisplay6"
                                                 text="{path: 'Flushing>ItemText'}" />
                                         </cells>

@@ -31,6 +31,7 @@ sap.ui.define(
         // var oMessageManager = sap.ui.getCore().getMessageManager();
         var oModel = new JSONModel({
           PO: "",
+          GI: "",
           ComponentList: [],
           ProductCodeList: [],
           messageNoti: [],
@@ -93,7 +94,9 @@ sap.ui.define(
         var oModel = this.getView().getModel("GI");
         var oFilter = [new Filter("ProductionOrder", "EQ", this._POId)];
         var getOdata = this.fetchOdata("ComponentListReserSet", oFilter);
-
+        oModel.setProperty("/PO", this._POId);
+        oModel.setProperty("/GI", this._POModel);
+        console.log(this._POModel);
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
         ]);
@@ -103,7 +106,7 @@ sap.ui.define(
               var oDataCopie = [...data.Data.results];
               console.log(oDataCopie);
               this.getTable.setBusy(false);
-              oModel.setProperty("/PO", this._POId);
+
               oModel.setProperty("/ComponentList", oDataCopie);
               this.refreshTable(oModel);
             }.bind(this)
@@ -116,6 +119,7 @@ sap.ui.define(
         getProductList
           .then(
             function (data) {
+              console.log(data);
               var oDataCopie = [...data.Data.results];
               oModel.setProperty("/ProductCodeList", oDataCopie);
               var TableFilterProduct = Fragment.byId(
@@ -340,6 +344,7 @@ sap.ui.define(
             ProductName: this._getPoCodeObject.getProperty("ProductDesc"),
             RequirementQty: "0.000",
             WithdrawalQty: "0.000",
+            BaseUnit: this._getPoCodeObject.getProperty("Unit"),
             Unit: this._getPoCodeObject.getProperty("Unit"),
             RequirementDate: this._PassDB.ScheduledDate,
             Plant: this._getPoCodeObject.getProperty("Plant"),
@@ -539,6 +544,20 @@ sap.ui.define(
         var GIPage = this.getView().byId("GI"),
           footerState = GIPage.getShowFooter() ? false : true;
         GIPage.setShowFooter(footerState);
+      },
+      highlightFormatter: function (sGI) {
+        if (sGI == true) {
+          return sap.ui.core.MessageType.Success;
+        } else {
+          return sap.ui.core.MessageType.Warning;
+        }
+      },
+      statusFormatter: function (sGI) {
+        if (sGI == true) {
+          return "Approved";
+        } else {
+          return "Send";
+        }
       },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GI");

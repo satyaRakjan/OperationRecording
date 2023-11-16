@@ -220,6 +220,20 @@ sap.ui.define(
           }.bind(this)
         );
       },
+      highlightFormatter: function (sGI) {
+        if (sGI == true) {
+          return sap.ui.core.MessageType.Success;
+        } else {
+          return sap.ui.core.MessageType.Warning;
+        }
+      },
+      statusFormatter: function (sGI) {
+        if (sGI == true) {
+          return "Approved";
+        } else {
+          return "Send";
+        }
+      },
       _onInputSelectItem: function (oEvent) {
         console.log(oEvent);
       },

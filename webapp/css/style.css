@@ -22,13 +22,38 @@
   color: white; /* Text color */
 }
 .sapMSwt.sapMSwtOff:not(.sapMSwtAcceptReject) {
-  background: #a60a0e;
+  background: RED;
   border: 0.0625rem solid #788fa6;
   box-sizing: border-box;
+}
+.sapMSwt.sapMSwtOff:not(.sapMSwtAcceptReject).sapMSwtHoverable:not(
+    .sapMSwtAcceptReject
+  ):hover {
+  background: RED;
+  border: 0.0625rem solid RED;
 }
 
 .sapMSwt.sapMSwtOn:not(.sapMSwtAcceptReject) {
   background: green;
-  border: 0.0625rem solid #0070f2;
+  border: 0.0625rem solid green;
   box-sizing: border-box;
 }
+
+.sapMSwt.sapMSwtOn:not(.sapMSwtAcceptReject).sapMSwtHoverable:not(
+    .sapMSwtAcceptReject
+  ):hover {
+  background: green;
+  border: 0.0625rem solid green;
+}
+/* .sapMObjStatusNone > .sapMObjStatusText {
+  color: gray !important;
+} */
+.sapMLIBHighlightInformation {
+  background: gray;
+}
+.sapMObjStatusInformation .sapMObjStatusText {
+  color: gray;
+}
+/* .sapMListTblHighlightCell > {
+  background-color: grey !important;
+} */

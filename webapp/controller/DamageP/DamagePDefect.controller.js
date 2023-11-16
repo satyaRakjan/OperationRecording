@@ -4,49 +4,27 @@ sap.ui.define(
     "sap/ui/model/json/JSONModel",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
-    "sap/m/Label",
-    "sap/m/Text",
-    "sap/m/Input",
-    "sap/ui/layout/form/FormContainer",
-    "sap/ui/layout/form/FormElement",
     "sap/ui/core/Fragment",
-    "zppe0021/controller/GI/component/GIForm",
-    "sap/ui/model/Sorter",
     "sap/ui/core/library",
     "sap/ui/core/message/Message",
-    "sap/ui/core/format/DateFormat",
-    "sap/m/Column",
     "sap/m/MessageBox",
-    "sap/m/MessageToast",
+    "zppe0021/baseController/formatDateInput",
   ],
   function (
     BaseController,
     JSONModel,
     Filter,
     FilterOperator,
-    Label,
-    Text,
-    Input,
-    FormContainer,
-    FormElement,
     Fragment,
-    GIForm,
-    Sorter,
     library,
     Message,
-    DateFormat,
-    Column,
     MessageBox,
-    MessageToast
+    formatDateInput
   ) {
     "use strict";
 
     var MessageType = library.MessageType;
-    var oDateFormat = DateFormat.getInstance({
-      pattern: "yyyyMMdd",
-      style: "medium",
-      // calendarType: "Buddhist",
-    });
+
     return BaseController.extend("zppe0021.controller.DamageP.DamagePDefect", {
       onInit() {
         // this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
@@ -84,6 +62,15 @@ sap.ui.define(
         this._BatchNoDialog = Fragment.load({
           id: this.createId("filterBatch"),
           name: "zppe0021.view.fragment.filterBatchNo",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._PostDateDialog = Fragment.load({
+          id: this.createId("PostingDateDialog"),
+          name: "zppe0021.view.fragment.PostingDate",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -297,9 +284,9 @@ sap.ui.define(
         var msgList = [];
         var msg;
         if (oType === "Post") {
-          msg = "โพสต์";
+          msg = "Send";
         } else if (oType === "Delete") {
-          msg = "ลบ";
+          msg = "Delete";
         } else if (oType === "Cancel") {
           msg = "CancelGI";
         }
@@ -415,7 +402,23 @@ sap.ui.define(
         console.log("press");
       },
       _handlePost: function (oEvent) {
+        this._PostDateDialog.then(
+          function (oDialog) {
+            Fragment.byId(
+              this.createId("PostingDateDialog"),
+              "PostingDate"
+            ).setDateValue(new Date());
+            this.oBatchDialog = oDialog;
+            oDialog.open();
+          }.bind(this)
+        );
+      },
+      _ConfirmPostDate: function (oEvent) {
+        this.oBatchDialog.close();
         this._handleUpdateOdata("Post");
+      },
+      _onCancelPost: function (event) {
+        this.oBatchDialog.close();
       },
       _handleUpdateOdata: async function (oType) {
         var oModel = this.getView().getModel("Defect");
@@ -426,17 +429,20 @@ sap.ui.define(
         var that = this;
         var checkValidate = [];
         var getAllDefectList = [];
-        var BatchInput = this.getView().byId("BatchInput");
+        // var BatchInput = this.getView().byId("BatchInput");
         var SlocInput = this.getView().byId("SlocInput");
-        console.log(BatchInput.getValue());
-        if (BatchInput.getValue() === "") {
-          BatchInput.setValueState("Error");
-          BatchInput.setValueStateText("โปรดระบุ Batch No.");
-          checkValidate.push(false);
-        } else {
-          BatchInput.setValueState("None");
-          checkValidate.push(true);
-        }
+        var PostDate = Fragment.byId(
+          this.createId("PostingDateDialog"),
+          "PostingDate"
+        ).getDateValue();
+        // if (BatchInput.getValue() === "") {
+        //   BatchInput.setValueState("Error");
+        //   BatchInput.setValueStateText("โปรดระบุ Batch No.");
+        //   checkValidate.push(false);
+        // } else {
+        //   BatchInput.setValueState("None");
+        //   checkValidate.push(true);
+        // }
         if (SlocInput.getValue() === "") {
           SlocInput.setValueState("Error");
           SlocInput.setValueStateText("โปรดระบุ Storage Location.");
@@ -461,7 +467,7 @@ sap.ui.define(
             if (oVal.ItemNo === "") {
               oVal.ItemNo = that.generateRunningItemNo(getAllDefectList);
             }
-            oVal.PostingDate = oDateFormat.format(new Date());
+            oVal.PostingDate = formatDateInput.DateFormat(PostDate);
             oVal.Actual = oVal.Actual.toString();
           });
           if (getAllDefectList.length > 0) {
@@ -483,6 +489,7 @@ sap.ui.define(
           }
         }
       },
+
       calculateTotal: function (oVal) {
         var getListComponent = this.getDefectList(oVal);
         const totalSum = this.sumTotal(getListComponent);

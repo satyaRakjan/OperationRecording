@@ -1,4 +1,5 @@
 sap.ui.define([], function () {
+  //Net Qty
   var Packaging = [
     {
       label: "Item No",
@@ -13,7 +14,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Storage Location",
+      label: "Sloc",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -43,6 +44,12 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Qty in Parallel ",
+      valueID: "ConvertQty",
+      unit: true,
+      headerText: false,
+    },
+    {
       label: "Remark",
       valueID: "ItemText",
       unit: false,
@@ -50,6 +57,7 @@ sap.ui.define([], function () {
     },
   ];
 
+  //Net Weight
   var Additive = [
     {
       label: "Item No",
@@ -64,7 +72,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Storage Location",
+      label: "Sloc",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -129,8 +137,15 @@ sap.ui.define([], function () {
       unit: true,
       headerText: "Net Weight",
     },
+    {
+      label: "ใช้หมดถัง",
+      valueID: "fullGain",
+      unit: true,
+      headerText: "Net Weight",
+    },
   ];
 
+  //Meter(D/L)
   var BaseOil = [
     {
       label: "Item No",
@@ -145,7 +160,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Storage  Location",
+      label: "Sloc",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -157,8 +172,85 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Temp Observe",
+      valueID: "Temperature",
+      unit: true,
+      headerText: false,
+    },
+    {
       label: "Density",
       valueID: "Density",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Qty Observe",
+      valueID: "QtyObserve",
+      unit: true,
+      headerText: false,
+    },
+
+    {
+      label: "Plan Qty Observe",
+      valueID: "PlanQtyObserve",
+      unit: false,
+      headerText: "Plan",
+    },
+    {
+      label: "D/L or L",
+      valueID: "DL",
+      unit: false,
+      headerText: "Plan",
+    },
+    {
+      label: "Before Used",
+      valueID: "MeterBefore",
+      unit: true,
+      headerText: "Plan",
+    },
+    {
+      label: "After Used",
+      valueID: "MeterAfter",
+      unit: true,
+      headerText: "Plan",
+    },
+    {
+      label: "Qty L30",
+      valueID: "QtyL30",
+      unit: true,
+      headerText: "Plan",
+    },
+    {
+      label: "Remark",
+      valueID: "ItemText",
+      unit: false,
+      headerText: "Plan",
+    },
+  ];
+
+  //Mass Flow Meter
+  var Mass = [
+    {
+      label: "Item No",
+      valueID: "ItemNo",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Status",
+      valueID: "Status",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Sloc",
+      valueID: "Location",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Batch No",
+      valueID: "Batch",
       unit: false,
       headerText: false,
     },
@@ -166,37 +258,25 @@ sap.ui.define([], function () {
       label: "Before Used",
       valueID: "MeterBefore",
       unit: true,
-      headerText: "Meter",
+      headerText: false,
     },
     {
       label: "After Used",
       valueID: "MeterAfter",
       unit: true,
-      headerText: "Meter",
+      headerText: false,
     },
     {
-      label: "Qty Observe",
-      valueID: "QtyObserve",
+      label: "Actual Use",
+      valueID: "Actual",
       unit: true,
-      headerText: "Meter",
-    },
-    {
-      label: "Temp Observe",
-      valueID: "Temperature",
-      unit: true,
-      headerText: "Meter",
-    },
-    {
-      label: "Qty L30",
-      valueID: "QtyL30",
-      unit: true,
-      headerText: "Meter",
+      headerText: false,
     },
     {
       label: "Remark",
       valueID: "ItemText",
       unit: false,
-      headerText: "Meter",
+      headerText: false,
     },
   ];
 
@@ -214,7 +294,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Storage Location",
+      label: "Sloc",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -309,6 +389,11 @@ sap.ui.define([], function () {
         case "F20":
           Form.push({
             form: GR,
+          });
+          break;
+        case "04":
+          Form.push({
+            form: Mass,
           });
           break;
       }

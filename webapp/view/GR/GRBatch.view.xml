@@ -19,7 +19,7 @@
 
           
                 <uxap:actions>
-                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post" type="Emphasized"
+                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send" type="Emphasized"
                         tooltip="Upload" press="_handlePost" />
                 </uxap:actions>
 
@@ -48,20 +48,15 @@
                         </layoutData>
                     </Text>
                 </FlexBox>
-                <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween"
-                    visible="{= ${GRBatch>/GR/MRPController} === 'R01' || ${GRBatch>/GR/MRPController} === 'R02' }">
-                    <Text id="text4" class="sapThemeFontSize HeadetTextSize" text="Plan">
+                <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween">
+                    <Text id="text4" class="sapThemeFontSize HeadetTextSize" text="Receipt Qty (Plan)">
                     </Text>
                     <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom" number="{
-						parts:[{path:'GBatch>/GR/RequirementQty'},{path:'GRBatch>/GR/Unit'}],
+						parts:[{path:'GRBatch>/GR/RequirementQty'},{path:'GRBatch>/GR/Unit'}],
 						type: 'sap.ui.model.type.Currency',
 						formatOptions: {showMeasure: false}
-					}" unit="{=${GRBatch>/GR/MRPController}==='R02' ? 'KG' : ${GRBatch>/GR/Unit}}" />
-                    <!-- <Text id="text5" class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue" text="{GIBatch>/GI/RequirementQty}">
-                </Text> -->
+					}" unit="{GRBatch>/GR/Unit}" />
                 </FlexBox>
-                <!-- <Text id="text5" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize" text="{ItemText}" /> -->
-
             </VBox>
         </uxap:headerContent>
         <uxap:sections>
@@ -70,7 +65,14 @@
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
                         <uxap:blocks>
                        <VBox id="_IDGenVBox3">
-                                <Table id="tableGRBatch" inset="false" sticky="HeaderToolbar,ColumnHeaders"
+                        <IconTabHeader id="ScreenType" mode="Inline" select="onSelectMRP"  selectedKey="01">
+                            <items>
+                                <IconTabFilter id="_IDGenIconTabFilter1" key="01"   text="Net Qty" />
+                                <IconTabFilter id="_IDGenIconTabFilter2" key="02"  text="Measurement"/>
+                            </items>
+                        </IconTabHeader>
+                                
+                        <Table id="tableGRBatch" inset="false" sticky="HeaderToolbar,ColumnHeaders"
                                     mode="MultiSelect" selectionChange="onSelectionChange"
                                     items="{path: 'GRBatch>/ComponentList'}" updateFinished="._onTableUpate">
                                     <headerToolbar>
@@ -109,9 +111,6 @@
                     </uxap:ObjectPageSubSection>
                 </uxap:subSections>
             </uxap:ObjectPageSection>
-
-
-
         </uxap:sections>
         <uxap:footer>
              <OverflowToolbar id="_IDGenOverflowToolbar1">
@@ -123,6 +122,4 @@
             </OverflowToolbar>
         </uxap:footer>
     </uxap:ObjectPageLayout>
-
-
 </mvc:View>

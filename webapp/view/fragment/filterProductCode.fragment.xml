@@ -1,20 +1,5 @@
 <core:FragmentDefinition xmlns="sap.m" xmlns:f="sap.ui.layout.form" xmlns:mvc="sap.ui.core.mvc"
 	xmlns:core="sap.ui.core">
-	<!-- <SelectDialog
-		id="selectDialog"
-		title="Product Code"
-		items="{path: '/ProductListSet',filters :[ { path : 'Plant', operator : 'EQ', value1 : '2001'}]}"
-		search="_onCompoSearch"
-		confirm="_onCompoClose"
-		cancel="_onCompoClose">
-		<StandardListItem id="_IDGenStandardListItem1"
-			iconDensityAware="true"
-			iconInset="true"
-			title="{ProductCode}"
-			info="{ProductDesc}"/>
-	</SelectDialog> -->
-		<!-- rememberSelections="true"
-		showClearButton="true" -->
 	<TableSelectDialog
 		id="ProductCodeDialog"
 		noDataText="No Products Found"

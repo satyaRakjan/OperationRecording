@@ -72,7 +72,7 @@ sap.ui.define(
             // route = "GR";
             routeName = "RouteGR";
             break;
-          case "Flushing":
+          case "Flushing/Drain":
             routeName = "RouteFlushing";
             break;
           case "Damaged Package":
@@ -81,6 +81,9 @@ sap.ui.define(
             break;
           case "Time Confirmation":
             routeName = "RouteTimeCon";
+            break;
+          case "Product Sampling":
+            routeName = "RouteSampling";
             break;
         }
 

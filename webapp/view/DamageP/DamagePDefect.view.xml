@@ -33,7 +33,7 @@
                     <Title id="_IDGenOnMobileTitle" text="{GIBatch>/ProductCode}"></Title>
                 </uxap:snappedTitleOnMobile> -->
                 <uxap:actions>
-                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post"
+                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
                         type="Emphasized"
                         tooltip="Upload" press="_handlePost" />
                 </uxap:actions>
@@ -111,8 +111,8 @@
                         titleUppercase="false">
                         <uxap:blocks>
                             <VBox id="_IDGenHBox2">
-                                <Label id="_IDGenLabel2" text="Batch" labelFor="BatchInput" />
-                                <Input
+                                <!-- <Label id="_IDGenLabel2" text="Batch" labelFor="BatchInput" /> -->
+                                <!-- <Input
                                     id="BatchInput"
                                     placeholder="Enter Batch"
                                     showSuggestion="true"
@@ -123,7 +123,7 @@
                                     <suggestionItems>
                                         <core:Item id="_IDGenItem1" text="{Defect>Batch}" />
                                     </suggestionItems>
-                                </Input>
+                                </Input> -->
                                 <Label id="_IDGenLabel3" text="Storage Location" labelFor="SlocInput" />
                                 <Input
                                     id="SlocInput"

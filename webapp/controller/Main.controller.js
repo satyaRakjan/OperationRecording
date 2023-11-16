@@ -8,6 +8,7 @@ sap.ui.define(
     "sap/ui/model/FilterOperator",
     "sap/ui/core/format/DateFormat",
     "sap/m/MessageToast",
+    "zppe0021/baseController/formatDateInput",
   ],
   /**
    * @param {typeof sap.ui.core.mvc.Controller} Controller
@@ -19,32 +20,37 @@ sap.ui.define(
     Fragment,
     Filter,
     FilterOperator,
-    DateFormat
+    DateFormat,
+    MessageToast,
+    formatDateInput
   ) {
     "use strict";
-    var oDateFormat = DateFormat.getDateTimeInstance({
-      pattern: "yyyyMMdd",
-      calendarType: "Gregorian",
-    });
+
     return Controller.extend("zppe0021.controller.Main", {
       onInit: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
+        var storename = sap.ushell.Container.getService("UserInfo").getId();
+        console.log(storename);
         var oModel = new JSONModel({
           filterPlant: [],
           filterWorkCenter: [],
+          filterShift: [],
+          User: storename,
         });
         this.getView().setModel(oModel, "Main");
-        var currentDate = new Date();
-        var datePicker = this.getView().byId("Date");
-        datePicker.setDateValue(currentDate);
+        var currentDate = { operator: "DATE", values: [new Date()] };
+        var datePicker = this.getView().byId("dynamic-range");
+        datePicker.setValue(currentDate);
 
         var getPlant = this.fetchOdata("PlantInitSet", [
           new sap.ui.model.Filter("Plant", FilterOperator.NotContains, "QM00"),
           new sap.ui.model.Filter("Plant", FilterOperator.NotContains, "1001"),
         ]);
         var getWorkCenter = this.fetchOdata("WorkCenterInitSet", []);
+        var getShift = this.fetchOdata("ShiftHelpSet", []);
+
         getPlant
           .then(
             function (data) {
@@ -70,6 +76,23 @@ sap.ui.define(
           .catch(function (oError) {
             alert(oError);
           });
+
+        getShift
+          .then(
+            function (data) {
+              var noSelect = [
+                { Desc: "Select an Option (Not Select)", Shift: "" },
+              ];
+              var copieData = noSelect.concat([...data.results]);
+              console.log(copieData);
+              oModel.setProperty("/filterShift", copieData);
+              // this.getView().getModel("Main").refresh(true);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            alert(oError);
+          });
+
         var oView = this.getView();
         this._PlantDialog = Fragment.load({
           id: this.createId("filterPlant"),
@@ -179,7 +202,6 @@ sap.ui.define(
           } else if (oType == "WC") {
             // console.log(oSelectedItem.getObject());
 
-            console.log(oSelectedItem);
             this.getView().byId("WCInput").setValue(oSelectedItem.getTitle());
           }
         }
@@ -188,14 +210,30 @@ sap.ui.define(
       onExcutePress: function () {
         var getPlantValue = this.getView().byId("PlantInput"),
           getWCValue = this.getView().byId("WCInput"),
-          getDateValue = this.getView().byId("Date"),
+          getDateValue = this.getView().byId("dynamic-range"),
           arrInput = [getPlantValue, getWCValue, getDateValue],
-          formatDate = oDateFormat.format(getDateValue.getDateValue()),
-          setFilter = [
-            new Filter("ScheduledDate", "EQ", formatDate),
-            new Filter("Plant", "EQ", getPlantValue.getValue()),
-            new Filter("WorkCenter", "EQ", getWCValue.getValue()),
-          ];
+          setDateObj = { operator: "", values: [] };
+
+        if (
+          getDateValue.getValue().operator == "DATERANGE" ||
+          getDateValue.getValue().operator == "DATE"
+        ) {
+          setDateObj.operator = getDateValue.getValue().operator;
+          setDateObj.values = getDateValue.getValue().values;
+        } else {
+          var getDate = formatDateInput.calculateDateRanges(new Date());
+          setDateObj.operator = getDateValue.getValue().operator;
+          setDateObj.values = getDate[getDateValue.getValue().operator];
+        }
+        // getDateValue = this.getView().byId("Date"),
+        // getDateValueTo = this.getView().byId("DateTo"),
+
+        // formatDate = oDateFormat.format(getDateValue.getDateValue()),
+        // setFilter = [
+        //   new Filter("ScheduledDate", "EQ", formatDate),
+        //   new Filter("Plant", "EQ", getPlantValue.getValue()),
+        //   new Filter("WorkCenter", "EQ", getWCValue.getValue()),
+        // ];
         arrInput.forEach(function (object) {
           if (object.getValue && object.getValue() === "") {
             object.setValueStateText(
@@ -206,25 +244,37 @@ sap.ui.define(
             object.setValueState("None");
           }
         });
-
         var allValid = arrInput.every(function (object) {
           return object.getValue() !== "";
         });
         if (allValid == true) {
+          var getAllDate = [];
+          setDateObj.values.forEach(function (object) {
+            var formatDate = formatDateInput.DateFormat(object);
+            getAllDate.push(formatDate);
+          });
+          var dateString;
+          if (getAllDate.length > 1) {
+            dateString = getAllDate.join("to");
+          } else {
+            dateString = getAllDate[0];
+          }
+
           // this.getOwnerComponent()
           //   .getModel("FilterModel")
           //   .setProperty("/Filter", setFilter, null, true);
           this.oRouter.navTo("RouteListPO", {
             Plant: getPlantValue.getValue(),
             WorkCenter: getWCValue.getValue(),
-            Date: formatDate,
+            Date: dateString,
           });
         }
       },
       onScanSuccess: function (oEvent) {
         var setPlantValue = this.getView().byId("PlantInput"),
           getWCValue = this.getView().byId("WCInput"),
-          getDateValue = this.getView().byId("Date");
+          getDateValue = this.getView().byId("dynamic-range"),
+          setDateObj = { operator: "", values: [] };
         if (oEvent.getParameter("cancelled")) {
           MessageToast.show("Scan cancelled", { duration: 1000 });
         } else {
@@ -236,11 +286,34 @@ sap.ui.define(
             };
             setPlantValue.setValue(resultObject.Plant);
             getWCValue.setValue(resultObject.WorkCenter);
-            var formatDate = oDateFormat.format(getDateValue.getDateValue());
+
+            if (
+              getDateValue.getValue().operator == "DATERANGE" ||
+              getDateValue.getValue().operator == "DATE"
+            ) {
+              setDateObj.operator = getDateValue.getValue().operator;
+              setDateObj.values = getDateValue.getValue().values;
+            } else {
+              var getDate = formatDateInput.calculateDateRanges(new Date());
+              setDateObj.operator = getDateValue.getValue().operator;
+              setDateObj.values = getDate[getDateValue.getValue().operator];
+            }
+
+            var getAllDate = [];
+            setDateObj.values.forEach(function (object) {
+              var formatDate = formatDateInput.DateFormat(object);
+              getAllDate.push(formatDate);
+            });
+            var dateString;
+            if (getAllDate.length > 1) {
+              dateString = getAllDate.join("to");
+            } else {
+              dateString = getAllDate[0];
+            }
             this.oRouter.navTo("RouteListPO", {
               Plant: setPlantValue.getValue(),
               WorkCenter: getWCValue.getValue(),
-              Date: formatDate,
+              Date: dateString,
             });
             // oScanResultText.setText(oEvent.getParameter("text"));
           } else {
@@ -250,6 +323,19 @@ sap.ui.define(
       },
       onScanError: function (oEvent) {
         MessageToast.show("Scan failed: " + oEvent, { duration: 1000 });
+      },
+      onChange: function (oEvent) {
+        var oDynamicDateRange = oEvent.getSource(),
+          bValid = oEvent.getParameter("valid"),
+          oTableItemsBinding,
+          oValue,
+          oTable,
+          oFilter;
+        oValue = oEvent.getParameter("value");
+        console.log(oValue);
+        if (oValue.operator !== "DATERANGE" || oValue.operator !== "DATE") {
+          var getDate = formatDateInput.calculateDateRanges(new Date());
+        }
       },
     });
   }

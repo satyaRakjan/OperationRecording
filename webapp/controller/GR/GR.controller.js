@@ -503,6 +503,20 @@ sap.ui.define(
           footerState = GRPage.getShowFooter() ? false : true;
         GRPage.setShowFooter(footerState);
       },
+      highlightFormatter: function (sGI) {
+        if (sGI == true) {
+          return sap.ui.core.MessageType.Success;
+        } else {
+          return sap.ui.core.MessageType.Warning;
+        }
+      },
+      statusFormatter: function (sGI) {
+        if (sGI == true) {
+          return "Approved";
+        } else {
+          return "Send";
+        }
+      },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GR");
         var ProductCode = oCell.getProperty("ProductCode");
