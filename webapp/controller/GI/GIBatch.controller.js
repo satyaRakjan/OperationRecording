@@ -1874,7 +1874,7 @@ sap.ui.define(
               ],
             });
             break;
-          case "fullGain":
+          case "EmptyTank":
             result = new FormElement({
               label: new Label({
                 text: oValForm.label,
@@ -1882,7 +1882,7 @@ sap.ui.define(
               fields: [
                 new sap.m.CheckBox({
                   selected: {
-                    path: "/fullGain",
+                    path: "/EmptyTank",
                   },
                   enabled: true,
                 }),

@@ -58,7 +58,9 @@
                             <Table id="tableFlushing" inset="false"
                                 sticky="HeaderToolbar,ColumnHeaders"
                                 mode="MultiSelect" selectionChange="onSelectionChange"
-                                items="{path: 'Flushing>/ComponentList'}"
+                                items="{path: 'Flushing>/ComponentList', 
+                                sorter: { path: 'Material', descending: false, group: '.getGroup'}, 
+                                groupHeaderFactory: '.getGroupHeader'}"
                                 updateFinished="._onTableUpate">
                                 <headerToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
@@ -91,6 +93,7 @@
                                             press="_onMessagePopoverPress" />
                                     </OverflowToolbar>
                                 </infoToolbar>
+                        
                                 <columns>
                                     <Column id="_IDGenColumn2">
                                         <Text id="_IDGenText2" text="Material" />
@@ -142,6 +145,7 @@
                                     </Column>
                                 </columns>
                                 <items>
+                                    
                                     <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
                                         type="DetailAndActive"

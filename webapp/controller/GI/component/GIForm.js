@@ -139,7 +139,7 @@ sap.ui.define([], function () {
     },
     {
       label: "ใช้หมดถัง",
-      valueID: "fullGain",
+      valueID: "EmptyTank",
       unit: true,
       headerText: "Net Weight",
     },

@@ -188,7 +188,7 @@ sap.ui.define([], function () {
     findFormName: function (sType, sScreen) {
       var setform;
       if (sType === false) {
-        if (sScreen === "01") {
+        if (sScreen === "04") {
           setform = FormMassFlow;
         } else if (sScreen === "02") {
           setform = FormNetQty;

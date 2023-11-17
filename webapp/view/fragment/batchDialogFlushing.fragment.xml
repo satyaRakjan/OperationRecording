@@ -122,7 +122,7 @@
 					<OverflowToolbar id="_IDGenOverflowToolbar1">
 						<VBox id="_IDGenVBox1"></VBox>
 						<HBox id="_IDGenHBox1" alignItems="Center">
-							<Label id="_IDGInOutenSwitch1" text="IN/OUT:" class="sapUiTinyMarginEnd"/>
+							<Label id="_IDGInOutenSwitch1" text="IN / OUT:" class="sapUiTinyMarginEnd"/>
 							<Switch id="InOut" state="{dialog>/InOut}" customTextOn="IN" customTextOff="OUT" change="._onSwitchChange" />
 						</HBox>
 					
@@ -137,7 +137,7 @@
 					
 					<OverflowToolbar id="_IDGenOverflowToolbar2" visible="{= ${dialog>/InOut} === false}"  >
 						<Select id="ScreenType" forceSelection="false" selectedKey="02">
-							<core:Item id="_IDGenItem1" key="01" text="Mass Flow Meter" />
+							<core:Item id="_IDGenItem1" key="04" text="Mass Flow Meter" />
 							<core:Item id="_IDGenItem2" key="02" text="Net Qty" />
 						</Select>
 						
