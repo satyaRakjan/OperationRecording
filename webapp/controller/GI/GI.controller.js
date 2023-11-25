@@ -338,6 +338,7 @@ sap.ui.define(
           ProductCodeIuput.setValueState("Error");
         } else {
           ProductCodeIuput.setValueState("None");
+          console.log(this._getPoCodeObject.getObject());
           var newComponent = {
             ProductionOrder: this._POId,
             ProductCode: this._getPoCodeObject.getProperty("ProductCode"),
@@ -549,14 +550,14 @@ sap.ui.define(
         if (sGI == true) {
           return sap.ui.core.MessageType.Success;
         } else {
-          return sap.ui.core.MessageType.Warning;
+          return sap.ui.core.MessageType.None;
         }
       },
       statusFormatter: function (sGI) {
         if (sGI == true) {
           return "Approved";
         } else {
-          return "Send";
+          return "";
         }
       },
       _onItemPress: function (oEvent) {

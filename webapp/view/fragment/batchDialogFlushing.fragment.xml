@@ -117,7 +117,7 @@
 					</ColumnListItem>
 				</items>
 			</Table> -->
-			<List id="ListDialog" sticky="HeaderToolbar,InfoToolbar"   mode="Delete"  items="{path: 'dialog>/listItem'}" >
+			<List id="ListDialog" sticky="HeaderToolbar,InfoToolbar"   mode="Delete" delete="DeleteDialog"  items="{path: 'dialog>/listItem'}" >
 				<headerToolbar>
 					<OverflowToolbar id="_IDGenOverflowToolbar1">
 						<VBox id="_IDGenVBox1"></VBox>
@@ -135,10 +135,15 @@
 				</headerToolbar>
 				<infoToolbar>
 					
-					<OverflowToolbar id="_IDGenOverflowToolbar2" visible="{= ${dialog>/InOut} === false}"  >
-						<Select id="ScreenType" forceSelection="false" selectedKey="02">
-							<core:Item id="_IDGenItem1" key="04" text="Mass Flow Meter" />
-							<core:Item id="_IDGenItem2" key="02" text="Net Qty" />
+					<OverflowToolbar id="_IDGenOverflowToolbar2"  >
+						<Select id="ScreenType" forceSelection="false" selectedKey="04" visible="{= ${dialog>/InOut} === false}" >
+							<core:Item id="_IDGenItem1" key="02" text="Mass Flow Meter" />
+							<core:Item id="_IDGenItem2" key="04" text="Net Qty" />
+						</Select>
+						<Select id="ScreenTypeIN" forceSelection="false" selectedKey="01" visible="{= ${dialog>/InOut} === true}" >
+							<core:Item id="_IDGenItem2IN" key="02" text="Measurement" />
+							<core:Item id="_IDGenItem1IN" key="01" text="Net Qty" />
+
 						</Select>
 						
 					</OverflowToolbar>

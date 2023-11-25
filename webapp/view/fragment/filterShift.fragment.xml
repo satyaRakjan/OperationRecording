@@ -1,0 +1,18 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<SelectDialog
+		id="selectDialog"
+		title="Shift"
+		showClearButton="true"
+		rememberSelections="true"
+		multiSelect="true"
+		items="{path:'Main>/filterShift'}"
+		search="_onValueHelpSearch($event ,'Shift')"
+		confirm="_onValueHelpClose($event ,'Shift')"
+		cancel="._onValueHelpClose($event ,'Shift')">
+		<StandardListItem id="_IDGenStandardListItem1"
+			iconDensityAware="true"
+			iconInset="true"
+			title="{Main>Shift}"
+			description="{Main>Desc}" />
+	</SelectDialog>
+</core:FragmentDefinition>

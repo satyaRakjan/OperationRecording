@@ -125,7 +125,7 @@
         },
         {
           "name": "RouteListPO",
-          "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order",
+          "pattern": "{Plant}/{WorkCenter}/{Date}/{Shift}/Production_Order",
           "target": ["TargetListPO"]
         },
         {

@@ -39,55 +39,89 @@
                                     <MultiComboBox
                                         id="_IDGenMultiComboBox1"
                                         name="Order Status"
-                                        selectionChange=".onSelectionChange"
-                                        items=""
+                                        items="{path: 'ListPO>/OrderStatus'}"
                                     >
                                         <core:Item
                                             id="_IDGenItem1"
-                                            key="{key}"
-                                            text="{name}"
+                                            key="{ListPO>}"
+                                            text="{ListPO>}"
                                         />
                                     </MultiComboBox>
                                 </fb:control>
                             </fb:FilterGroupItem>
                             <fb:FilterGroupItem
                                 id="_IDGenFilterGroupItem2"
-                                name="Date"
+                                name="ScheduledDate"
                                 label="Order Start"
                                 groupName="Group1"
-                                visibleInFilterBar="true"
-                            >
+                                visibleInFilterBar="true">
                                 <fb:control>
-                                    <DynamicDateRange  required="true"
+                                    <DynamicDateRange  required="true"  
                                     id="dynamic-range"
-                                    options="DATE,TODAY,YESTERDAY,TOMORROW,FIRSTDAYWEEK,LASTDAYWEEK,FIRSTDAYMONTH,LASTDAYMONTH, FIRSTDAYQUARTER,LASTDAYQUARTER,FIRSTDAYYEAR,LASTDAYYEAR,DATERANGE,YEARTODATE,DATETOYEAR,LASTDAYS,LASTWEEKS,LASTMONTHS,LASTQUARTERS,LASTYEARS,NEXTDAYS,NEXTWEEKS,NEXTMONTHS,NEXTQUARTERS,NEXTYEARS,TODAYFROMTO,THISWEEK,LASTWEEK,NEXTWEEK,SPECIFICMONTH,SPECIFICMONTHINYEAR,THISMONTH,LASTMONTH,NEXTMONTH,THISQUARTER,LASTQUARTER,NEXTQUARTER,QUARTER1,QUARTER2,QUARTER3,QUARTER4,THISYEAR,LASTYEAR,NEXTYEAR"
+                                    options="DATE,TODAY,YESTERDAY,TOMORROW,DATERANGE,THISWEEK,LASTWEEK,NEXTWEEK,THISMONTH,LASTMONTH,NEXTMONTH,THISYEAR,LASTYEAR,NEXTYEAR"
                                     change=".onChange"/>
                                 </fb:control>
                             </fb:FilterGroupItem>
                             <fb:FilterGroupItem
+                            id="_IDGenFilterGroupWC"
+                            name="WorkCenter"
+                            label="Work Center"
+                            groupName="Group1"
+                            visibleInFilterBar="true" >
+                            <fb:control>
+                                <MultiComboBox
+                                    id="_IDGenMultiComboBoxWC"
+                                    name="WorkCenter"
+                                    items="{path: 'ListPO>/WorkCenter'}"
+                                >
+                                    <core:Item
+                                        id="_IDGenItemWC"
+                                        key="{ListPO>}"
+                                        text="{ListPO>}"
+                                    />
+                                </MultiComboBox>
+                            </fb:control>
+                        </fb:FilterGroupItem>
+                            <fb:FilterGroupItem
                                 id="_IDGenFilterGroupUser"
-                                name="User"
-                                label="User"
+                                name="UserID"
+                                label="User ID"
                                 groupName="Group1"
-                                visibleInFilterBar="true"
-                            >
+                                visibleInFilterBar="true" >
                                 <fb:control>
                                     <MultiComboBox
                                         id="_IDGenMultiComboBoxUser"
-                                        name="User"
-                                        selectionChange=".onSelectionChange"
-                                        items="{
-                                            path: 'ListPO>/ProductionOrderListSet'
-                                        }"
+                                        name="User ID"
+                                        items="{path: 'ListPO>/UserID'}"
                                     >
                                         <core:Item
                                             id="_IDGenItemUser"
-                                            key="{ListPO>ProductionOrder}"
-                                            text="{ListPO>ProductionOrder}"
+                                            key="{ListPO>}"
+                                            text="{ListPO>}"
                                         />
                                     </MultiComboBox>
                                 </fb:control>
                             </fb:FilterGroupItem>
+                            <fb:FilterGroupItem
+                            id="_IDGenFilterGroupShift"
+                            name="Shift"
+                            label="Shift"
+                            groupName="Group1"
+                            visibleInFilterBar="true" >
+                            <fb:control>
+                                <MultiComboBox
+                                    id="_IDGenMultiComboBoxShift"
+                                    name="Shift"
+                                    items="{path: 'ListPO>/Shift'}"
+                                >
+                                    <core:Item
+                                        id="_IDGenItemShift"
+                                        key="{ListPO>}"
+                                        text="{ListPO>}"
+                                    />
+                                </MultiComboBox>
+                            </fb:control>
+                        </fb:FilterGroupItem>
                         </fb:filterGroupItems>
                     </fb:FilterBar>
                 </f:content>
@@ -107,31 +141,31 @@
                     <Column id="_IDGenColumn1" demandPopin="true">
                         <Text id="_IDGenText1" text="Production Order" />
                     </Column>
-                    <Column id="_IDGenColumn10"  hAlign="End">
-                        <Text id="_IDGenText10" text="Schedule Start" />
+                    <Column id="_IDGenColumn10"  hAlign="End"  minScreenWidth="Tablet">
+                        <Text id="_IDGenText10" text="Schedule Start"  />
                     </Column>
-                    <Column id="_IDGenColumnOrderStatus" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                    <Column id="_IDGenColumnOrderStatus" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
                         <Text id="_IDGenOrderStatus" text="Order Status" />
                     </Column>
-                    <Column id="_IDGenColumnTank" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                    <Column id="_IDGenColumnTank" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
                         <Text id="_IDGenTank" text="Tank" />
                     </Column>
-                    <Column id="_IDGenColumn2" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                    <Column id="_IDGenColumn2" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
                         <Text id="_IDGenText2" text="Product Name" />
                     </Column>
-                    <Column id="_IDGenColumn3" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                    <Column id="_IDGenColumn3" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
                         <Text id="_IDGenText3" text="Product" />
                     </Column>
-                    <Column id="_IDGenColumn6" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                    <Column id="_IDGenColumn6" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
                         <Text id="_IDGenText6" text="Batch" />
                     </Column>
-                    <Column id="_IDGenColumnFam" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                    <Column id="_IDGenColumnFam" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
                         <Text id="_IDGenTextFam" text="Family" />
                     </Column>
-                    <Column id="_IDGenColumn4" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                    <Column id="_IDGenColumn4" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
                         <Text id="_IDGenText4" text="Total Qty" />
                     </Column>
-                    <Column id="_IDGenColumn5" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                    <Column id="_IDGenColumn5" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
                         <Text id="_IDGenText5" text="Delivery Qty" />
                     </Column>
                
@@ -141,13 +175,19 @@
                     <!-- <Column id="_IDGenColumn8" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
                         <Text id="_IDGenText8" text="Customer Name" />
                     </Column> -->
-                    <Column id="_IDGenColumn8" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                    <Column id="_IDGenColumn8" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
                         <Text id="_IDGenText8" text="Remark" />
                     </Column>
-                    <Column id="_IDGenColumn9" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                    <Column id="_IDGenColumn9" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
                         <Text id="_IDGenText9" text="Combined Order" />
                     </Column>
-                    <Column id="_IDGenColumnStatus" popinDisplay="Inline" minScreenWidth="Tablet" demandPopin="true">
+                    <Column id="_IDGenColumnShift" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
+                        <Text id="_IDGenTextShift" text="Shift" />
+                    </Column>
+                    <Column id="_IDGenColumnUser" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
+                        <Text id="_IDGenTextUser" text="User" />
+                    </Column> 
+                    <Column id="_IDGenColumnStatus" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
                         <Text id="_IDGenTextStatus" text="Status" />
                     </Column>
               
@@ -187,6 +227,10 @@
                                 text="{ListPO>CustomerName}" /> -->
                             <Text id="_IDGenTextDisplay9" class="sapThemeBrand-asColor textColorBlue"
                                 text="{ListPO>CombinationOrder}" />
+                                <Text id="_IDGenTextDisplayShift" class="sapThemeBrand-asColor textColorBlue"
+                                text="{ListPO>Shift}" />
+                                <Text id="_IDGenTextDisplayUserID" class="sapThemeBrand-asColor textColorBlue"
+                                text="{ListPO>UserID}" />
                             <Text id="_IDGenTextDisplayStatus" text="{ListPO>Status}" />
                             <!-- <FormattedText id="_IDGenTextDisplay8" class="sapThemeBrand-asColor textColorBlue" htmlText="{Product>CustomerName}" /> -->
                             <!-- <FormattedText id="_IDGenTextDisplay9" class="sapThemeBrand-asColor textColorBlue" htmlText="{Product>CombinedOrder}" /> -->

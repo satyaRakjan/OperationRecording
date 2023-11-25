@@ -1,4 +1,5 @@
 sap.ui.define([], function () {
+  //01
   //Net Qty
   var GR = [
     {
@@ -14,7 +15,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Sloc",
+      label: "Stroage Location",
       valueID: "Location",
       unit: "StorageUnit",
       headerText: false,
@@ -50,6 +51,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
   ];
+  //02
   //Measurement
   var Measurement = [
     {
@@ -65,7 +67,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Sloc",
+      label: "Stroage Location",
       valueID: "Location",
       unit: "StorageUnit",
       headerText: false,
@@ -126,19 +128,19 @@ sap.ui.define([], function () {
     },
     {
       label: "Estimate @15C",
-      valueID: "Estimate",
+      valueID: "EstimateQty",
       unit: true,
       headerText: false,
     },
     {
       label: "Loss/Gain Qty",
-      valueID: "GainQty",
+      valueID: "LossGainQty",
       unit: true,
       headerText: false,
     },
     {
       label: "Loss/Gain Percent",
-      valueID: "GainPercent",
+      valueID: "LossGainPercent",
       unit: true,
       headerText: false,
     },

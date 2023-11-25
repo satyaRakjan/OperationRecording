@@ -1,5 +1,5 @@
 sap.ui.define([], function () {
-  //Net Qty
+  //Net Qty 04
   var Packaging = [
     {
       label: "Item No",
@@ -14,7 +14,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Sloc",
+      label: "Stroage Location",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -44,7 +44,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Qty in Parallel ",
+      label: "Qty in Parallel",
       valueID: "ConvertQty",
       unit: true,
       headerText: false,
@@ -57,7 +57,7 @@ sap.ui.define([], function () {
     },
   ];
 
-  //Net Weight
+  //Net Weight 03
   var Additive = [
     {
       label: "Item No",
@@ -72,7 +72,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Sloc",
+      label: "Stroage Location",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -140,12 +140,12 @@ sap.ui.define([], function () {
     {
       label: "ใช้หมดถัง",
       valueID: "EmptyTank",
-      unit: true,
+      unit: false,
       headerText: "Net Weight",
     },
   ];
 
-  //Meter(D/L)
+  //Meter(D/L) 01
   var BaseOil = [
     {
       label: "Item No",
@@ -160,7 +160,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Sloc",
+      label: "Stroage Location",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -228,7 +228,7 @@ sap.ui.define([], function () {
     },
   ];
 
-  //Mass Flow Meter
+  //Mass Flow Meter 02
   var Mass = [
     {
       label: "Item No",
@@ -243,7 +243,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Sloc",
+      label: "Stroage Location",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -294,7 +294,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Sloc",
+      label: "Stroage Location",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -332,7 +332,6 @@ sap.ui.define([], function () {
         case "R01":
           Form.push({
             form: BaseOil,
-            default: "01",
           });
           break;
         case "01":
@@ -343,10 +342,10 @@ sap.ui.define([], function () {
         case "R02":
           Form.push({
             form: Additive,
-            default: "02",
+            default: "03",
           });
           break;
-        case "02":
+        case "03":
           Form.push({
             form: Additive,
           });
@@ -354,10 +353,10 @@ sap.ui.define([], function () {
         case "P01":
           Form.push({
             form: Packaging,
-            default: "03",
+            default: "04",
           });
           break;
-        case "03":
+        case "04":
           Form.push({
             form: Packaging,
           });
@@ -365,25 +364,25 @@ sap.ui.define([], function () {
         case "S01":
           Form.push({
             form: Packaging,
-            default: "03",
+            default: "04",
           });
           break;
         case "I01":
           Form.push({
             form: Packaging,
-            default: "03",
+            default: "04",
           });
           break;
         case "I02":
           Form.push({
             form: Packaging,
-            default: "03",
+            default: "04",
           });
           break;
         case "F30":
           Form.push({
             form: Packaging,
-            default: "03",
+            default: "04",
           });
           break;
         case "F20":
@@ -391,7 +390,7 @@ sap.ui.define([], function () {
             form: GR,
           });
           break;
-        case "04":
+        case "02":
           Form.push({
             form: Mass,
           });

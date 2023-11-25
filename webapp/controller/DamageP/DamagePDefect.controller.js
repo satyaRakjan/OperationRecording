@@ -32,8 +32,9 @@ sap.ui.define(
         var oModel = new JSONModel({
           PO: "",
           Defect: "",
-          Batch: "",
+          // Batch: "",
           Sloc: "",
+          Batch: "DAMAGE",
           ComponentList: [],
           ComponentTemp: [],
           masterHelpList: [],
@@ -170,10 +171,10 @@ sap.ui.define(
             var oDataLog = results[0].results;
 
             if (oDataLog.length > 0) {
-              oModel.setProperty("/Batch", oDataLog[0].Batch);
+              // oModel.setProperty("/Batch", oDataLog[0].Batch);
               oModel.setProperty("/Sloc", oDataLog[0].Location);
             } else {
-              oModel.setProperty("/Batch", "");
+              // oModel.setProperty("/Batch", "");
               oModel.setProperty("/Sloc", "");
             }
 
@@ -199,7 +200,7 @@ sap.ui.define(
                 Actual: 0,
                 Qty: that._PassDB.RequirementQty,
                 // BatchFlag: "",
-                Batch: oModel.getProperty("/Batch"),
+                Batch: "DAMAGE",
                 Location: oModel.getProperty("/Sloc"),
                 GI: false,
                 GI_CANCEL: false,
@@ -213,7 +214,7 @@ sap.ui.define(
               if (!resultMap[key]) {
                 // setObj.ItemNo = that.generateRunningItemNo(oModel);
                 resultMap[key] = {
-                  Batch: oModel.getProperty("/Batch"),
+                  Batch: "DAMAGE",
                   Location: oModel.getProperty("/Sloc"),
                   MatGrp: item.MatGrp,
                   MatGrpDesc: item.MatGrpDesc,
@@ -241,6 +242,7 @@ sap.ui.define(
             // if(resultArray[0].DefectList[0].Batch === undefined ){
 
             // }else
+            console.log(resultArray);
             oModel.setProperty("/ComponentList", resultArray);
           })
           .catch(function (error) {
@@ -284,7 +286,7 @@ sap.ui.define(
         var msgList = [];
         var msg;
         if (oType === "Post") {
-          msg = "Send";
+          msg = "submitted";
         } else if (oType === "Delete") {
           msg = "Delete";
         } else if (oType === "Cancel") {
@@ -309,7 +311,7 @@ sap.ui.define(
                 subtitle: "",
                 type: MessageType.Success,
                 message: msg + "สำเร็จ",
-                description: msg + "รายการ Defect สำเร็จ ",
+                description: "Defect list has been " + msg,
               };
               resolve(message);
             },
@@ -317,7 +319,7 @@ sap.ui.define(
               new Message({
                 message: "Error ",
                 type: MessageType.Error,
-                description: msg + "รายการ Defectไม่สำเร็จ",
+                description: msg + " รายการ Defect ไม่สำเร็จ",
               });
               console.log(oError);
               reject(Message);

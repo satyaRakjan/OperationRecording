@@ -3,6 +3,7 @@ sap.ui.define(
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
     "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",
     "sap/m/Label",
     "sap/m/Input",
     "sap/ui/layout/form/FormContainer",
@@ -19,6 +20,7 @@ sap.ui.define(
     BaseController,
     JSONModel,
     Filter,
+    FilterOperator,
     Label,
     Input,
     FormContainer,
@@ -47,6 +49,7 @@ sap.ui.define(
           ComponentTemp: [],
           ProductCodeList: [],
           messageNoti: [],
+          WorkCenterList: [],
         });
         this.getView().setModel(oModel, "TimeConPO");
         this.oRouter
@@ -84,6 +87,15 @@ sap.ui.define(
         this._PostDateDialog = Fragment.load({
           id: this.createId("PostingDateDialog"),
           name: "zppe0021.view.fragment.PostingDate",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._SelectWorkCenter = Fragment.load({
+          id: this.createId("filterWorkCenter"),
+          name: "zppe0021.view.fragment.selectWorkCenter",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -145,6 +157,28 @@ sap.ui.define(
           .catch(function (oError) {
             MessageBox.error(oError);
             console.error(oError);
+          });
+
+        var getWorkCenterList = this.fetchOdata("WorkCenterInitSet", [
+          new Filter("Plant", "EQ", this._Plant),
+        ]);
+
+        getWorkCenterList
+          .then(
+            function (data) {
+              var oDataCopie = [...data.Data.results];
+
+              oModel.setProperty("/WorkCenterList", oDataCopie);
+              var TableFilterStroage = Fragment.byId(
+                this.createId("filterWorkCenter"),
+                "WorkCenterDialog"
+              );
+              TableFilterStroage.setModel(oModel);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            MessageBox.error(oError);
+            console.log(oError);
           });
       },
       fetchOdata: function (EntityName, oFilter) {
@@ -227,7 +261,8 @@ sap.ui.define(
           Operation: this._PassDB.Operation,
           ItemNo: this.generateRunningItemNo(),
           Plant: this._Plant,
-          WorkCenter: this._PassDB.WorkCenter,
+          WorkCenter: this._WorkCenter,
+          ActWorkCenter: this._WorkCenter,
           Confirmation: "0000000000",
           OrderType: "",
           MRPController: "",
@@ -238,6 +273,10 @@ sap.ui.define(
           BreakTime: "0",
           BreakTimeUnit: "MIN",
           PostingDate: "0000-00-00",
+          PlanConf: this._PassDB.PlanConfirm,
+          ActConf: this._PassDB.Confirm,
+          Cancelled: false,
+          CancelConfirm: false,
           temp: true,
         };
         var batchForm = Fragment.byId(
@@ -245,7 +284,7 @@ sap.ui.define(
           "addBatchForm"
         );
 
-        var getFormat = this._setFormatForm(setoBJ);
+        var getFormat = this._setFormatForm(setoBJ, "addNew");
 
         var oDialogModel = new JSONModel(setoBJ);
 
@@ -430,26 +469,66 @@ sap.ui.define(
         // this.oBatchDialog.getModel().setProperty("/ItemNo", runningItemNo);
         return runningItemNo;
       },
-      highlightFormatter: function (sGI, sTemp) {
+      highlightFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp) {
         console.log(sTemp);
         if (sTemp == true) {
           return sap.ui.core.MessageType.Information;
         } else {
-          if (sGI !== "0000000000") {
+          if (
+            sGI !== "0000000000" &&
+            GI_CANCEL == false &&
+            CancelConfirm == false
+          ) {
             return sap.ui.core.MessageType.Success;
-          } else {
+          } else if (
+            sGI !== "0000000000" &&
+            GI_CANCEL == true &&
+            CancelConfirm == false
+          ) {
+            return sap.ui.core.MessageType.Warning;
+          } else if (
+            sGI == "0000000000" &&
+            GI_CANCEL == false &&
+            CancelConfirm == false
+          ) {
+            return sap.ui.core.MessageType.Warning;
+          } else if (
+            sGI !== "0000000000" &&
+            GI_CANCEL == true &&
+            CancelConfirm == true
+          ) {
             return sap.ui.core.MessageType.Warning;
           }
         }
       },
-      statusFormatter: function (sGI, sTemp) {
+      statusFormatter: function (sGI, sGI, GI_CANCEL, CancelConfirm, sTemp) {
         if (sTemp == true) {
           return "New";
         } else {
-          if (sGI !== "0000000000") {
+          if (
+            sGI !== "0000000000" &&
+            GI_CANCEL == false &&
+            CancelConfirm == false
+          ) {
             return "Approved";
-          } else {
+          } else if (
+            sGI !== "0000000000" &&
+            GI_CANCEL == true &&
+            CancelConfirm == false
+          ) {
+            return "Pending Cancel";
+          } else if (
+            sGI == "0000000000" &&
+            GI_CANCEL == false &&
+            CancelConfirm == false
+          ) {
             return "Pending";
+          } else if (
+            sGI !== "0000000000" &&
+            GI_CANCEL == true &&
+            CancelConfirm == true
+          ) {
+            return "Cancel";
           }
         }
       },
@@ -546,14 +625,12 @@ sap.ui.define(
 
       _handleDelete: function (oEvent) {
         var TimeConPOPage = this.getView().byId("TimeConPO"),
-          tableTimeConPO = this.getView().byId("tableTimeConPO"),
-          footerState = TimeConPOPage.getShowFooter() ? false : true;
-        TimeConPOPage.setShowFooter(footerState);
+          tableTimeConPO = this.getView().byId("tableTimeConPO");
 
         tableTimeConPO.setMode("Delete");
-        if (footerState == false) {
-          tableTimeConPO.setMode("None");
-        }
+        // if (footerState == false) {
+        //   tableTimeConPO.setMode("None");
+        // }
       },
       onChange: function (oEvent) {
         var batchDialogModel;
@@ -574,16 +651,22 @@ sap.ui.define(
         getPageTitle.setText("Processing Time(" + count + ")");
       },
       _handlePost: function (oEvent) {
-        this._PostDateDialog.then(
-          function (oDialog) {
-            Fragment.byId(
-              this.createId("PostingDateDialog"),
-              "PostingDate"
-            ).setDateValue(new Date());
-            this.oBatchDialog = oDialog;
-            oDialog.open();
-          }.bind(this)
-        );
+        var tableTimeConPO = this.getView().byId("tableTimeConPO");
+        var getTableMode = tableTimeConPO.getMode();
+        if (getTableMode == "MultiSelect") {
+          this._handleUpdateOdata("Cancel");
+        } else {
+          this._PostDateDialog.then(
+            function (oDialog) {
+              Fragment.byId(
+                this.createId("PostingDateDialog"),
+                "PostingDate"
+              ).setDateValue(new Date());
+              this.oBatchDialog = oDialog;
+              oDialog.open();
+            }.bind(this)
+          );
+        }
       },
       _ConfirmPostDate: function (oEvent) {
         this.oBatchDialog.close();
@@ -595,6 +678,21 @@ sap.ui.define(
       _handleUpdateOdata: async function (sType) {
         var tableTimeConPO = this.getView().byId("tableTimeConPO");
         var aSelectedItems = tableTimeConPO.getItems();
+
+        if (sType === "Cancel") {
+          var getCancel = tableTimeConPO.getSelectedItems();
+          getCancel.forEach(function (oSelectedItem, index) {
+            var oContext = oSelectedItem.getBindingContext("TimeConPO");
+            var oSelectedObject = oContext.getObject();
+            // oSelectedObject["Cancelled"] = true;
+            if (
+              oSelectedObject.Confirmation !== "0000000000" ||
+              oSelectedObject.Confirmation !== ""
+            ) {
+              oSelectedObject["Cancelled"] = true;
+            }
+          });
+        }
         var PostDate = Fragment.byId(
           this.createId("PostingDateDialog"),
           "PostingDate"
@@ -611,9 +709,10 @@ sap.ui.define(
           var copieObject = {
             ...oSelectedObject,
           };
-
-          copieObject.PostingDate = formatDateInput.DateFormat2(PostDate);
-          console.log(copieObject.PostingDate);
+          if (sType === "Cancel") {
+          } else {
+            copieObject.PostingDate = formatDateInput.DateFormat2(PostDate);
+          }
           copieObject.BreakTime = copieObject.BreakTime.toString();
           if (copieObject.temp == true) {
             const indexTemp = ComponentTemp.findIndex((obj) =>
@@ -625,21 +724,58 @@ sap.ui.define(
             ComponentTemp.splice(indexTemp, 1);
             delete copieObject.temp;
           }
-
-          postlist.push(copieObject);
+          console.log(copieObject);
+          // postlist.push(copieObject);
         });
 
         if (postlist.length > 0) {
+          console.log(postlist);
           var result = await that.createOdata(
             "ConfirmationListSet",
             { ConfirmationItem: postlist },
             "Post"
           );
-          result.forEach((msg, index) => {
-            getNotis.push(msg);
-            that._handleRefresh(oModel);
-          });
+          if (sType == "Post") {
+            result.forEach((msg, index) => {
+              getNotis.push(msg);
+            });
+          }
+          that._handleRefresh(oModel);
         }
+      },
+      _handleEdit: function (oEvent) {
+        var TimeConPO = this.getView().byId("TimeConPO"),
+          footerState = TimeConPO.getShowFooter() ? false : true;
+        TimeConPO.setShowFooter(footerState);
+      },
+      _handleCancel: function (oEvent) {
+        var TimeConPO = this.getView().byId("TimeConPO"),
+          footerState = TimeConPO.getShowFooter() ? false : true;
+        TimeConPO.setShowFooter(footerState);
+        // var TimeConPOPage = this.getView().byId("TimeConPO"),
+        //   tableTimeConPO = this.getView().byId("tableTimeConPO"),
+        //   footerState = TimeConPOPage.getShowFooter() ? false : true;
+        // TimeConPOPage.setShowFooter(footerState);
+        // var oModel = this.getView().getModel("TimeConPO");
+        // oModel.setProperty("/messageNoti", []);
+
+        // tableTimeConPO.setMode("None");
+      },
+      _handleCancelGI: function (oEvent) {
+        var TimeConPOPage = this.getView().byId("TimeConPO"),
+          tableTimeConPO = this.getView().byId("tableTimeConPO");
+
+        tableTimeConPO.setMode("MultiSelect");
+        // var that = this;
+        // MessageBox.warning("คุณแน่ใจที่จะ Cancel รายการที่เลือก", {
+        //   actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+        //   emphasizedAction: MessageBox.Action.OK,
+        //   onClose: function (sAction) {
+        //     if (sAction === "OK") {
+        //       that._handleUpdateOdata("Cancel");
+        //     }
+        //   },
+        // });
       },
       onDelete: function (oEvent) {
         var getDelete = oEvent.getParameters("listItem").listItem;
@@ -662,9 +798,51 @@ sap.ui.define(
               }
 
               oModel.refresh(true);
+              that._handleUpdateOdata("Delete");
             }
           },
         });
+      },
+      onValueHelpWorkCenter: function (oEvent) {
+        // this.setStroageLocate = oEvent.getSource();
+        var sInputValue = oEvent.getSource().getValue();
+        this._SelectWorkCenter.then(function (oDialog) {
+          oDialog.open(sInputValue);
+        });
+      },
+      _onFilterSearch: function (oEvent, oDailogName) {
+        var sValue = oEvent.getParameter("value");
+
+        var oFilter = [];
+        if (oDailogName == "WC") {
+          oFilter.push(
+            new Filter("WorkCenter", FilterOperator.Contains, sValue),
+            new Filter("Description", FilterOperator.Contains, sValue)
+          );
+          oFilter = new sap.ui.model.Filter(oFilter, false);
+        }
+
+        var oBinding = oEvent.getParameter("itemsBinding");
+        oBinding.filter(oFilter);
+        // oFilter.push(
+        //   new Filter("StorageLocation", FilterOperator.Contains, sValue),
+        //   new Filter("Description", FilterOperator.Contains, sValue)
+        // );
+        // oFilter = new sap.ui.model.Filter(oFilter, false);
+        // console.log(oFilter);
+        // var oBinding = oEvent.getParameter("itemsBinding");
+        // oBinding.filter(oFilter);
+      },
+      _onFilterConfirm: function (oEvent, oDailogName) {
+        var oSelectedItem = oEvent.getParameter("selectedContexts");
+        var batchDialogModel = this.oBatchDialog.getModel();
+        oEvent.getSource().getBinding("items").filter([]);
+        if (!oSelectedItem) {
+          return;
+        }
+        var getBatchObj = oSelectedItem[0].getObject();
+        batchDialogModel.setProperty("/ActWorkCenter", getBatchObj.WorkCenter);
+        console.log(batchDialogModel.getProperty("/ActWorkCenter"));
       },
       _handleRefresh: function (oModel) {
         oModel.refresh(true);
@@ -691,16 +869,6 @@ sap.ui.define(
           }.bind(this)
         );
       },
-      _handleCancel: function (oEvent) {
-        var TimeConPOPage = this.getView().byId("TimeConPO"),
-          tableTimeConPO = this.getView().byId("tableTimeConPO"),
-          footerState = TimeConPOPage.getShowFooter() ? false : true;
-        TimeConPOPage.setShowFooter(footerState);
-        var oModel = this.getView().getModel("TimeConPO");
-        oModel.setProperty("/messageNoti", []);
-
-        tableTimeConPO.setMode("None");
-      },
 
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("TimeConPO");
@@ -709,7 +877,7 @@ sap.ui.define(
           "batchForm"
         );
 
-        var getFormat = this._setFormatForm(oCell);
+        var getFormat = this._setFormatForm(oCell, "Edit");
 
         var oDialogModel = new JSONModel({ ...oCell.getObject() });
 
@@ -738,13 +906,13 @@ sap.ui.define(
           }.bind(this)
         );
       },
-      _setFormatForm: function (oContext) {
+      _setFormatForm: function (oContext, sType) {
         var result = TimeConForm.findFormName();
         var fElements = [];
         var element;
         var FormEML = [];
         Object.entries(result).forEach(([key, value]) => {
-          element = this._detectBidingID(value, oContext);
+          element = this._detectBidingID(value, oContext, sType);
           FormEML.push(element);
           fElements.push({
             header: value.headerText,
@@ -768,7 +936,8 @@ sap.ui.define(
         }
         return transformedArray;
       },
-      _detectBidingID: function (oValForm, oContext) {
+
+      _detectBidingID: function (oValForm, oContext, sType) {
         var result;
         // var that = this;
         switch (oValForm.valueID) {
@@ -921,28 +1090,59 @@ sap.ui.define(
               ],
             });
             break;
-          case "actualWC":
+          case "ActWorkCenter":
+            var oInputHelp = new Input({
+              enabled: true,
+              showValueHelp: true,
+              valueHelpOnly: true,
+              showSuggestion: true,
+              suggestionItems: {
+                path: "/WorkCenterList",
+                template: new sap.ui.core.Item({
+                  text: "{WorkCenter}",
+                }),
+              },
+              valueHelpRequest: this.onValueHelpWorkCenter.bind(this),
+              value: {
+                path: "/ActWorkCenter",
+              },
+            });
+
             result = new FormElement({
               label: new Label({
                 text: oValForm.label,
               }),
-              fields: [new Input({})],
+              fields: [oInputHelp],
             });
             break;
-          case "PSP":
+          case "EmpPSP":
             result = new FormElement({
               label: new Label({
                 text: oValForm.label,
               }),
-              fields: [new Input({})],
+              fields: [
+                new Input({
+                  value: {
+                    path: "/EmpPSP",
+                  },
+                  type: "Number",
+                }),
+              ],
             });
             break;
-          case "Outsource":
+          case "EmpOut":
             result = new FormElement({
               label: new Label({
                 text: oValForm.label,
               }),
-              fields: [new Input({})],
+              fields: [
+                new Input({
+                  value: {
+                    path: "/EmpOut",
+                  },
+                  type: "Number",
+                }),
+              ],
             });
             break;
           case "Remark":
@@ -950,7 +1150,13 @@ sap.ui.define(
               label: new Label({
                 text: oValForm.label,
               }),
-              fields: [new Input({})],
+              fields: [
+                new Input({
+                  value: {
+                    path: "/Remark",
+                  },
+                }),
+              ],
             });
             break;
         }

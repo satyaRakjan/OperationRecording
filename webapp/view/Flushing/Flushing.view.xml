@@ -99,47 +99,52 @@
                                         <Text id="_IDGenText2" text="Material" />
                                     </Column>
                                     <Column id="_IDGenColumn7" popinDisplay="Inline"
-                                        minScreenWidth="Tablet"
+                                        minScreenWidth="Tablet" hAlign="End"
                                         demandPopin="true">
                                         <Text id="_IDGenText7" text="Status" />
                                     </Column>
                                     <Column id="_IDGenColumn3" popinDisplay="Inline"
-                                        minScreenWidth="Tablet"
+                                        minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenText3" text="Stroage Location" />
                                     </Column>
                                     <Column id="_IDGenColumn4" popinDisplay="Inline"
-                                        minScreenWidth="Tablet"
+                                        minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenText4" text="Batch No" />
                                     </Column>
                                     <Column id="_IDGenColumnScreenType" popinDisplay="Inline"
-                                        minScreenWidth="Tablet"
+                                        minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenTextScreenType" text="Screen Type" />
                                     </Column>
                                     <Column id="_IDGenColumn5" popinDisplay="Inline"
-                                        minScreenWidth="Tablet"
+                                        minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenText5" text="Withdrawal Qty" />
                                     </Column>
+                                    <Column id="_IDGenColumnParallel" popinDisplay="Inline"
+                                    minScreenWidth="Desktop"
+                                    demandPopin="true">
+                                    <Text id="_IDGenTextParallel" text="Qty in Parallel" />
+                                </Column>
                                     <Column id="_IDGenColumnBefore" popinDisplay="Inline"
-                                        minScreenWidth="Tablet"
+                                        minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenTextBefore" text="Before Used" />
                                     </Column>
                                     <Column id="_IDGenColumnAfter" popinDisplay="Inline"
-                                        minScreenWidth="Tablet"
+                                        minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenTextAfter" text="After Used" />
                                     </Column>
                                     <Column id="_IDGenColumnActual" popinDisplay="Inline"
-                                        minScreenWidth="Tablet"
+                                        minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenTextActual" text="Actual Use" />
                                     </Column>
                                     <Column id="_IDGenColumn6" popinDisplay="Inline"
-                                        minScreenWidth="Tablet"
+                                        minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenText6" text="Remark" />
                                     </Column>
@@ -150,7 +155,7 @@
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
                                         type="DetailAndActive"
                                         detailPress="_onItemPress"
-                                        highlight="{ parts: [{path: 'Flushing>GI'},{path: 'Flushing>temp'}],formatter: '.highlightFormatter'}">
+                                        highlight="{ parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'},{path: 'Flushing>temp'}],formatter: '.highlightFormatter'}">
                                         <cells>
                                             <!-- <ObjectIdentifier id="_IDGenTextDisplay1"
                                             title="{path: 'Flushing>Material', formatter: '.FormatCostCenter'}"
@@ -161,10 +166,6 @@
                                                     <ObjectIdentifier id="_IDGenTextDisplay1"
                                                         title="{path: 'Flushing>Material', formatter: '.FormatCostCenter'}"
                                                         text="ItemNo: {Flushing>ItemNo}" />
-                                                    <!-- <tnt:InfoLabel id="il1"
-                                                        visible="{= ${Flushing>temp} === true }"
-                                                        text="New" renderMode="Narrow"
-                                                        colorScheme="1" /> -->
                                                 </HBox>
 
                                                 <Switch id="_IDGenSwitch1" state="{Flushing>InOut}"
@@ -172,17 +173,23 @@
                                                     customTextOff="OUT" enabled="false" />
                                             </FlexBox>
                                             <ObjectStatus id="_IDGenTextDisplay4"
-                                                text="{parts: [{path: 'Flushing>GI'},{path: 'Flushing>temp'}], formatter: '.statusFormatter'}"
-                                                state="{parts: [{path: 'Flushing>GI'},{path: 'Flushing>temp'}], formatter: '.highlightFormatter'}" />
+                                                text="{parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'},{path: 'Flushing>temp'}], formatter: '.statusFormatter'}"
+                                                state="{parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'},{path: 'Flushing>temp'}], formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2" text="{Flushing>Location}" />
                                             <Text id="_IDGenTextDisplay3" text="{Flushing>Batch}" />
-                                            <Text id="_IDGenTextDisplayScreenType" text="{path: 'Flushing>ScreenType', formatter: '.fommatterScreenType'}" />
+                                            <Text id="_IDGenTextDisplayScreenType" text="{ parts: [{path: 'Flushing>InOut'},{path: 'Flushing>ScreenType'}], formatter: '.fommatterScreenType'}" />
                                             <ObjectNumber id="_IDGenTextDisplay5"
                                                             number="{
                                                 parts:[{path:'Flushing>Qty'}],
                                                 type: 'sap.ui.model.type.Currency',
                                                 formatOptions: {showMeasure: false}
-                                            }" unit="{Flushing>Unit}" />
+                                            }" unit="{Flushing>Unit}"/>
+                                            <ObjectNumber id="_IDGenTextDisplayParallel"
+                                            number="{
+                                                parts:[{path:'Flushing>ConvertQty'}],
+                                                type: 'sap.ui.model.type.Currency',
+                                                formatOptions: {showMeasure: false}
+                                            }" unit="{Flushing>ConvertUnit}"/>
                                             <ObjectNumber id="_IDGenTextDisplayBefore"
                                             number="{
                                                 parts:[{path:'Flushing>MeterBefore'}],

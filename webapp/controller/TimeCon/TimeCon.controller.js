@@ -465,6 +465,7 @@ sap.ui.define(
                 }
               });
               if (upDateList.length > 0) {
+                console.log(upDateList);
                 var updateFetch = await that.createOdata(
                   "ZPPE002LogSet",
                   {

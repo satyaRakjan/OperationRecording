@@ -35,6 +35,7 @@ sap.ui.define(
         console.log(storename);
         var oModel = new JSONModel({
           filterPlant: [],
+          Plant: "",
           filterWorkCenter: [],
           filterShift: [],
           User: storename,
@@ -83,8 +84,7 @@ sap.ui.define(
               var noSelect = [
                 { Desc: "Select an Option (Not Select)", Shift: "" },
               ];
-              var copieData = noSelect.concat([...data.results]);
-              console.log(copieData);
+              var copieData = [...data.results];
               oModel.setProperty("/filterShift", copieData);
               // this.getView().getModel("Main").refresh(true);
             }.bind(this)
@@ -106,6 +106,15 @@ sap.ui.define(
         this._WCDialog = Fragment.load({
           id: this.createId("filterWorkCenter"),
           name: "zppe0021.view.fragment.filterWorkCenter",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._ShifDialog = Fragment.load({
+          id: this.createId("filterShif"),
+          name: "zppe0021.view.fragment.filterShift",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -158,7 +167,19 @@ sap.ui.define(
           this._WCDialog.then(function (oDialog) {
             oDialog
               .getBinding("items")
-              .filter([new Filter("Plant", FilterOperator.Contains, oPlant)]);
+              .filter([
+                new Filter("Plant", FilterOperator.Contains, oPlant),
+                new Filter("WorkCenter", FilterOperator.Contains, sInputValue),
+              ]);
+            oDialog.open(sInputValue);
+          });
+        } else if (oType == "Shift") {
+          this._ShifDialog.then(function (oDialog) {
+            oDialog
+              .getBinding("items")
+              .filter([
+                new Filter("Shift", FilterOperator.Contains, sInputValue),
+              ]);
             oDialog.open(sInputValue);
           });
         }
@@ -174,17 +195,19 @@ sap.ui.define(
             // new Filter("Name", FilterOperator.Contains, sValue)
           );
 
-          oFilter = new sap.ui.model.Filter(oFilter, false);
+          // oFilter = new sap.ui.model.Filter(oFilter, sValue);
         } else if (oType == "WC") {
-          // oFilter.push(
-          //   new Filter("Plant", FilterOperator.Contains, PlantValue)
-          // );
           oFilter.push(
-            new Filter("Plant", FilterOperator.EQ, PlantValue),
+            new Filter("Plant", FilterOperator.Contains, PlantValue)
+          );
+          oFilter.push(
             new Filter("WorkCenter", FilterOperator.Contains, sValue)
-            // new Filter("Description", FilterOperator.Contains, sValue)
           );
           // oFilter = new sap.ui.model.Filter(oFilter, false);
+        } else if (oType == "Shift") {
+          oFilter.push(new Filter("Shift", FilterOperator.Contains, sValue));
+
+          // oFilter = new sap.ui.model.Filter(oFilter, sValue);
         }
         var oBinding = oEvent.getParameter("itemsBinding");
         oBinding.filter(oFilter);
@@ -192,17 +215,40 @@ sap.ui.define(
       },
 
       _onValueHelpClose: function (oEvent, oType) {
-        var oSelectedItem = oEvent.getParameter("selectedItem");
-        // oEvent.getSource().getBinding("items").filter([]);
-        if (oSelectedItem) {
-          if (oType == "Plant") {
-            this.getView()
-              .byId("PlantInput")
-              .setValue(oSelectedItem.getTitle());
-          } else if (oType == "WC") {
-            // console.log(oSelectedItem.getObject());
-
-            this.getView().byId("WCInput").setValue(oSelectedItem.getTitle());
+        var oSelectedItem = oEvent.getParameter("selectedContexts");
+        // var workcenterBox = this.getView().byId("WCInput");
+        if (oType == "Plant") {
+          if (oSelectedItem && oSelectedItem.length > 0) {
+            var setPlant = this.getView().byId("PlantInput");
+            oSelectedItem.forEach(function (oItem) {
+              console.log(oItem);
+              setPlant.setValue(oItem.getProperty("Plant"));
+            });
+          }
+        } else if (oType == "WC") {
+          var setWorkCenter = this.getView().byId("WCInput");
+          setWorkCenter.removeAllTokens();
+          if (oSelectedItem && oSelectedItem.length > 0) {
+            oSelectedItem.forEach(function (oItem) {
+              console.log(oItem);
+              setWorkCenter.addToken(
+                new sap.m.Token({
+                  text: oItem.getProperty("WorkCenter"),
+                })
+              );
+            });
+          }
+        } else if (oType == "Shift") {
+          var setShift = this.getView().byId("Shift");
+          setShift.removeAllTokens();
+          if (oSelectedItem && oSelectedItem.length > 0) {
+            oSelectedItem.forEach(function (oItem) {
+              setShift.addToken(
+                new sap.m.Token({
+                  text: oItem.getProperty("Shift"),
+                })
+              );
+            });
           }
         }
       },
@@ -210,8 +256,9 @@ sap.ui.define(
       onExcutePress: function () {
         var getPlantValue = this.getView().byId("PlantInput"),
           getWCValue = this.getView().byId("WCInput"),
+          getShiftValue = this.getView().byId("Shift"),
           getDateValue = this.getView().byId("dynamic-range"),
-          arrInput = [getPlantValue, getWCValue, getDateValue],
+          arrInput = [getPlantValue, getDateValue],
           setDateObj = { operator: "", values: [] };
 
         if (
@@ -259,14 +306,35 @@ sap.ui.define(
           } else {
             dateString = getAllDate[0];
           }
+          var passWorkCenter, passShift;
+          if (getWCValue.getTokens().length == 0) {
+            passWorkCenter = "All";
+          } else {
+            var arrayInput = [];
+            getWCValue.getTokens().forEach(function (object) {
+              arrayInput.push(object.getText());
+            });
+            passWorkCenter = arrayInput.join(",");
+          }
+
+          if (getShiftValue.getTokens().length == 0) {
+            passShift = "All";
+          } else {
+            var arrayInput = [];
+            getShiftValue.getTokens().forEach(function (object) {
+              arrayInput.push(object.getText());
+            });
+            passShift = arrayInput.join(",");
+          }
 
           // this.getOwnerComponent()
           //   .getModel("FilterModel")
           //   .setProperty("/Filter", setFilter, null, true);
           this.oRouter.navTo("RouteListPO", {
             Plant: getPlantValue.getValue(),
-            WorkCenter: getWCValue.getValue(),
+            WorkCenter: passWorkCenter,
             Date: dateString,
+            Shift: passShift,
           });
         }
       },
@@ -314,6 +382,7 @@ sap.ui.define(
               Plant: setPlantValue.getValue(),
               WorkCenter: getWCValue.getValue(),
               Date: dateString,
+              Shift: "All",
             });
             // oScanResultText.setText(oEvent.getParameter("text"));
           } else {

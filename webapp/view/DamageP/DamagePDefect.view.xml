@@ -111,19 +111,13 @@
                         titleUppercase="false">
                         <uxap:blocks>
                             <VBox id="_IDGenHBox2">
-                                <!-- <Label id="_IDGenLabel2" text="Batch" labelFor="BatchInput" /> -->
-                                <!-- <Input
+                                <Label id="_IDGenLabel2" text="Batch" labelFor="BatchInput" />
+                                <Input
                                     id="BatchInput"
                                     placeholder="Enter Batch"
-                                    showSuggestion="true"
-                                    showValueHelp="true"
-                                    value="{Defect>/Batch}"
-                                    valueHelpRequest="onValueHelpBatchNo"
-                                    suggestionItems="{path:'Defect>/BatchHelpList'}">
-                                    <suggestionItems>
-                                        <core:Item id="_IDGenItem1" text="{Defect>Batch}" />
-                                    </suggestionItems>
-                                </Input> -->
+                                    enabled="false"
+                                    value="{Defect>/Batch}">
+                                </Input>
                                 <Label id="_IDGenLabel3" text="Storage Location" labelFor="SlocInput" />
                                 <Input
                                     id="SlocInput"

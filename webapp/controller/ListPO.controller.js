@@ -4,11 +4,12 @@ sap.ui.define(
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
     "sap/ui/model/json/JSONModel",
+    "zppe0021/baseController/formatDateInput",
   ],
   /**
    * @param {typeof sap.ui.core.mvc.Controller} Controller
    */
-  function (Controller, Filter, FilterOperator, JSONModel) {
+  function (Controller, Filter, FilterOperator, JSONModel, formatDateInput) {
     "use strict";
 
     return Controller.extend("zppe0021.controller.ListPO", {
@@ -18,6 +19,10 @@ sap.ui.define(
         var oModel = new JSONModel({
           ProductionOrderListSet: [],
           TempOrderListSet: [],
+          OrderStatus: [],
+          UserID: [],
+          WorkCenter: [],
+          Shift: [],
         });
 
         this.getView().setModel(oModel, "ListPO");
@@ -29,6 +34,7 @@ sap.ui.define(
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
+        this._Shift = oEvent.getParameter("arguments").Shift;
         this.getTable = this.getView().byId("tablePO");
         this.getTable.setBusy(true);
         // var getFilter = sap.ui.getCore().getModel("goabalFilter");
@@ -49,11 +55,20 @@ sap.ui.define(
         }
 
         var oModel = this.getView().getModel("ListPO");
-        var getFilter = [
-          setDateFilter,
-          new Filter("Plant", "EQ", this._Plant),
-          new Filter("WorkCenter", "EQ", this._WorkCenter),
-        ];
+        var getFilter = [setDateFilter, new Filter("Plant", "EQ", this._Plant)];
+        if (this._WorkCenter !== "All") {
+          var workCenterArray = this._WorkCenter.split(",");
+          workCenterArray.forEach(function (object) {
+            getFilter.push(new Filter("WorkCenter", "EQ", object));
+          });
+        }
+
+        if (this._Shift !== "All") {
+          var ShiftArray = this._Shift.split(",");
+          ShiftArray.forEach(function (object) {
+            getFilter.push(new Filter("Shift", "EQ", object));
+          });
+        }
 
         var getOdata = this.fetchOdata(
           "ProductionOrderListSet",
@@ -67,11 +82,19 @@ sap.ui.define(
               // console.log(data);
               console.log(data.results);
               var getCombine = [];
+              var getOrderStatus = [];
+              var getUserID = [];
+              var getShift = [];
+              var getWorkCenter = [];
               var conpieObje = [...data.results];
               Object.entries(data.results).forEach(([key, value]) => {
                 if (value.CombinationOrder !== "") {
                   getCombine.push(value.CombinationOrder);
                 }
+                getOrderStatus.push(value.OrderStatus);
+                getUserID.push(value.UserID);
+                getShift.push(value.Shift);
+                getWorkCenter.push(value.WorkCenter);
               });
               var uniqueArray = getCombine.filter(function (item, pos) {
                 return getCombine.indexOf(item) == pos;
@@ -80,19 +103,17 @@ sap.ui.define(
                 (obj) => !uniqueArray.includes(obj.ProductionOrder)
               );
 
-              // Object.entries(getCombine).forEach(([key, value]) => {
-              //   const indexToRemove = conpieObje.findIndex(
-              //     (obj) => obj.ProductionOrder === value
-              //   );
+              var uniqueOrderStatus = [...new Set(getOrderStatus)];
+              var uniqueUserID = [...new Set(getUserID)];
+              var uniqueShift = [...new Set(getShift)];
+              var uniqueWorkCente = [...new Set(getWorkCenter)];
 
-              //   if (indexToRemove !== -1) {
-              //     // Use the splice() method to remove the element at the found index
-              //     conpieObje.splice(indexToRemove, 1);
-              //   }
-              // });
-              // console.log(conpieObje);
               oModel.setProperty("/TempOrderListSet", data.results);
               oModel.setProperty("/ProductionOrderListSet", filteredArray);
+              oModel.setProperty("/OrderStatus", uniqueOrderStatus);
+              oModel.setProperty("/UserID", uniqueUserID);
+              oModel.setProperty("/Shift", uniqueShift);
+              oModel.setProperty("/WorkCenter", uniqueWorkCente);
 
               this.getTable.setBusy(false);
               oModel.refresh(true);
@@ -140,27 +161,54 @@ sap.ui.define(
           .getFilterGroupItems()
           .reduce(function (aResult, oFilterGroupItem) {
             var oControl = oFilterGroupItem.getControl(),
-              aSelectedKeys = oControl.getSelectedKeys(),
-              aFilters = aSelectedKeys.map(function (sSelectedKey) {
-                return new Filter({
+              aSelectedKeys,
+              aFilters;
+            if (
+              oFilterGroupItem.getName() === "ScheduledDate" &&
+              oControl.getValue() !== undefined
+            ) {
+              var setDateObj = { operator: "", values: [] };
+              if (
+                oControl.getValue().operator == "DATERANGE" ||
+                oControl.getValue().operator == "DATE"
+              ) {
+                setDateObj.operator = oControl.getValue().operator;
+                setDateObj.values = oControl.getValue().values;
+              } else {
+                var getDate = formatDateInput.calculateDateRanges(new Date());
+                setDateObj.operator = oControl.getValue().operator;
+                setDateObj.values = getDate[oControl.getValue().operator];
+              }
+              if (setDateObj.values.length > 1) {
+                aFilters = new Filter({
+                  path: oFilterGroupItem.getName(),
+                  operator: FilterOperator.BT,
+                  value1: formatDateInput.DateFormat(setDateObj.values[0]),
+                  value2: formatDateInput.DateFormat(setDateObj.values[1]),
+                });
+              } else {
+                aFilters = new Filter({
+                  path: oFilterGroupItem.getName(),
+                  operator: FilterOperator.EQ,
+                  value1: formatDateInput.DateFormat(setDateObj.values[0]),
+                });
+              }
+              aResult.push(aFilters);
+            } else if (oControl.getSelectedKeys && oControl.getSelectedKeys()) {
+              aSelectedKeys = oControl.getSelectedKeys();
+              aSelectedKeys.map(function (sSelectedKey) {
+                aFilters = new Filter({
                   path: oFilterGroupItem.getName(),
                   operator: FilterOperator.Contains,
                   value1: sSelectedKey,
                 });
+                aResult.push(aFilters);
               });
-
-            if (aSelectedKeys.length > 0) {
-              aResult.push(
-                new Filter({
-                  filters: aFilters,
-                  and: false,
-                })
-              );
             }
 
             return aResult;
           }, []);
-
+        console.log(aTableFilters);
         var TablePO = this.getView().byId("tablePO");
         TablePO.getBinding("items").filter(aTableFilters);
       },
@@ -199,11 +247,10 @@ sap.ui.define(
         jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .put("ListPOModel", ComponentTemp);
-
         this.oRouter.navTo("RouteDetailPO", {
           PO: passPO,
           Plant: this._Plant,
-          WorkCenter: this._WorkCenter,
+          WorkCenter: oCell.getProperty("WorkCenter"),
           Date: this._SchedDate,
         });
       },

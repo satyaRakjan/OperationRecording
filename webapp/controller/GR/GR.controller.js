@@ -507,14 +507,14 @@ sap.ui.define(
         if (sGI == true) {
           return sap.ui.core.MessageType.Success;
         } else {
-          return sap.ui.core.MessageType.Warning;
+          return sap.ui.core.MessageType.None;
         }
       },
       statusFormatter: function (sGI) {
         if (sGI == true) {
           return "Approved";
         } else {
-          return "Send";
+          return "";
         }
       },
       _onItemPress: function (oEvent) {

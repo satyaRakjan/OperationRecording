@@ -1,5 +1,5 @@
 <mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:core="sap.ui.core"
-    xmlns:layout="sap.ui.layout"  xmlns:ndc="sap.ndc" xmlns:f="sap.ui.layout.form"
+    xmlns:layout="sap.ui.layout" xmlns:ndc="sap.ndc" xmlns:f="sap.ui.layout.form"
     controllerName="zppe0021.controller.Sampling.Sampling">
     <uxap:ObjectPageLayout id="Sampling" upperCaseAnchorBar="false" showFooter="false">
         <uxap:headerTitle>
@@ -32,11 +32,9 @@
                     <Title id="_IDGenOnMobileTitle" text="{GI>/PO}"></Title>
                 </uxap:snappedTitleOnMobile> -->
                 <uxap:actions>
-                    <!-- <ndc:BarcodeScannerButton id="sampleBarcodeScannerButton"  scanSuccess="onScanSuccess"
-                        scanFail="onScanError" inputLiveUpdate="onScanLiveupdate" 
-                        dialogTitle="QR CODE Scanner" tooltip="Scan" /> -->
-                    <!-- <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post" type="Emphasized"
-                        tooltip="Upload" press="_handlePost" /> -->
+                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
+                        type="Emphasized"
+                        tooltip="Upload" press="_handlePost" />
                 </uxap:actions>
             </uxap:ObjectPageDynamicHeaderTitle>
             <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/PO}"
@@ -58,7 +56,7 @@
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1"
                         titleUppercase="false">
                         <uxap:blocks>
-                        	<VBox id="_IDGenVBox2" class="sapUiSmallMargin">
+                            <VBox id="_IDGenVBox2" class="sapUiSmallMargin">
                                 <f:SimpleForm id="SimpleFormChange354"
                                     editable="true"
                                     layout="ResponsiveGridLayout"
@@ -74,13 +72,20 @@
                                     columnsXL="1"
                                     columnsL="1"
                                     columnsM="1"
-                                    singleContainerFullSize="false" >
+                                    singleContainerFullSize="false">
                                     <f:content>
                                         <Label id="_IDGenLabel1" text="Sampling Qty" />
-                                        <Input id="name" value="{Sampling Qty}" />
+                                        <Input id="Qty" value="{Sampling>/Qty}" />
                                         <Label id="_IDGenLabel2" text="Sampling Unit" />
-                                        <Select id="_IDGenInput2" selectedKey="{HouseNumber}">
+                                        <Select id="UnitSel"
+                                            forceSelection="false"
+                                            selectedKey=""
+                                            items="{path: 'Sampling>/ProductUnit'}">
+                                            <core:Item id="_IDGenItem1" key="{Sampling>UoM}"
+                                                text="{Sampling>UoM}" />
                                         </Select>
+                                        <!-- <Select id="_IDGenInput2"  selectedKey="">
+                                        </Select> -->
                                     </f:content>
                                 </f:SimpleForm>
                             </VBox>

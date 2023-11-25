@@ -105,7 +105,7 @@ sap.ui.define(
             });
 
             passPO = ComponentTemp.ProductionOrder;
-
+            // ComponentTemp.BaseUnit = ComponentTemp.Unit;
             jQuery.sap
               .storage(jQuery.sap.storage.Type.local)
               .put("ListCombineModel", ComponentTemp);
@@ -115,6 +115,8 @@ sap.ui.define(
         } else {
           passPO = this._POId;
         }
+        //ถ้ามี combinoRder
+        //ถ้า damage มี combinOrder
 
         var oRouter = this.getOwnerComponent().getRouter();
         oRouter.navTo(routeName, {

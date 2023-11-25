@@ -32,8 +32,10 @@ sap.ui.define(
         var oModel = new JSONModel({
           PO: "",
           ComponentList: [],
-          ProductCodeList: [],
+          ProductUnit: [],
           messageNoti: [],
+          Qty: "",
+          Unit: "",
         });
         this.getView().setModel(oModel, "Sampling");
         this.oRouter
@@ -64,9 +66,35 @@ sap.ui.define(
         // this._PassDB
 
         this._refreshView();
+        // OrderAdditionalSet
       },
       _refreshView: function () {
+        console.log(this._PassDB.ProductionOrder);
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        var oModel = this.getView().getModel("Sampling");
+        var getUnit = this.fetchOdata("MatAddUoMSet", [
+          new Filter("Material", "EQ", this._PassDB.ProductCode),
+        ]);
+
+        getUnit
+          .then(
+            function (data) {
+              var oDataCopie = [...data.results];
+              const uniqueArray = this.removeDuplicateObjects(oDataCopie);
+              console.log(uniqueArray);
+              oModel.setProperty("/ProductUnit", uniqueArray);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            MessageBox.error(oError);
+            console.log(oError);
+          });
+      },
+      removeDuplicateObjects: function (arr) {
+        return arr.filter((obj, index, self) => {
+          // Check if the index of the current object is the same as its first occurrence based on "UoM"
+          return index === self.findIndex((o) => o.UoM === obj.UoM);
+        });
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
@@ -75,8 +103,8 @@ sap.ui.define(
             filters: oFilter,
             method: "GET",
             success: (oData) => {
-              var result = { Filter: oFilter, Data: oData };
-              resolve(result);
+              // var result = { Filter: oFilter, Data: oData };
+              resolve(oData);
             },
             error: (oError) => {
               MessageBox.error(oError);
@@ -128,6 +156,46 @@ sap.ui.define(
             },
           });
         });
+      },
+      _handlePost: function (oEvent) {
+        var getQty = this.getView().byId("Qty");
+        var UnitSel = this.getView().byId("UnitSel");
+        var QtyVal = getQty.getValue();
+        var UnitVal = UnitSel.getSelectedKey();
+
+        var oSelectedItem = UnitSel.getSelectedItem();
+
+        // if (oSelectedItem) {
+        //   // Get the selected key
+        //   var sSelectedKey = UnitSel.getSelectedKey();
+
+        //   // Get the binding context associated with the selected item
+        //   var oBindingContext = oSelectedItem.getBindingContext("Sampling");
+
+        //   console.log("Selected Key:", sSelectedKey);
+        //   console.log("Binding Context:", oBindingContext.getObject());
+        // } else {
+        //   console.error("No item selected");
+        // }
+        // Define the data to be posted
+        var postData = {
+          Order: this._PassDB.ProductionOrder,
+          SamplingQty: QtyVal,
+          SamplingUnit: UnitVal,
+        };
+
+        this._oModel.create("/OrderAdditionalSet", postData, {
+          success: function (data) {
+            console.log("POST request successful", data);
+            alert("POST request successful");
+          },
+          error: function (error) {
+            console.error("Error in POST request", error);
+            alert("Error in POST request");
+          },
+        });
+
+        console.log(QtyVal);
       },
     });
   }

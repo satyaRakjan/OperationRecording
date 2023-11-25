@@ -75,7 +75,7 @@
                                 <f:fields>
                                     <DynamicDateRange  required="true"
                                     id="dynamic-range"
-                                    options="DATE,TODAY,YESTERDAY,TOMORROW,FIRSTDAYWEEK,LASTDAYWEEK,FIRSTDAYMONTH,LASTDAYMONTH, FIRSTDAYQUARTER,LASTDAYQUARTER,FIRSTDAYYEAR,LASTDAYYEAR,DATERANGE,YEARTODATE,DATETOYEAR,LASTDAYS,LASTWEEKS,LASTMONTHS,LASTQUARTERS,LASTYEARS,NEXTDAYS,NEXTWEEKS,NEXTMONTHS,NEXTQUARTERS,NEXTYEARS,TODAYFROMTO,THISWEEK,LASTWEEK,NEXTWEEK,SPECIFICMONTH,SPECIFICMONTHINYEAR,THISMONTH,LASTMONTH,NEXTMONTH,THISQUARTER,LASTQUARTER,NEXTQUARTER,QUARTER1,QUARTER2,QUARTER3,QUARTER4,THISYEAR,LASTYEAR,NEXTYEAR"
+                                    options="DATE,TODAY,YESTERDAY,TOMORROW,DATERANGE,THISWEEK,LASTWEEK,NEXTWEEK,THISMONTH,LASTMONTH,NEXTMONTH,THISYEAR,LASTYEAR,NEXTYEAR"
                                     change=".onChange"/>
                                 </f:fields>
                             </f:FormElement>
@@ -93,7 +93,7 @@
                             </f:FormElement> -->
                             <f:FormElement id="_IDGenFormElement2" label="Plant">
                                 <f:fields>
-                                    <Input id="PlantInput" required="true" showSuggestion="true"
+                                    <Input id="PlantInput" required="true" showSuggestion="true" value=""
                                         valueHelpRequest="_onValueHelpRequest($event ,'Plant')" showValueHelp="true" valueHelpOnly="true"
                                         suggestionItems="{path:'Main>/filterPlant'}">
                                     <suggestionItems>
@@ -102,27 +102,33 @@
                                     </Input>
                                 </f:fields>
                             </f:FormElement>
-                            <f:FormElement id="_IDGenFormElement3" label="Work Center">
+                            <f:FormElement id="_IDGenFormElement3" label="Work Center {Main>/Plant}">
                                 <f:fields>
-                                    <Input id="WCInput" required="true" showSuggestion="true"
+                                    <MultiInput id="WCInput" required="false" showSuggestion="true"
                                         valueHelpRequest="_onValueHelpRequest($event ,'WC')" showValueHelp="true" valueHelpOnly="true" 
                                         suggestionItems="{path:'Main>/filterWorkCenter'}">
                                     <suggestionItems>
                                         <core:Item id="_IDGenListItemWC" text="{filter>WorkCenter}" />
                                     </suggestionItems>
-                                    </Input>
-
+                                    </MultiInput>
                                 </f:fields>
                             </f:FormElement>
                             <f:FormElement id="_IDGenFormElement5" label="Shift">
                                 <f:fields>
-                                    <Select  id="Shift"
+                                <MultiInput id="Shift" required="false" showSuggestion="true"
+                                    valueHelpRequest="_onValueHelpRequest($event ,'Shift')" showValueHelp="true" valueHelpOnly="true" 
+                                    suggestionItems="{path:'Main>/filterShift'}">
+                                <suggestionItems>
+                                    <core:Item id="_IDGenListItemShift" text="{filter>Desc}" />
+                                </suggestionItems>
+                                </MultiInput>
+                                    <!-- <MultiComboBox  id="Shift" 
                                     items="{
                                         path: 'Main>/filterShift',
                                         sorter: { path: 'Shift' }
                                     }">
                                     <core:ListItem id="_IDGenListItem1" key="{Main>Shift}" text="{Main>Desc}" />
-                                </Select>
+                                </MultiComboBox> -->
                                     <!-- <Input id="Shift" required="false" showSuggestion="true"
                                         valueHelpRequest="_onValueHelpRequest($event ,'Shift')" showValueHelp="true" valueHelpOnly="true" 
                                         suggestionItems="{path:'Main>/filterShift'}">
@@ -133,7 +139,7 @@
 
                                 </f:fields>
                             </f:FormElement>
-                            <f:FormElement id="_IDGenFormElement6" label="User">
+                            <!-- <f:FormElement id="_IDGenFormElement6" label="User">
                                 <f:fields>
                                     <MultiInput  id="multiInput"
                                     suggestionItems="{
@@ -143,10 +149,8 @@
                                     valueHelpRequest="handleValueHelp">
                                     <core:Item id="_IDGenItem1" key="{ProductId}" text="{Name}" />
                                 </MultiInput>
-                                    <!-- <Input id="User" required="false" value="{Main>/User}" showSuggestion="true" enabled="false">
-                                    </Input> -->
                                 </f:fields>
-                            </f:FormElement>
+                            </f:FormElement> -->
                         </f:formElements>
                     </f:FormContainer>
                 </f:formContainers>

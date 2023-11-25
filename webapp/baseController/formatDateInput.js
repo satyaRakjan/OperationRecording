@@ -14,6 +14,12 @@ sap.ui.define(["sap/ui/core/format/DateFormat"], function (DateFormat) {
       });
       return oDateFormat.format(vDate);
     },
+    DateFormat3: function (vDate) {
+      var oDateFormat = DateFormat.getDateInstance({
+        pattern: "yyyyMMdd",
+      });
+      return oDateFormat.format(vDate);
+    },
     calculateDateRanges: function (inputDate) {
       const date = new Date(inputDate);
       const year = date.getFullYear();

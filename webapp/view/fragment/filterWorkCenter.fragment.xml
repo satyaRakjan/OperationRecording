@@ -2,6 +2,9 @@
 	<SelectDialog
 		id="selectDialog"
 		title="Work Center"
+		showClearButton="true"
+		rememberSelections="true"
+		multiSelect="true"
 		items="{path:'Main>/filterWorkCenter'}"
 		search="_onValueHelpSearch($event ,'WC')"
 		confirm="_onValueHelpClose($event ,'WC')"

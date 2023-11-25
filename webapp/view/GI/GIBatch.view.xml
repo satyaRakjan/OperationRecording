@@ -77,10 +77,12 @@
                                     <items>
                                         <!-- visible="{= ${GIBatch>/GI/MRPController} !== 'I01' }" -->
                                         <IconTabFilter id="_IDGenIconTabFilter1" key="01"   text="Meter (D/L)" />
-                                        <IconTabFilter id="_IDGenIconTabFilter2" key="02"  text="Net Weight"/>
-                                        <!-- visible="{= ${GIBatch>/GI/MRPController} !== 'R02' }" -->
-                                        <IconTabFilter id="_IDGenIconTabFilter3" key="03"  text="Net Qty"/>
-                                        <IconTabFilter id="_IDGenIconTabFilter4" key="04"   text="Mass Flow Meter " />
+                                       <!-- 04 -->
+                                        <IconTabFilter id="_IDGenIconTabFilter4" key="02"   text="Mass Flow Meter " />
+                                         <!-- 02 -->
+                                        <IconTabFilter id="_IDGenIconTabFilter2" key="03"  text="Net Weight"/>
+                                         <!-- 03 -->
+                                        <IconTabFilter id="_IDGenIconTabFilter3" key="04"  text="Net Qty"/>
                                     </items>
                                 </IconTabHeader>
                                 <Table id="tableGIBatch" inset="false" sticky="HeaderToolbar,ColumnHeaders"

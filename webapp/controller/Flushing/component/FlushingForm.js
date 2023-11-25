@@ -1,4 +1,5 @@
 sap.ui.define([], function () {
+  //04
   var FormNetQty = [
     {
       label: "Item No",
@@ -42,7 +43,12 @@ sap.ui.define([], function () {
       unit: true,
       header: false,
     },
-
+    {
+      label: "Qty in Parallel ",
+      valueID: "ConvertQty",
+      unit: true,
+      headerText: false,
+    },
     {
       label: "Remark",
       valueID: "ItemText",
@@ -52,6 +58,7 @@ sap.ui.define([], function () {
     ///addition
   ];
 
+  //02
   var FormMassFlow = [
     {
       label: "Item No",
@@ -78,7 +85,7 @@ sap.ui.define([], function () {
       header: false,
     },
     {
-      label: "Sloc",
+      label: "Stroage Location",
       valueID: "Location",
       unit: false,
       headerText: false,
@@ -115,6 +122,7 @@ sap.ui.define([], function () {
     },
   ];
 
+  //01
   var FlushIN = [
     {
       label: "Item No",
@@ -182,21 +190,142 @@ sap.ui.define([], function () {
       unit: false,
       header: false,
     },
-    ///addition
   ];
+
+  //02
+  var Measurement = [
+    {
+      label: "Item No",
+      valueID: "ItemNo",
+      unit: false,
+      header: false,
+    },
+    {
+      label: "Status",
+      valueID: "Status",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Material",
+      valueID: "Material",
+      unit: false,
+      header: false,
+    },
+    {
+      label: "Movement",
+      valueID: "InOut",
+      unit: false,
+      header: false,
+    },
+    {
+      label: "Stroage Location",
+      valueID: "Location",
+      unit: "StorageUnit",
+      headerText: false,
+    },
+    {
+      label: "Batch",
+      valueID: "Batch",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Requirement Qty",
+      valueID: "RequirementQty",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Dip Before",
+      valueID: "DipBefore",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Dip After",
+      valueID: "DipAfter",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Temp Before",
+      valueID: "TempBefore",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Temp After",
+      valueID: "TempAfter",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Density @15C",
+      valueID: "Density",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Last Batch",
+      valueID: "LastBatch",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Qty Obs",
+      valueID: "QtyObs",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Estimate @15C",
+      valueID: "Estimate",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Loss/Gain Qty",
+      valueID: "GainQty",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Loss/Gain Percent",
+      valueID: "GainPercent",
+      unit: true,
+      headerText: false,
+    },
+
+    {
+      label: "Remark",
+      valueID: "ItemText",
+      unit: false,
+      headerText: false,
+    },
+  ];
+
   return {
     findFormName: function (sType, sScreen) {
       var setform;
       if (sType === false) {
-        if (sScreen === "04") {
+        //04
+        if (sScreen === "02") {
           setform = FormMassFlow;
-        } else if (sScreen === "02") {
+          //02
+        } else if (sScreen === "04") {
           setform = FormNetQty;
         } else {
           setform = FormNetQty;
         }
       } else {
-        setform = FlushIN;
+        if (sScreen === "01") {
+          setform = FlushIN;
+        } else if (sScreen === "02") {
+          setform = Measurement;
+        } else {
+          setform = FlushIN;
+        }
       }
       return setform;
     },
