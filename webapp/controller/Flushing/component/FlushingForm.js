@@ -38,7 +38,7 @@ sap.ui.define([], function () {
       header: false,
     },
     {
-      label: "Withdrawal Qty",
+      label: "Withdrawal/Receive Qty",
       valueID: "Qty",
       unit: true,
       header: false,
@@ -161,7 +161,7 @@ sap.ui.define([], function () {
       header: false,
     },
     {
-      label: "Withdrawal Qty",
+      label: "Receipt Qty",
       valueID: "Qty",
       unit: true,
       header: false,

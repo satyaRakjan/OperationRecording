@@ -118,7 +118,8 @@
                                     enabled="false"
                                     value="{Defect>/Batch}">
                                 </Input>
-                                <Label id="_IDGenLabel3" text="Storage Location" labelFor="SlocInput" />
+                                <Label id="_IDGenLabel3" text="Storage Location"
+                                    labelFor="SlocInput" />
                                 <Input
                                     id="SlocInput"
                                     placeholder="Enter Storage Location"
@@ -142,6 +143,7 @@
                                                         items="{path: 'Defect>DefectList'}">
                                                         <items>
                                                             <CustomListItem
+                                                                highlight="{ parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}],formatter: '.highlightFormatter'}"
                                                                 id="_IDGenCustomListItem2">
                                                                 <HBox id="_IDGenHBox1"
                                                                     class="sapUiTinyMargin"
@@ -149,11 +151,16 @@
                                                                     alignItems="Center">
                                                                     <VBox id="_IDGenVBox4"
                                                                         class="sapUiSmallMarginEnd">
-                                                                        <Text id="_IDGenText1"
+                                                                        <Text
+                                                                            id="_IDGenText1"
                                                                             text="{Defect>ReasonMvt}"></Text>
                                                                         <Label id="_IDGenLabel1"
                                                                             text="{Defect>ReasonMvtDesc}"
                                                                             wrapping="true" />
+                                                                        <ObjectStatus
+                                                                            id="_IDGenTextDisplay4"
+                                                                            text=" {parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}], formatter: '.statusFormatter'}"
+                                                                            state="{parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}], formatter: '.highlightFormatter'}" />
                                                                     </VBox>
                                                                     <VBox id="_IDGenVBox5">
                                                                         <StepInput
@@ -181,42 +188,7 @@
                                     </items>
                                 </List>
                             </VBox>
-                            <!-- 
-                                <Panel id="_IDGenPanel1" expandable="true" headerText="Panel with a header text"
-                                    width="auto" class="sapUiResponsiveMargin">
-                                  
-                                </Panel> -->
-                            <!-- <VBox id="_IDGenVBox3"> -->
-                            <!-- <Tree id="Tree" items="{path: 'Defect>/ComponentList'}"
-                            mode="None">
-                                <CustomTreeItem id="_IDGenCustomTreeItem1">
-                                    <FlexBox id="_IDGenFlexBox5" alignItems="Start" width="100%">
-                                        <items>
-                                            <VBox id="_IDGenVBox3">
-                                                <Text id="_IDGenText1" text="A001"></Text>
-                                                <HBox id="_IDGenHBox1" class="sapUiTinyMargin"
-                                                    justifyContent="SpaceBetween" alignItems="Center">
-                                                    <VBox id="_IDGenVBox4" class="sapUiSmallMarginEnd">
-                                                        <Label id="_IDGenLabel1" text="DamageText#1" wrapping="true" />
-                                                    </VBox>
-                                                    <VBox id="_IDGenVBox5">
-                                                        <StepInput id="_IDGenStepInput1" value="{value}"
-                                                            displayValuePrecision="{displayValuePrecision}" min="{min}"
-                                                            max="{max}" width="120px" step="{step}"
-                                                            largerStep="{largerStep}" stepMode="{stepMode}"
-                                                            valueState="{valueState}" enabled="{enabled}"
-                                                            editable="{editable}" description="{description}"
-                                                            fieldWidth="{fieldWidth}" textAlign="{textAlign}"
-                                                            validationMode="{validationMode}" change="onChange" />
-                                                    </VBox>
-                                                </HBox>
 
-                                            </VBox>
-                                        </items>
-                                    </FlexBox>
-                                </CustomTreeItem>
-                            </Tree> -->
-                            <!-- </VBox> -->
                         </uxap:blocks>
                     </uxap:ObjectPageSubSection>
                 </uxap:subSections>

@@ -501,7 +501,7 @@ sap.ui.define(
           }
         }
       },
-      statusFormatter: function (sGI, sGI, GI_CANCEL, CancelConfirm, sTemp) {
+      statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp) {
         if (sTemp == true) {
           return "New";
         } else {
@@ -709,8 +709,7 @@ sap.ui.define(
           var copieObject = {
             ...oSelectedObject,
           };
-          if (sType === "Cancel") {
-          } else {
+          if (sType === "Post") {
             copieObject.PostingDate = formatDateInput.DateFormat2(PostDate);
           }
           copieObject.BreakTime = copieObject.BreakTime.toString();
@@ -725,11 +724,10 @@ sap.ui.define(
             delete copieObject.temp;
           }
           console.log(copieObject);
-          // postlist.push(copieObject);
+          postlist.push(copieObject);
         });
 
         if (postlist.length > 0) {
-          console.log(postlist);
           var result = await that.createOdata(
             "ConfirmationListSet",
             { ConfirmationItem: postlist },

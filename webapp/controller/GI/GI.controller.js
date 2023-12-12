@@ -67,15 +67,18 @@ sap.ui.define(
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
-        // this._PassDB = jQuery.sap
-        //   .storage(jQuery.sap.storage.Type.local)
-        //   .get("ListPOModel");
+
         this._POModel = jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .get("ListPOModel");
         this._Combine = jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .get("ListCombineModel");
+
+        jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .put("OriginOrder", this._POModel);
+
         if (this._POModel.CombinationOrder !== "") {
           this._PassDB = this._Combine;
         } else {
@@ -196,7 +199,22 @@ sap.ui.define(
           });
         });
       },
+      createCancelGI: function (EntityName, oVal) {
+        var that = this;
 
+        return new Promise(function (resolve, reject) {
+          that._oModel.create("/" + EntityName, oVal, {
+            success: (oData) => {
+              resolve(oData);
+              console.log(oData);
+            },
+            error: (oError) => {
+              resolve(oError);
+              console.error(oError);
+            },
+          });
+        });
+      },
       _onClearMsg: function (event) {
         var oModel = this.getView().getModel("GI");
         oModel.setProperty("/messageNoti", []);
@@ -363,9 +381,18 @@ sap.ui.define(
             .storage(jQuery.sap.storage.Type.local)
             .put("ObjModel", newComponent);
 
+          var setPO;
+          if (
+            this._getPoCodeObject.getProperty("ProductCode").startsWith("P")
+          ) {
+            setPO = this._POModel.ProductionOrder;
+          } else {
+            setPO = this._POId;
+          }
+
           this.oRouter.navTo("RouteGIBatch", {
             Plant: this._Plant,
-            PO: this._POId,
+            PO: setPO,
             PC: this._getPoCodeObject.getProperty("ProductCode"),
             WorkCenter: this._WorkCenter,
             Date: this._SchedDate,
@@ -373,6 +400,7 @@ sap.ui.define(
         }
       },
       _handleCancelGI: function (oEvent) {
+        var that = this;
         MessageBox.warning("คุณแน่ใจที่จะ Cancel รายการที่เลือก", {
           actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
           emphasizedAction: MessageBox.Action.OK,
@@ -406,7 +434,8 @@ sap.ui.define(
         var that = this;
         var filterList = [];
         var qtyList = [];
-        var msgText;
+        var cancelArr = [];
+        var msgText, sendObj;
         aSelectedItems.forEach(async function (oItem) {
           var oCell = oItem.getBindingContext("GI");
           var obj = oCell.getObject();
@@ -417,32 +446,91 @@ sap.ui.define(
             new Filter("Material", "EQ", obj.ProductCode),
           ];
           if (oType == "Cancel") {
-            msgText = "CancelGI";
-            if (obj.GI == true) {
-              qtyList.push(haveReqQty);
-              filterList.push(oFilter);
-            } else {
-            }
-          } else if (oType == "Delete") {
-            msgText = "ลบ";
-            if (obj.GI == false) {
-              qtyList.push(haveReqQty);
-              filterList.push(oFilter);
-            } else {
-              oMessage = {
-                title: "รายการ " + obj.ProductCode,
-                subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
-                type: MessageType.Error,
-                message: "ลบไม่สำเร็จ",
-                description:
-                  "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GI ก่อนทำการลบ",
-              };
+            sendObj = {
+              Plant: obj.Plant,
+              ProductionOrder: obj.ProductionOrder,
+              TransactionType: "01",
+              Material: obj.ProductCode,
+              Cancelled: true,
+            };
+            cancelArr.push(sendObj);
 
-              getNotis.push(oMessage);
-              that._handleRefresh(oModel);
-            }
+            // var result = await that.createCancelGI(
+            //   "CancelDocumentSet",
+            //   sendObj
+            // );
+            // console.log(result);
+            // result.forEach((sVal, index) => {
+            //   console.log(sVal);
+            // });
+            // msgText = "CancelGI";
+            // if (obj.GI == true) {
+            //   qtyList.push(haveReqQty);
+            //   filterList.push(oFilter);
+            // } else {
+            // }
+          } else if (oType == "Delete") {
+            // msgText = "ลบ";
+            // if (obj.GI == false) {
+            //   qtyList.push(haveReqQty);
+            //   filterList.push(oFilter);
+            // } else {
+            //   oMessage = {
+            //     title: "รายการ " + obj.ProductCode,
+            //     subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
+            //     type: MessageType.Error,
+            //     message: "ลบไม่สำเร็จ",
+            //     description:
+            //       "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GI ก่อนทำการลบ",
+            //   };
+            //   getNotis.push(oMessage);
+            //   that._handleRefresh(oModel);
+            // }
           }
         });
+        if (cancelArr.length > 0) {
+          that._oModel.create(
+            "/CancelDocumentSet",
+            {
+              ItemSet: cancelArr,
+            },
+            {
+              success: function (data) {
+                console.log(data.ItemSet.results);
+                Object.entries(data.ItemSet.results).forEach(([key, val]) => {
+                  var type, msg, description;
+                  if (val["Return"].Type === "S") {
+                    type = MessageType.Success;
+                    msg = "Successfully canceled";
+                    description = val["Return"].Message;
+                  } else if (val["Return"].Type === "E") {
+                    type = MessageType.Warning;
+                    msg = "Cancel failed.";
+                    description = val["Return"].Message;
+                  } else {
+                    type = MessageType.None;
+                    msg = "";
+                    description = "";
+                  }
+                  var message = {
+                    title: "ProductCode: " + val.Material,
+                    subtitle: "ProductCode: " + val.Material,
+                    type: type,
+                    message: msg,
+                    description: description,
+                  };
+                  getNotis.push(message);
+                });
+                if (data.ItemSet.results.length == getNotis.length) {
+                  that._handleRefresh(oModel);
+                }
+              },
+              error: function (error) {
+                console.error(error);
+              },
+            }
+          );
+        }
         if (filterList.length > 0) {
           var upDateList = [];
           const readPromises = filterList.map(async function (oFilter) {
@@ -451,23 +539,9 @@ sap.ui.define(
           });
           Promise.all(readPromises)
             .then(async function (results) {
-              // console.log(results);
               results.forEach((oResult, index) => {
                 if (oResult.Data.results.length > 0) {
-                  if (oType == "Cancel") {
-                    const filteredResultsCancel = oResult.Data.results.filter(
-                      (item) => item.BOM === qtyList[index] && item.GI == true
-                    );
-                    filteredResultsCancel.forEach((oVal, index2) => {
-                      var copieObject = { ...oVal };
-                      delete copieObject.ItemSet;
-                      delete copieObject.__metadata;
-                      copieObject["GI"] = true;
-                      if (copieObject["GI"] === true) {
-                        upDateList.push(copieObject);
-                      }
-                    });
-                  } else if (oType == "Delete") {
+                  if (oType == "Delete") {
                     const filteredResultsDel = oResult.Data.results.filter(
                       (item) =>
                         item.BOM === qtyList[index] && item.DeleteFlag !== true
@@ -563,6 +637,12 @@ sap.ui.define(
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GI");
         var ProductCode = oCell.getProperty("ProductCode");
+        var setPO;
+        if (ProductCode.startsWith("P")) {
+          setPO = this._POModel.ProductionOrder;
+        } else {
+          setPO = this._POId;
+        }
 
         jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
@@ -570,11 +650,10 @@ sap.ui.define(
 
         this.oRouter.navTo("RouteGIBatch", {
           Plant: this._Plant,
-          PO: this._POId,
+          PO: setPO,
           PC: ProductCode,
           WorkCenter: this._WorkCenter,
           Date: this._SchedDate,
-          // StroLo: StorageLocation,
         });
       },
     });

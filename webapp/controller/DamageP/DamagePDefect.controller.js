@@ -169,7 +169,7 @@ sap.ui.define(
         Promise.all(oDataPromises)
           .then(function (results) {
             var oDataLog = results[0].results;
-
+            console.log(oDataLog);
             if (oDataLog.length > 0) {
               // oModel.setProperty("/Batch", oDataLog[0].Batch);
               oModel.setProperty("/Sloc", oDataLog[0].Location);
@@ -179,15 +179,14 @@ sap.ui.define(
             }
 
             var oDataMasterHelp = results[1].results;
-            console.log(results);
             var merageData = oDataMasterHelp.concat(oDataLog);
-            console.log(oDataMasterHelp);
             oModel.setProperty("/masterHelpList", oDataMasterHelp);
-
             var resultMap = {};
             merageData.forEach(function (item) {
-              console.log(item);
               var key = `${item.MatGrp}-${item.ReasonCat}`;
+              var filteredArray = oDataLog.find(
+                (obj) => obj.ReasonMvt === item.ReasonMvt
+              );
               var setObj = {
                 Order: that._POId,
                 TransType: "04",
@@ -199,20 +198,24 @@ sap.ui.define(
                 Plant: that._PassDB.Plant,
                 Actual: 0,
                 Qty: that._PassDB.RequirementQty,
-                // BatchFlag: "",
                 Batch: "DAMAGE",
                 Location: oModel.getProperty("/Sloc"),
-                GI: false,
-                GI_CANCEL: false,
                 MatGrp: item.MatGrp,
                 MatGrpDesc: item.MatGrpDesc,
                 ReasonCat: item.ReasonCat,
                 ReasonCatDesc: item.ReasonCatDesc,
                 ReasonMvt: item.ReasonMvt,
                 ReasonMvtDesc: item.ReasonMvtDesc,
+                GI: false,
+                GI_CANCEL: false,
+                CancelConfirm: false,
               };
+              if (filteredArray) {
+                setObj.GI = filteredArray.GI;
+                setObj.GI_CANCEL = filteredArray.GI_CANCEL;
+                setObj.CancelConfirm = filteredArray.CancelConfirm;
+              }
               if (!resultMap[key]) {
-                // setObj.ItemNo = that.generateRunningItemNo(oModel);
                 resultMap[key] = {
                   Batch: "DAMAGE",
                   Location: oModel.getProperty("/Sloc"),
@@ -242,7 +245,6 @@ sap.ui.define(
             // if(resultArray[0].DefectList[0].Batch === undefined ){
 
             // }else
-            console.log(resultArray);
             oModel.setProperty("/ComponentList", resultArray);
           })
           .catch(function (error) {
@@ -251,6 +253,7 @@ sap.ui.define(
             // Handle error if any of the OData requests fail
           });
       },
+
       generateRunningItemNo: function (arr) {
         var highestItemNo = 0;
         arr.forEach(function (obj) {
@@ -470,10 +473,13 @@ sap.ui.define(
               oVal.ItemNo = that.generateRunningItemNo(getAllDefectList);
             }
             oVal.PostingDate = formatDateInput.DateFormat(PostDate);
+            if (oVal.GI === true && parseFloat(oVal.Actual) == 0) {
+              oVal.GI_CANCEL = true;
+            }
             oVal.Actual = oVal.Actual.toString();
+            // oVal.Actual = oVal.Actual.toString();
           });
           if (getAllDefectList.length > 0) {
-            console.log(getAllDefectList);
             var result = await that.createOdata(
               "ZPPE002LogSet",
               {
@@ -529,6 +535,36 @@ sap.ui.define(
         }
 
         oModel.refresh(true);
+      },
+      highlightFormatter: function (sGI, GI_CANCEL, CancelConfirm) {
+        if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {
+          return sap.ui.core.MessageType.Success;
+        } else if (sGI == true && GI_CANCEL == true && CancelConfirm == false) {
+          return sap.ui.core.MessageType.Warning;
+        } else if (
+          sGI == false &&
+          GI_CANCEL == false &&
+          CancelConfirm == false
+        ) {
+          return sap.ui.core.MessageType.Warning;
+        } else if (sGI == true && GI_CANCEL == true && CancelConfirm == true) {
+          return sap.ui.core.MessageType.Warning;
+        }
+      },
+      statusFormatter: function (sGI, GI_CANCEL, CancelConfirm) {
+        if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {
+          return "Approved";
+        } else if (sGI == true && GI_CANCEL == true && CancelConfirm == false) {
+          return "Pending Cancel";
+        } else if (
+          sGI == false &&
+          GI_CANCEL == false &&
+          CancelConfirm == false
+        ) {
+          return "Pending";
+        } else if (sGI == false && GI_CANCEL == true && CancelConfirm == true) {
+          return "Cancel";
+        }
       },
       currencyFormatter: function (sVal) {
         var result = Math.round(sVal);

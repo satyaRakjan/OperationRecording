@@ -69,11 +69,11 @@ sap.ui.define(
         // OrderAdditionalSet
       },
       _refreshView: function () {
-        console.log(this._PassDB.ProductionOrder);
+        console.log(this._POModel.ProductionOrder);
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         var oModel = this.getView().getModel("Sampling");
         var getUnit = this.fetchOdata("MatAddUoMSet", [
-          new Filter("Material", "EQ", this._PassDB.ProductCode),
+          new Filter("Material", "EQ", this._POModel.ProductCode),
         ]);
 
         getUnit
@@ -179,7 +179,7 @@ sap.ui.define(
         // }
         // Define the data to be posted
         var postData = {
-          Order: this._PassDB.ProductionOrder,
+          Order: this._POModel.ProductionOrder,
           SamplingQty: QtyVal,
           SamplingUnit: UnitVal,
         };

@@ -131,7 +131,7 @@
         <uxap:footer>
             <OverflowToolbar id="_IDGenOverflowToolbar1">
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" />
+                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" /> -->
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
                     type="Reject" />
                 <Button id="_IDGenButton5" text="Cancel" press="_handleCancel" />

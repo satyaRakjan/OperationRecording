@@ -89,6 +89,7 @@ sap.ui.define([], function () {
       unit: false,
       headerText: false,
     },
+    //ConvertQty
     {
       label: "Qty",
       valueID: "Qty",
@@ -172,29 +173,22 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Temp Observe",
-      valueID: "Temperature",
-      unit: true,
-      headerText: false,
-    },
-    {
       label: "Density",
       valueID: "Density",
       unit: false,
       headerText: false,
     },
     {
-      label: "Qty Observe",
-      valueID: "QtyObserve",
+      label: "Temp Observe",
+      valueID: "Temperature",
       unit: true,
       headerText: false,
     },
-
     {
       label: "Plan Qty Observe",
       valueID: "PlanQtyObserve",
       unit: false,
-      headerText: "Plan",
+      headerText: false,
     },
     {
       label: "D/L or L",
@@ -214,6 +208,13 @@ sap.ui.define([], function () {
       unit: true,
       headerText: "Plan",
     },
+    {
+      label: "Qty Observe",
+      valueID: "QtyObserve",
+      unit: true,
+      headerText: "Plan",
+    },
+
     {
       label: "Qty L30",
       valueID: "QtyL30",

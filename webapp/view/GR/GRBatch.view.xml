@@ -67,8 +67,8 @@
                        <VBox id="_IDGenVBox3">
                         <IconTabHeader id="ScreenType" mode="Inline" select="onSelectMRP"  selectedKey="01">
                             <items>
-                                <IconTabFilter id="_IDGenIconTabFilter1" key="01"   text="Net Qty" />
                                 <IconTabFilter id="_IDGenIconTabFilter2" key="02"  text="Measurement"/>
+                                <IconTabFilter id="_IDGenIconTabFilter1" key="01"   text="Net Qty" />
                             </items>
                         </IconTabHeader>
                                 

@@ -221,7 +221,6 @@ sap.ui.define(
         }
       },
       FormatCostCenter: function (sVal) {
-        console.log(sVal);
         var result = sVal.replace(/^0+/, "");
         return result;
       },

@@ -98,7 +98,11 @@ sap.ui.define(
         var passPO;
         console.log(this._PassDB);
         if (this._PassDB.CombinationOrder !== "") {
-          if (routeName === "RouteGI") {
+          if (
+            routeName === "RouteGI" ||
+            routeName === "RouteFlushing" ||
+            routeName === "RouteTimeCon"
+          ) {
             var getCombined = this._PassDB.CombinationOrder;
             var ComponentTemp = this._ListPO.find(function (val) {
               return val.ProductionOrder === getCombined;

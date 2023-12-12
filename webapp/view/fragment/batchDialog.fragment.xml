@@ -5,7 +5,7 @@
 	xmlns:core="sap.ui.core">
 	<!-- title="Item No: {/ItemNo}" -->
 	<Dialog
-		id="mainDialog">
+		id="mainDialog" title="Edit" >
 		<content>
 				<f:Form id="batchForm"
 					editable="true">	

@@ -21,6 +21,8 @@
                     <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
                         type="Emphasized"
                         tooltip="Upload" press="_handlePost" />
+                    <Button id="_IDGenOverflowToolbarButton2" text="Cancel"
+                        type="Critical" press="_handleCancelGI" />
                 </uxap:actions>
                 <!-- <uxap:expandedContent>
                     <VBox id="_IDGenVerticalLayout1">
@@ -73,7 +75,8 @@
                                                 press="_onMessagePopoverPress" /> -->
                                         <Button ariaHasPopup="Dialog" type="Default"
                                             id="_IDGenButton1" text="Add"
-                                            tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
+                                            tooltip="Add" icon="sap-icon://add"
+                                            press="_handleAdd($event ,'AddNew')" />
                                         <Button ariaHasPopup="Dialog" id="_IDGenButton"
                                             tooltip="edit" text="Edit"
                                             icon="sap-icon://user-edit" press="_handleEdit" />
@@ -93,7 +96,7 @@
                                             press="_onMessagePopoverPress" />
                                     </OverflowToolbar>
                                 </infoToolbar>
-                        
+
                                 <columns>
                                     <Column id="_IDGenColumn2">
                                         <Text id="_IDGenText2" text="Material" />
@@ -121,13 +124,13 @@
                                     <Column id="_IDGenColumn5" popinDisplay="Inline"
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
-                                        <Text id="_IDGenText5" text="Withdrawal Qty" />
+                                        <Text id="_IDGenText5" text="Withdrawal/Receive Qty" />
                                     </Column>
                                     <Column id="_IDGenColumnParallel" popinDisplay="Inline"
-                                    minScreenWidth="Desktop"
-                                    demandPopin="true">
-                                    <Text id="_IDGenTextParallel" text="Qty in Parallel" />
-                                </Column>
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextParallel" text="Qty in Parallel" />
+                                    </Column>
                                     <Column id="_IDGenColumnBefore" popinDisplay="Inline"
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
@@ -150,7 +153,7 @@
                                     </Column>
                                 </columns>
                                 <items>
-                                    
+
                                     <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
                                         type="DetailAndActive"
@@ -177,38 +180,64 @@
                                                 state="{parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'},{path: 'Flushing>temp'}], formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2" text="{Flushing>Location}" />
                                             <Text id="_IDGenTextDisplay3" text="{Flushing>Batch}" />
-                                            <Text id="_IDGenTextDisplayScreenType" text="{ parts: [{path: 'Flushing>InOut'},{path: 'Flushing>ScreenType'}], formatter: '.fommatterScreenType'}" />
+                                            <Text id="_IDGenTextDisplayScreenType"
+                                                text="{ parts: [{path: 'Flushing>InOut'},{path: 'Flushing>ScreenType'}], formatter: '.fommatterScreenType'}" />
                                             <ObjectNumber id="_IDGenTextDisplay5"
-                                                            number="{
-                                                parts:[{path:'Flushing>Qty'}],
-                                                type: 'sap.ui.model.type.Currency',
-                                                formatOptions: {showMeasure: false}
-                                            }" unit="{Flushing>Unit}"/>
+                                                number="{
+                                                path:'Flushing>Qty',
+                                                type: 'sap.ui.model.type.Float',
+                                                formatOptions: {
+                                                  minFractionDigits: 2,
+                                                  maxFractionDigits: 2,
+                                                  showMeasure: false
+                                                }
+                                            }"
+                                                unit="{Flushing>Unit}" />
                                             <ObjectNumber id="_IDGenTextDisplayParallel"
-                                            number="{
-                                                parts:[{path:'Flushing>ConvertQty'}],
-                                                type: 'sap.ui.model.type.Currency',
-                                                formatOptions: {showMeasure: false}
-                                            }" unit="{Flushing>ConvertUnit}"/>
+                                                number="{
+                                                path:'Flushing>ConvertQty',
+                                                type: 'sap.ui.model.type.Float',
+                                                formatOptions: {
+                                                  minFractionDigits: 2,
+                                                  maxFractionDigits: 2,
+                                                  showMeasure: false
+                                                }
+                                            }"
+                                                unit="{Flushing>ConvertUnit}" />
                                             <ObjectNumber id="_IDGenTextDisplayBefore"
-                                            number="{
-                                                parts:[{path:'Flushing>MeterBefore'}],
-                                                type: 'sap.ui.model.type.Currency',
-                                                formatOptions: {showMeasure: false}
-                                            }" unit="{Flushing>Unit}" />
+                                                number="{
+                                                path:'Flushing>MeterBefore',
+                                                type: 'sap.ui.model.type.Float',
+                                                formatOptions: {
+                                                  minFractionDigits: 2,
+                                                  maxFractionDigits: 2,
+                                                  showMeasure: false
+                                                }
+                                            }"
+                                                unit="{Flushing>Unit}" />
                                             <ObjectNumber id="_IDGenTextDisplayAfter"
-                                            number="{
-                                                parts:[{path:'Flushing>MeterAfter'}],
-                                                type: 'sap.ui.model.type.Currency',
-                                                formatOptions: {showMeasure: false}
-                                            }" unit="{Flushing>Unit}" />
+                                                number="{
+                                                path:'Flushing>MeterAfter',
+                                                type: 'sap.ui.model.type.Float',
+                                                formatOptions: {
+                                                  minFractionDigits: 2,
+                                                  maxFractionDigits: 2,
+                                                  showMeasure: false
+                                                }
+                                            }"
+                                                unit="{Flushing>Unit}" />
                                             <ObjectNumber id="_IDGenTextDisplayActual"
-                                            number="{
-                                                parts:[{path:'Flushing>Actual'}],
-                                                type: 'sap.ui.model.type.Currency',
-                                                formatOptions: {showMeasure: false}
-                                            }" unit="{Flushing>Unit}" />
-                                            
+                                                number="{
+                                                path:'Flushing>Actual',
+                                                type: 'sap.ui.model.type.Float',
+                                                formatOptions: {
+                                                  minFractionDigits: 2,
+                                                  maxFractionDigits: 2,
+                                                  showMeasure: false
+                                                }
+                                            }"
+                                                unit="{Flushing>Unit}" />
+
                                             <Text id="_IDGenTextDisplay6"
                                                 text="{path: 'Flushing>ItemText'}" />
                                         </cells>
@@ -222,16 +251,12 @@
         </uxap:sections>
         <uxap:footer>
             <OverflowToolbar id="_IDGenOverflowToolbar2">
-                <!-- <Button id="_IDGenButton5" ariaHasPopup="Dialog" icon="sap-icon://alert"
-                    text="{= ${Flushing>/messageNoti}.length }" visible="{= ${Flushing>/messageNoti}.length > 0 }"
-                    type="Emphasized" press="_onMessagePopoverPress" /> -->
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" type="Critical" text="Cancel Doc."
-                    press="_handleCancelGI" />
+                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel Doc."
+                    press="_handleCancelGI" /> -->
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete"
                     press="_handleDelete"
                     type="Reject" />
-                <!-- <Button id="_IDGenButton3" type="Accept" text="Save" press="_onCancel"  /> -->
                 <Button id="_IDGenButton4" type="Default" text="Cancel" press="_handleCancel" />
             </OverflowToolbar>
         </uxap:footer>
