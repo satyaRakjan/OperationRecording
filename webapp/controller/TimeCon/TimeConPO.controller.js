@@ -344,7 +344,6 @@ sap.ui.define(
         var BreakTime = this._FormElement(sForm, 2, 2);
         // console.log(BreakTime);
 
-        console.log(BatchObj);
         if (BatchObj.StartDate === "") {
           StartDate.setValueState("Error");
           StartDate.setValueStateText("โปรดระบุ Start Date");
@@ -419,6 +418,8 @@ sap.ui.define(
           if (sType === "Edit") {
             var getPath = this.oBatchDialog.getModel("Path");
             var oModel = this.getView().getModel("TimeConPO");
+            BatchObj["EditState"] = true;
+
             oModel.setProperty(getPath, BatchObj);
           } else if (sType === "New") {
             ComponentList.push(BatchObj);
@@ -470,7 +471,6 @@ sap.ui.define(
         return runningItemNo;
       },
       highlightFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp) {
-        console.log(sTemp);
         if (sTemp == true) {
           return sap.ui.core.MessageType.Information;
         } else {
@@ -501,34 +501,38 @@ sap.ui.define(
           }
         }
       },
-      statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp) {
+      statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp, sEdit) {
         if (sTemp == true) {
           return "New";
         } else {
-          if (
-            sGI !== "0000000000" &&
-            GI_CANCEL == false &&
-            CancelConfirm == false
-          ) {
-            return "Approved";
-          } else if (
-            sGI !== "0000000000" &&
-            GI_CANCEL == true &&
-            CancelConfirm == false
-          ) {
-            return "Pending Cancel";
-          } else if (
-            sGI == "0000000000" &&
-            GI_CANCEL == false &&
-            CancelConfirm == false
-          ) {
-            return "Pending";
-          } else if (
-            sGI !== "0000000000" &&
-            GI_CANCEL == true &&
-            CancelConfirm == true
-          ) {
-            return "Cancel";
+          if (sEdit || sEdit == true) {
+            return "Edited";
+          } else {
+            if (
+              sGI !== "0000000000" &&
+              GI_CANCEL == false &&
+              CancelConfirm == false
+            ) {
+              return "Approved";
+            } else if (
+              sGI !== "0000000000" &&
+              GI_CANCEL == true &&
+              CancelConfirm == false
+            ) {
+              return "Pending Cancel";
+            } else if (
+              sGI == "0000000000" &&
+              GI_CANCEL == false &&
+              CancelConfirm == false
+            ) {
+              return "Pending";
+            } else if (
+              sGI !== "0000000000" &&
+              GI_CANCEL == true &&
+              CancelConfirm == true
+            ) {
+              return "Cancel";
+            }
           }
         }
       },
@@ -710,7 +714,12 @@ sap.ui.define(
             ...oSelectedObject,
           };
           if (sType === "Post") {
-            copieObject.PostingDate = formatDateInput.DateFormat2(PostDate);
+            if (
+              copieObject.Confirmation === "0000000000" ||
+              copieObject.Confirmation === ""
+            ) {
+              copieObject.PostingDate = formatDateInput.DateFormat2(PostDate);
+            }
           }
           copieObject.BreakTime = copieObject.BreakTime.toString();
           if (copieObject.temp == true) {
@@ -723,7 +732,7 @@ sap.ui.define(
             ComponentTemp.splice(indexTemp, 1);
             delete copieObject.temp;
           }
-          console.log(copieObject);
+          delete copieObject.EditState;
           postlist.push(copieObject);
         });
 
@@ -874,35 +883,41 @@ sap.ui.define(
           this.createId("BatchDialog"),
           "batchForm"
         );
+        var getApprove = oCell.getProperty("Confirmation");
+        if (getApprove == "0000000000" || getApprove == "") {
+          var getFormat = this._setFormatForm(oCell, "Edit");
 
-        var getFormat = this._setFormatForm(oCell, "Edit");
+          var oDialogModel = new JSONModel({ ...oCell.getObject() });
 
-        var oDialogModel = new JSONModel({ ...oCell.getObject() });
+          batchForm.removeAllFormContainers();
+          var fContainer;
+          Object.entries(getFormat).forEach(([key, val]) => {
+            if (val.header == false) {
+              fContainer = new FormContainer({
+                formElements: val.element,
+              });
+            } else {
+              fContainer = new FormContainer({
+                title: val.header,
+                formElements: val.element,
+              });
+            }
 
-        batchForm.removeAllFormContainers();
-        var fContainer;
-        Object.entries(getFormat).forEach(([key, val]) => {
-          if (val.header == false) {
-            fContainer = new FormContainer({
-              formElements: val.element,
-            });
-          } else {
-            fContainer = new FormContainer({
-              title: val.header,
-              formElements: val.element,
-            });
-          }
-
-          batchForm.addFormContainer(fContainer);
-        });
-        this._BatchDialog.then(
-          function (oDialog) {
-            this.oBatchDialog = oDialog;
-            oDialog.setModel(oDialogModel);
-            oDialog.setModel(oCell.sPath, "Path");
-            oDialog.open();
-          }.bind(this)
-        );
+            batchForm.addFormContainer(fContainer);
+          });
+          this._BatchDialog.then(
+            function (oDialog) {
+              this.oBatchDialog = oDialog;
+              oDialog.setModel(oDialogModel);
+              oDialog.setModel(oCell.sPath, "Path");
+              oDialog.open();
+            }.bind(this)
+          );
+        } else {
+          MessageBox.warning(
+            "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้"
+          );
+        }
       },
       _setFormatForm: function (oContext, sType) {
         var result = TimeConForm.findFormName();

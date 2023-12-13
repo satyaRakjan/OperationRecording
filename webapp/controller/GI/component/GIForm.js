@@ -187,7 +187,7 @@ sap.ui.define([], function () {
     {
       label: "Plan Qty Observe",
       valueID: "PlanQtyObserve",
-      unit: false,
+      unit: true,
       headerText: false,
     },
     {

@@ -123,6 +123,11 @@
                                     <Column id="_IDGenColumn1" demandPopin="true">
                                         <Text id="_IDGenText1" text="Item No" />
                                     </Column>
+                                    <!-- <Column id="_IDGenColumnMat" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextMat" text="Material" />
+                                    </Column> -->
                                     <Column id="_IDGenColumnStatus" popinDisplay="Inline"
                                         minScreenWidth="Tablet"
                                         demandPopin="true">
@@ -148,6 +153,11 @@
                                         demandPopin="true">
                                         <Text id="_IDGenText5" text="Requirement Date" />
                                     </Column>
+                                    <Column id="_IDGenColumnSort" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextSort" text="Sort String" />
+                                    </Column>
                                     <Column id="_IDGenColumn6" popinDisplay="Inline"
                                         minScreenWidth="Tablet"
                                         demandPopin="true">
@@ -157,12 +167,16 @@
                                 <items>
                                     <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
-                                        type="Navigation" highlight="{path: 'GI>GI', formatter: '.highlightFormatter'}"
+                                        type="Navigation"
+                                        highlight="{path: 'GI>GI', formatter: '.highlightFormatter'}"
                                         press="_onItemPress">
                                         <cells>
+                                            <!-- <Text id="_IDGenTextItemNo"
+                                                text="{path: 'GI>OrderItem'}" /> -->
                                             <ObjectIdentifier id="_IDGenTextDisplay1"
                                                 title="{path: 'GI>ProductCode', formatter: '.FormatCostCenter'}" />
-                                            <ObjectStatus id="_IDGenObjectStatus1"    text="{path: 'GI>GI', formatter: '.statusFormatter'}"
+                                            <ObjectStatus id="_IDGenObjectStatus1"
+                                                text="{path: 'GI>GI', formatter: '.statusFormatter'}"
                                                 state="{path: 'GI>GI', formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2"
                                                 class="sapThemeBrand-asColor textColorBlue"
@@ -184,6 +198,8 @@
                                             <Text id="_IDGenTextDisplay6"
                                                 text="{path: 'GI>RequirementDate',type: 'sap.ui.model.odata.type.Date',
                   constraints: { displayFormat: 'Date' }}" />
+                                            <Text id="_IDGenTextDisplaySort"
+                                                text="{path: 'GI>SortString'}" />
                                             <Text id="_IDGenTextDisplay7" text="{path: 'GI>Batch'}" />
                                         </cells>
                                     </ColumnListItem>

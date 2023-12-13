@@ -69,12 +69,14 @@ sap.ui.define(
         // OrderAdditionalSet
       },
       _refreshView: function () {
-        console.log(this._POModel.ProductionOrder);
+        console.log(this._POModel);
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         var oModel = this.getView().getModel("Sampling");
         var getUnit = this.fetchOdata("MatAddUoMSet", [
           new Filter("Material", "EQ", this._POModel.ProductCode),
         ]);
+        oModel.setProperty("/Qty", this._POModel.SamplingQty);
+        oModel.setProperty("/Unit", this._POModel.SamplingUnit);
 
         getUnit
           .then(

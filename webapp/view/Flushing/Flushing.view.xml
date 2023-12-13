@@ -176,7 +176,7 @@
                                                     customTextOff="OUT" enabled="false" />
                                             </FlexBox>
                                             <ObjectStatus id="_IDGenTextDisplay4"
-                                                text="{parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'},{path: 'Flushing>temp'}], formatter: '.statusFormatter'}"
+                                                text="{parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'},{path: 'Flushing>temp'},{path: 'Flushing>EditState'}], formatter: '.statusFormatter'}"
                                                 state="{parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'},{path: 'Flushing>temp'}], formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2" text="{Flushing>Location}" />
                                             <Text id="_IDGenTextDisplay3" text="{Flushing>Batch}" />
@@ -184,37 +184,37 @@
                                                 text="{ parts: [{path: 'Flushing>InOut'},{path: 'Flushing>ScreenType'}], formatter: '.fommatterScreenType'}" />
                                             <ObjectNumber id="_IDGenTextDisplay5"
                                                 number="{
-                                                path:'Flushing>Qty',
-                                                type: 'sap.ui.model.type.Float',
-                                                formatOptions: {
-                                                  minFractionDigits: 2,
-                                                  maxFractionDigits: 2,
-                                                  showMeasure: false
-                                                }
-                                            }"
+                                                    path:'Flushing>Qty',
+                                                    type: 'sap.ui.model.type.Float',
+                                                    formatOptions: {
+                                                    minFractionDigits: 2,
+                                                    maxFractionDigits: 2,
+                                                    showMeasure: false
+                                                    }
+                                                }"
                                                 unit="{Flushing>Unit}" />
                                             <ObjectNumber id="_IDGenTextDisplayParallel"
                                                 number="{
-                                                path:'Flushing>ConvertQty',
-                                                type: 'sap.ui.model.type.Float',
-                                                formatOptions: {
-                                                  minFractionDigits: 2,
-                                                  maxFractionDigits: 2,
-                                                  showMeasure: false
-                                                }
-                                            }"
+                                                    path:'Flushing>ConvertQty',
+                                                    type: 'sap.ui.model.type.Float',
+                                                    formatOptions: {
+                                                    minFractionDigits: 2,
+                                                    maxFractionDigits: 2,
+                                                    showMeasure: false
+                                                    }
+                                                }"
                                                 unit="{Flushing>ConvertUnit}" />
                                             <ObjectNumber id="_IDGenTextDisplayBefore"
                                                 number="{
-                                                path:'Flushing>MeterBefore',
-                                                type: 'sap.ui.model.type.Float',
-                                                formatOptions: {
-                                                  minFractionDigits: 2,
-                                                  maxFractionDigits: 2,
-                                                  showMeasure: false
-                                                }
-                                            }"
-                                                unit="{Flushing>Unit}" />
+                                                    path:'Flushing>MeterBefore',
+                                                    type: 'sap.ui.model.type.Float',
+                                                    formatOptions: {
+                                                    minFractionDigits: 2,
+                                                    maxFractionDigits: 2,
+                                                    showMeasure: false
+                                                    }
+                                                }"/>
+                                                <!-- unit="{Flushing>Unit}"  -->
                                             <ObjectNumber id="_IDGenTextDisplayAfter"
                                                 number="{
                                                 path:'Flushing>MeterAfter',

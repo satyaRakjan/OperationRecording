@@ -1,4 +1,5 @@
-<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout"
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap"
+    xmlns:layout="sap.ui.layout"
     controllerName="zppe0021.controller.GR.GR">
     <uxap:ObjectPageLayout id="GR" upperCaseAnchorBar="false" showFooter="false">
         <uxap:headerTitle>
@@ -36,16 +37,19 @@
         </uxap:headerTitle>
         <uxap:headerContent>
             <VBox id="_IDGenVBox2">
-                <Text id="text" class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
+                <Text id="text"
+                    class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
                     text="Goods Receipt" />
-                <Text id="text2"  text="Report as Finished" />
+                <Text id="text2" text="Report as Finished" />
             </VBox>
         </uxap:headerContent>
         <uxap:sections>
             <!-- {= ${ComponentListReserSet}.length} -->
-            <uxap:ObjectPageSection id="ObjectPageSectionGR" titleUppercase="false"  showTitle="false">
+            <uxap:ObjectPageSection id="ObjectPageSectionGR" titleUppercase="false"
+                showTitle="false">
                 <uxap:subSections>
-                    <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
+                    <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1"
+                        titleUppercase="false">
                         <uxap:blocks>
                             <Table id="tableGR" inset="false" mode="MultiSelect"
                                 items="{path: 'GR>/ComponentList'}" updateFinished="._onTableUpate">
@@ -53,9 +57,11 @@
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
                                         <Title id="listTitle" text="Components" level="H2" />
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
-                                        <Button ariaHasPopup="Dialog" type="Default" id="_IDGenButton1" text="Add"
+                                        <Button ariaHasPopup="Dialog" type="Default"
+                                            id="_IDGenButton1" text="Add"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
-                                        <Button ariaHasPopup="Dialog" id="_IDGenButton" tooltip="edit" text="Edit"
+                                        <Button ariaHasPopup="Dialog" id="_IDGenButton"
+                                            tooltip="edit" text="Edit"
                                             icon="sap-icon://user-edit" press="_handleEdit" />
                                     </OverflowToolbar>
                                 </headerToolbar>
@@ -77,49 +83,69 @@
                                     <Column id="_IDGenColumn1" demandPopin="true">
                                         <Text id="_IDGenText1" text="Item No" />
                                     </Column>
+                                    <!-- <Column id="_IDGenColumnMaterial" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextMaterial" text="Material" />
+                                    </Column> -->
                                     <Column id="_IDGenColumnStatus" popinDisplay="Inline"
                                         minScreenWidth="Tablet"
                                         demandPopin="true">
                                         <Text id="_IDGenTextStatus" text="Status" />
                                     </Column>
-                                    <Column id="_IDGenColumn2" popinDisplay="Inline" minScreenWidth="Tablet"
+                                    <Column id="_IDGenColumn2" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
                                         demandPopin="true">
                                         <Text id="_IDGenText2" text="Description" />
                                     </Column>
-                                    <Column id="_IDGenColumn3" popinDisplay="Inline" minScreenWidth="Tablet"
+                                    <Column id="_IDGenColumn3" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
                                         demandPopin="true">
                                         <Text id="_IDGenText3" text="Requirement Qty" />
                                     </Column>
-                                    <Column id="_IDGenColumn4" popinDisplay="Inline" minScreenWidth="Tablet"
+                                    <Column id="_IDGenColumn4" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
                                         demandPopin="true">
                                         <Text id="_IDGenText4" text="Receipt Qty" />
                                     </Column>
-                                    <Column id="_IDGenColumn5" popinDisplay="Inline" minScreenWidth="Tablet"
+                                    <Column id="_IDGenColumn5" popinDisplay="Inline"
+                                        minScreenWidth="Tablet"
                                         demandPopin="true">
                                         <Text id="_IDGenText5" text="Requirement Date" />
                                     </Column>
                                 </columns>
                                 <items>
-                                <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
-                                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Navigation"
-                                        press="_onItemPress" highlight="{path: 'GR>GR', formatter: '.highlightFormatter'}" >
+                                    <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
+                                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
+                                        type="Navigation"
+                                        press="_onItemPress"
+                                        highlight="{path: 'GR>GR', formatter: '.highlightFormatter'}">
                                         <cells>
-                                            <ObjectIdentifier id="_IDGenTextDisplay1" title="{path: 'GR>ProductCode', formatter: '.FormatCostCenter'}" />
-                                            <ObjectStatus id="_IDGenObjectStatus1"  text="{path: 'GR>GR', formatter: '.statusFormatter'}"
-                                                    state="{path: 'GR>GR', formatter: '.highlightFormatter'}" />
-                                            <Text id="_IDGenTextDisplay2" class="sapThemeBrand-asColor textColorBlue"
+                                            <!-- <Text id="_IDGenTextItemNo" text="{path: 'GR>OrderItem'}" /> -->
+                                            <ObjectIdentifier id="_IDGenTextDisplay1"
+                                                title="{path: 'GR>ProductCode', formatter: '.FormatCostCenter'}" />
+                                            <ObjectStatus id="_IDGenObjectStatus1"
+                                                text="{path: 'GR>GR', formatter: '.statusFormatter'}"
+                                                state="{path: 'GR>GR', formatter: '.highlightFormatter'}" />
+                                            <Text id="_IDGenTextDisplay2"
+                                                class="sapThemeBrand-asColor textColorBlue"
                                                 text="{GR>ProductName}" />
-                                            <ObjectNumber id="_IDGenTextDisplay4" number="{
+                                            <ObjectNumber id="_IDGenTextDisplay4"
+                                                number="{
                                     parts:[{path:'GR>RequirementQty'},{path:'GR>RequirementQty'}],
                                     type: 'sap.ui.model.type.Currency',
                                     formatOptions: {showMeasure: false}
-                                }" unit="{GR>Unit}" />
-                                            <ObjectNumber id="_IDGenTextDisplay5" number="{
+                                }"
+                                                unit="{GR>Unit}" />
+                                            <ObjectNumber id="_IDGenTextDisplay5"
+                                                number="{
                                     parts:[{path:'GR>WithdrawalQty'},{path:'GR>WithdrawalQty'}],
                                     type: 'sap.ui.model.type.Currency',
                                     formatOptions: {showMeasure: false}
-                                }" unit="{GR>Unit}" />
-                                            <Text id="_IDGenTextDisplay6" text="{path: 'GR>RequirementDate',type: 'sap.ui.model.odata.type.Date',
+                                }"
+                                                unit="{GR>Unit}" />
+                                            <Text id="_IDGenTextDisplay6"
+                                                text="{path: 'GR>RequirementDate',type: 'sap.ui.model.odata.type.Date',
                   constraints: { displayFormat: 'Date' }}" />
                                         </cells>
                                     </ColumnListItem>
@@ -132,10 +158,12 @@
         </uxap:sections>
         <uxap:footer>
             <OverflowToolbar id="_IDGenOverflowToolbar2">
-              
+
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" type="Critical" text="Cancel Doc." press="_handleCancelGI" />
-                <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
+                <Button id="_IDGenButton3" type="Critical" text="Cancel Doc."
+                    press="_handleCancelGI" />
+                <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete"
+                    press="_handleDelete"
                     type="Reject" />
                 <!-- <Button id="_IDGenButton3" type="Accept" text="Save" press="_onCancel"  /> -->
                 <Button id="_IDGenButton4" type="Default" text="Cancel" press="_handleCancel" />

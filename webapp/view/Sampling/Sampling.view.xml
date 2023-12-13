@@ -79,7 +79,7 @@
                                         <Label id="_IDGenLabel2" text="Sampling Unit" />
                                         <Select id="UnitSel"
                                             forceSelection="false"
-                                            selectedKey=""
+                                            selectedKey="{Sampling>/Unit}"
                                             items="{path: 'Sampling>/ProductUnit'}">
                                             <core:Item id="_IDGenItem1" key="{Sampling>UoM}"
                                                 text="{Sampling>UoM}" />

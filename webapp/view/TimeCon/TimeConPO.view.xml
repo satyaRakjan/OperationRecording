@@ -251,7 +251,7 @@
 													colorScheme="1" />
 											</HBox> -->
 											<ObjectStatus id="_IDGenTextDisplay6"
-												text="{parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>Cancelled'},{path: 'TimeConPO>CancelConfirm'},{path: 'TimeConPO>temp'}], formatter: '.statusFormatter'}"
+												text="{parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>Cancelled'},{path: 'TimeConPO>CancelConfirm'},{path: 'TimeConPO>temp'},{path: 'TimeConPO>EditState'}], formatter: '.statusFormatter'}"
 												state="{ parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>Cancelled'},{path: 'TimeConPO>CancelConfirm'},{path: 'TimeConPO>temp'}], formatter: '.highlightFormatter'}" />
 											<Text id="_IDGenTextDisplayActul"
 												text="{TimeConPO>ActWorkCenter}" />

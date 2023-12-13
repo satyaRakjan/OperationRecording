@@ -155,6 +155,10 @@ sap.ui.define(
         var oModel = this.getView().getModel("Flushing");
 
         var filterPlant = [new Filter("Plant", "EQ", this._Plant)];
+        var filterBatch = [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("UoM", "NotStartsWith", "*"),
+        ];
         var oFilter = [
           new Filter("Order", "EQ", this._POId),
           new Filter("TransType", "EQ", "03"),
@@ -162,7 +166,7 @@ sap.ui.define(
 
         var getOdata = this.fetchOdata("ZPPE002LogSet", oFilter);
         var getStorageList = this.fetchOdata("SlocHelpSet", filterPlant);
-        var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterPlant);
+        var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterBatch);
         var getProductList = this.fetchOdata("ProductListSet", filterPlant);
 
         getOdata
@@ -212,7 +216,7 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.results];
-
+              console.log(oDataCopie);
               oModel.setProperty("/BatchHelpList", oDataCopie);
               var TableFilterBatch = Fragment.byId(
                 this.createId("filterBatch"),
@@ -402,30 +406,34 @@ sap.ui.define(
 
         return result;
       },
-      statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp) {
+      statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp, sEdit) {
         if (sTemp == true) {
           return "New";
         } else {
-          if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {
-            return "Approved";
-          } else if (
-            sGI == true &&
-            GI_CANCEL == true &&
-            CancelConfirm == false
-          ) {
-            return "Pending Cancel";
-          } else if (
-            sGI == false &&
-            GI_CANCEL == false &&
-            CancelConfirm == false
-          ) {
-            return "Pending";
-          } else if (
-            sGI == false &&
-            GI_CANCEL == true &&
-            CancelConfirm == true
-          ) {
-            return "Cancel";
+          if (sEdit || sEdit == true) {
+            return "Edited";
+          } else {
+            if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {
+              return "Approved";
+            } else if (
+              sGI == true &&
+              GI_CANCEL == true &&
+              CancelConfirm == false
+            ) {
+              return "Pending Cancel";
+            } else if (
+              sGI == false &&
+              GI_CANCEL == false &&
+              CancelConfirm == false
+            ) {
+              return "Pending";
+            } else if (
+              sGI == false &&
+              GI_CANCEL == true &&
+              CancelConfirm == true
+            ) {
+              return "Cancel";
+            }
           }
         }
       },
@@ -607,6 +615,17 @@ sap.ui.define(
           }.bind(this)
         );
       },
+      onSelectionChange: function (oEvent) {
+        var oTable = oEvent.getSource();
+        var aSelectedItems = oTable.getSelectedItems();
+        aSelectedItems.forEach(function (oSelectedItem) {
+          var oContext = oSelectedItem.getBindingContext("Flushing");
+          var getApprove = oContext.getProperty("GI");
+          if (getApprove == true) {
+            oSelectedItem.setSelected(false);
+          }
+        });
+      },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("Flushing");
         var oModel = this.getView().getModel("Flushing");
@@ -617,7 +636,7 @@ sap.ui.define(
         var getApprove = oCell.getProperty("GI");
         if (getApprove == true) {
           MessageBox.warning(
-            "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้ ต้องทำกากร Cancel ก่อน"
+            "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้"
           );
         } else {
           var getFormat = this._setFormatForm(
@@ -687,7 +706,6 @@ sap.ui.define(
             getContent = sForm;
           }
           if (val.BatchFlag == true) {
-            console.log(true);
             checkValidate.push(
               this._returnValidate(
                 this._FormElement(getContent, 0, 3),
@@ -717,24 +735,6 @@ sap.ui.define(
           );
 
           if (val.InOut === false && val.ScreenType === "02") {
-            checkValidate.push(
-              this._returnValidate(
-                this._FormElement(getContent, 0, 4),
-                "number",
-                val.MeterBefore,
-                "Before Used"
-              )
-            );
-
-            checkValidate.push(
-              this._returnValidate(
-                this._FormElement(getContent, 0, 5),
-                "number",
-                val.MeterAfter,
-                "After Used"
-              )
-            );
-
             if (parseFloat(val.MeterBefore) >= parseFloat(val.MeterAfter)) {
               this._FormElement(getContent, 0, 4).setValueState("Error");
               this._FormElement(getContent, 0, 4).setValueStateText(
@@ -756,6 +756,24 @@ sap.ui.define(
               this._FormElement(getContent, 0, 5).setValueState("None");
               checkValidate.push(true);
             }
+
+            checkValidate.push(
+              this._returnValidate(
+                this._FormElement(getContent, 0, 4),
+                "number",
+                val.MeterBefore,
+                "Before Used"
+              )
+            );
+
+            checkValidate.push(
+              this._returnValidate(
+                this._FormElement(getContent, 0, 5),
+                "number",
+                val.MeterAfter,
+                "After Used"
+              )
+            );
           } else if (val.InOut === true && val.ScreenType === "04") {
           } else {
             checkValidate.push(
@@ -768,11 +786,11 @@ sap.ui.define(
             );
           }
         });
-
         var allTrue = checkValidate.every(function (value) {
           return value === true;
         });
         if (allTrue) {
+          console.log(sType);
           if (sType === "Edit") {
             var getPath = this.oBatchDialog.getModel("Path");
             var oModel = this.getView().getModel("Flushing");
@@ -789,12 +807,14 @@ sap.ui.define(
                 BatchObj[0].MeterAfter
               );
             }
+            BatchObj[0]["EditState"] = true;
             oModel.setProperty(getPath, BatchObj[0]);
           } else if (sType === "addNew") {
             var setItemRef;
             var getRefItem = addBatchModel.getProperty("/refItem");
 
             if (getRefItem !== "Add New") {
+              console.log(true);
               setItemRef = getRefItem;
             } else {
               if (BatchObj.length > 1) {
@@ -819,7 +839,6 @@ sap.ui.define(
               ComponentTemp.push(val);
             });
           }
-
           oModel.refresh(true);
           this.oBatchDialog.close();
         }
@@ -828,7 +847,6 @@ sap.ui.define(
         var result;
 
         if (sType === "string") {
-          console.log(sText);
           if (sVal) {
             sElment.setValueState("None");
             result = true;
@@ -838,13 +856,16 @@ sap.ui.define(
             result = false;
           }
         } else if (sType === "number") {
-          if (isNaN(sVal) || sVal === 0) {
+          if (
+            Number.isInteger(parseFloat(sVal)) == true ||
+            Number.isFinite(parseFloat(sVal)) == true
+          ) {
+            sElment.setValueState("None");
+            result = true;
+          } else {
             sElment.setValueState("Error");
             sElment.setValueStateText("โปรดระบุ " + sText);
             result = false;
-          } else {
-            sElment.setValueState("None");
-            result = true;
           }
         }
 
@@ -1127,6 +1148,179 @@ sap.ui.define(
           }
         }
       },
+      onChangeMaterial: function (oEvent) {
+        var getModelObj, getPath;
+        var getObjet = oEvent
+          .getSource()
+          .getParent()
+          .getBindingContext("dialog");
+        if (getObjet) {
+          getPath = getObjet.sPath;
+          getModelObj = getObjet.getModel("");
+        } else {
+          getModelObj = this.oBatchDialog.getModel();
+        }
+
+        var getInputValue;
+        if (oEvent.getParameter("selectedItem")) {
+          getInputValue = oEvent.getParameter("selectedItem").getText();
+        } else if (oEvent.getParameter("value")) {
+          getInputValue = oEvent.getParameter("value");
+        }
+
+        var oModel = this.getView().getModel("Flushing");
+
+        var productCodeList = oModel.getProperty("/ProductCodeList");
+        var filteredProducts = productCodeList.find(
+          (product) => product.ProductCode === getInputValue
+        );
+        if (getPath) {
+          getModelObj.setProperty(getPath + "/Material", getInputValue);
+          getModelObj.setProperty(getPath + "/Batch", "");
+          getModelObj.setProperty(getPath + "/Location", "");
+          getModelObj.setProperty(
+            getPath + "/BatchFlag",
+            filteredProducts.BatchFlag
+          );
+          getModelObj.setProperty(
+            getPath + "/MRPController",
+            filteredProducts.MRPController
+          );
+          getModelObj.setProperty(
+            getPath + "/ProdnSup",
+            filteredProducts.ProdnSup
+          );
+          getModelObj.setProperty(getPath + "/MatGrp", filteredProducts.MatGrp);
+          getModelObj.setProperty(getPath + "/Unit", filteredProducts.Unit);
+          getModelObj.setProperty(getPath + "/BaseUnit", filteredProducts.Unit);
+          this._setUnit(oModel, filteredProducts.ProductCode);
+        } else {
+          getModelObj.setProperty("/Material", filteredProducts.ProductCode);
+          getModelObj.setProperty("/Batch", "");
+          getModelObj.setProperty("/Location", "");
+          getModelObj.setProperty("/BatchFlag", filteredProducts.BatchFlag);
+          getModelObj.setProperty(
+            "/MRPController",
+            filteredProducts.MRPController
+          );
+
+          getModelObj.setProperty("/ProdnSup", filteredProducts.ProdnSup);
+          getModelObj.setProperty("/MatGrp", filteredProducts.MatGrp);
+          getModelObj.setProperty("/Unit", filteredProducts.Unit);
+          getModelObj.setProperty("/BaseUnit", filteredProducts.Unit);
+          this._setUnit(oModel, filteredProducts.ProductCode);
+        }
+      },
+      onChangeSloc: function (oEvent) {
+        var getModelObj, getPath;
+        var getObjet = oEvent
+          .getSource()
+          .getParent()
+          .getBindingContext("dialog");
+        if (getObjet) {
+          getPath = getObjet.sPath;
+          getModelObj = getObjet.getModel("");
+        } else {
+          getModelObj = this.oBatchDialog.getModel();
+        }
+
+        var getInputValue;
+        if (oEvent.getParameter("selectedItem")) {
+          getInputValue = oEvent.getParameter("selectedItem").getText();
+        } else if (oEvent.getParameter("value")) {
+          getInputValue = oEvent.getParameter("value");
+        }
+        if (getPath) {
+          getModelObj.setProperty(getPath + "/Location", getInputValue);
+          getModelObj.setProperty(getPath + "/Batch", "");
+          // helpModel.setProperty(this.HelpAddNew.sPath + "/Batch", "");
+        } else {
+          getModelObj.setProperty("/Location", getInputValue);
+          getModelObj.setProperty(getPath + "/Batch", "");
+          // batchDialogModel.setProperty("/Batch", "");
+        }
+      },
+      onChangeBatch: function (oEvent) {
+        var getModelObj, getPath;
+        var getObjet = oEvent
+          .getSource()
+          .getParent()
+          .getBindingContext("dialog");
+        if (getObjet) {
+          getPath = getObjet.sPath;
+          getModelObj = getObjet.getModel("");
+        } else {
+          getModelObj = this.oBatchDialog.getModel();
+        }
+
+        var getInputValue;
+        if (oEvent.getParameter("selectedItem")) {
+          getInputValue = oEvent.getParameter("selectedItem").getText();
+        } else if (oEvent.getParameter("value")) {
+          getInputValue = oEvent.getParameter("value");
+        }
+
+        var oModel = this.getView().getModel("Flushing");
+        var filteredBatchHelp = oModel
+          .getProperty("/BatchHelpList")
+          .find((product) => product.Batch === getInputValue);
+        var productCodeList = oModel.getProperty("/ProductCodeList");
+        var filteredProducts = productCodeList.find(
+          (product) => product.ProductCode === filteredBatchHelp.ProductCode
+        );
+
+        if (getPath) {
+          getModelObj.setProperty(getPath + "/Batch", filteredBatchHelp.Batch);
+          getModelObj.setProperty(
+            getPath + "/Location",
+            filteredBatchHelp.StorageLocation
+          );
+          getModelObj.setProperty(
+            getPath + "/Material",
+            filteredBatchHelp.ProductCode
+          );
+
+          if (filteredProducts) {
+            getModelObj.setProperty(getPath + "/Unit", filteredProducts.Unit);
+            getModelObj.setProperty(
+              getPath + "/BaseUnit",
+              filteredProducts.Unit
+            );
+            getModelObj.setProperty(
+              getPath + "/MRPController",
+              filteredProducts.MRPController
+            );
+            getModelObj.setProperty(
+              getPath + "/ProdnSup",
+              filteredProducts.ProdnSup
+            );
+            getModelObj.setProperty(
+              getPath + "/MatGrp",
+              filteredProducts.MatGrp
+            );
+          }
+          this._setUnit(oModel, filteredBatchHelp.ProductCode);
+        } else {
+          getModelObj.setProperty("/Batch", filteredBatchHelp.Batch);
+          getModelObj.setProperty(
+            "/Location",
+            filteredBatchHelp.StorageLocation
+          );
+
+          getModelObj.setProperty("/ProdnSup", filteredProducts.ProdnSup);
+          getModelObj.setProperty(
+            "/MRPController",
+            filteredProducts.MRPController
+          );
+          getModelObj.setProperty("/MatGrp", filteredProducts.MatGrp);
+
+          if (filteredProducts) {
+            getModelObj.setProperty("/Unit", filteredProducts.Unit);
+            getModelObj.setProperty("/BaseUnit", filteredProducts.Unit);
+          }
+          this._setUnit(oModel, filteredBatchHelp.ProductCode);
+        }
+      },
       _setUnit: function (sModel, sProductCode) {
         var getUnit = this.fetchOdata("MatAddUoMSet", [
           new Filter("Material", "EQ", sProductCode),
@@ -1184,7 +1378,7 @@ sap.ui.define(
       _handlePost: async function (oEvent) {
         var getTable = this.getView().byId("tableFlushing");
         if (getTable.getSelectedItems().length === 0) {
-          MessageBox.error("โปรดเลือกรายการที่ต้องการ Send");
+          MessageBox.error("กรุณาเลือกรายการก่อน Send");
         } else {
           this._PostDateDialog.then(
             function (oDialog) {
@@ -1229,16 +1423,12 @@ sap.ui.define(
             ...oSelectedObject,
           };
           if (oType == "Post") {
-            delete copieObject.temp;
-            delete copieObject.BatchFlag;
-            if (oSelectedObject.temp === true) {
-              const indexTemp = ComponentTemp.findIndex(
-                (item) => item.ItemNo === oSelectedObject.ItemNo
-              );
-              ComponentTemp.splice(indexTemp, 1);
-            }
-
             copieObject.PostingDate = formatDateInput.DateFormat(PostDate);
+            copieObject.Qty = copieObject.Qty.toString();
+            copieObject.Actual = copieObject.Actual.toString();
+            copieObject.MeterAfter = copieObject.MeterAfter.toString();
+            copieObject.MeterBefore = copieObject.MeterBefore.toString();
+            copieObject.ConvertQty = copieObject.ConvertQty.toString();
             if (copieObject.Material !== "") {
               if (copieObject.ItemNo !== "") {
                 if (copieObject.GI == true) {
@@ -1252,13 +1442,39 @@ sap.ui.define(
                       "ไม่สามารถโพสต์ได้เนื่องจากมีการนำรายการไปออกเอกสารแล้ว",
                   };
                   getNotis.push(oMessage);
+                } else if (parseFloat(copieObject.Qty) === 0) {
+                  MessageBox.warning(
+                    "รายการนี้ไม่ได้ระบุปริมาณ (Qty) ยืนยันการส่งหรือไม่?",
+                    {
+                      actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+                      emphasizedAction: MessageBox.Action.OK,
+                      onClose: function (sAction) {
+                        if (sAction === "OK") {
+                          delete copieObject.temp;
+                          delete copieObject.BatchFlag;
+                          delete copieObject.EditState;
+                          if (oSelectedObject.temp === true) {
+                            const indexTemp = ComponentTemp.findIndex(
+                              (item) => item.ItemNo === oSelectedObject.ItemNo
+                            );
+                            ComponentTemp.splice(indexTemp, 1);
+                          }
+                          UpdateList.push(copieObject);
+                        }
+                      },
+                    }
+                  );
                 } else {
-                  copieObject.Qty = copieObject.Qty.toString();
-                  copieObject.Actual = copieObject.Actual.toString();
-                  copieObject.MeterAfter = copieObject.MeterAfter.toString();
-                  copieObject.MeterBefore = copieObject.MeterBefore.toString();
-                  copieObject.ConvertQty = copieObject.ConvertQty.toString();
-                  UpdateList.push(copieObject);
+                  delete copieObject.temp;
+                  delete copieObject.BatchFlag;
+                  delete copieObject.EditState;
+                  if (oSelectedObject.temp === true) {
+                    const indexTemp = ComponentTemp.findIndex(
+                      (item) => item.ItemNo === oSelectedObject.ItemNo
+                    );
+                    ComponentTemp.splice(indexTemp, 1);
+                  }
+                  // UpdateList.push(copieObject);
                 }
                 // if (parseFloat(copieObject.Qty) !== 0) {
                 //   copieObject.Qty = copieObject.Qty.toString();
@@ -1454,6 +1670,8 @@ sap.ui.define(
         var filteredProducts = productCodeList.find(
           (product) => product.ProductCode === sMaterial
         );
+        console.log(sMaterial);
+        console.log(filteredProducts);
         var result;
         if (filteredProducts) {
           result = filteredProducts.BatchFlag;
@@ -1640,12 +1858,12 @@ sap.ui.define(
             oInputHelp = new Input({
               enabled: this.formatEnableRevert(sType),
               showValueHelp: true,
-              valueHelpOnly: true,
+              // valueHelpOnly: true,
               showSuggestion: true,
               suggestionItems: {
-                path: "/ProductCodeList",
+                path: "Flushing>/ProductCodeList",
                 template: new sap.ui.core.Item({
-                  text: "{ProductCode}",
+                  text: "{Flushing>ProductCode}",
                 }),
               },
               valueHelpRequest: function (oEvent) {
@@ -1661,6 +1879,10 @@ sap.ui.define(
                   return sValue;
                 },
               },
+              valueLiveUpdate: true,
+              showClearIcon: true,
+              suggestionItemSelected: this.onChangeMaterial.bind(this),
+              liveChange: this.onChangeMaterial.bind(this),
             });
 
             var setSwitch = new sap.m.Switch({
@@ -1683,12 +1905,12 @@ sap.ui.define(
             oInputHelp = new Input({
               enabled: true,
               showValueHelp: true,
-              valueHelpOnly: true,
+              // valueHelpOnly: true,
               showSuggestion: true,
               suggestionItems: {
-                path: "/StorageList",
+                path: "Flushing>/StorageList",
                 template: new sap.ui.core.Item({
-                  text: "{StorageLocation}",
+                  text: "{Flushing>StorageLocation}",
                 }),
               },
               valueHelpRequest: function (oEvent) {
@@ -1697,6 +1919,10 @@ sap.ui.define(
               value: {
                 path: this.formatPath(sType, "Location"),
               },
+              valueLiveUpdate: true,
+              showClearIcon: true,
+              suggestionItemSelected: this.onChangeSloc.bind(this),
+              liveChange: this.onChangeSloc.bind(this),
             });
 
             result = new FormElement({
@@ -1717,12 +1943,12 @@ sap.ui.define(
                 formatter: this.FormatterEnabled.bind(this),
               },
               showValueHelp: true,
-              valueHelpOnly: true,
+              // valueHelpOnly: true,
               showSuggestion: true,
               suggestionItems: {
-                path: "/BatchHelpList",
+                path: "Flushing>/BatchHelpList",
                 template: new sap.ui.core.Item({
-                  text: "{Batch}",
+                  text: "{Flushing>Batch}",
                 }),
               },
               valueHelpRequest: function (oEvent) {
@@ -1731,6 +1957,10 @@ sap.ui.define(
               value: {
                 path: this.formatPath(sType, "Batch"),
               },
+              valueLiveUpdate: true,
+              showClearIcon: true,
+              suggestionItemSelected: this.onChangeBatch.bind(this),
+              liveChange: this.onChangeBatch.bind(this),
             });
             result = new FormElement({
               label: new Label({
@@ -1878,8 +2108,8 @@ sap.ui.define(
                   liveChange: this.onChange.bind(this),
                   type: "Number",
                   editable: true,
-                  description: "KG",
-                  fieldWidth: "60%",
+                  // description: "KG",
+                  // fieldWidth: "60%",
                 }),
               ],
             });
@@ -1901,8 +2131,8 @@ sap.ui.define(
                   liveChange: this.onChange.bind(this),
                   type: "Number",
                   editable: true,
-                  description: "KG",
-                  fieldWidth: "60%",
+                  // description: "KG",
+                  // fieldWidth: "60%",
                 }),
               ],
             });

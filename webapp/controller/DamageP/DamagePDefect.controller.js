@@ -206,6 +206,7 @@ sap.ui.define(
                 ReasonCatDesc: item.ReasonCatDesc,
                 ReasonMvt: item.ReasonMvt,
                 ReasonMvtDesc: item.ReasonMvtDesc,
+                OrderItem: that._PassDB.OrderItem,
                 GI: false,
                 GI_CANCEL: false,
                 CancelConfirm: false,

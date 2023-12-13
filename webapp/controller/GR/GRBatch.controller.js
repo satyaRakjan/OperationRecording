@@ -134,6 +134,7 @@ sap.ui.define(
           parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
         this._onClearMsg();
         this._refreshView("Init");
+        console.log(this._PassDB);
       },
       _refreshView: function (sType) {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
@@ -145,10 +146,12 @@ sap.ui.define(
           new Filter("Order", "EQ", this._POId),
           new Filter("TransType", "EQ", "02"),
           new Filter("Material", "EQ", this._PCId),
+          new Filter("OrderItem", "EQ", this._PassDB.OrderItem),
         ];
         var filterHelpBatch = [
           new Filter("Plant", "EQ", this._PlantId),
           new Filter("ProductCode", "EQ", this._PCId),
+          new Filter("UoM", "NotStartsWith", "*"),
         ];
         var oModel = this.getView().getModel("GRBatch");
         oModel.setProperty("/ComponentList", []);
@@ -201,6 +204,7 @@ sap.ui.define(
           ConvertQty: "0.000",
           ConvertUnit: "",
           CancelConfirm: false,
+          OrderItem: this._PassDB.OrderItem,
           temp: true,
         };
         // this._POModel.BatchNo
@@ -230,6 +234,8 @@ sap.ui.define(
             oModel.setProperty("/ProductCodeList", [...ProductCodeDB]);
 
             var oDataDB = results[2].results;
+            console.log(oDataDB);
+
             that.getTable.setBusy(false);
             var ComponentTemp = oModel.getProperty("/ComponentTemp");
             if (that.haveReqQty === true) {
@@ -427,7 +433,7 @@ sap.ui.define(
         var getApprove = oCell.getProperty("GI");
         if (getApprove == true) {
           MessageBox.warning(
-            "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้ ต้องทำกากร Cancel ก่อน"
+            "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้"
           );
         } else {
           var getFormat = this._setFormatForm(oCell.getObject(), "Edit");
@@ -530,6 +536,7 @@ sap.ui.define(
           ConvertQty: "0.000",
           ConvertUnit: "",
           CancelConfirm: false,
+          OrderItem: this._PassDB.OrderItem,
           temp: true,
         };
         var batchForm = Fragment.byId(
@@ -1292,6 +1299,10 @@ sap.ui.define(
               value: {
                 path: "/Location",
               },
+              valueLiveUpdate: true,
+              showClearIcon: true,
+              suggestionItemSelected: this.onChangeSloc.bind(this),
+              liveChange: this.onChangeSloc.bind(this),
             });
 
             result = new FormElement({
@@ -1318,6 +1329,10 @@ sap.ui.define(
               value: {
                 path: "/Batch",
               },
+              valueLiveUpdate: true,
+              showClearIcon: true,
+              suggestionItemSelected: this.onChangeBatch.bind(this),
+              liveChange: this.onChangeBatch.bind(this),
             });
             result = new FormElement({
               label: new Label({
@@ -2011,13 +2026,16 @@ sap.ui.define(
       onValueHelpBatchNo: function (oEvent) {
         var batchDialogModel = this.oBatchDialog.getModel();
         this._checkLastBatch = false;
-        var oFilter = [
-          new Filter(
-            "StorageLocation",
-            FilterOperator.Contains,
-            batchDialogModel.getProperty("/Location")
-          ),
-        ];
+        var oFilter = [];
+        if (batchDialogModel.getProperty("/Location")) {
+          oFilter = [
+            new Filter(
+              "StorageLocation",
+              FilterOperator.Contains,
+              batchDialogModel.getProperty("/Location")
+            ),
+          ];
+        }
 
         var sInputValue = oEvent.getSource().getValue();
         this._BatchNoDialog.then(function (oDialog) {
@@ -2094,6 +2112,49 @@ sap.ui.define(
             );
             batchDialogModel.setProperty("/MatGrp", filteredProducts.MatGrp);
           }
+        }
+      },
+      onChangeSloc: function (oEvent) {
+        var getInputValue;
+        if (oEvent.getParameter("selectedItem")) {
+          getInputValue = oEvent.getParameter("selectedItem").getText();
+        } else if (oEvent.getParameter("value")) {
+          getInputValue = oEvent.getParameter("value");
+        }
+        var batchDialogModel = this.oBatchDialog.getModel();
+        batchDialogModel.setProperty("/Location", getInputValue);
+      },
+      onChangeBatch: async function (oEvent) {
+        var getInputValue;
+        if (oEvent.getParameter("selectedItem")) {
+          getInputValue = oEvent.getParameter("selectedItem").getText();
+        } else if (oEvent.getParameter("value")) {
+          getInputValue = oEvent.getParameter("value");
+        }
+        var batchDialogModel = this.oBatchDialog.getModel();
+        batchDialogModel.setProperty("/Batch", getInputValue);
+        // batchDialogModel.setProperty("/Location", getBatchObj.StorageLocation);
+
+        var oModel = this.getView().getModel("GRBatch");
+        var filteredBatchHelp = oModel
+          .getProperty("/BatchHelpList")
+          .find((product) => product.Batch === getInputValue);
+
+        var filteredProducts = oModel
+          .getProperty("/ProductCodeList")
+          .find(
+            (product) => product.ProductCode === filteredBatchHelp.ProductCode
+          );
+        batchDialogModel.setProperty(
+          "/Location",
+          filteredBatchHelp.StorageLocation
+        );
+        batchDialogModel.setProperty("/ProdnSup", filteredProducts.ProdnSup);
+        batchDialogModel.setProperty("/MatGrp", filteredProducts.MatGrp);
+        var getDen = await this.findDensity(filteredBatchHelp);
+        if (getDen) {
+          batchDialogModel.setProperty("/Density", getDen);
+          this.calculateQtyL30(batchDialogModel.getObject("/"));
         }
       },
       _handleEdit: function (oEvent) {
