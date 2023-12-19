@@ -84,6 +84,10 @@
                                             <core:Item id="_IDGenItem1" key="{Sampling>UoM}"
                                                 text="{Sampling>UoM}" />
                                         </Select>
+                                        <Label id="_IDGenLabel3" text="Status" />
+                                        
+                                        <ObjectStatus id="_IDGenTextDisplay6" text="{parts: [{path: 'Sampling>/Approve'}], formatter: '.statusFormatter'}"
+                                        state="{path: 'Sampling>/Approve', formatter: '.highlightFormatter'}" />
                                         <!-- <Select id="_IDGenInput2"  selectedKey="">
                                         </Select> -->
                                     </f:content>

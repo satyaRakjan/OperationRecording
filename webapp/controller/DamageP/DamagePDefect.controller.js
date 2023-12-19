@@ -169,7 +169,7 @@ sap.ui.define(
         Promise.all(oDataPromises)
           .then(function (results) {
             var oDataLog = results[0].results;
-            console.log(oDataLog);
+            console.log(results);
             if (oDataLog.length > 0) {
               // oModel.setProperty("/Batch", oDataLog[0].Batch);
               oModel.setProperty("/Sloc", oDataLog[0].Location);
@@ -196,8 +196,9 @@ sap.ui.define(
                 DocDate: that._PassDB.RequirementDate,
                 PostingDate: "",
                 Plant: that._PassDB.Plant,
-                Actual: 0,
-                Qty: that._PassDB.RequirementQty,
+                Actual: "0.000",
+                Qty: 0,
+                ReqQty: that._PassDB.RequirementQty,
                 Batch: "DAMAGE",
                 Location: oModel.getProperty("/Sloc"),
                 MatGrp: item.MatGrp,
@@ -233,7 +234,8 @@ sap.ui.define(
                   return oVal["ReasonMvt"] === item.ReasonMvt;
                 });
                 if (foundItem) {
-                  foundItem.Actual = item.Actual;
+                  foundItem.Qty = parseFloat(item.Qty);
+                  // foundItem.Actual = parseFloat(item.Actual);
                   foundItem.ItemNo = item.ItemNo;
                 } else {
                   resultMap[key].DefectList.push(setObj);
@@ -474,13 +476,16 @@ sap.ui.define(
               oVal.ItemNo = that.generateRunningItemNo(getAllDefectList);
             }
             oVal.PostingDate = formatDateInput.DateFormat(PostDate);
-            if (oVal.GI === true && parseFloat(oVal.Actual) == 0) {
+            if (oVal.GI === true && parseFloat(oVal.Qty) == 0) {
               oVal.GI_CANCEL = true;
             }
-            oVal.Actual = oVal.Actual.toString();
+            console.log(oVal);
+            oVal.Qty = oVal.Qty.toString();
+            // oVal.Actual = oVal.Actual.toString();
             // oVal.Actual = oVal.Actual.toString();
           });
           if (getAllDefectList.length > 0) {
+            console.log(getAllDefectList);
             var result = await that.createOdata(
               "ZPPE002LogSet",
               {
@@ -511,7 +516,7 @@ sap.ui.define(
       },
       sumTotal: function (oArray) {
         const totalSum = oArray.reduce((accumulator, currentValue) => {
-          return accumulator + parseInt(currentValue.Actual);
+          return accumulator + parseInt(currentValue.Qty);
         }, 0);
         return totalSum;
       },

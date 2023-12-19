@@ -96,6 +96,7 @@ sap.ui.define([], function () {
       unit: true,
       headerText: false,
     },
+
     {
       label: "Net Qty",
       valueID: "NetQty",
@@ -118,7 +119,13 @@ sap.ui.define([], function () {
       label: "Actual Used",
       valueID: "Actual",
       unit: true,
-      headerText: "Net Weight",
+      headerText: "Gross Weight",
+    },
+    {
+      label: "Qty in Parallel",
+      valueID: "ConvertQty",
+      unit: true,
+      headerText: "Gross Weight",
     },
     // {
     //   label: "Prod Used",
@@ -134,7 +141,7 @@ sap.ui.define([], function () {
     },
     {
       label: "L/G",
-      valueID: "GainLoss",
+      valueID: "LossGainQty",
       unit: true,
       headerText: "Net Weight",
     },
@@ -186,7 +193,7 @@ sap.ui.define([], function () {
     },
     {
       label: "Plan Qty Observe",
-      valueID: "PlanQtyObserve",
+      valueID: "VolumeObs",
       unit: true,
       headerText: false,
     },
@@ -218,6 +225,12 @@ sap.ui.define([], function () {
     {
       label: "Qty L30",
       valueID: "QtyL30",
+      unit: true,
+      headerText: "Plan",
+    },
+    {
+      label: "Qty in Parallel",
+      valueID: "ConvertQty",
       unit: true,
       headerText: "Plan",
     },
@@ -270,6 +283,12 @@ sap.ui.define([], function () {
     {
       label: "Actual Use",
       valueID: "Actual",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Qty in Parallel",
+      valueID: "ConvertQty",
       unit: true,
       headerText: false,
     },

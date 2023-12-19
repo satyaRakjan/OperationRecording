@@ -361,6 +361,7 @@ sap.ui.define(
             ProductionOrder: this._POId,
             ProductCode: this._getPoCodeObject.getProperty("ProductCode"),
             ProductName: this._getPoCodeObject.getProperty("ProductDesc"),
+            CWM: this._getPoCodeObject.getProperty("CWM"),
             RequirementQty: "0.000",
             WithdrawalQty: "0.000",
             BaseUnit: this._getPoCodeObject.getProperty("Unit"),

@@ -165,7 +165,7 @@
                                                                     <VBox id="_IDGenVBox5">
                                                                         <StepInput
                                                                             id="_IDGenStepInput1"
-                                                                            value="{Defect>Actual}"
+                                                                            value="{Defect>Qty}"
                                                                             min="0" max="{max}"
                                                                             width="120px"
                                                                             step="{step}"

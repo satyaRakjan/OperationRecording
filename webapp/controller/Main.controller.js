@@ -62,7 +62,8 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            alert(oError);
+            console.log(oError);
+            // alert(oError);
           });
 
         getWorkCenter
@@ -138,6 +139,7 @@ sap.ui.define(
               resolve(oData);
             },
             error: (oError) => {
+              console.log(oError);
               reject(oError);
             },
           });

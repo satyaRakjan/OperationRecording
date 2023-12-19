@@ -964,6 +964,7 @@ sap.ui.define(
                   value: {
                     path: "/ExeStartDate",
                   },
+                  maxDate: new Date(),
                   type: "sap.ui.model.type.Date",
                   valueFormat: "yyyy-MM-dd",
                   formatOptions: {
@@ -1015,6 +1016,7 @@ sap.ui.define(
                       // return parseFloat(sValue);
                     },
                   },
+                  maxDate: new Date(),
                   type: "sap.ui.model.type.Date",
                   valueFormat: "yyyy-MM-dd",
                   formatOptions: {

@@ -57,7 +57,7 @@
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1"
                         titleUppercase="false">
                         <uxap:blocks>
-                            <Table id="tableFlushing" inset="false"
+                            <Table id="tableFlushing" inset="false" autoPopinMode="true"
                                 sticky="HeaderToolbar,ColumnHeaders"
                                 mode="MultiSelect" selectionChange="onSelectionChange"
                                 items="{path: 'Flushing>/ComponentList', 
@@ -146,6 +146,56 @@
                                         demandPopin="true">
                                         <Text id="_IDGenTextActual" text="Actual Use" />
                                     </Column>
+                                    <Column id="_IDGenColumnDipBe" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextDipBe" text="Dip Before" />
+                                    </Column>
+                                    <Column id="_IDGenColumnDipAf" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextDipAf" text="Dip After" />
+                                    </Column>
+                                    <Column id="_IDGenColumnTempBe" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextTempBe" text="Temp Before" />
+                                    </Column>
+                                    <Column id="_IDGenColumnTempAf" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextTempAf" text="Temp After" />
+                                    </Column>
+                                    <Column id="_IDGenColumnTempDen" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextTempDen" text="Density @15C" />
+                                    </Column>
+                                    <Column id="_IDGenColumnTempLastBatch" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextTempLastBatch" text="Last Batch" />
+                                    </Column>
+                                    <Column id="_IDGenColumnTempQtyObs" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextTempQtyObs" text="Qty Obs" />
+                                    </Column>
+                                    <Column id="_IDGenColumnTempEstimate" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextTempEstimate" text="Estimate @15C" />
+                                    </Column>
+                                    <Column id="_IDGenColumnTempLG" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextTempLG" text="Loss/Gain Qty" />
+                                    </Column>
+                                    <Column id="_IDGenColumnTempLGPercen" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextTempLGPercen" text="Loss/Gain Percent" />
+                                    </Column>
                                     <Column id="_IDGenColumn6" popinDisplay="Inline"
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
@@ -213,8 +263,8 @@
                                                     maxFractionDigits: 2,
                                                     showMeasure: false
                                                     }
-                                                }"/>
-                                                <!-- unit="{Flushing>Unit}"  -->
+                                                }" />
+                                            <!-- unit="{Flushing>Unit}"  -->
                                             <ObjectNumber id="_IDGenTextDisplayAfter"
                                                 number="{
                                                 path:'Flushing>MeterAfter',
@@ -224,8 +274,9 @@
                                                   maxFractionDigits: 2,
                                                   showMeasure: false
                                                 }
-                                            }"
-                                                unit="{Flushing>Unit}" />
+                                            }" />
+
+                                            <!-- unit="{Flushing>Unit}"  -->
                                             <ObjectNumber id="_IDGenTextDisplayActual"
                                                 number="{
                                                 path:'Flushing>Actual',
@@ -235,8 +286,110 @@
                                                   maxFractionDigits: 2,
                                                   showMeasure: false
                                                 }
-                                            }"
-                                                unit="{Flushing>Unit}" />
+                                            }" unit="{Flushing>Unit}" />
+
+                                            <ObjectNumber id="_IDGenTextDisplayDipBe"
+                                                number="{
+                                                path:'Flushing>DipBefore',
+                                                type: 'sap.ui.model.type.Float',
+                                                formatOptions: {
+                                                  minFractionDigits: 2,
+                                                  maxFractionDigits: 2,
+                                                  showMeasure: false
+                                                }
+                                            }" unit="mm" />
+
+                                            <ObjectNumber id="_IDGenTextDisplayDipAf"
+                                            number="{
+                                            path:'Flushing>DipAfter',
+                                            type: 'sap.ui.model.type.Float',
+                                            formatOptions: {
+                                              minFractionDigits: 2,
+                                              maxFractionDigits: 2,
+                                              showMeasure: false
+                                            }
+                                        }" unit="mm" />
+
+                                        <ObjectNumber id="_IDGenTextDisplayTempBe"
+                                        number="{
+                                        path:'Flushing>TempBefore',
+                                        type: 'sap.ui.model.type.Float',
+                                        formatOptions: {
+                                          minFractionDigits: 2,
+                                          maxFractionDigits: 2,
+                                          showMeasure: false
+                                        }
+                                    }" unit="C" />
+
+                                    <ObjectNumber id="_IDGenTextDisplayTempAf"
+                                    number="{
+                                    path:'Flushing>TempAfter',
+                                    type: 'sap.ui.model.type.Float',
+                                    formatOptions: {
+                                      minFractionDigits: 2,
+                                      maxFractionDigits: 2,
+                                      showMeasure: false
+                                    }
+                                }" unit="C" />
+
+                                <ObjectNumber id="_IDGenTextDisplayDen"
+                                number="{
+                                path:'Flushing>Density',
+                                type: 'sap.ui.model.type.Float',
+                                formatOptions: {
+                                  minFractionDigits: 2,
+                                  maxFractionDigits: 2,
+                                  showMeasure: false
+                                }
+                            }" unit="C" />
+
+                            <Text id="_IDGenTextLastBatch"
+                            text="{path: 'Flushing>Last Batch'}" />
+
+                            <ObjectNumber id="_IDGenTextDisplayQtyObs"
+                            number="{
+                            path:'Flushing>VolumeObs',
+                            type: 'sap.ui.model.type.Float',
+                            formatOptions: {
+                              minFractionDigits: 2,
+                              maxFractionDigits: 2,
+                              showMeasure: false
+                            }
+                        }" unit="{path: 'Flushing>Unit'}" />
+
+                        <ObjectNumber id="_IDGenTextDisplayEstimate"
+                        number="{
+                        path:'Flushing>EstimateQty',
+                        type: 'sap.ui.model.type.Float',
+                        formatOptions: {
+                          minFractionDigits: 2,
+                          maxFractionDigits: 2,
+                          showMeasure: false
+                        }
+                    }" unit="{path: 'Flushing>Unit'}" />
+
+                    <ObjectNumber id="_IDGenTextDisplayLG"
+                    number="{
+                        path:'Flushing>LossGainQty',
+                        type: 'sap.ui.model.type.Float',
+                        formatOptions: {
+                          minFractionDigits: 2,
+                          maxFractionDigits: 2,
+                          showMeasure: false
+                        }
+                    }" unit="{path: 'Flushing>Unit'}" />
+
+
+                    <ObjectNumber id="_IDGenTextDisplayLGPercen"
+                    number="{
+                    path:'Flushing>LossGainPercent',
+                    type: 'sap.ui.model.type.Float',
+                    formatOptions: {
+                      minFractionDigits: 2,
+                      maxFractionDigits: 2,
+                      showMeasure: false
+                    } }" unit="%" />
+                                            
 
                                             <Text id="_IDGenTextDisplay6"
                                                 text="{path: 'Flushing>ItemText'}" />

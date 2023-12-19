@@ -122,7 +122,7 @@ sap.ui.define([], function () {
     },
     {
       label: "Qty Obs",
-      valueID: "QtyObs",
+      valueID: "VolumeObs",
       unit: true,
       headerText: false,
     },

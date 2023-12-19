@@ -36,6 +36,7 @@ sap.ui.define(
           messageNoti: [],
           Qty: "",
           Unit: "",
+          Approve: "",
         });
         this.getView().setModel(oModel, "Sampling");
         this.oRouter
@@ -75,20 +76,36 @@ sap.ui.define(
         var getUnit = this.fetchOdata("MatAddUoMSet", [
           new Filter("Material", "EQ", this._POModel.ProductCode),
         ]);
-        oModel.setProperty("/Qty", this._POModel.SamplingQty);
-        oModel.setProperty("/Unit", this._POModel.SamplingUnit);
+        var that = this;
+        this._oModel.read(
+          "/OrderAdditionalSet('" + this._POModel.ProductionOrder + "')?",
+          {
+            success: function (data) {
+              oModel.setProperty("/Qty", data.SamplingQty);
+              oModel.setProperty("/Unit", data.SamplingUnit);
+              oModel.setProperty("/Approve", data.Approve);
+
+              console.log(data);
+            },
+            error: function (error) {
+              oModel.setProperty("/Qty", "");
+              oModel.setProperty("/Unit", "");
+              oModel.setProperty("/Approve", "");
+              console.log(error);
+            },
+          }
+        );
 
         getUnit
           .then(
             function (data) {
               var oDataCopie = [...data.results];
               const uniqueArray = this.removeDuplicateObjects(oDataCopie);
-              console.log(uniqueArray);
               oModel.setProperty("/ProductUnit", uniqueArray);
             }.bind(this)
           )
           .catch(function (oError) {
-            MessageBox.error(oError);
+            // MessageBox.error(oError);
             console.log(oError);
           });
       },
@@ -116,48 +133,28 @@ sap.ui.define(
           });
         });
       },
-      createOdata: function (EntityName, oVal, oType) {
-        var that = this;
-        var msgList = [];
-        var msg;
-        if (oType == "Cancel") {
-          msg = "CancelGI";
-        } else if (oType == "Delete") {
-          msg = "ลบ";
+      highlightFormatter: function (sStatus) {
+        console.log(sStatus);
+        if (sStatus.length === 0) {
+          return sap.ui.core.MessageType.None;
+        } else {
+          if (sStatus == true) {
+            return sap.ui.core.MessageType.Success;
+          } else if (sStatus == false) {
+            return sap.ui.core.MessageType.Warning;
+          }
         }
-        return new Promise(function (resolve, reject) {
-          that._oModel.create("/" + EntityName, oVal, {
-            success: (oData) => {
-              oData.ItemSet.results.forEach((item) => {
-                var message = {
-                  title: "ProductCode: " + item.Material,
-                  subtitle: "ItemNo: " + item.ItemNo,
-                  type: MessageType.Success,
-                  message: msg + "สำเร็จ",
-                  description:
-                    "ProductCode: " +
-                    item.Material +
-                    " ItemNo: " +
-                    item.ItemNo +
-                    msg +
-                    "สำเร็จ",
-                };
-                msgList.push(message);
-              });
-              resolve(msgList);
-            },
-            error: (oError) => {
-              console.error(oError);
-              reject(
-                new Message({
-                  message: "Error ",
-                  type: MessageType.Error,
-                  description: msg + "ไม่สำเร็จ",
-                })
-              );
-            },
-          });
-        });
+      },
+      statusFormatter: function (sStatus) {
+        if (sStatus.length === 0) {
+          return "";
+        } else {
+          if (sStatus == true) {
+            return "Approved";
+          } else if (sStatus == false) {
+            return "Pending";
+          }
+        }
       },
       _handlePost: function (oEvent) {
         var getQty = this.getView().byId("Qty");
@@ -184,20 +181,20 @@ sap.ui.define(
           Order: this._POModel.ProductionOrder,
           SamplingQty: QtyVal,
           SamplingUnit: UnitVal,
+          Approve: false,
         };
-
+        var that = this;
         this._oModel.create("/OrderAdditionalSet", postData, {
           success: function (data) {
             console.log("POST request successful", data);
             alert("POST request successful");
+            that._refreshView();
           },
           error: function (error) {
             console.error("Error in POST request", error);
             alert("Error in POST request");
           },
         });
-
-        console.log(QtyVal);
       },
     });
   }

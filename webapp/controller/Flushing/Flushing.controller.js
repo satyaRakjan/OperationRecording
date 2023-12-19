@@ -153,7 +153,7 @@ sap.ui.define(
         this.getTable = this.getView().byId("tableFlushing");
         this.getTable.setBusy(true);
         var oModel = this.getView().getModel("Flushing");
-
+        //_FetchSlocData
         var filterPlant = [new Filter("Plant", "EQ", this._Plant)];
         var filterBatch = [
           new Filter("Plant", "EQ", this._Plant),
@@ -193,24 +193,24 @@ sap.ui.define(
             console.error(oError);
           });
 
-        getStorageList
-          .then(
-            function (data) {
-              var oDataCopie = [...data.results];
+        // getStorageList
+        //   .then(
+        //     function (data) {
+        //       var oDataCopie = [...data.results];
 
-              oModel.setProperty("/StorageList", oDataCopie);
-              var TableFilterStroage = Fragment.byId(
-                this.createId("filterStroage"),
-                "StorageLocationDialog"
-              );
+        //       oModel.setProperty("/StorageList", oDataCopie);
+        //       var TableFilterStroage = Fragment.byId(
+        //         this.createId("filterStroage"),
+        //         "StorageLocationDialog"
+        //       );
 
-              TableFilterStroage.setModel(oModel);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            MessageBox.error(oError);
-            console.error(oError);
-          });
+        //       TableFilterStroage.setModel(oModel);
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     MessageBox.error(oError);
+        //     console.error(oError);
+        //   });
 
         getBatchHelpList
           .then(
@@ -510,6 +510,8 @@ sap.ui.define(
               TempBefore: "0.000",
               TempAfter: "0.000",
               LastBatch: "",
+              Density: "",
+              VolumeObs: "0.000",
               EstimateQty: "0.000",
               LossGainQty: "0.000",
               LossGainPercent: "0.000",
@@ -559,7 +561,9 @@ sap.ui.define(
         sObj.ItemNo = this.generateRunningItemNo(batchModel, "addNew");
         sObj.InOut = batchInOut.getState();
         sObj.ScreenType = batchScreen.getSelectedKey();
-
+        if (sObj.ScreenType == "02" && sObj.InOut == false) {
+          sObj.Unit = "KG";
+        }
         var getFormat = this._setFormatForm(
           sObj,
           "addNew",
@@ -790,7 +794,6 @@ sap.ui.define(
           return value === true;
         });
         if (allTrue) {
-          console.log(sType);
           if (sType === "Edit") {
             var getPath = this.oBatchDialog.getModel("Path");
             var oModel = this.getView().getModel("Flushing");
@@ -807,14 +810,16 @@ sap.ui.define(
                 BatchObj[0].MeterAfter
               );
             }
+
             BatchObj[0]["EditState"] = true;
             oModel.setProperty(getPath, BatchObj[0]);
+            oModel.refresh(true);
+            this.oBatchDialog.close();
           } else if (sType === "addNew") {
             var setItemRef;
             var getRefItem = addBatchModel.getProperty("/refItem");
 
             if (getRefItem !== "Add New") {
-              console.log(true);
               setItemRef = getRefItem;
             } else {
               if (BatchObj.length > 1) {
@@ -823,7 +828,7 @@ sap.ui.define(
                 setItemRef = "";
               }
             }
-            Object.entries(BatchObj).forEach(([key, val]) => {
+            Object.entries(BatchObj).forEach(async ([key, val]) => {
               val.RefItem = setItemRef;
               val.Actual = this.calculateActual(
                 val.MeterBefore,
@@ -835,12 +840,39 @@ sap.ui.define(
                   BatchObj[0].MeterAfter
                 );
               }
+
+              if (val.InOut === true && val.ScreenType === "02") {
+                var getVolObs = await this.convertObs(
+                  val.Location,
+                  val.Density,
+                  val.TempBefore,
+                  val.TempAfter,
+                  val.DipBefore,
+                  val.DipAfter
+                );
+                if (getVolObs) {
+                  val.VolumeObs = getVolObs;
+                  val.Qty = getVolObs;
+                }
+
+                // val.Qty = this.calculateActual(
+                //   BatchObj[0].MeterBefore,
+                //   BatchObj[0].MeterAfter
+                // );
+              }
               ComponentList.push(val);
               ComponentTemp.push(val);
+              oModel.refresh(true);
+              this.oBatchDialog.close();
             });
           }
-          oModel.refresh(true);
-          this.oBatchDialog.close();
+
+          // oModel.refresh(true);
+          // this.oBatchDialog.close();
+          // oModel.refresh(true);
+          // this.oBatchDialog.close();
+
+          // oModel.refresh(true);
         }
       },
       _returnValidate: function (sElment, sType, sVal, sText) {
@@ -1012,7 +1044,7 @@ sap.ui.define(
         oBinding.filter(oFilter);
       },
 
-      _onFilterConfirm: function (oEvent, oDailogName) {
+      _onFilterConfirm: async function (oEvent, oDailogName) {
         var oSelectedItem = oEvent.getParameter("selectedContexts");
         if (typeof this.oBatchDialog !== "undefined") {
           var batchDialogModel = this.oBatchDialog.getModel();
@@ -1024,6 +1056,7 @@ sap.ui.define(
         var filteredProducts = productCodeList.find(
           (product) => product.ProductCode === getObj.ProductCode
         );
+        var setUnit, getDen;
         oEvent.getSource().getBinding("items").filter([]);
         if (!oSelectedItem) {
           return;
@@ -1058,10 +1091,17 @@ sap.ui.define(
             );
 
             if (filteredProducts) {
-              helpModel.setProperty(
-                this.HelpAddNew.sPath + "/Unit",
-                filteredProducts.Unit
-              );
+              if (
+                helpModel.getProperty(this.HelpAddNew.sPath + "/InOut") ==
+                  false &&
+                helpModel.getProperty(this.HelpAddNew.sPath + "/ScreenType") ==
+                  "02"
+              ) {
+                setUnit = "KG";
+              } else {
+                setUnit = filteredProducts.Unit;
+              }
+              helpModel.setProperty(this.HelpAddNew.sPath + "/Unit", setUnit);
               helpModel.setProperty(
                 this.HelpAddNew.sPath + "/BaseUnit",
                 filteredProducts.Unit
@@ -1080,6 +1120,10 @@ sap.ui.define(
               );
             }
             this._setUnit(oModel, getObj.ProductCode);
+            // getDen = await this.findDensity(getObj);
+            // if (getDen) {
+            //   helpModel.setProperty(this.HelpAddNew.sPath + "/Density", getDen);
+            // }
           } else {
             batchDialogModel.setProperty("/Batch", getObj.Batch);
             batchDialogModel.setProperty("/Location", getObj.StorageLocation);
@@ -1095,10 +1139,22 @@ sap.ui.define(
             batchDialogModel.setProperty("/MatGrp", filteredProducts.MatGrp);
 
             if (filteredProducts) {
-              batchDialogModel.setProperty("/Unit", filteredProducts.Unit);
+              if (
+                batchDialogModel.getProperty("/InOut") == false &&
+                batchDialogModel.getProperty("/ScreenType") == "02"
+              ) {
+                setUnit = "KG";
+              } else {
+                setUnit = filteredProducts.Unit;
+              }
+              batchDialogModel.setProperty("/Unit", setUnit);
               batchDialogModel.setProperty("/BaseUnit", filteredProducts.Unit);
             }
             this._setUnit(oModel, getObj.ProductCode);
+            // getDen = await this.findDensity(getObj);
+            // if (getDen) {
+            //   batchDialogModel.setProperty("/Density", getDen);
+            // }
           }
         } else if (oDailogName == "Code") {
           if (this.HelpAddNew) {
@@ -1112,7 +1168,6 @@ sap.ui.define(
               this.HelpAddNew.sPath + "/BatchFlag",
               getObj.BatchFlag
             );
-            console.log(getObj);
             helpModel.setProperty(
               this.HelpAddNew.sPath + "/MRPController",
               getObj.MRPController
@@ -1125,12 +1180,42 @@ sap.ui.define(
               this.HelpAddNew.sPath + "/MatGrp",
               getObj.MatGrp
             );
-            helpModel.setProperty(this.HelpAddNew.sPath + "/Unit", getObj.Unit);
+            if (
+              helpModel.getProperty(this.HelpAddNew.sPath + "/InOut") ==
+                false &&
+              helpModel.getProperty(this.HelpAddNew.sPath + "/ScreenType") ==
+                "02"
+            ) {
+              setUnit = "KG";
+            } else {
+              setUnit = getObj.Unit;
+            }
+
+            helpModel.setProperty(this.HelpAddNew.sPath + "/Unit", setUnit);
             helpModel.setProperty(
               this.HelpAddNew.sPath + "/BaseUnit",
               getObj.Unit
             );
             this._setUnit(oModel, getObj.ProductCode);
+            this._FetchSlocData(getObj);
+            var getObj = helpModel.getObject(this.HelpAddNew.sPath);
+            if (getObj.InOut == true && getObj.ScreenType == "02") {
+              var setLastBatch = await this.findLastBatch(getObj);
+              console.log(setLastBatch);
+              if (setLastBatch) {
+                helpModel.setProperty(
+                  this.HelpAddNew.sPath + "/LastBatch",
+                  setLastBatch
+                );
+                var getDen = await this.findDensity(getObj);
+                if (getDen) {
+                  helpModel.setProperty(
+                    this.HelpAddNew.sPath + "/Density",
+                    getDen
+                  );
+                }
+              }
+            }
           } else {
             batchDialogModel.setProperty("/Material", getObj.ProductCode);
             batchDialogModel.setProperty("/Batch", "");
@@ -1142,13 +1227,77 @@ sap.ui.define(
 
             batchDialogModel.setProperty("/ProdnSup", getObj.ProdnSup);
             batchDialogModel.setProperty("/MatGrp", getObj.MatGrp);
-            batchDialogModel.setProperty("/Unit", getObj.Unit);
+
+            if (
+              batchDialogModel.getProperty("/InOut") == false &&
+              batchDialogModel.getProperty("/ScreenType") == "02"
+            ) {
+              setUnit = "KG";
+            } else {
+              setUnit = getObj.Unit;
+            }
+
+            batchDialogModel.setProperty("/Unit", setUnit);
             batchDialogModel.setProperty("/BaseUnit", getObj.Unit);
             this._setUnit(oModel, getObj.ProductCode);
+            this._FetchSlocData(getObj);
           }
         }
       },
-      onChangeMaterial: function (oEvent) {
+      _FetchSlocData: function (sMaterial) {
+        var oModel = this.getView().getModel("Flushing");
+
+        var getStorageList = this.fetchOdata("SlocHelpSet", [
+          new Filter("Plant", "EQ", this._Plant),
+        ]);
+
+        var getStockList = this.fetchOdata("StockHelpSet", [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("ProductCode", "EQ", sMaterial.ProductCode),
+        ]);
+
+        if (sMaterial.BatchFlag == true) {
+          getStorageList
+            .then(
+              function (data) {
+                var oDataCopie = [...data.results];
+                console.log(data);
+                oModel.setProperty("/StorageList", oDataCopie);
+                var TableFilterStroage = Fragment.byId(
+                  this.createId("filterStroage"),
+                  "StorageLocationDialog"
+                );
+
+                TableFilterStroage.setModel(oModel);
+                // TableFilterStroage.refresh(true);
+              }.bind(this)
+            )
+            .catch(function (oError) {
+              MessageBox.error(oError);
+              console.error(oError);
+            });
+        } else {
+          getStockList
+            .then(
+              function (data) {
+                var oDataCopie = [...data.results];
+                console.log(oDataCopie);
+                oModel.setProperty("/StorageList", oDataCopie);
+                var TableFilterStroage = Fragment.byId(
+                  this.createId("filterStroage"),
+                  "StorageLocationDialog"
+                );
+                TableFilterStroage.setModel(oModel);
+                // TableFilterStroage.refresh(true);
+              }.bind(this)
+            )
+            .catch(function (oError) {
+              MessageBox.error(oError);
+              console.log(oError);
+            });
+        }
+      },
+      onChangeMaterial: async function (oEvent) {
         var getModelObj, getPath;
         var getObjet = oEvent
           .getSource()
@@ -1169,7 +1318,7 @@ sap.ui.define(
         }
 
         var oModel = this.getView().getModel("Flushing");
-
+        var setUnit;
         var productCodeList = oModel.getProperty("/ProductCodeList");
         var filteredProducts = productCodeList.find(
           (product) => product.ProductCode === getInputValue
@@ -1191,9 +1340,33 @@ sap.ui.define(
             filteredProducts.ProdnSup
           );
           getModelObj.setProperty(getPath + "/MatGrp", filteredProducts.MatGrp);
-          getModelObj.setProperty(getPath + "/Unit", filteredProducts.Unit);
+
+          if (
+            getModelObj.getProperty(getPath + "/InOut") == false &&
+            getModelObj.getProperty(getPath + "/ScreenType") == "02"
+          ) {
+            setUnit = "KG";
+          } else {
+            setUnit = filteredProducts.Unit;
+          }
+
+          getModelObj.setProperty(getPath + "/Unit", setUnit);
           getModelObj.setProperty(getPath + "/BaseUnit", filteredProducts.Unit);
           this._setUnit(oModel, filteredProducts.ProductCode);
+          this._FetchSlocData(filteredProducts);
+          var getObj = getModelObj.getObject(getPath);
+          if (getObj.InOut == true && getObj.ScreenType == "02") {
+            var setLastBatch = await this.findLastBatch(getObj);
+            if (setLastBatch) {
+              console.log(setLastBatch);
+              getModelObj.setProperty(getPath + "/LastBatch", setLastBatch);
+              var getDen = await this.findDensity(getObj);
+              if (getDen) {
+                getModelObj.setProperty(getPath + "/Density", getDen);
+              }
+            }
+          }
+          // findLastBatch
         } else {
           getModelObj.setProperty("/Material", filteredProducts.ProductCode);
           getModelObj.setProperty("/Batch", "");
@@ -1206,9 +1379,20 @@ sap.ui.define(
 
           getModelObj.setProperty("/ProdnSup", filteredProducts.ProdnSup);
           getModelObj.setProperty("/MatGrp", filteredProducts.MatGrp);
-          getModelObj.setProperty("/Unit", filteredProducts.Unit);
+
+          if (
+            getModelObj.getProperty("/InOut") == false &&
+            getModelObj.getProperty("/ScreenType") == "02"
+          ) {
+            setUnit = "KG";
+          } else {
+            setUnit = filteredProducts.Unit;
+          }
+
+          getModelObj.setProperty("/Unit", setUnit);
           getModelObj.setProperty("/BaseUnit", filteredProducts.Unit);
           this._setUnit(oModel, filteredProducts.ProductCode);
+          this._FetchSlocData(filteredProducts);
         }
       },
       onChangeSloc: function (oEvent) {
@@ -1240,7 +1424,7 @@ sap.ui.define(
           // batchDialogModel.setProperty("/Batch", "");
         }
       },
-      onChangeBatch: function (oEvent) {
+      onChangeBatch: async function (oEvent) {
         var getModelObj, getPath;
         var getObjet = oEvent
           .getSource()
@@ -1268,6 +1452,7 @@ sap.ui.define(
         var filteredProducts = productCodeList.find(
           (product) => product.ProductCode === filteredBatchHelp.ProductCode
         );
+        var setUnit, getDen;
 
         if (getPath) {
           getModelObj.setProperty(getPath + "/Batch", filteredBatchHelp.Batch);
@@ -1281,7 +1466,16 @@ sap.ui.define(
           );
 
           if (filteredProducts) {
-            getModelObj.setProperty(getPath + "/Unit", filteredProducts.Unit);
+            if (
+              getModelObj.getProperty(getPath + "/InOut") == false &&
+              getModelObj.getProperty(getPath + "/ScreenType") == "02"
+            ) {
+              setUnit = "KG";
+            } else {
+              setUnit = filteredProducts.Unit;
+            }
+
+            getModelObj.setProperty(getPath + "/Unit", setUnit);
             getModelObj.setProperty(
               getPath + "/BaseUnit",
               filteredProducts.Unit
@@ -1300,6 +1494,10 @@ sap.ui.define(
             );
           }
           this._setUnit(oModel, filteredBatchHelp.ProductCode);
+          // getDen = await this.findDensity(filteredProducts);
+          // if (getDen) {
+          //   getModelObj.setProperty(getPath + "/Density", getDen);
+          // }
         } else {
           getModelObj.setProperty("/Batch", filteredBatchHelp.Batch);
           getModelObj.setProperty(
@@ -1315,10 +1513,23 @@ sap.ui.define(
           getModelObj.setProperty("/MatGrp", filteredProducts.MatGrp);
 
           if (filteredProducts) {
-            getModelObj.setProperty("/Unit", filteredProducts.Unit);
+            if (
+              getModelObj.getProperty("/InOut") == false &&
+              getModelObj.getProperty("/ScreenType") == "02"
+            ) {
+              setUnit = "KG";
+            } else {
+              setUnit = filteredProducts.Unit;
+            }
+
+            getModelObj.setProperty("/Unit", setUnit);
             getModelObj.setProperty("/BaseUnit", filteredProducts.Unit);
           }
           this._setUnit(oModel, filteredBatchHelp.ProductCode);
+          // getDen = await this.findDensity(filteredProducts);
+          // if (getDen) {
+          //   getModelObj.setProperty("/Density", getDen);
+          // }
         }
       },
       _setUnit: function (sModel, sProductCode) {
@@ -1330,10 +1541,7 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.results];
-              console.log(oDataCopie);
-              var noSelcetObject = { Material: "", UoM: "", UoMText: "" };
               const uniqueArray = this.removeDuplicateObjects(oDataCopie);
-              uniqueArray.push(noSelcetObject);
               sModel.setProperty("/unitList", uniqueArray);
             }.bind(this)
           )
@@ -1429,6 +1637,13 @@ sap.ui.define(
             copieObject.MeterAfter = copieObject.MeterAfter.toString();
             copieObject.MeterBefore = copieObject.MeterBefore.toString();
             copieObject.ConvertQty = copieObject.ConvertQty.toString();
+            copieObject.VolumeObs = copieObject.VolumeObs.toString();
+            copieObject.LossGainQty = copieObject.LossGainQty.toString();
+            copieObject.EstimateQty = copieObject.EstimateQty.toString();
+            copieObject.DipBefore = copieObject.DipBefore.toString();
+            copieObject.DipAfter = copieObject.DipAfter.toString();
+            copieObject.TempBefore = copieObject.TempBefore.toString();
+            copieObject.TempAfter = copieObject.TempAfter.toString();
             if (copieObject.Material !== "") {
               if (copieObject.ItemNo !== "") {
                 if (copieObject.GI == true) {
@@ -1443,27 +1658,30 @@ sap.ui.define(
                   };
                   getNotis.push(oMessage);
                 } else if (parseFloat(copieObject.Qty) === 0) {
-                  MessageBox.warning(
-                    "รายการนี้ไม่ได้ระบุปริมาณ (Qty) ยืนยันการส่งหรือไม่?",
-                    {
-                      actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
-                      emphasizedAction: MessageBox.Action.OK,
-                      onClose: function (sAction) {
-                        if (sAction === "OK") {
-                          delete copieObject.temp;
-                          delete copieObject.BatchFlag;
-                          delete copieObject.EditState;
-                          if (oSelectedObject.temp === true) {
-                            const indexTemp = ComponentTemp.findIndex(
-                              (item) => item.ItemNo === oSelectedObject.ItemNo
-                            );
-                            ComponentTemp.splice(indexTemp, 1);
-                          }
-                          UpdateList.push(copieObject);
-                        }
-                      },
-                    }
+                  UpdateList.push(
+                    that.doMessageboxAction(copieObject, oSelectedObject)
                   );
+                  // MessageBox.warning(
+                  //   "รายการนี้ไม่ได้ระบุปริมาณ (Qty) ยืนยันการส่งหรือไม่?",
+                  //   {
+                  //     actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+                  //     emphasizedAction: MessageBox.Action.OK,
+                  //     onClose: function (sAction) {
+                  //       if (sAction === "OK") {
+                  //         delete copieObject.temp;
+                  //         delete copieObject.BatchFlag;
+                  //         delete copieObject.EditState;
+                  //         if (oSelectedObject.temp === true) {
+                  //           const indexTemp = ComponentTemp.findIndex(
+                  //             (item) => item.ItemNo === oSelectedObject.ItemNo
+                  //           );
+                  //           ComponentTemp.splice(indexTemp, 1);
+                  //         }
+                  //         UpdateList.push(copieObject);
+                  //       }
+                  //     },
+                  //   }
+                  // );
                 } else {
                   delete copieObject.temp;
                   delete copieObject.BatchFlag;
@@ -1474,7 +1692,7 @@ sap.ui.define(
                     );
                     ComponentTemp.splice(indexTemp, 1);
                   }
-                  // UpdateList.push(copieObject);
+                  UpdateList.push(copieObject);
                 }
                 // if (parseFloat(copieObject.Qty) !== 0) {
                 //   copieObject.Qty = copieObject.Qty.toString();
@@ -1541,25 +1759,85 @@ sap.ui.define(
             // }
           }
         });
-        console.log(UpdateList);
-        if (UpdateList.length > 0) {
-          var result = await that.createOdata(
-            "ZPPE002LogSet",
-            {
-              ItemSet: UpdateList,
-            },
-            oType
-          );
-          result.forEach((msg, index) => {
-            getNotis.push(msg);
-            if (aSelectedItems.length == index + 1) {
+
+        Promise.all(UpdateList)
+          .then(async function (aData) {
+            var postArray = aData.filter((element) => element !== null);
+            console.log(postArray);
+
+            if (postArray.length > 0) {
+              //   console.log(true);
+              var result = await that.createOdata(
+                "ZPPE002LogSet",
+                {
+                  ItemSet: postArray,
+                },
+                oType
+              );
+              result.forEach((msg, index) => {
+                getNotis.push(msg);
+                if (postArray.length == index + 1) {
+                  that._handleRefresh(oModel);
+                  // that._refreshView("Refresh");
+                }
+              });
+            } else {
               that._handleRefresh(oModel);
-              this._refreshView();
             }
+          })
+          .catch(function (err) {
+            console.log(err);
           });
-        } else {
-          that._handleRefresh(oModel);
-        }
+
+        // if (UpdateList.length > 0) {
+        //   var result = await that.createOdata(
+        //     "ZPPE002LogSet",
+        //     {
+        //       ItemSet: UpdateList,
+        //     },
+        //     oType
+        //   );
+        //   result.forEach((msg, index) => {
+        //     getNotis.push(msg);
+        //     if (aSelectedItems.length == index + 1) {
+        //       that._handleRefresh(oModel);
+        //       this._refreshView();
+        //     }
+        //   });
+        // } else {
+        //   that._handleRefresh(oModel);
+        // }
+      },
+      doMessageboxAction: function (item, oSelectedObject) {
+        var oModel = this.getView().getModel("Flushing");
+        var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        return new Promise(function (resolve, reject) {
+          sap.m.MessageBox.warning(
+            "รายการ " +
+              item.ItemNo +
+              " ไม่ได้ระบุปริมาณ (Qty) ยืนยันการส่งหรือไม่?",
+            {
+              actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+              emphasizedAction: MessageBox.Action.OK,
+              onClose: function (oAction) {
+                if (oAction === sap.m.MessageBox.Action.OK) {
+                  delete item.temp;
+                  delete item.BatchFlag;
+                  delete item.EditState;
+                  if (oSelectedObject.temp === true) {
+                    const indexTemp = ComponentTemp.findIndex(
+                      (item) => item.ItemNo === oSelectedObject.ItemNo
+                    );
+                    ComponentTemp.splice(indexTemp, 1);
+                  }
+                  resolve(item); // or some other variable
+                } else {
+                  resolve(null);
+                }
+              },
+            }
+          );
+        });
       },
       generateRunningItemNo: function (sModel, sType) {
         var highestItemNo = 0;
@@ -1690,6 +1968,55 @@ sap.ui.define(
         Actual = sum;
         return sum;
       },
+      convertObs: async function (
+        sLocation,
+        sDensity,
+        TempBefore,
+        TempAfter,
+        DipBefore,
+        DipAfter
+      ) {
+        var bindingContext = this.getView().getBindingContext();
+        console.log(bindingContext);
+
+        var levelTank = parseFloat(DipAfter) - parseFloat(DipBefore);
+        var API = encodeURIComponent(0 + "m");
+        var DenSity = encodeURIComponent(sDensity + "m");
+        var Temp = encodeURIComponent(TempAfter + "m");
+        var DipTankLevel = encodeURIComponent(levelTank + "m");
+        var getObs = new Promise((resolve, reject) => {
+          var setPath =
+            "/DipTankSet(StorageLocation='" +
+            sLocation +
+            "',DipTankLevel=" +
+            DipTankLevel +
+            ",API=" +
+            API +
+            ",Density15C=" +
+            DenSity +
+            ",TempDegree=" +
+            Temp +
+            ")";
+          this._oModel.read(setPath, {
+            method: "GET",
+            success: (oData) => {
+              console.log(setPath);
+              resolve(oData.VolumeObs);
+            },
+            error: (oError) => {
+              console.log(oError);
+              reject("0.000");
+            },
+          });
+        });
+        var result = await getObs;
+        if (typeof this.oBatchDialog !== "undefined") {
+          var batchDialogModel = this.oBatchDialog.getModel();
+          batchDialogModel.setProperty("/VolumeObs", result);
+          batchDialogModel.setProperty("/Qty", result);
+        }
+        return result;
+      },
       onChange: async function (oEvent) {
         //after > before
         // console.log(this._addBatchDialog);
@@ -1752,14 +2079,21 @@ sap.ui.define(
           (BatchObj.InOut == false && BatchObj.ScreenType === "04")
         ) {
           if (getLabelText.includes("Qty")) {
-            BatchObj.Qty = sNewValue;
+            var setQty;
+            if (BatchObj.Unit === "PC") {
+              setQty = parseInt(sNewValue);
+            } else {
+              setQty = sNewValue;
+            }
+
+            BatchObj.Qty = setQty;
             var conVertUnit = this.convertUom(
               BatchObj.Material,
               BatchObj.Plant,
               BatchObj.Batch,
               BatchObj.Unit,
               BatchObj.ConvertUnit,
-              sNewValue
+              setQty
             );
             conVertUnit
               .then(
@@ -1800,6 +2134,53 @@ sap.ui.define(
         // //   getObject.Qty
         // // );
         // // batchDialogModel.setProperty("/ConvertQty", conVertUnit.QuantityOut);
+      },
+      findLastBatch: async function (oBatchObj) {
+        var getLastBatch = new Promise((resolve, reject) => {
+          var setPath =
+            "/LastBatchSet(ProductCode='" +
+            oBatchObj.Material +
+            "',Plant='" +
+            oBatchObj.Plant +
+            "')";
+          this._oModel.read(setPath, {
+            method: "GET",
+            success: (oData) => {
+              console.log(oData);
+              resolve(oData.Batch);
+            },
+            error: (oError) => {
+              console.log(oError);
+              reject("");
+            },
+          });
+        });
+        var setLastBatch = await getLastBatch;
+        return setLastBatch;
+      },
+      findDensity: async function (oBatchObj) {
+        var getDensity = new Promise((resolve, reject) => {
+          var setPath =
+            "/GetDensitySet(Material='" +
+            oBatchObj.Material +
+            "',Plant='" +
+            oBatchObj.Plant +
+            "',Batch='" +
+            oBatchObj.LastBatch +
+            "')";
+          this._oModel.read(setPath, {
+            method: "GET",
+            success: (oData) => {
+              resolve(oData.Density);
+            },
+            error: (oError) => {
+              reject(0);
+            },
+          });
+        });
+        var Density = await getDensity;
+        console.log(Density);
+        return Density;
       },
       convertUom: async function (
         sPoCode,
@@ -1982,24 +2363,23 @@ sap.ui.define(
                   liveChange: this.onChange.bind(this),
                   type: "Number",
                   enabled: true,
-                  layoutData: new GridData({
-                    span: "XL1 L2 M2 S4",
-                  }),
+                  description: { path: this.formatPath(sType, "Unit") },
+                  fieldWidth: "60%",
                 }),
-                new sap.m.Select({
-                  layoutData: new GridData({
-                    span: "XL1 L2 M2 S4",
-                  }),
-                  selectedKey: { path: this.formatPath(sType, "Unit") },
-                  items: {
-                    path: "Flushing>/unitList",
-                    template: new sap.ui.core.Item({
-                      key: "{Flushing>UoM}",
-                      text: "{Flushing>UoM}",
-                    }),
-                  },
-                  enabled: true,
-                }),
+                // new sap.m.Select({
+                //   layoutData: new GridData({
+                //     span: "XL1 L2 M2 S4",
+                //   }),
+                //   selectedKey: { path: this.formatPath(sType, "Unit") },
+                //   items: {
+                //     path: "Flushing>/unitList",
+                //     template: new sap.ui.core.Item({
+                //       key: "{Flushing>UoM}",
+                //       text: "{Flushing>UoM}",
+                //     }),
+                //   },
+                //   enabled: true,
+                // }),
               ],
             });
             break;
@@ -2157,8 +2537,24 @@ sap.ui.define(
                   },
                   enabled: false,
                   editable: true,
-                  description: { path: this.formatPath(sType, "BaseUnit") },
+                  description: { path: this.formatPath(sType, "Unit") },
                   fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "Density":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: false,
+                  value: {
+                    path: this.formatPath(sType, "Density"),
+                  },
+                  editable: true,
                 }),
               ],
             });
@@ -2248,39 +2644,97 @@ sap.ui.define(
               label: new Label({
                 text: oValForm.label,
               }),
-              fields: [new Input({})],
+              fields: [
+                new Input({
+                  value: {
+                    path: this.formatPath(sType, "LastBatch"),
+                  },
+                  enabled: false,
+                }),
+              ],
             });
             break;
-          case "QtyObs":
+          case "VolumeObs":
             result = new FormElement({
               label: new Label({
                 text: oValForm.label,
               }),
-              fields: [new Input({})],
+              fields: [
+                new Input({
+                  value: {
+                    parts: [
+                      {
+                        path: this.formatPath(sType, "Location"),
+                      },
+                      {
+                        path: this.formatPath(sType, "Density"),
+                      },
+                      {
+                        path: this.formatPath(sType, "TempBefore"),
+                      },
+                      {
+                        path: this.formatPath(sType, "TempAfter"),
+                      },
+                      {
+                        path: this.formatPath(sType, "DipBefore"),
+                      },
+                      {
+                        path: this.formatPath(sType, "DipAfter"),
+                      },
+                    ],
+                    formatter: this.convertObs.bind(this),
+                  },
+                  valueLiveUpdate: true,
+                  enabled: false,
+                  description: { path: this.formatPath(sType, "Unit") },
+                  fieldWidth: "60%",
+                }),
+              ],
             });
             break;
-          case "Estimate":
+          case "EstimateQty":
             result = new FormElement({
               label: new Label({
                 text: oValForm.label,
               }),
-              fields: [new Input({})],
+              fields: [
+                new Input({
+                  value: {
+                    path: this.formatPath(sType, "EstimateQty"),
+                  },
+                  enabled: false,
+                }),
+              ],
             });
             break;
-          case "GainQty":
+          case "LossGainQty":
             result = new FormElement({
               label: new Label({
                 text: oValForm.label,
               }),
-              fields: [new Input({})],
+              fields: [
+                new Input({
+                  value: {
+                    path: this.formatPath(sType, "LossGainQty"),
+                  },
+                  enabled: false,
+                }),
+              ],
             });
             break;
-          case "GainPercent":
+          case "LossGainPercent":
             result = new FormElement({
               label: new Label({
                 text: oValForm.label,
               }),
-              fields: [new Input({})],
+              fields: [
+                new Input({
+                  value: {
+                    path: this.formatPath(sType, "LossGainPercent"),
+                  },
+                  enabled: false,
+                }),
+              ],
             });
             break;
         }
