@@ -24,6 +24,7 @@
 		items="{path: '/StorageList'}">
 		<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
 			<cells>
+				<Text id="_IDGenText0" text="{Batch}" />
 				<Text id="_IDGenText1" text="{StorageLocation}" />
 				<!-- <Text id="_IDGenText" text="{Plant}" /> -->
 				<Text id="_IDGenText2" text="{Description}" />
@@ -31,17 +32,17 @@
 			</cells>
 		</ColumnListItem>
 		<columns>
+			<Column id="_IDGenColumn0">
+				<header>
+					<Text id="_IDGenTextBatch" text="Batch No." />
+				</header>
+			</Column>
 			<Column id="_IDGenColumn1">
 				<header>
 					<Text id="_IDGenText3" text="Location" />
 				</header>
 			</Column>
-			<!-- <Column id="_IDGenColumn">
-				<header>
-					<Text id="_IDGenTexta" text="Plant" />
-				</header>
-			</Column> -->
-			<Column id="_IDGenColumn2" hAlign="End">
+			<Column id="_IDGenColumn2" >
 				<header>
 					<Text id="_IDGenText4" text="Description" />
 				</header>

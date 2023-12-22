@@ -27,6 +27,7 @@
 				<Text id="_IDGenText1" text="{Batch}" />
 				<!-- <Text id="_IDGenText2" text="{Batch}" /> -->
 				<Text id="_IDGenText" text="{StorageLocation}" />
+				<Text id="_IDGenText2" text="{Description}" />
 				<ObjectNumber id="_IDGenTextDisplay4" number="{
 					parts:[{path:'URStock'},{path:'UoM'}],
 					type: 'sap.ui.model.type.Currency',
@@ -46,7 +47,12 @@
 					<Text id="_IDGenTexta" text="Storage" />
 				</header>
 			</Column>
-			<Column id="_IDGenColumnURStock">
+			<Column id="_IDGenColumn2">
+				<header>
+					<Text id="_IDGenText4" text="Description" />
+				</header>
+			</Column>
+			<Column id="_IDGenColumnURStock"  hAlign="End">
 				<header>
 					<Text id="_IDGenTextaURStock" text="Stock Qty." />
 				</header>

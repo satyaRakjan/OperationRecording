@@ -208,6 +208,8 @@ sap.ui.define(
                 ReasonMvt: item.ReasonMvt,
                 ReasonMvtDesc: item.ReasonMvtDesc,
                 OrderItem: that._PassDB.OrderItem,
+                Unit: that._PassDB.Unit,
+                ReqQty: that._PassDB.RequirementQty,
                 GI: false,
                 GI_CANCEL: false,
                 CancelConfirm: false,
@@ -235,7 +237,7 @@ sap.ui.define(
                 });
                 if (foundItem) {
                   foundItem.Qty = parseFloat(item.Qty);
-                  // foundItem.Actual = parseFloat(item.Actual);
+                  foundItem.Actual = parseFloat(item.Actual);
                   foundItem.ItemNo = item.ItemNo;
                 } else {
                   resultMap[key].DefectList.push(setObj);
@@ -481,7 +483,7 @@ sap.ui.define(
             }
             console.log(oVal);
             oVal.Qty = oVal.Qty.toString();
-            // oVal.Actual = oVal.Actual.toString();
+            oVal.Actual = oVal.Qty;
             // oVal.Actual = oVal.Actual.toString();
           });
           if (getAllDefectList.length > 0) {

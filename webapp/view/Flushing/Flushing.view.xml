@@ -244,16 +244,8 @@
                                                 }"
                                                 unit="{Flushing>Unit}" />
                                             <ObjectNumber id="_IDGenTextDisplayParallel"
-                                                number="{
-                                                    path:'Flushing>ConvertQty',
-                                                    type: 'sap.ui.model.type.Float',
-                                                    formatOptions: {
-                                                    minFractionDigits: 2,
-                                                    maxFractionDigits: 2,
-                                                    showMeasure: false
-                                                    }
-                                                }"
-                                                unit="{Flushing>ConvertUnit}" />
+                                                number="{parts: [{path: 'Flushing>Material'},{path: 'Flushing>ConvertQty'},{path: 'Flushing>ParallelQty'}], formatter: '.formatterConverQty'}"
+                                                unit="{parts: [{path: 'Flushing>Material'},{path: 'Flushing>ConvertUnit'},{path: 'Flushing>ParallelUoM'}], formatter: '.formatterConvertUnit'}" />
                                             <ObjectNumber id="_IDGenTextDisplayBefore"
                                                 number="{
                                                     path:'Flushing>MeterBefore',

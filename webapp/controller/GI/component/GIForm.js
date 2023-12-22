@@ -91,8 +91,8 @@ sap.ui.define([], function () {
     },
     //ConvertQty
     {
-      label: "Qty",
-      valueID: "Qty",
+      label: "Stock Qty",
+      valueID: "OnHand",
       unit: true,
       headerText: false,
     },
@@ -141,7 +141,7 @@ sap.ui.define([], function () {
     },
     {
       label: "L/G",
-      valueID: "LossGainQty",
+      valueID: "GainLoss",
       unit: true,
       headerText: "Net Weight",
     },
