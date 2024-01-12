@@ -319,7 +319,8 @@ sap.ui.define(
           });
         }
       },
-      _handleCancelGR: function (oEvent) {
+      _handleCancelGI: function (oEvent) {
+        var that = this;
         MessageBox.warning("คุณแน่ใจที่จะ Cancel รายการที่เลือก", {
           actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
           emphasizedAction: MessageBox.Action.OK,
@@ -353,7 +354,8 @@ sap.ui.define(
         var that = this;
         var filterList = [];
         var qtyList = [];
-        var msgText;
+        var cancelArr = [];
+        var msgText, sendObj;
         aSelectedItems.forEach(async function (oItem) {
           var oCell = oItem.getBindingContext("GR");
           var obj = oCell.getObject();
@@ -365,40 +367,75 @@ sap.ui.define(
           ];
           if (oType == "Cancel") {
             msgText = "CancelGI";
-            if (obj.GI == true) {
-              qtyList.push(haveReqQty);
-              filterList.push(oFilter);
-            } else {
-              // oMessage = {
-              //   title: "รายการ " + obj.ProductCode,
-              //   subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
-              //   type: MessageType.Error,
-              //   message: "ลบไม่สำเร็จ",
-              //   description:
-              //     "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GI ก่อนทำการลบ",
-              // };
-              // getNotis.push(oMessage);
-              // that._handleRefresh(oModel);
-            }
+            sendObj = {
+              Plant: obj.Plant,
+              ProductionOrder: obj.ProductionOrder,
+              TransactionType: "02",
+              Material: obj.ProductCode,
+              Cancelled: true,
+            };
+            cancelArr.push(sendObj);
           } else if (oType == "Delete") {
-            if (obj.GR == false) {
-              qtyList.push(haveReqQty);
-              filterList.push(oFilter);
-            } else {
-              oMessage = {
-                title: "รายการ " + obj.ProductCode,
-                subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
-                type: MessageType.Error,
-                message: "ลบไม่สำเร็จ",
-                description:
-                  "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GR ก่อนทำการลบ",
-              };
-
-              getNotis.push(oMessage);
-              that._handleRefresh(oModel);
-            }
+            // if (obj.GR == false) {
+            //   qtyList.push(haveReqQty);
+            //   filterList.push(oFilter);
+            // } else {
+            //   oMessage = {
+            //     title: "รายการ " + obj.ProductCode,
+            //     subtitle: "รายการนี้มีการนำไปออกเอกสารแล้ว ",
+            //     type: MessageType.Error,
+            //     message: "ลบไม่สำเร็จ",
+            //     description:
+            //       "รายการนี้มีการนำไปออกเอกสารแล้ว ไม่สามารถลบโปรดทำการกด Cancel GR ก่อนทำการลบ",
+            //   };
+            //   getNotis.push(oMessage);
+            //   that._handleRefresh(oModel);
+            // }
           }
         });
+        if (cancelArr.length > 0) {
+          that._oModel.create(
+            "/CancelDocumentSet",
+            {
+              ItemSet: cancelArr,
+            },
+            {
+              success: function (data) {
+                console.log(data.ItemSet.results);
+                Object.entries(data.ItemSet.results).forEach(([key, val]) => {
+                  var type, msg, description;
+                  if (val["Return"].Type === "S") {
+                    type = MessageType.Success;
+                    msg = "Successfully canceled";
+                    description = val["Return"].Message;
+                  } else if (val["Return"].Type === "E") {
+                    type = MessageType.Warning;
+                    msg = "Cancel failed.";
+                    description = val["Return"].Message;
+                  } else {
+                    type = MessageType.None;
+                    msg = "";
+                    description = "";
+                  }
+                  var message = {
+                    title: "ProductCode: " + val.Material,
+                    subtitle: "ProductCode: " + val.Material,
+                    type: type,
+                    message: msg,
+                    description: description,
+                  };
+                  getNotis.push(message);
+                });
+                if (data.ItemSet.results.length == getNotis.length) {
+                  that._handleRefresh(oModel);
+                }
+              },
+              error: function (error) {
+                console.error(error);
+              },
+            }
+          );
+        }
         if (filterList.length > 0) {
           var upDateList = [];
           const readPromises = filterList.map(async function (oFilter) {
@@ -412,18 +449,18 @@ sap.ui.define(
               results.forEach((oResult, index) => {
                 if (oResult.Data.results.length > 0) {
                   if (oType == "Cancel") {
-                    const filteredResultsCancel = oResult.Data.results.filter(
-                      (item) => item.BOM === qtyList[index] && item.GI == true
-                    );
-                    filteredResultsCancel.forEach((oVal, index2) => {
-                      var copieObject = { ...oVal };
-                      delete copieObject.ItemSet;
-                      delete copieObject.__metadata;
-                      copieObject["GI"] = true;
-                      if (copieObject["GI"] === true) {
-                        upDateList.push(copieObject);
-                      }
-                    });
+                    // const filteredResultsCancel = oResult.Data.results.filter(
+                    //   (item) => item.BOM === qtyList[index] && item.GI == true
+                    // );
+                    // filteredResultsCancel.forEach((oVal, index2) => {
+                    //   var copieObject = { ...oVal };
+                    //   delete copieObject.ItemSet;
+                    //   delete copieObject.__metadata;
+                    //   copieObject["GI"] = true;
+                    //   if (copieObject["GI"] === true) {
+                    //     upDateList.push(copieObject);
+                    //   }
+                    // });
                   } else if (oType == "Delete") {
                     const filteredResultsDel = oResult.Data.results.filter(
                       (item) =>
@@ -433,9 +470,11 @@ sap.ui.define(
                       var copieObject = { ...oVal };
                       delete copieObject.ItemSet;
                       delete copieObject.__metadata;
-                      copieObject["DeleteFlag"] = true;
-                      if (copieObject["DeleteFlag"] === true) {
-                        upDateList.push(copieObject);
+                      if (copieObject.GI === false) {
+                        copieObject["DeleteFlag"] = true;
+                        if (copieObject["DeleteFlag"] === true) {
+                          upDateList.push(copieObject);
+                        }
                       }
                     });
                   }

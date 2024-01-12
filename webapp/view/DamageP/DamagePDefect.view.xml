@@ -163,10 +163,13 @@
                                                                             state="{parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}], formatter: '.highlightFormatter'}" />
                                                                     </VBox>
                                                                     <VBox id="_IDGenVBox5">
+                                                                        <Button id="_IDGenButtonCancel" text="Cancel" type="Negative" visible="{ parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}],formatter: '.visibleCancel'}" press="_handleCancelGI" />
+
+                                                                        <!-- max="" -->
                                                                         <StepInput
                                                                             id="_IDGenStepInput1"
                                                                             value="{Defect>Qty}"
-                                                                            min="0" max="{max}"
+                                                                            min="0" 
                                                                             width="120px"
                                                                             step="{step}"
                                                                             largerStep="{largerStep}"
@@ -176,6 +179,7 @@
                                                                             fieldWidth="{fieldWidth}"
                                                                             textAlign="{textAlign}"
                                                                             validationMode="{validationMode}"
+                                                                            enabled="{ parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}],formatter: '.enableStep'}"
                                                                             change="onChange" />
                                                                     </VBox>
                                                                 </HBox>

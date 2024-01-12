@@ -291,6 +291,12 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Qty in Parallel ",
+      valueID: "ConvertQty",
+      unit: true,
+      headerText: false,
+    },
+    {
       label: "Estimate @15C",
       valueID: "EstimateQty",
       unit: true,
@@ -308,7 +314,12 @@ sap.ui.define([], function () {
       unit: true,
       headerText: false,
     },
-
+    // {
+    //   label: "Receipt Qty",
+    //   valueID: "Qty",
+    //   unit: true,
+    //   headerText: false,
+    // },
     {
       label: "Remark",
       valueID: "ItemText",

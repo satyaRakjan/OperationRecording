@@ -395,11 +395,93 @@ sap.ui.define(
         }
       },
       FormatCostCenter: function (sVal) {
-        var result = sVal.replace(/^0+/, "");
-        return result;
+        if (sVal) {
+          var result = sVal.replace(/^0+/, "");
+          return result;
+        }
       },
       _handleCancel: function (event) {
         this._refreshView();
+      },
+      _handleCancelGI: function (oEvent) {
+        var oButton = oEvent.getSource();
+        var oModel = this.getView().getModel("Flushing");
+        oModel.setProperty("/messageNoti", []);
+        var getNotis = oModel.getProperty("/messageNoti");
+        var oContext = oButton.getBindingContext("Flushing");
+        var oData = oContext.getObject();
+        var year = oData.DocDate.substr(0, 4);
+        var month = oData.DocDate.substr(4, 2);
+        var day = oData.DocDate.substr(6, 2);
+
+        // Create a new Date object
+        var setNewDate = new Date(year, month - 1, day);
+        var that = this;
+        MessageBox.warning(
+          "คุณแน่ใจที่จะ Cancel รายการ ItemNo:" + oData.ItemNo,
+          {
+            actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+            emphasizedAction: MessageBox.Action.OK,
+            onClose: function (sAction) {
+              if (sAction === "OK") {
+                var cancelObj = {
+                  Plant: oData.Plant,
+                  // WorkCenter:,
+                  ScheduledStart: formatDateInput.DateFormat2(setNewDate),
+                  ProductionOrder: oData.Order,
+                  TransactionType: oData.TransType,
+                  Material: oData.Material,
+                  ItemNo: oData.ItemNo,
+                  OrderItem: oData.OrderItem,
+                  Cancelled: true,
+                };
+                console.log(cancelObj);
+
+                that._oModel.create(
+                  "/CancelDocumentSet",
+                  {
+                    ItemSet: [cancelObj],
+                  },
+                  {
+                    success: function (data) {
+                      console.log(data.ItemSet.results);
+                      Object.entries(data.ItemSet.results).forEach(
+                        ([key, val]) => {
+                          var type, msg, description;
+                          if (val["Return"].Type === "S") {
+                            type = MessageType.Success;
+                            msg = "Successfully canceled";
+                            description = val["Return"].Message;
+                          } else if (val["Return"].Type === "E") {
+                            type = MessageType.Warning;
+                            msg = "Cancel failed.";
+                            description = val["Return"].Message;
+                          } else {
+                            type = MessageType.None;
+                            msg = "";
+                            description = "";
+                          }
+                          var message = {
+                            title: "ProductCode: " + val.Material,
+                            subtitle: "ProductCode: " + val.Material,
+                            type: type,
+                            message: msg,
+                            description: description,
+                          };
+                          getNotis.push(message);
+                        }
+                      );
+                      // that._handleRefresh(oModel);
+                    },
+                    error: function (error) {
+                      console.error(error);
+                    },
+                  }
+                );
+              }
+            },
+          }
+        );
       },
       _onTableUpate: function (event) {
         // var getPageTitle = this.getView().byId("ObjectPageSectionDamageP");
@@ -505,7 +587,20 @@ sap.ui.define(
           }
         }
       },
-
+      visibleCancel: function (sGI, GI_CANCEL, CancelConfirm) {
+        if (sGI === true) {
+          return true;
+        } else {
+          return false;
+        }
+      },
+      enableStep: function (sGI, GI_CANCEL, CancelConfirm) {
+        if (sGI === true) {
+          return false;
+        } else {
+          return true;
+        }
+      },
       calculateTotal: function (oVal) {
         var getListComponent = this.getDefectList(oVal);
         const totalSum = this.sumTotal(getListComponent);
@@ -539,10 +634,21 @@ sap.ui.define(
         var TotalSumDefect = this.sumTotal(getListComponent);
         if (TotalSumDefect > parseInt(getReq)) {
           MessageBox.error("จำนวน Defect ห้ามมากกว่า RequirementQty");
-          oEvent.getSource().setValue(oEvent.getParameter("value") - 1);
+          console.log(this.findSum(TotalSumDefect, parseInt(getReq)));
+          oEvent
+            .getSource()
+            .setValue(this.findSum(TotalSumDefect, parseInt(getReq)));
         }
 
         oModel.refresh(true);
+      },
+      findSum: function (sValu, sSum) {
+        var Val = sValu || 0;
+
+        // Calculate b
+        var Second = sSum - Val;
+
+        return Math.abs(Second);
       },
       highlightFormatter: function (sGI, GI_CANCEL, CancelConfirm) {
         if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {

@@ -37,7 +37,7 @@ sap.ui.define(
         this._ListPO = jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .get("ProductionOrderList");
-
+        console.log(this._PassDB);
         var oModel = this.getView().getModel("DetailPo");
         oModel.setProperty("/ProductionOrder", this._PassDB);
       },
@@ -61,32 +61,37 @@ sap.ui.define(
       },
       onListPress: function (oEvent) {
         const label = oEvent.getSource().getLabel();
+        var getID = oEvent.getSource().getId();
+        console.log(oEvent);
+        console.log(getID.includes("listGI"));
         let route, routeName;
-        switch (label) {
-          case "Goods Issue":
+        switch (true) {
+          case getID.includes("listGI"):
             // route = "GI";
             routeName = "RouteGI";
 
             break;
-          case "Goods Receipt":
+          case getID.includes("listGR"):
             // route = "GR";
             routeName = "RouteGR";
             break;
-          case "Flushing/Drain":
+          case getID.includes("listFlushing"):
             routeName = "RouteFlushing";
             break;
-          case "Damaged Package":
+          case getID.includes("ListDP"):
             routeName = "RouteDamageP";
             // route = "DamageP";
             break;
-          case "Time Confirmation":
+          case getID.includes("listTC"):
             routeName = "RouteTimeCon";
             break;
-          case "Product Sampling":
+          case getID.includes("ListSampling"):
             routeName = "RouteSampling";
             break;
+          case getID.includes("ListGRUsed"):
+            routeName = "RouteGRUsed";
+            break;
         }
-
         // var oTargetOptions = {
         //   name: tragetName,
         //   viewId: viewId,

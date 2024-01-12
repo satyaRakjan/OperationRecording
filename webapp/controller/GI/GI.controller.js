@@ -224,7 +224,7 @@ sap.ui.define(
         oModel.refresh(true);
         var tableGI = this.getView().byId("tableGI");
         var oBinding = tableGI.getBinding("items");
-        var oSorter = [new Sorter("Material", false)];
+        var oSorter = [new Sorter("ProductCode", false)];
         oBinding.sort(oSorter);
       },
       _handleAdd: function (oEvent) {
@@ -358,6 +358,7 @@ sap.ui.define(
           ProductCodeIuput.setValueState("None");
           console.log(this._getPoCodeObject.getObject());
           var newComponent = {
+            OrderItem: "0000",
             ProductionOrder: this._POId,
             ProductCode: this._getPoCodeObject.getProperty("ProductCode"),
             ProductName: this._getPoCodeObject.getProperty("ProductDesc"),
@@ -377,7 +378,6 @@ sap.ui.define(
           };
           ProductCodeIuput.setValue("");
           this.oDialog.close();
-          console.log(newComponent);
           jQuery.sap
             .storage(jQuery.sap.storage.Type.local)
             .put("ObjModel", newComponent);
@@ -551,9 +551,11 @@ sap.ui.define(
                       var copieObject = { ...oVal };
                       delete copieObject.ItemSet;
                       delete copieObject.__metadata;
-                      copieObject["DeleteFlag"] = true;
-                      if (copieObject["DeleteFlag"] === true) {
-                        upDateList.push(copieObject);
+                      if (copieObject.GI === false) {
+                        copieObject["DeleteFlag"] = true;
+                        if (copieObject["DeleteFlag"] === true) {
+                          upDateList.push(copieObject);
+                        }
                       }
                     });
                   }

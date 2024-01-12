@@ -52,7 +52,9 @@
                         titleUppercase="false">
                         <uxap:blocks>
                             <Table id="tableGR" inset="false" mode="MultiSelect"
-                                items="{path: 'GR>/ComponentList'}" updateFinished="._onTableUpate">
+                                items="{path: 'GR>/ComponentList',sorter: {
+                                    path: 'GR>ProductCode'
+                                }}" updateFinished="._onTableUpate">
                                 <headerToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
                                         <Title id="listTitle" text="Components" level="H2" />
@@ -160,8 +162,8 @@
             <OverflowToolbar id="_IDGenOverflowToolbar2">
 
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" type="Critical" text="Cancel Doc."
-                    press="_handleCancelGI" />
+                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel Doc."
+                    press="_handleCancelGI" /> -->
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete"
                     press="_handleDelete"
                     type="Reject" />

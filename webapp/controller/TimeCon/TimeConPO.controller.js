@@ -116,7 +116,10 @@ sap.ui.define(
           .storage(jQuery.sap.storage.Type.local)
           .get("ObjModel");
 
-        console.log(this._PassDB);
+        this._TempModel = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("TempModel").TimeCon;
+
         this._onClearMsg();
         this._refreshView();
       },
@@ -130,7 +133,8 @@ sap.ui.define(
           new Filter("Order", "EQ", this._POId),
           new Filter("Operation", "EQ", this._PassDB.Operation),
         ];
-
+        oModel.setProperty("/ComponentList", []);
+        oModel.setProperty("/ComponentTemp", this._TempModel);
         oModel.setProperty("/PO", this._POId);
         oModel.setProperty("/POInfo", this._ListPO);
         oModel.setProperty("/TimeCon", this._PassDB);
@@ -424,6 +428,7 @@ sap.ui.define(
           } else if (sType === "New") {
             ComponentList.push(BatchObj);
             ComponentTemp.push(BatchObj);
+            this._UpdateTemp(ComponentTemp);
           }
 
           oModel.refresh(true);
@@ -501,6 +506,13 @@ sap.ui.define(
           }
         }
       },
+      visibleCancel: function (sGI, GI_CANCEL, CancelConfirm) {
+        if (sGI === "0000000000" || sGI.length == 0) {
+          return false;
+        } else {
+          return true;
+        }
+      },
       statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp, sEdit) {
         if (sTemp == true) {
           return "New";
@@ -508,31 +520,42 @@ sap.ui.define(
           if (sEdit || sEdit == true) {
             return "Edited";
           } else {
-            if (
-              sGI !== "0000000000" &&
-              GI_CANCEL == false &&
-              CancelConfirm == false
-            ) {
-              return "Approved";
-            } else if (
-              sGI !== "0000000000" &&
-              GI_CANCEL == true &&
-              CancelConfirm == false
-            ) {
-              return "Pending Cancel";
-            } else if (
-              sGI == "0000000000" &&
-              GI_CANCEL == false &&
-              CancelConfirm == false
-            ) {
+            if (sGI === "0000000000" || sGI.length == 0) {
               return "Pending";
-            } else if (
-              sGI !== "0000000000" &&
-              GI_CANCEL == true &&
-              CancelConfirm == true
-            ) {
-              return "Cancel";
+            } else {
+              if (GI_CANCEL === true && CancelConfirm === false) {
+                return "Pending Cancel";
+              } else if (GI_CANCEL === true && CancelConfirm === true) {
+                return "Cancel";
+              } else {
+                return "Approved";
+              }
             }
+            // if (
+            //   sGI !== "0000000000" &&
+            //   GI_CANCEL == false &&
+            //   CancelConfirm == false
+            // ) {
+            //   return "Approved";
+            // } else if (
+            //   sGI !== "0000000000" &&
+            //   GI_CANCEL == true &&
+            //   CancelConfirm == false
+            // ) {
+            //   return "Pending Cancel";
+            // } else if (
+            //   sGI == "0000000000" &&
+            //   GI_CANCEL == false &&
+            //   CancelConfirm == false
+            // ) {
+            //   return "Pending";
+            // } else if (
+            //   sGI !== "0000000000" &&
+            //   GI_CANCEL == true &&
+            //   CancelConfirm == true
+            // ) {
+            //   return "Cancel";
+            // }
           }
         }
       },
@@ -730,6 +753,7 @@ sap.ui.define(
             );
 
             ComponentTemp.splice(indexTemp, 1);
+            that._UpdateTemp(ComponentTemp);
             delete copieObject.temp;
           }
           delete copieObject.EditState;
@@ -750,6 +774,18 @@ sap.ui.define(
           that._handleRefresh(oModel);
         }
       },
+      _UpdateTemp: function (sTenp) {
+        var tempModel = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("TempModel");
+
+        jQuery.sap.storage(jQuery.sap.storage.Type.local).put("TempModel", {
+          GI: tempModel.GI,
+          GR: tempModel.GR,
+          Flushing: tempModel.Flushing,
+          TimeCon: sTenp,
+        });
+      },
       _handleEdit: function (oEvent) {
         var TimeConPO = this.getView().byId("TimeConPO"),
           footerState = TimeConPO.getShowFooter() ? false : true;
@@ -757,8 +793,12 @@ sap.ui.define(
       },
       _handleCancel: function (oEvent) {
         var TimeConPO = this.getView().byId("TimeConPO"),
-          footerState = TimeConPO.getShowFooter() ? false : true;
+          footerState = TimeConPO.getShowFooter() ? false : true,
+          tableTimeConPO = this.getView().byId("tableTimeConPO");
         TimeConPO.setShowFooter(footerState);
+
+        tableTimeConPO.setMode("None");
+
         // var TimeConPOPage = this.getView().byId("TimeConPO"),
         //   tableTimeConPO = this.getView().byId("tableTimeConPO"),
         //   footerState = TimeConPOPage.getShowFooter() ? false : true;
@@ -769,26 +809,85 @@ sap.ui.define(
         // tableTimeConPO.setMode("None");
       },
       _handleCancelGI: function (oEvent) {
-        var TimeConPOPage = this.getView().byId("TimeConPO"),
-          tableTimeConPO = this.getView().byId("tableTimeConPO");
+        var oButton = oEvent.getSource();
+        var oModel = this.getView().getModel("TimeConPO");
+        oModel.setProperty("/messageNoti", []);
+        var getNotis = oModel.getProperty("/messageNoti");
+        var oContext = oButton.getBindingContext("TimeConPO");
+        var oData = oContext.getObject();
 
-        tableTimeConPO.setMode("MultiSelect");
-        // var that = this;
-        // MessageBox.warning("คุณแน่ใจที่จะ Cancel รายการที่เลือก", {
-        //   actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
-        //   emphasizedAction: MessageBox.Action.OK,
-        //   onClose: function (sAction) {
-        //     if (sAction === "OK") {
-        //       that._handleUpdateOdata("Cancel");
-        //     }
-        //   },
-        // });
+        console.log(oData);
+        var that = this;
+        MessageBox.warning(
+          "คุณแน่ใจที่จะ Cancel รายการ ItemNo:" + oData.ItemNo,
+          {
+            actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+            emphasizedAction: MessageBox.Action.OK,
+            onClose: function (sAction) {
+              if (sAction === "OK") {
+                var cancelObj = {
+                  Plant: oData.Plant,
+                  WorkCenter: oData.WorkCenter,
+                  ScheduledStart: oData.CreateDate,
+                  ProductionOrder: oData.Order,
+                  OperationActivityNo: oData.Operation,
+                  ItemNo: oData.ItemNo,
+                  Cancelled: true,
+                };
+                console.log(cancelObj);
+
+                that._oModel.create(
+                  "/CancelDocumentSet",
+                  {
+                    ItemSet: [cancelObj],
+                  },
+                  {
+                    success: function (data) {
+                      console.log(data.ItemSet.results);
+                      Object.entries(data.ItemSet.results).forEach(
+                        ([key, val]) => {
+                          var type, msg, description;
+                          if (val["Return"].Type === "S") {
+                            type = MessageType.Success;
+                            msg = "Successfully canceled";
+                            description = val["Return"].Message;
+                          } else if (val["Return"].Type === "E") {
+                            type = MessageType.Warning;
+                            msg = "Cancel failed.";
+                            description = val["Return"].Message;
+                          } else {
+                            type = MessageType.None;
+                            msg = "";
+                            description = "";
+                          }
+                          var message = {
+                            title: "ProductCode: " + val.Material,
+                            subtitle: "ProductCode: " + val.Material,
+                            type: type,
+                            message: msg,
+                            description: description,
+                          };
+                          getNotis.push(message);
+                        }
+                      );
+                      that._handleRefresh(oModel);
+                    },
+                    error: function (error) {
+                      console.error(error);
+                    },
+                  }
+                );
+              }
+            },
+          }
+        );
       },
       onDelete: function (oEvent) {
         var getDelete = oEvent.getParameters("listItem").listItem;
         var getpath = getDelete.getBindingContext("TimeConPO").getObject();
         var oModel = this.getView().getModel("TimeConPO");
         var ComponentList = oModel.getProperty("/ComponentList");
+        var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var that = this;
         MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getpath.ItemNo, {
           actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
@@ -798,14 +897,26 @@ sap.ui.define(
               var iIndexToRemove = ComponentList.findIndex(function (item) {
                 return item === getpath;
               });
-              if (iIndexToRemove !== -1) {
-                ComponentList.splice(iIndexToRemove, 1);
+              var iIndexToRemoveTemp = ComponentTemp.findIndex(function (item) {
+                return item === getpath;
+              });
+              console.log(ComponentTemp);
+              if (iIndexToRemoveTemp !== -1) {
+                ComponentTemp.splice(iIndexToRemoveTemp, 1);
+                oModel.setProperty("/ComponentTemp", ComponentTemp);
 
+                that._UpdateTemp(ComponentTemp);
+              }
+              if (iIndexToRemove !== -1) {
+                // ComponentTemp.splice(iIndexToRemove, 1);
+                // oModel.setProperty("/ComponentTemp", ComponentTemp);
+
+                ComponentList.splice(iIndexToRemove, 1);
                 oModel.setProperty("/ComponentList", ComponentList);
               }
 
-              oModel.refresh(true);
-              that._handleUpdateOdata("Delete");
+              // oModel.refresh(true);
+              that._handleUpdateOdata("Post");
             }
           },
         });
@@ -1109,18 +1220,20 @@ sap.ui.define(
             var oInputHelp = new Input({
               enabled: true,
               showValueHelp: true,
-              valueHelpOnly: true,
+              valueHelpOnly: false,
               showSuggestion: true,
               suggestionItems: {
-                path: "/WorkCenterList",
+                path: "TimeConPO>/WorkCenterList",
                 template: new sap.ui.core.Item({
-                  text: "{WorkCenter}",
+                  text: "{TimeConPO>WorkCenter}",
                 }),
               },
               valueHelpRequest: this.onValueHelpWorkCenter.bind(this),
               value: {
                 path: "/ActWorkCenter",
               },
+              valueLiveUpdate: true,
+              showClearIcon: true,
             });
 
             result = new FormElement({

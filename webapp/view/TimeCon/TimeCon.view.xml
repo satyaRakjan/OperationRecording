@@ -90,7 +90,9 @@
 						<uxap:blocks>
 							<Table id="tableTimeCon" inset="false" sticky="HeaderToolbar,ColumnHeaders"
 								mode="None" selectionChange="onSelectionChange"
-								items="{path: 'TimeCon>/ComponentList'}" updateFinished="._onTableUpate">
+								items="{path: 'TimeCon>/ComponentList',sorter: {
+                                    path: 'TimeCon>WorkCenter'
+                                }}" updateFinished="._onTableUpate">
 								<headerToolbar>
 									<OverflowToolbar id="_IDGenOverflowToolbar1">
 										<Title id="listTitle" text="Operation" level="H2" />

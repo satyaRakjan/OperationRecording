@@ -31,6 +31,16 @@ sap.ui.define(
         this.setModel(models.createDeviceModel(), "device");
         this.setModel(this.getModel("ZPPE002_Product"));
 
+        var getTempModel = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("TempModel");
+        if (getTempModel === null) {
+          jQuery.sap
+            .storage(jQuery.sap.storage.Type.local)
+            .put("TempModel", { GI: [], GR: [], Flushing: [], TimeCon: [] });
+        }
+        // if(getTempModel){}
+
         // window.addEventListener("beforeunload", this.onBeforeUnload.bind(this));
         // window.addEventListener("unload", this.onUnload.bind(this));
       },

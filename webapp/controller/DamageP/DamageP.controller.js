@@ -40,6 +40,9 @@ sap.ui.define(
         // var oMessageManager = sap.ui.getCore().getMessageManager();
         var oModel = new JSONModel({
           PO: "",
+          Density: "",
+          Manufacture: "",
+          Expiration: "",
           ComponentList: [],
           ProductCodeList: [],
           messageNoti: [],
@@ -80,7 +83,7 @@ sap.ui.define(
           .get("ListPOModel");
         this._refreshView();
       },
-      _refreshView: function () {
+      _refreshView: async function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getTable = this.getView().byId("tableDamageP");
         this.getTable.setBusy(true);
@@ -97,6 +100,7 @@ sap.ui.define(
           new Filter("Plant", "EQ", this._Plant),
           new Filter("MRPController", "EQ", "P01"),
         ]);
+        console.log(this._PassDB);
 
         getOdata
           .then(
@@ -132,6 +136,101 @@ sap.ui.define(
             MessageBox.error(oError);
             console.error(oError);
           });
+
+        // var ShelfLife = this.fetchOdata("BatchCharSet", [
+        //   new Filter("ProductCode", "EQ", this._PassDB.ProductCode),
+        //   new Filter("Batch", "EQ", this._PassDB.BatchNo),
+        // ]);
+
+        // ShelfLife.then(
+        //   function (data) {
+        //     var oDataCopie = [...data.Data.results];
+        //     console.log(oDataCopie);
+        //     // oModel.setProperty("/ProductCodeList", oDataCopie);
+        //     // var TableFilterProduct = Fragment.byId(
+        //     //   this.createId("ProductCode"),
+        //     //   "ProductCodeDialog"
+        //     // );
+
+        //     // TableFilterProduct.setModel(oModel);
+        //   }.bind(this)
+        // ).catch(function (oError) {
+        //   MessageBox.error(oError);
+        //   console.error(oError);
+        // });
+
+        var geBatchChar = new Promise((resolve, reject) => {
+          var setPath =
+            "/BatchCharSet(ProductCode='" +
+            this._PassDB.ProductCode +
+            "',Batch='" +
+            this._PassDB.BatchNo +
+            "')";
+          console.log(setPath);
+          this._oModel.read(setPath, {
+            method: "GET",
+            success: (oData) => {
+              console.log(oData);
+              resolve(oData);
+            },
+            error: (oError) => {
+              console.log(oError);
+              reject("");
+            },
+          });
+        });
+        console.log(this._PassDB.BatchNo);
+        var getDensity = new Promise((resolve, reject) => {
+          var setPath =
+            "/GetDensitySet(Material='" +
+            this._PassDB.ProductCode +
+            "',Plant='" +
+            this._Plant +
+            "',Batch='" +
+            this._PassDB.BatchNo +
+            "')";
+          console.log(setPath);
+          this._oModel.read(setPath, {
+            method: "GET",
+            success: (oData) => {
+              console.log(oData);
+              resolve(oData.Density);
+            },
+            error: (oError) => {
+              console.log(oError);
+              reject(0);
+            },
+          });
+        });
+
+        var Density = await getDensity;
+        var ShelfLife = await geBatchChar;
+
+        var getDenStandard = new Promise((resolve, reject) => {
+          var setPath =
+            "/GetStdDensitySet(Material='" + this._PassDB.ProductCode + "')";
+          console.log(setPath);
+          this._oModel.read(setPath, {
+            method: "GET",
+            success: (oData) => {
+              console.log(oData);
+              resolve(oData.Density);
+            },
+            error: (oError) => {
+              console.log(oError);
+              reject(0);
+            },
+          });
+        });
+        // console.log(await getDenStandard);
+        if (parseFloat(Density) > 0) {
+          oModel.setProperty("/Density", Density);
+        } else {
+          oModel.setProperty("/Density", await getDenStandard);
+        }
+
+        oModel.setProperty("/Manufacture", ShelfLife.Manufacture);
+        oModel.setProperty("/Expiration", ShelfLife.Expiration);
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;

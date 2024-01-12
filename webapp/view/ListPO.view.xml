@@ -128,7 +128,7 @@
             </f:DynamicPageHeader>
         </f:header>
         <f:content>
-            <Table id="tablePO" updateFinished="._onTableUpate" inset="false" items="{
+            <Table id="tablePO" updateFinished="._onTableUpate" growingThreshold="100" growing="true" inset="false" items="{
 						path: 'ListPO>/ProductionOrderListSet'
 					}"  sticky="HeaderToolbar,ColumnHeaders">
                                 <headerToolbar>

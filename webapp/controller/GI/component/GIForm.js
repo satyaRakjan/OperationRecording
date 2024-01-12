@@ -8,6 +8,12 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Material",
+      valueID: "Material",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Status",
       valueID: "Status",
       unit: false,
@@ -50,6 +56,24 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Sampling/Loss Qty",
+      valueID: "SamplingLoss",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Sampling Qty",
+      valueID: "SamplingQty",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Loss Qty",
+      valueID: "LossQty",
+      unit: true,
+      headerText: false,
+    },
+    {
       label: "Remark",
       valueID: "ItemText",
       unit: false,
@@ -62,6 +86,12 @@ sap.ui.define([], function () {
     {
       label: "Item No",
       valueID: "ItemNo",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Material",
+      valueID: "Material",
       unit: false,
       headerText: false,
     },
@@ -162,6 +192,12 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Material",
+      valueID: "Material",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Status",
       valueID: "Status",
       unit: false,
@@ -251,6 +287,12 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Material",
+      valueID: "Material",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Status",
       valueID: "Status",
       unit: false,
@@ -304,6 +346,12 @@ sap.ui.define([], function () {
     {
       label: "Item No",
       valueID: "ItemNo",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Material",
+      valueID: "Material",
       unit: false,
       headerText: false,
     },

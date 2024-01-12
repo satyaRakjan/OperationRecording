@@ -84,7 +84,9 @@
                                 sticky="HeaderToolbar,ColumnHeaders,InfoToolbar"
                                 mode="MultiSelect"
                                 selectionChange="onSelectionChange"
-                                items="{path: 'GI>/ComponentList'}"
+                                items="{path: 'GI>/ComponentList' ,sorter: {
+                                    path: 'GI>ProductCode'
+                                }}"
                                 updateFinished="._onTableUpate">
                                 <headerToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
@@ -214,7 +216,7 @@
             <OverflowToolbar id="_IDGenOverflowToolbar2">
 
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" />
+                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" /> -->
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete"
                     press="_handleDelete"
                     type="Reject" />
