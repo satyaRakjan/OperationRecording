@@ -71,14 +71,14 @@ sap.ui.define(
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-        this.getTable = this.getView().byId("tableGR");
+        this.getTable = this.getView().byId("tableGRUsed");
         this.getTable.setBusy(true);
         var oFilter = [new Filter("ProductionOrder", "EQ", this._POId)];
         var getOdata = this.fetchOdata("ComponentListGRSet", oFilter);
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
         ]);
-        var oModel = this.getView().getModel("GR");
+        var oModel = this.getView().getModel("GRUsed");
 
         getOdata
           .then(
@@ -194,7 +194,7 @@ sap.ui.define(
         );
       },
       _onClearMsg: function (event) {
-        var oModel = this.getView().getModel("GR");
+        var oModel = this.getView().getModel("GRUsed");
         oModel.setProperty("/messageNoti", []);
         oModel.refresh(true);
       },
@@ -206,7 +206,7 @@ sap.ui.define(
         getPageTitle.setTitle("Components(" + count + ")");
       },
       _handleEdit: function (oEvent) {
-        var GRPage = this.getView().byId("GR"),
+        var GRPage = this.getView().byId("GRUsed"),
           footerState = GRPage.getShowFooter() ? false : true;
         GRPage.setShowFooter(footerState);
         // TableGI.setMode("MultiSelect");
@@ -345,9 +345,9 @@ sap.ui.define(
         });
       },
       _handleUpdateOdata: async function (oType) {
-        var oTable = this.getView().byId("tableGR");
+        var oTable = this.getView().byId("tableGRUsed");
         var aSelectedItems = oTable.getSelectedItems();
-        var oModel = this.getView().getModel("GR");
+        var oModel = this.getView().getModel("GRUsed");
         oModel.setProperty("/messageNoti", []);
         var getNotis = oModel.getProperty("/messageNoti");
         var oMessage;
@@ -357,7 +357,7 @@ sap.ui.define(
         var cancelArr = [];
         var msgText, sendObj;
         aSelectedItems.forEach(async function (oItem) {
-          var oCell = oItem.getBindingContext("GR");
+          var oCell = oItem.getBindingContext("GRUsed");
           var obj = oCell.getObject();
           var haveReqQty = parseFloat(obj.RequirementQty) > 0 ? true : false;
           var oFilter = [
@@ -538,7 +538,7 @@ sap.ui.define(
         );
       },
       _handleCancel: function (oEvent) {
-        var GRPage = this.getView().byId("GR"),
+        var GRPage = this.getView().byId("GRUsed"),
           footerState = GRPage.getShowFooter() ? false : true;
         GRPage.setShowFooter(footerState);
       },
@@ -557,14 +557,14 @@ sap.ui.define(
         }
       },
       _onItemPress: function (oEvent) {
-        var oCell = oEvent.getSource().getBindingContext("GR");
+        var oCell = oEvent.getSource().getBindingContext("GRUsed");
         var ProductCode = oCell.getProperty("ProductCode");
 
         jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .put("ObjModel", oCell.getObject());
 
-        this.oRouter.navTo("RouteGRBatch", {
+        this.oRouter.navTo("RouteGRBatchUsed", {
           Plant: this._Plant,
           PO: this._POId,
           PC: ProductCode,

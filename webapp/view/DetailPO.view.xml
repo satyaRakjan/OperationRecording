@@ -93,7 +93,7 @@
                                     press="onListPress" />
                                 <DisplayListItem id="ListSampling" label="Product Sampling (Blending)" value="" type="Navigation"
                                     press="onListPress" />
-                                    <DisplayListItem id="ListGRUsed" label="Good Receipt (Package Used)" value="" type="Navigation"
+                                    <DisplayListItem id="Used" label="Good Receipt (Package Used)" value="" type="Navigation"
                                     press="onListPress" />
 
                                     

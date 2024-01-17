@@ -39,21 +39,21 @@
             <VBox id="_IDGenVBox2">
                 <Text id="text"
                     class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
-                    text="Goods Receipt" />
+                    text="Good Receipt (Package Used)" />
                 <Text id="text2" text="Report as Finished" />
             </VBox>
         </uxap:headerContent>
         <uxap:sections>
             <!-- {= ${ComponentListReserSet}.length} -->
-            <uxap:ObjectPageSection id="ObjectPageSectionGR" titleUppercase="false"
+            <uxap:ObjectPageSection id="ObjectPageSectionGRUsed" titleUppercase="false"
                 showTitle="false">
                 <uxap:subSections>
                     <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1"
                         titleUppercase="false">
                         <uxap:blocks>
-                            <Table id="tableGR" inset="false" mode="MultiSelect"
+                            <Table id="tableGRUsed" inset="false" mode="MultiSelect"
                                 items="{path: 'GRUsed>/ComponentList',sorter: {
-                                    path: 'GR>ProductCode'
+                                    path: 'GRUsed>ProductCode'
                                 }}" updateFinished="._onTableUpate">
                                 <headerToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
@@ -76,7 +76,7 @@
                                         <Button id="_IDGenButton5" ariaHasPopup="Dialog"
                                             icon="sap-icon://alert"
                                             text="{= ${GRUsed>/messageNoti}.length }"
-                                            visible="{= ${GR>/messageNoti}.length > 0 }"
+                                            visible="{= ${GRUsed>/messageNoti}.length > 0 }"
                                             type="Emphasized"
                                             press="_onMessagePopoverPress" />
                                     </OverflowToolbar>
@@ -134,11 +134,11 @@
                                                 text="{GRUsed>ProductName}" />
                                             <ObjectNumber id="_IDGenTextDisplay4"
                                                 number="{
-                                    parts:[{path:'GRUsed>RequirementQty'},{path:'GR>RequirementQty'}],
+                                    parts:[{path:'GRUsed>RequirementQty'},{path:'GRUsed>RequirementQty'}],
                                     type: 'sap.ui.model.type.Currency',
                                     formatOptions: {showMeasure: false}
                                 }"
-                                                unit="{GR>Unit}" />
+                                                unit="{GRUsed>Unit}" />
                                             <ObjectNumber id="_IDGenTextDisplay5"
                                                 number="{
                                     parts:[{path:'GRUsed>WithdrawalQty'},{path:'GRUsed>WithdrawalQty'}],

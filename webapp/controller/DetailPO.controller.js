@@ -88,7 +88,7 @@ sap.ui.define(
           case getID.includes("ListSampling"):
             routeName = "RouteSampling";
             break;
-          case getID.includes("ListGRUsed"):
+          case getID.includes("Used"):
             routeName = "RouteGRUsed";
             break;
         }

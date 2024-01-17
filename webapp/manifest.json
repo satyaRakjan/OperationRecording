@@ -196,7 +196,7 @@
           "target": ["TargetGRUsed"]
         },
         {
-          "name": "RouteGRBatch",
+          "name": "RouteGRBatchUsed",
           "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/GRUsed/{PC}",
           "target": ["TargetGRBatchUsed"]
         }

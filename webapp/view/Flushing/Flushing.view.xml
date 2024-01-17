@@ -183,6 +183,16 @@
                                         demandPopin="true">
                                         <Text id="_IDGenTextTempLastBatch" text="Last Batch" />
                                     </Column>
+                                    <Column id="_IDGenColumnTempLG" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextTempLG" text="QtyObsBefore" />
+                                    </Column>
+                                    <Column id="_IDGenColumnTempLGPercen" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextTempLGPercen" text="QtyObsAfter" />
+                                    </Column>
                                     <Column id="_IDGenColumnTempQtyObs" popinDisplay="Inline"
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
@@ -192,16 +202,6 @@
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenTextTempEstimate" text="Estimate @15C" />
-                                    </Column>
-                                    <Column id="_IDGenColumnTempLG" popinDisplay="Inline"
-                                        minScreenWidth="Desktop"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextTempLG" text="Loss/Gain Qty" />
-                                    </Column>
-                                    <Column id="_IDGenColumnTempLGPercen" popinDisplay="Inline"
-                                        minScreenWidth="Desktop"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextTempLGPercen" text="Loss/Gain Percent" />
                                     </Column>
                                     <Column id="_IDGenColumn6" popinDisplay="Inline"
                                         minScreenWidth="Desktop"
@@ -334,7 +334,7 @@
 
                                 <ObjectNumber id="_IDGenTextDisplayDen"
                                 number="{
-                                path:'Flushing>Density',
+                                path:'Flushing>DensityLast',
                                 type: 'sap.ui.model.type.Float',
                                 formatOptions: {
                                   minFractionDigits: 2,
@@ -344,11 +344,33 @@
                             }" unit="C" />
 
                             <Text id="_IDGenTextLastBatch"
-                            text="{path: 'Flushing>Last Batch'}" />
+                            text="{path: 'Flushing>LastBatch'}" />
+
+                            <ObjectNumber id="_IDGenTextDisplayLG"
+                            number="{
+                                path:'Flushing>QtyObsBefore',
+                                type: 'sap.ui.model.type.Float',
+                                formatOptions: {
+                                  minFractionDigits: 2,
+                                  maxFractionDigits: 2,
+                                  showMeasure: false
+                                }
+                            }" unit="{path: 'Flushing>Unit'}" />
+        
+        
+                            <ObjectNumber id="_IDGenTextDisplayLGPercen"
+                            number="{
+                            path:'Flushing>QtyObsAfter',
+                            type: 'sap.ui.model.type.Float',
+                            formatOptions: {
+                              minFractionDigits: 2,
+                              maxFractionDigits: 2,
+                              showMeasure: false
+                            } }" unit="{path: 'Flushing>Unit'}" />
 
                             <ObjectNumber id="_IDGenTextDisplayQtyObs"
                             number="{
-                            path:'Flushing>VolumeObs',
+                            path:'Flushing>Qty',
                             type: 'sap.ui.model.type.Float',
                             formatOptions: {
                               minFractionDigits: 2,
@@ -367,29 +389,6 @@
                           showMeasure: false
                         }
                     }" unit="{path: 'Flushing>Unit'}" />
-
-                    <ObjectNumber id="_IDGenTextDisplayLG"
-                    number="{
-                        path:'Flushing>LossGainQty',
-                        type: 'sap.ui.model.type.Float',
-                        formatOptions: {
-                          minFractionDigits: 2,
-                          maxFractionDigits: 2,
-                          showMeasure: false
-                        }
-                    }" unit="{path: 'Flushing>Unit'}" />
-
-
-                    <ObjectNumber id="_IDGenTextDisplayLGPercen"
-                    number="{
-                    path:'Flushing>LossGainPercent',
-                    type: 'sap.ui.model.type.Float',
-                    formatOptions: {
-                      minFractionDigits: 2,
-                      maxFractionDigits: 2,
-                      showMeasure: false
-                    } }" unit="%" />
-                                            
 
                                             <Text id="_IDGenTextDisplay6"
                                                 text="{path: 'Flushing>ItemText'}" />

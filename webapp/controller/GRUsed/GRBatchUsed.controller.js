@@ -49,7 +49,7 @@ sap.ui.define(
         this.oRouter = this.getOwnerComponent().getRouter();
         var oModel = new JSONModel({
           PO: "",
-          GR: "",
+          GRUsed: "",
           ComponentList: [],
           ComponentTemp: [],
           ProductCodeList: [],
@@ -133,7 +133,7 @@ sap.ui.define(
 
         this._TempModel = jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
-          .get("TempModel").GR;
+          .get("TempModel").GRUsed;
 
         this.haveReqQty =
           parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
@@ -142,12 +142,12 @@ sap.ui.define(
       },
       _refreshView: function (sType) {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-        this.getTable = this.getView().byId("tableGRBatch");
+        this.getTable = this.getView().byId("tableGRBatchUsed");
         this.getTable.setBusy(true);
         // this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
 
-        var oModel = this.getView().getModel("GRBatch");
+        var oModel = this.getView().getModel("GRBatchUsed");
         oModel.setProperty("/ComponentList", []);
         oModel.setProperty("/ComponentTemp", this._TempModel);
 
@@ -329,7 +329,7 @@ sap.ui.define(
               });
             var addTempToDataCopie = [...oDataDB].concat([...filterTemp]);
             oModel.setProperty("/PO", that._POId);
-            oModel.setProperty("/GR", that._PassDB);
+            oModel.setProperty("/GRUsed", that._PassDB);
             oModel.setProperty("/ComponentList", addTempToDataCopie);
             console.log(oDataDB);
             var getSelectedIcontab = that.getView().byId("ScreenType");
@@ -455,14 +455,15 @@ sap.ui.define(
 
         jQuery.sap.storage(jQuery.sap.storage.Type.local).put("TempModel", {
           GI: tempModel.GI,
-          GR: sTenp,
+          GR: tempModel.GR,
           Flushing: tempModel.Flushing,
           TimeCon: tempModel.TimeCon,
+          GRUsed: sTenp,
         });
       },
 
       _onClearMsg: function (event) {
-        var oModel = this.getView().getModel("GRBatch");
+        var oModel = this.getView().getModel("GRBatchUsed");
         oModel.setProperty("/messageNoti", []);
         oModel.refresh(true);
       },
@@ -474,7 +475,7 @@ sap.ui.define(
         var oTable = oEvent.getSource();
         var aSelectedItems = oTable.getSelectedItems();
         aSelectedItems.forEach(function (oSelectedItem) {
-          var oContext = oSelectedItem.getBindingContext("GRBatch");
+          var oContext = oSelectedItem.getBindingContext("GRBatchUsed");
           var getApprove = oContext.getProperty("GI");
           if (getApprove == true) {
             oSelectedItem.setSelected(false);
@@ -482,7 +483,7 @@ sap.ui.define(
         });
       },
       _onItemPress: function (oEvent) {
-        var oCell = oEvent.getSource().getBindingContext("GRBatch");
+        var oCell = oEvent.getSource().getBindingContext("GRBatchUsed");
         var batchForm = Fragment.byId(
           this.createId("BatchDialog"),
           "batchForm"
@@ -532,7 +533,7 @@ sap.ui.define(
         this._checkValidate(batchForm, "Edit");
       },
       _onCancelBatchchange: function (sEvent) {
-        var oModel = this.getView().getModel("GRBatch");
+        var oModel = this.getView().getModel("GRBatchUsed");
         oModel.refresh(true);
         this.oBatchDialog.close();
       },
@@ -544,7 +545,7 @@ sap.ui.define(
         return result;
       },
       _onAddBatch: async function () {
-        var oModel = this.getView().getModel("GRBatch");
+        var oModel = this.getView().getModel("GRBatchUsed");
         var aComponentList = oModel.getProperty("/ComponentTemp");
         var getListItem = oModel.getProperty("/ComponentList");
         var UnitList = oModel.getProperty("/unitList");
@@ -670,7 +671,7 @@ sap.ui.define(
         var addBatchModel = this.oBatchDialog.getModel();
         var BatchObj = addBatchModel.getObject("/");
         BatchObj.Qty = parseFloat(BatchObj.Qty);
-        var oModel = this.getView().getModel("GRBatch");
+        var oModel = this.getView().getModel("GRBatchUsed");
         var ComponentList = oModel.getProperty("/ComponentList");
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var checkValidate = [];
@@ -779,7 +780,7 @@ sap.ui.define(
 
           if (sType === "Edit") {
             var getPath = this.oBatchDialog.getModel("Path");
-            var oModel = this.getView().getModel("GRBatch");
+            var oModel = this.getView().getModel("GRBatchUsed");
             BatchObj["EditState"] = true;
 
             // BatchObj.Actual = BatchObj.Qty;
@@ -829,7 +830,7 @@ sap.ui.define(
       },
 
       _setBidingForm: function (sMRP) {
-        var oTable = this.getView().byId("tableGRBatch");
+        var oTable = this.getView().byId("tableGRBatchUsed");
         oTable.removeAllColumns();
         var getColumns = this.createColumnTable("Column", sMRP);
         Object.entries(getColumns).forEach(([key, value]) => {
@@ -837,7 +838,7 @@ sap.ui.define(
         });
         var getRows = this.createColumnTable("Row", sMRP);
         oTable.bindAggregation("items", {
-          path: "GRBatch>/ComponentList",
+          path: "GRBatchUsed>/ComponentList",
           template: new sap.m.ColumnListItem({
             type: "DetailAndActive",
             detailPress: this._onItemPress.bind(this),
@@ -846,16 +847,16 @@ sap.ui.define(
             highlight: {
               parts: [
                 {
-                  path: "GRBatch>GI",
+                  path: "GRBatchUsed>GI",
                 },
                 {
-                  path: "GRBatch>GI_CANCEL",
+                  path: "GRBatchUsed>GI_CANCEL",
                 },
                 {
-                  path: "GRBatch>CancelConfirm",
+                  path: "GRBatchUsed>CancelConfirm",
                 },
                 {
-                  path: "GRBatch>temp",
+                  path: "GRBatchUsed>temp",
                 },
               ],
               formatter: this.highlightFormatter.bind(this),
@@ -906,12 +907,12 @@ sap.ui.define(
 
             var setUnit;
 
-            setUnit = { path: "GRBatch>Unit" };
+            setUnit = { path: "GRBatchUsed>Unit" };
             if (val.unit == true) {
               if (val.valueID === "Temperature") {
                 setRow = new sap.m.ObjectNumber({
                   number: {
-                    path: "GRBatch>" + val.valueID,
+                    path: "GRBatchUsed>" + val.valueID,
                     formatter: function (sValue) {
                       return parseFloat(sValue);
                     },
@@ -922,8 +923,8 @@ sap.ui.define(
                 setRow = new sap.m.ObjectNumber({
                   number: {
                     parts: [
-                      { path: "GRBatch>MeterBefore" },
-                      { path: "GRBatch>MeterAfter" },
+                      { path: "GRBatchUsed>MeterBefore" },
+                      { path: "GRBatchUsed>MeterAfter" },
                     ],
                     formatter: this.calculateObserve.bind(this),
                     type: "sap.ui.model.type.Float",
@@ -937,7 +938,7 @@ sap.ui.define(
               } else if (val.valueID === "QtyL30") {
                 setRow = new sap.m.ObjectNumber({
                   number: {
-                    path: "GRBatch>Qty",
+                    path: "GRBatchUsed>Qty",
                     type: "sap.ui.model.type.Float",
                     formatOptions: {
                       minFractionDigits: 2,
@@ -959,7 +960,7 @@ sap.ui.define(
               } else if (val.valueID === "NetQty") {
                 setRow = new sap.m.ObjectNumber({
                   number: {
-                    path: "GRBatch>NetQty",
+                    path: "GRBatchUsed>NetQty",
                     type: "sap.ui.model.type.Float",
                     formatOptions: {
                       minFractionDigits: 2,
@@ -971,7 +972,7 @@ sap.ui.define(
               } else if (val.valueID === "Actual") {
                 setRow = new sap.m.ObjectNumber({
                   number: {
-                    path: "GRBatch>Actual",
+                    path: "GRBatchUsed>Actual",
                     type: "sap.ui.model.type.Float",
                     formatOptions: {
                       minFractionDigits: 2,
@@ -984,7 +985,7 @@ sap.ui.define(
               } else if (val.valueID === "PartFull") {
                 setRow = new sap.m.ObjectNumber({
                   number: {
-                    path: "GRBatch>PartFull",
+                    path: "GRBatchUsed>PartFull",
                     type: "sap.ui.model.type.Float",
                     formatOptions: {
                       minFractionDigits: 2,
@@ -996,7 +997,7 @@ sap.ui.define(
               } else if (val.valueID === "GainLoss") {
                 setRow = new sap.m.ObjectNumber({
                   number: {
-                    path: "GRBatch>GainLoss",
+                    path: "GRBatchUsed>GainLoss",
                     type: "sap.ui.model.type.Float",
                     formatOptions: {
                       minFractionDigits: 2,
@@ -1008,11 +1009,11 @@ sap.ui.define(
               } else if (val.valueID === "ConvertQty") {
                 var setConverQty, setConverUnit;
                 if (this._PassDB.CWM === true) {
-                  setConverQty = "GRBatch>ParallelQty";
-                  setConverUnit = "GRBatch>ParallelUoM";
+                  setConverQty = "GRBatchUsed>ParallelQty";
+                  setConverUnit = "GRBatchUsed>ParallelUoM";
                 } else {
-                  setConverQty = "GRBatch>ConvertQty";
-                  setConverUnit = "GRBatch>ConvertUnit";
+                  setConverQty = "GRBatchUsed>ConvertQty";
+                  setConverUnit = "GRBatchUsed>ConvertUnit";
                 }
 
                 setRow = new sap.m.ObjectNumber({
@@ -1031,19 +1032,19 @@ sap.ui.define(
               } else if (val.valueID === "VolumeObs") {
                 setRow = new sap.m.ObjectNumber({
                   number: {
-                    path: "GRBatch>Qty",
+                    path: "GRBatchUsed>Qty",
                     type: "sap.ui.model.type.Float",
                     formatOptions: {
                       minFractionDigits: 2,
                       maxFractionDigits: 2,
                     },
                   },
-                  unit: { path: "GRBatch>Unit" },
+                  unit: { path: "GRBatchUsed>Unit" },
                 });
               } else {
                 setRow = new sap.m.ObjectNumber({
                   number: {
-                    path: "GRBatch>" + val.valueID,
+                    path: "GRBatchUsed>" + val.valueID,
                     type: "sap.ui.model.type.Float",
                     formatOptions: {
                       minFractionDigits: 2,
@@ -1057,7 +1058,7 @@ sap.ui.define(
               if (val.valueID === "Density") {
                 setRow = new sap.m.ObjectNumber({
                   number: {
-                    path: "GRBatch>Density",
+                    path: "GRBatchUsed>Density",
                     type: "sap.ui.model.type.Float",
                     formatOptions: {
                       minFractionDigits: 2,
@@ -1068,7 +1069,7 @@ sap.ui.define(
               } else if (val.valueID === "Size") {
                 setRow = new sap.m.ObjectNumber({
                   number: {
-                    path: "GRBatch>Size",
+                    path: "GRBatchUsed>Size",
                     type: "sap.ui.model.type.Float",
                     formatOptions: {
                       minFractionDigits: 2,
@@ -1079,7 +1080,7 @@ sap.ui.define(
               } else if (val.valueID === "ItemNo") {
                 setRow = new sap.m.Text({
                   text: {
-                    path: "GRBatch>" + val.valueID,
+                    path: "GRBatchUsed>" + val.valueID,
                   },
                 });
                 // var columnLabel = new InfoLabel({
@@ -1104,19 +1105,19 @@ sap.ui.define(
                   text: {
                     parts: [
                       {
-                        path: "GRBatch>GI",
+                        path: "GRBatchUsed>GI",
                       },
                       {
-                        path: "GRBatch>GI_CANCEL",
+                        path: "GRBatchUsed>GI_CANCEL",
                       },
                       {
-                        path: "GRBatch>CancelConfirm",
+                        path: "GRBatchUsed>CancelConfirm",
                       },
                       {
-                        path: "GRBatch>temp",
+                        path: "GRBatchUsed>temp",
                       },
                       {
-                        path: "GRBatch>EditState",
+                        path: "GRBatchUsed>EditState",
                       },
                     ],
                     formatter: this.statusFormatter.bind(this),
@@ -1124,16 +1125,16 @@ sap.ui.define(
                   state: {
                     parts: [
                       {
-                        path: "GRBatch>GI",
+                        path: "GRBatchUsed>GI",
                       },
                       {
-                        path: "GRBatch>GI_CANCEL",
+                        path: "GRBatchUsed>GI_CANCEL",
                       },
                       {
-                        path: "GRBatch>CancelConfirm",
+                        path: "GRBatchUsed>CancelConfirm",
                       },
                       {
-                        path: "GRBatch>temp",
+                        path: "GRBatchUsed>temp",
                       },
                     ],
                     formatter: this.highlightFormatter.bind(this),
@@ -1142,7 +1143,7 @@ sap.ui.define(
               } else {
                 setRow = new sap.m.Text({
                   text: {
-                    path: "GRBatch>" + val.valueID,
+                    path: "GRBatchUsed>" + val.valueID,
                   },
                 });
               }
@@ -1167,9 +1168,9 @@ sap.ui.define(
             press: this._handleCancelGI.bind(this),
             visible: {
               parts: [
-                { path: "GRBatch>GI" },
-                { path: "GRBatch>GI_CANCEL" },
-                { path: "GRBatch>CancelConfirm" },
+                { path: "GRBatchUsed>GI" },
+                { path: "GRBatchUsed>GI_CANCEL" },
+                { path: "GRBatchUsed>CancelConfirm" },
               ],
               formatter: this.visibleCancel.bind(this),
             },
@@ -1567,9 +1568,9 @@ sap.ui.define(
               // valueHelpOnly: true,
               showSuggestion: true,
               suggestionItems: {
-                path: "GRBatch>/StorageList",
+                path: "GRBatchUsed>/StorageList",
                 template: new sap.ui.core.Item({
-                  text: "{GRBatch>StorageLocation}",
+                  text: "{GRBatchUsed>StorageLocation}",
                 }),
               },
               valueHelpRequest: this.onValueHelpStorage.bind(this),
@@ -1597,9 +1598,9 @@ sap.ui.define(
               // valueHelpOnly: true,
               showSuggestion: true,
               suggestionItems: {
-                path: "GRBatch>/BatchHelpList",
+                path: "GRBatchUsed>/BatchHelpList",
                 template: new sap.ui.core.Item({
-                  text: "{GRBatch>Batch}",
+                  text: "{GRBatchUsed>Batch}",
                 }),
               },
               valueHelpRequest: this.onValueHelpBatchNo.bind(this),
@@ -2042,10 +2043,10 @@ sap.ui.define(
                     path: setUnitUom,
                   },
                   items: {
-                    path: "GRBatch>/unitList",
+                    path: "GRBatchUsed>/unitList",
                     template: new sap.ui.core.Item({
-                      key: "{GRBatch>UoM}",
-                      text: "{GRBatch>UoM}",
+                      key: "{GRBatchUsed>UoM}",
+                      text: "{GRBatchUsed>UoM}",
                     }),
                   },
                   enabled: true,
@@ -2629,7 +2630,7 @@ sap.ui.define(
           //   },
           // ],
           // formatter: this.findLastBatch.bind(this),
-          var oModel = this.getView().getModel("GRBatch");
+          var oModel = this.getView().getModel("GRBatchUsed");
           var productCodeList = oModel.getProperty("/ProductCodeList");
           var filteredProducts = productCodeList.find(
             (product) => product.ProductCode === getBatchObj.ProductCode
@@ -2659,7 +2660,7 @@ sap.ui.define(
         batchDialogModel.setProperty("/Batch", getInputValue);
         // batchDialogModel.setProperty("/Location", getBatchObj.StorageLocation);
 
-        var oModel = this.getView().getModel("GRBatch");
+        var oModel = this.getView().getModel("GRBatchUsed");
         var filteredBatchHelp = oModel
           .getProperty("/BatchHelpList")
           .find((product) => product.Batch === getInputValue);
@@ -2703,15 +2704,15 @@ sap.ui.define(
         // }
       },
       _handleEdit: function (oEvent) {
-        var GRBatchPage = this.getView().byId("GRBatch"),
+        var GRBatchPage = this.getView().byId("GRBatchUsed"),
           footerState = GRBatchPage.getShowFooter() ? false : true;
         GRBatchPage.setShowFooter(footerState);
       },
       _handleCancel: function (oEvent) {
-        var GRBatchPage = this.getView().byId("GRBatch"),
+        var GRBatchPage = this.getView().byId("GRBatchUsed"),
           footerState = GRBatchPage.getShowFooter() ? false : true;
         GRBatchPage.setShowFooter(footerState);
-        var oModel = this.getView().getModel("GRBatch");
+        var oModel = this.getView().getModel("GRBatchUsed");
         oModel.setProperty("/messageNoti", []);
       },
       _onMessagePopoverPress: function (oEvent) {
@@ -2734,7 +2735,7 @@ sap.ui.define(
         oMessagePopover.setModel(oModel);
       },
       _handlePost: function (oEvent) {
-        var getTable = this.getView().byId("tableGRBatch");
+        var getTable = this.getView().byId("tableGRBatchUsed");
         if (getTable.getSelectedItems().length === 0) {
           MessageBox.error("กรุณาเลือกรายการก่อน Send");
         } else {
@@ -2773,10 +2774,10 @@ sap.ui.define(
       },
       _handleCancelGI: function (oEvent) {
         var oButton = oEvent.getSource();
-        var oModel = this.getView().getModel("GRBatch");
+        var oModel = this.getView().getModel("GRBatchUsed");
         oModel.setProperty("/messageNoti", []);
         var getNotis = oModel.getProperty("/messageNoti");
-        var oContext = oButton.getBindingContext("GRBatch");
+        var oContext = oButton.getBindingContext("GRBatchUsed");
         var oData = oContext.getObject();
         var year = oData.DocDate.substr(0, 4);
         var month = oData.DocDate.substr(4, 2);
@@ -2853,9 +2854,9 @@ sap.ui.define(
       },
 
       _handleUpdateOdata: async function (oType) {
-        var getList = this.getView().byId("tableGRBatch");
+        var getList = this.getView().byId("tableGRBatchUsed");
         var aSelectedItems = getList.getSelectedItems();
-        var oModel = this.getView().getModel("GRBatch");
+        var oModel = this.getView().getModel("GRBatchUsed");
         oModel.setProperty("/messageNoti", []);
         var getNotis = oModel.getProperty("/messageNoti");
         var oMessage;
@@ -2866,7 +2867,7 @@ sap.ui.define(
           "PostingDate"
         ).getDateValue();
         aSelectedItems.forEach(function (oSelectedItem, index) {
-          var oContext = oSelectedItem.getBindingContext("GRBatch");
+          var oContext = oSelectedItem.getBindingContext("GRBatchUsed");
           var oSelectedObject = oContext.getObject();
           var ComponentTemp = oModel.getProperty("/ComponentTemp");
           var ComponentList = oModel.getProperty("/ComponentList");
@@ -3064,7 +3065,7 @@ sap.ui.define(
         // }
       },
       doMessageboxAction: function (item, oSelectedObject) {
-        var oModel = this.getView().getModel("GRBatch");
+        var oModel = this.getView().getModel("GRBatchUsed");
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
         return new Promise(function (resolve, reject) {
           sap.m.MessageBox.warning(

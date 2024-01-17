@@ -157,6 +157,7 @@ sap.ui.define(
           Batch: this._POModel.BatchNo,
           DeleteFlag: false,
           Density: "0.000",
+          DensityLast: "0.000",
           DocDate: this._PassDB.RequirementDate.replace(/-/g, ""),
           // GI: false,
           GI: false,
@@ -204,6 +205,8 @@ sap.ui.define(
           ParallelUoM: "",
           CancelConfirm: false,
           OrderItem: this._PassDB.OrderItem,
+          QtyObsBefore: "0.000",
+          QtyObsAfter: "0.000",
           temp: true,
         };
 
@@ -467,6 +470,7 @@ sap.ui.define(
         oModel.refresh(true);
       },
       FormatCostCenter: function (sVal) {
+        console.log(sVal);
         var result = sVal.replace(/^0+/, "");
         return result;
       },
@@ -578,6 +582,7 @@ sap.ui.define(
           Batch: "",
           DeleteFlag: false,
           Density: "0.000",
+          DensityLast: "0.000",
           DocDate: this._PassDB.RequirementDate.replace(/-/g, ""),
           GI: false,
           GI_CANCEL: false,
@@ -623,6 +628,8 @@ sap.ui.define(
           ParallelUoM: setParallelUoM,
           CancelConfirm: false,
           OrderItem: this._PassDB.OrderItem,
+          QtyObsBefore: "0.000",
+          QtyObsAfter: "0.000",
           temp: true,
         };
         var batchForm = Fragment.byId(
@@ -721,21 +728,21 @@ sap.ui.define(
 
             BatchObj.QtyObsBefore = await this.convertObsBefore(
               BatchObj.Location,
-              BatchObj.Density,
+              BatchObj.DensityLast,
               BatchObj.TempBefore,
               BatchObj.DipBefore
             );
 
             BatchObj.QtyObsAfter = await this.convertObsAfter(
               BatchObj.Location,
-              BatchObj.Density,
+              BatchObj.DensityLast,
               BatchObj.TempAfter,
               BatchObj.TempAfter
             );
 
             BatchObj.Qty = await this.convertVolumnObs(
               BatchObj.Location,
-              BatchObj.Density,
+              BatchObj.DensityLast,
               BatchObj.TempBefore,
               BatchObj.TempAfter,
               BatchObj.DipBefore,
@@ -779,7 +786,7 @@ sap.ui.define(
 
           if (sType === "Edit") {
             var getPath = this.oBatchDialog.getModel("Path");
-            var oModel = this.getView().getModel("GRBatch");
+            // var oModel = this.getView().getModel("GRBatch");
             BatchObj["EditState"] = true;
 
             // BatchObj.Actual = BatchObj.Qty;
@@ -1057,7 +1064,7 @@ sap.ui.define(
               if (val.valueID === "Density") {
                 setRow = new sap.m.ObjectNumber({
                   number: {
-                    path: "GRBatch>Density",
+                    path: "GRBatch>DensityLast",
                     type: "sap.ui.model.type.Float",
                     formatOptions: {
                       minFractionDigits: 2,
@@ -1183,8 +1190,14 @@ sap.ui.define(
         }
       },
       visibleCancel: function (sGI, GI_CANCEL, CancelConfirm) {
-        if (sGI === true) {
-          return true;
+        if (sGI == true) {
+          if (GI_CANCEL == false && CancelConfirm == false) {
+            return true;
+          } else if (GI_CANCEL == true && CancelConfirm == false) {
+            return false;
+          } else if (GI_CANCEL == true && CancelConfirm == true) {
+            return false;
+          }
         } else {
           return false;
         }
@@ -1193,25 +1206,15 @@ sap.ui.define(
         if (sTemp == true) {
           return sap.ui.core.MessageType.Information;
         } else {
-          if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {
-            return sap.ui.core.MessageType.Success;
-          } else if (
-            sGI == true &&
-            GI_CANCEL == true &&
-            CancelConfirm == false
-          ) {
-            return sap.ui.core.MessageType.Warning;
-          } else if (
-            sGI == false &&
-            GI_CANCEL == false &&
-            CancelConfirm == false
-          ) {
-            return sap.ui.core.MessageType.Warning;
-          } else if (
-            sGI == true &&
-            GI_CANCEL == true &&
-            CancelConfirm == true
-          ) {
+          if (sGI == true) {
+            if (GI_CANCEL == false && CancelConfirm == false) {
+              return sap.ui.core.MessageType.Success;
+            } else if (GI_CANCEL == true && CancelConfirm == false) {
+              return sap.ui.core.MessageType.Warning;
+            } else if (GI_CANCEL == true && CancelConfirm == true) {
+              return sap.ui.core.MessageType.Warning;
+            }
+          } else {
             return sap.ui.core.MessageType.Warning;
           }
         }
@@ -1224,26 +1227,16 @@ sap.ui.define(
           if (sEdit || sEdit == true) {
             return "Edited";
           } else {
-            if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {
-              return "Approved";
-            } else if (
-              sGI == true &&
-              GI_CANCEL == true &&
-              CancelConfirm == false
-            ) {
-              return "Pending Cancel";
-            } else if (
-              sGI == false &&
-              GI_CANCEL == false &&
-              CancelConfirm == false
-            ) {
+            if (sGI == true) {
+              if (GI_CANCEL == false && CancelConfirm == false) {
+                return "Approve";
+              } else if (GI_CANCEL == true && CancelConfirm == false) {
+                return "Pending Cancel";
+              } else if (GI_CANCEL == true && CancelConfirm == true) {
+                return "Cancel";
+              }
+            } else {
               return "Pending";
-            } else if (
-              sGI == false &&
-              GI_CANCEL == true &&
-              CancelConfirm == true
-            ) {
-              return "Cancel";
             }
           }
         }
@@ -1399,7 +1392,9 @@ sap.ui.define(
           var Density = await getDensity;
           if (typeof this.oBatchDialog !== "undefined") {
             var batchDialogModel = this.oBatchDialog.getModel();
-            batchDialogModel.setProperty("/Density", Density);
+
+            batchDialogModel.setProperty("/DensityLast", Density);
+            // batchDialogModel.setProperty("/Density", Density);
           }
           return Density;
         } else {
@@ -1778,9 +1773,9 @@ sap.ui.define(
                 new Input({
                   enabled: false,
                   value: {
-                    path: "/Density",
+                    path: "/DensityLast",
                     // parts: [
-                    //   { path: "/Material" },
+                    //   { path: "/Density" },
                     //   { path: "/Plant" },
                     //   { path: "/LastBatch" },
                     // ],
@@ -2167,7 +2162,7 @@ sap.ui.define(
                         path: "/Location",
                       },
                       {
-                        path: "/Density",
+                        path: "/DensityLast",
                       },
                       {
                         path: "/TempBefore",
@@ -2199,7 +2194,7 @@ sap.ui.define(
                         path: "/Location",
                       },
                       {
-                        path: "/Density",
+                        path: "/DensityLast",
                       },
                       {
                         path: "/TempAfter",
@@ -2232,7 +2227,7 @@ sap.ui.define(
                         path: "/Location",
                       },
                       {
-                        path: "/Density",
+                        path: "/DensityLast",
                       },
                       {
                         path: "/TempBefore",
@@ -2873,6 +2868,27 @@ sap.ui.define(
           var copieObject = {
             ...oSelectedObject,
           };
+          copieObject.PostingDate = formatDateInput.DateFormat(PostDate);
+          copieObject.Density = copieObject.Density.toString();
+          copieObject.DensityLast = copieObject.DensityLast.toString();
+          copieObject.Actual = copieObject.Actual.toString();
+          copieObject.MeterAfter = copieObject.MeterAfter.toString();
+          copieObject.MeterBefore = copieObject.MeterBefore.toString();
+          copieObject.NetQty = copieObject.NetQty.toString();
+          copieObject.PartFull = copieObject.PartFull.toString();
+          copieObject.Qty = copieObject.Qty.toString();
+          copieObject.VolumeObs = copieObject.VolumeObs.toString();
+          copieObject.ParallelQty = copieObject.ParallelQty.toString();
+          copieObject.ConvertQty = copieObject.ConvertQty.toString();
+          copieObject.Temperature = copieObject.Temperature.toString();
+          copieObject.LossGainQty = copieObject.LossGainQty.toString();
+          copieObject.EstimateQty = copieObject.EstimateQty.toString();
+          copieObject.DipBefore = copieObject.DipBefore.toString();
+          copieObject.DipAfter = copieObject.DipAfter.toString();
+          copieObject.TempBefore = copieObject.TempBefore.toString();
+          copieObject.TempAfter = copieObject.TempAfter.toString();
+          copieObject.QtyObsBefore = copieObject.QtyObsBefore.toString();
+          copieObject.QtyObsAfter = copieObject.QtyObsAfter.toString();
           if (oType == "Cancel") {
             if (oSelectedObject.GI == true) {
               copieObject["GI_CANCEL"] = true;
@@ -2949,26 +2965,7 @@ sap.ui.define(
                 }
               } else if (oType == "Post") {
                 // copieObject.PostingDate = oDateFormat.format(new Date());
-                copieObject.PostingDate = formatDateInput.DateFormat(PostDate);
-                copieObject.Density = copieObject.Density.toString();
-                copieObject.Actual = copieObject.Actual.toString();
-                copieObject.MeterAfter = copieObject.MeterAfter.toString();
-                copieObject.MeterBefore = copieObject.MeterBefore.toString();
-                copieObject.NetQty = copieObject.NetQty.toString();
-                copieObject.PartFull = copieObject.PartFull.toString();
-                copieObject.Qty = copieObject.Qty.toString();
-                copieObject.VolumeObs = copieObject.VolumeObs.toString();
-                copieObject.ParallelQty = copieObject.ParallelQty.toString();
-                copieObject.ConvertQty = copieObject.ConvertQty.toString();
-                copieObject.Temperature = copieObject.Temperature.toString();
-                copieObject.LossGainQty = copieObject.LossGainQty.toString();
-                copieObject.EstimateQty = copieObject.EstimateQty.toString();
-                copieObject.DipBefore = copieObject.DipBefore.toString();
-                copieObject.DipAfter = copieObject.DipAfter.toString();
-                copieObject.TempBefore = copieObject.TempBefore.toString();
-                copieObject.TempAfter = copieObject.TempAfter.toString();
-                copieObject.QtyObsBefore = copieObject.QtyObsBefore.toString();
-                copieObject.QtyObsAfter = copieObject.QtyObsAfter.toString();
+
                 if (copieObject.GI == true) {
                   oMessage = {
                     title: "รายการ: " + copieObject.ItemNo,

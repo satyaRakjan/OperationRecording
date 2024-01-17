@@ -239,6 +239,7 @@ sap.ui.define(
                   foundItem.Qty = parseFloat(item.Qty);
                   foundItem.Actual = parseFloat(item.Actual);
                   foundItem.ItemNo = item.ItemNo;
+                  foundItem.ItemText = item.ItemText;
                 } else {
                   resultMap[key].DefectList.push(setObj);
                 }
@@ -405,10 +406,10 @@ sap.ui.define(
       },
       _handleCancelGI: function (oEvent) {
         var oButton = oEvent.getSource();
-        var oModel = this.getView().getModel("Flushing");
-        oModel.setProperty("/messageNoti", []);
-        var getNotis = oModel.getProperty("/messageNoti");
-        var oContext = oButton.getBindingContext("Flushing");
+        var oModel = this.getView().getModel("Defect");
+        // oModel.setProperty("/messageNoti", []);
+        // var getNotis = oModel.getProperty("/messageNoti");
+        var oContext = oButton.getBindingContext("Defect");
         var oData = oContext.getObject();
         var year = oData.DocDate.substr(0, 4);
         var month = oData.DocDate.substr(4, 2);
@@ -452,26 +453,31 @@ sap.ui.define(
                             type = MessageType.Success;
                             msg = "Successfully canceled";
                             description = val["Return"].Message;
+                            MessageBox.success(description);
                           } else if (val["Return"].Type === "E") {
                             type = MessageType.Warning;
                             msg = "Cancel failed.";
                             description = val["Return"].Message;
+
+                            MessageBox.error(description);
                           } else {
                             type = MessageType.None;
                             msg = "";
                             description = "";
+                            MessageBox.information(description);
                           }
-                          var message = {
-                            title: "ProductCode: " + val.Material,
-                            subtitle: "ProductCode: " + val.Material,
-                            type: type,
-                            message: msg,
-                            description: description,
-                          };
-                          getNotis.push(message);
+                          // var message = {
+                          //   title: "ProductCode: " + val.Material,
+                          //   subtitle: "ProductCode: " + val.Material,
+                          //   type: type,
+                          //   message: msg,
+                          //   description: description,
+                          // };
+
+                          // getNotis.push(message);
                         }
                       );
-                      // that._handleRefresh(oModel);
+                      that._handleRefresh(oModel);
                     },
                     error: function (error) {
                       console.error(error);
@@ -588,8 +594,14 @@ sap.ui.define(
         }
       },
       visibleCancel: function (sGI, GI_CANCEL, CancelConfirm) {
-        if (sGI === true) {
-          return true;
+        if (sGI == true) {
+          if (GI_CANCEL == false && CancelConfirm == false) {
+            return true;
+          } else if (GI_CANCEL == true && CancelConfirm == false) {
+            return false;
+          } else if (GI_CANCEL == true && CancelConfirm == true) {
+            return false;
+          }
         } else {
           return false;
         }
@@ -651,33 +663,29 @@ sap.ui.define(
         return Math.abs(Second);
       },
       highlightFormatter: function (sGI, GI_CANCEL, CancelConfirm) {
-        if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {
-          return sap.ui.core.MessageType.Success;
-        } else if (sGI == true && GI_CANCEL == true && CancelConfirm == false) {
-          return sap.ui.core.MessageType.Warning;
-        } else if (
-          sGI == false &&
-          GI_CANCEL == false &&
-          CancelConfirm == false
-        ) {
-          return sap.ui.core.MessageType.Warning;
-        } else if (sGI == true && GI_CANCEL == true && CancelConfirm == true) {
+        if (sGI == true) {
+          if (GI_CANCEL == false && CancelConfirm == false) {
+            return sap.ui.core.MessageType.Success;
+          } else if (GI_CANCEL == true && CancelConfirm == false) {
+            return sap.ui.core.MessageType.Warning;
+          } else if (GI_CANCEL == true && CancelConfirm == true) {
+            return sap.ui.core.MessageType.Warning;
+          }
+        } else {
           return sap.ui.core.MessageType.Warning;
         }
       },
       statusFormatter: function (sGI, GI_CANCEL, CancelConfirm) {
-        if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {
-          return "Approved";
-        } else if (sGI == true && GI_CANCEL == true && CancelConfirm == false) {
-          return "Pending Cancel";
-        } else if (
-          sGI == false &&
-          GI_CANCEL == false &&
-          CancelConfirm == false
-        ) {
+        if (sGI == true) {
+          if (GI_CANCEL == false && CancelConfirm == false) {
+            return "Approve";
+          } else if (GI_CANCEL == true && CancelConfirm == false) {
+            return "Pending Cancel";
+          } else if (GI_CANCEL == true && CancelConfirm == true) {
+            return "Cancel";
+          }
+        } else {
           return "Pending";
-        } else if (sGI == false && GI_CANCEL == true && CancelConfirm == true) {
-          return "Cancel";
         }
       },
       currencyFormatter: function (sVal) {

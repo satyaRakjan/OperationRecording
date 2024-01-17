@@ -285,6 +285,18 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "QtyObs Before",
+      valueID: "QtyObsBefore",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "QtyObs After",
+      valueID: "QtyObsAfter",
+      unit: true,
+      headerText: false,
+    },
+    {
       label: "Qty Obs",
       valueID: "VolumeObs",
       unit: true,
@@ -302,18 +314,18 @@ sap.ui.define([], function () {
       unit: true,
       headerText: false,
     },
-    {
-      label: "Loss/Gain Qty",
-      valueID: "LossGainQty",
-      unit: true,
-      headerText: false,
-    },
-    {
-      label: "Loss/Gain Percent",
-      valueID: "LossGainPercent",
-      unit: true,
-      headerText: false,
-    },
+    // {
+    //   label: "Loss/Gain Qty",
+    //   valueID: "LossGainQty",
+    //   unit: true,
+    //   headerText: false,
+    // },
+    // {
+    //   label: "Loss/Gain Percent",
+    //   valueID: "LossGainPercent",
+    //   unit: true,
+    //   headerText: false,
+    // },
     // {
     //   label: "Receipt Qty",
     //   valueID: "Qty",

@@ -111,6 +111,8 @@
                         titleUppercase="false">
                         <uxap:blocks>
                             <VBox id="_IDGenHBox2">
+                       
+                               
                                 <Label id="_IDGenLabel2" text="Batch" labelFor="BatchInput" />
                                 <Input
                                     id="BatchInput"

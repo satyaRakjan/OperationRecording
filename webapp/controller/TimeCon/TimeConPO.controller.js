@@ -510,7 +510,14 @@ sap.ui.define(
         if (sGI === "0000000000" || sGI.length == 0) {
           return false;
         } else {
-          return true;
+          if (GI_CANCEL == false && CancelConfirm == false) {
+            return true;
+          } else if (GI_CANCEL == true && CancelConfirm == false) {
+            return false;
+          } else if (GI_CANCEL == true && CancelConfirm == true) {
+            return false;
+          }
+          // return true;
         }
       },
       statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp, sEdit) {
@@ -527,7 +534,7 @@ sap.ui.define(
                 return "Pending Cancel";
               } else if (GI_CANCEL === true && CancelConfirm === true) {
                 return "Cancel";
-              } else {
+              } else if (GI_CANCEL === false && CancelConfirm === false) {
                 return "Approved";
               }
             }

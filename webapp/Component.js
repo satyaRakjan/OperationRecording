@@ -34,11 +34,18 @@ sap.ui.define(
         var getTempModel = jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .get("TempModel");
-        if (getTempModel === null) {
+        if (getTempModel === null || getTempModel.length == 0) {
           jQuery.sap
             .storage(jQuery.sap.storage.Type.local)
-            .put("TempModel", { GI: [], GR: [], Flushing: [], TimeCon: [] });
+            .put("TempModel", {
+              GI: [],
+              GR: [],
+              GRUsed: [],
+              Flushing: [],
+              TimeCon: [],
+            });
         }
+        console.log(getTempModel);
         // if(getTempModel){}
 
         // window.addEventListener("beforeunload", this.onBeforeUnload.bind(this));

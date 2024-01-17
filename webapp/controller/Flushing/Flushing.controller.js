@@ -371,8 +371,14 @@ sap.ui.define(
         }
       },
       visibleCancel: function (sGI, GI_CANCEL, CancelConfirm) {
-        if (sGI === true) {
-          return true;
+        if (sGI == true) {
+          if (GI_CANCEL == false && CancelConfirm == false) {
+            return true;
+          } else if (GI_CANCEL == true && CancelConfirm == false) {
+            return false;
+          } else if (GI_CANCEL == true && CancelConfirm == true) {
+            return false;
+          }
         } else {
           return false;
         }
@@ -382,25 +388,15 @@ sap.ui.define(
         if (sTemp == true) {
           return sap.ui.core.MessageType.Information;
         } else {
-          if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {
-            return sap.ui.core.MessageType.Success;
-          } else if (
-            sGI == true &&
-            GI_CANCEL == true &&
-            CancelConfirm == false
-          ) {
-            return sap.ui.core.MessageType.Warning;
-          } else if (
-            sGI == false &&
-            GI_CANCEL == false &&
-            CancelConfirm == false
-          ) {
-            return sap.ui.core.MessageType.Warning;
-          } else if (
-            sGI == true &&
-            GI_CANCEL == true &&
-            CancelConfirm == true
-          ) {
+          if (sGI == true) {
+            if (GI_CANCEL == false && CancelConfirm == false) {
+              return sap.ui.core.MessageType.Success;
+            } else if (GI_CANCEL == true && CancelConfirm == false) {
+              return sap.ui.core.MessageType.Warning;
+            } else if (GI_CANCEL == true && CancelConfirm == true) {
+              return sap.ui.core.MessageType.Warning;
+            }
+          } else {
             return sap.ui.core.MessageType.Warning;
           }
         }
@@ -431,26 +427,16 @@ sap.ui.define(
           if (sEdit || sEdit == true) {
             return "Edited";
           } else {
-            if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {
-              return "Approved";
-            } else if (
-              sGI == true &&
-              GI_CANCEL == true &&
-              CancelConfirm == false
-            ) {
-              return "Pending Cancel";
-            } else if (
-              sGI == false &&
-              GI_CANCEL == false &&
-              CancelConfirm == false
-            ) {
+            if (sGI == true) {
+              if (GI_CANCEL == false && CancelConfirm == false) {
+                return "Approve";
+              } else if (GI_CANCEL == true && CancelConfirm == false) {
+                return "Pending Cancel";
+              } else if (GI_CANCEL == true && CancelConfirm == true) {
+                return "Cancel";
+              }
+            } else {
               return "Pending";
-            } else if (
-              sGI == false &&
-              GI_CANCEL == true &&
-              CancelConfirm == true
-            ) {
-              return "Cancel";
             }
           }
         }
@@ -528,6 +514,7 @@ sap.ui.define(
               TempAfter: "0.000",
               LastBatch: "",
               Density: "0.000",
+              DensityLast: "0.000",
               VolumeObs: "0.000",
               EstimateQty: "0.000",
               LossGainQty: "0.000",
@@ -538,6 +525,8 @@ sap.ui.define(
               ConvertUnit: "",
               CancelConfirm: false,
               CWM: "",
+              QtyObsBefore: "0.000",
+              QtyObsAfter: "0.000",
               temp: true,
               // CWM: false,
             };
@@ -822,7 +811,7 @@ sap.ui.define(
         if (allTrue) {
           if (sType === "Edit") {
             var getPath = this.oBatchDialog.getModel("Path");
-            var oModel = this.getView().getModel("Flushing");
+            // var oModel = this.getView().getModel("Flushing");
             // BatchObj[0].Actual = this.calculateActual(
             //   BatchObj[0].MeterBefore,
             //   BatchObj[0].MeterAfter
@@ -1266,7 +1255,7 @@ sap.ui.define(
                   );
                   if (getDen) {
                     helpModel.setProperty(
-                      this.HelpAddNew.sPath + "/Density",
+                      this.HelpAddNew.sPath + "/DensityLast",
                       getDen
                     );
                   }
@@ -1317,7 +1306,7 @@ sap.ui.define(
                     getObjBatch.LastBatch
                   );
                   if (getDen) {
-                    batchDialogModel.setProperty("/Density", getDen);
+                    batchDialogModel.setProperty("/DensityLast", getDen);
                   }
                 }
               }
@@ -1678,7 +1667,7 @@ sap.ui.define(
                   getObjBatch.LastBatch
                 );
                 if (getDen) {
-                  getModelObj.setProperty(getPath + "/Density", getDen);
+                  getModelObj.setProperty(getPath + "/DensityLast", getDen);
                 }
               }
             }
@@ -1734,7 +1723,7 @@ sap.ui.define(
                   getObjBatch.LastBatch
                 );
                 if (getDen) {
-                  getModelObj.setProperty("/Density", getDen);
+                  getModelObj.setProperty("/DensityLast", getDen);
                 }
               }
             }
@@ -2064,7 +2053,9 @@ sap.ui.define(
             copieObject.TempBefore = copieObject.TempBefore.toString();
             copieObject.TempAfter = copieObject.TempAfter.toString();
             copieObject.Density = copieObject.Density.toString();
-
+            copieObject.DensityLast = copieObject.DensityLast.toString();
+            copieObject.QtyObsBefore = copieObject.QtyObsBefore.toString();
+            copieObject.QtyObsAfter = copieObject.QtyObsAfter.toString();
             if (copieObject.Material !== "") {
               if (copieObject.ItemNo !== "") {
                 if (copieObject.GI == true) {
@@ -2386,7 +2377,42 @@ sap.ui.define(
         // Actual = sum;
         return sum;
       },
-      convertObs: async function (
+      convertObsBefore: async function (
+        sLocation,
+        sDensity,
+        sTemp,
+        sDip,
+        sIndex,
+        sType
+      ) {
+        var result = await this.convertObs(sLocation, sDensity, sTemp, sDip);
+
+        this.upDateModel(sType, sIndex, "QtyObsBefore", result);
+        // if (typeof this.oBatchDialog !== "undefined") {
+        //   var batchDialogModel = this.oBatchDialog.getModel();
+
+        //   batchDialogModel.setProperty("/QtyObsBefore", result);
+        // }
+        return result;
+      },
+      convertObsAfter: async function (
+        sLocation,
+        sDensity,
+        sTemp,
+        sDip,
+        sIndex,
+        sType
+      ) {
+        var result = await this.convertObs(sLocation, sDensity, sTemp, sDip);
+        this.upDateModel(sType, sIndex, "QtyObsAfter", result);
+        // if (typeof this.oBatchDialog !== "undefined") {
+        //   var batchDialogModel = this.oBatchDialog.getModel();
+
+        //   batchDialogModel.setProperty("/QtyObsAfter", result);
+        // }
+        return result;
+      },
+      convertVolumnObs: async function (
         sLocation,
         sDensity,
         TempBefore,
@@ -2396,11 +2422,41 @@ sap.ui.define(
         sIndex,
         sType
       ) {
-        var levelTank = parseFloat(DipAfter) - parseFloat(DipBefore);
+        var before = await this.convertObs(
+          sLocation,
+          sDensity,
+          TempBefore,
+          DipBefore
+        );
+        var after = await this.convertObs(
+          sLocation,
+          sDensity,
+          TempAfter,
+          DipAfter
+        );
+        console.log(before);
+        console.log(after);
+        var result;
+
+        if (parseFloat(before) === 0) {
+          result = parseFloat(after);
+        } else {
+          result = parseFloat(before) - parseFloat(after);
+        }
+        this.upDateModel(sType, sIndex, "Qty", result);
+        // if (typeof this.oBatchDialog !== "undefined") {
+        //   var batchDialogModel = this.oBatchDialog.getModel();
+
+        //   batchDialogModel.setProperty("/Qty", result);
+        // }
+
+        return result;
+      },
+      convertObs: async function (sLocation, sDensity, sTemp, sDip) {
         var API = encodeURIComponent(0 + "m");
         var DenSity = encodeURIComponent(sDensity + "m");
-        var Temp = encodeURIComponent(TempAfter + "m");
-        var DipTankLevel = encodeURIComponent(levelTank + "m");
+        var Temp = encodeURIComponent(sTemp + "m");
+        var DipTankLevel = encodeURIComponent(sDip + "m");
         var getObs = new Promise((resolve, reject) => {
           var setPath =
             "/DipTankSet(StorageLocation='" +
@@ -2423,18 +2479,12 @@ sap.ui.define(
             },
             error: (oError) => {
               console.log(oError);
-              reject("0.000");
+              reject(0);
             },
           });
         });
         var result = await getObs;
 
-        this.upDateModel(sType, sIndex, "Qty", result);
-        // if (typeof this.oBatchDialog !== "undefined") {
-        //   // var batchDialogModel = this.oBatchDialog.getModel();
-        //   // batchDialogModel.setProperty("/VolumeObs", result);
-        //   // batchDialogModel.setProperty("/Qty", result);
-        // }
         return result;
       },
       onChange: async function (oEvent) {
@@ -3084,7 +3134,7 @@ sap.ui.define(
                 new Input({
                   enabled: false,
                   value: {
-                    path: this.formatPath(sType, "Density"),
+                    path: this.formatPath(sType, "DensityLast"),
                   },
                   editable: true,
                 }),
@@ -3192,6 +3242,83 @@ sap.ui.define(
             });
             break;
 
+          case "QtyObsBefore":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    parts: [
+                      {
+                        path: this.formatPath(sType, "Location"),
+                      },
+                      {
+                        path: this.formatPath(sType, "DensityLast"),
+                      },
+                      {
+                        path: this.formatPath(sType, "TempBefore"),
+                      },
+                      {
+                        path: this.formatPath(sType, "DipBefore"),
+                      },
+                      {
+                        value: sIndex,
+                      },
+                      {
+                        value: sType,
+                      },
+                    ],
+                    formatter: this.convertObsBefore.bind(this),
+                  },
+                  // valueLiveUpdate: true,
+                  enabled: false,
+                  description: { path: this.formatPath(sType, "Unit") },
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "QtyObsAfter":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    parts: [
+                      {
+                        path: this.formatPath(sType, "Location"),
+                      },
+                      {
+                        path: this.formatPath(sType, "DensityLast"),
+                      },
+                      {
+                        path: this.formatPath(sType, "TempAfter"),
+                      },
+                      {
+                        path: this.formatPath(sType, "DipAfter"),
+                      },
+                      {
+                        value: sIndex,
+                      },
+                      {
+                        value: sType,
+                      },
+                    ],
+                    formatter: this.convertObsAfter.bind(this),
+                  },
+                  // valueLiveUpdate: true,
+                  enabled: false,
+                  description: { path: this.formatPath(sType, "Unit") },
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+
           case "VolumeObs":
             result = new FormElement({
               label: new Label({
@@ -3205,7 +3332,7 @@ sap.ui.define(
                         path: this.formatPath(sType, "Location"),
                       },
                       {
-                        path: this.formatPath(sType, "Density"),
+                        path: this.formatPath(sType, "DensityLast"),
                       },
                       {
                         path: this.formatPath(sType, "TempBefore"),
@@ -3226,7 +3353,7 @@ sap.ui.define(
                         value: sType,
                       },
                     ],
-                    formatter: this.convertObs.bind(this),
+                    formatter: this.convertVolumnObs.bind(this),
                   },
                   valueLiveUpdate: true,
                   enabled: false,
