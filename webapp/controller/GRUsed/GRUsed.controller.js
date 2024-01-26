@@ -73,7 +73,10 @@ sap.ui.define(
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getTable = this.getView().byId("tableGRUsed");
         this.getTable.setBusy(true);
-        var oFilter = [new Filter("ProductionOrder", "EQ", this._POId)];
+        var oFilter = [
+          new Filter("ProductionOrder", "EQ", this._POId),
+          new Filter("TransType", "EQ", "05"),
+        ];
         var getOdata = this.fetchOdata("ComponentListGRSet", oFilter);
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
@@ -84,7 +87,9 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-              console.log(oDataCopie);
+              // let filteredArray = oDataCopie.filter(
+              //   (obj) => obj.TransType === "05"
+              // );
               this.getTable.setBusy(false);
               oModel.setProperty("/PO", this._POId);
               oModel.setProperty("/ComponentList", oDataCopie);
@@ -285,6 +290,7 @@ sap.ui.define(
           ProductCodeIuput.setValueState("None");
 
           var newComponent = {
+            OrderItem: "0000",
             ProductionOrder: this._POId,
             ProductCode: this._getPoCodeObject.getProperty("ProductCode"),
             ProductName: this._getPoCodeObject.getProperty("ProductDesc"),
@@ -362,19 +368,10 @@ sap.ui.define(
           var haveReqQty = parseFloat(obj.RequirementQty) > 0 ? true : false;
           var oFilter = [
             new Filter("Order", "EQ", obj.ProductionOrder),
-            new Filter("TransType", "EQ", "02"),
+            new Filter("TransType", "EQ", "05"),
             new Filter("Material", "EQ", obj.ProductCode),
           ];
           if (oType == "Cancel") {
-            msgText = "CancelGI";
-            sendObj = {
-              Plant: obj.Plant,
-              ProductionOrder: obj.ProductionOrder,
-              TransactionType: "02",
-              Material: obj.ProductCode,
-              Cancelled: true,
-            };
-            cancelArr.push(sendObj);
           } else if (oType == "Delete") {
             // if (obj.GR == false) {
             //   qtyList.push(haveReqQty);
@@ -393,49 +390,7 @@ sap.ui.define(
             // }
           }
         });
-        if (cancelArr.length > 0) {
-          that._oModel.create(
-            "/CancelDocumentSet",
-            {
-              ItemSet: cancelArr,
-            },
-            {
-              success: function (data) {
-                console.log(data.ItemSet.results);
-                Object.entries(data.ItemSet.results).forEach(([key, val]) => {
-                  var type, msg, description;
-                  if (val["Return"].Type === "S") {
-                    type = MessageType.Success;
-                    msg = "Successfully canceled";
-                    description = val["Return"].Message;
-                  } else if (val["Return"].Type === "E") {
-                    type = MessageType.Warning;
-                    msg = "Cancel failed.";
-                    description = val["Return"].Message;
-                  } else {
-                    type = MessageType.None;
-                    msg = "";
-                    description = "";
-                  }
-                  var message = {
-                    title: "ProductCode: " + val.Material,
-                    subtitle: "ProductCode: " + val.Material,
-                    type: type,
-                    message: msg,
-                    description: description,
-                  };
-                  getNotis.push(message);
-                });
-                if (data.ItemSet.results.length == getNotis.length) {
-                  that._handleRefresh(oModel);
-                }
-              },
-              error: function (error) {
-                console.error(error);
-              },
-            }
-          );
-        }
+
         if (filterList.length > 0) {
           var upDateList = [];
           const readPromises = filterList.map(async function (oFilter) {

@@ -789,6 +789,7 @@ sap.ui.define(
         jQuery.sap.storage(jQuery.sap.storage.Type.local).put("TempModel", {
           GI: tempModel.GI,
           GR: tempModel.GR,
+          GRUsed: tempModel.GRUsed,
           Flushing: tempModel.Flushing,
           TimeCon: sTenp,
         });

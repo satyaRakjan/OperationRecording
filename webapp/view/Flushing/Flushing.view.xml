@@ -21,8 +21,8 @@
                     <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
                         type="Emphasized"
                         tooltip="Upload" press="_handlePost" />
-                    <Button id="_IDGenOverflowToolbarButton2" text="Cancel"
-                        type="Critical" press="_handleCancelGI" />
+                    <!-- <Button id="_IDGenOverflowToolbarButton2" text="Cancel"
+                        type="Critical" press="_handleCancelGI" /> -->
                 </uxap:actions>
                 <!-- <uxap:expandedContent>
                     <VBox id="_IDGenVerticalLayout1">
@@ -101,10 +101,7 @@
                                     <Column id="_IDGenColumn2" importance="High">
                                         <Text id="_IDGenText2" text="ItemNo" />
                                     </Column>
-                                    <Column id="_IDGenColumnCancel" popinDisplay="Inline" importance="High"  hAlign="End"
-                                        demandPopin="true" width="10rem">
-                                        <Text id="_IDGenTextCancel" text="" />
-                                    </Column>
+                              
                                     <Column id="_IDGenColumnMat" popinDisplay="Inline"  minScreenWidth="Desktop"
                                         demandPopin="true" 	width="10rem">
                                         <Text id="_IDGenTextMat" text="Material" />
@@ -208,6 +205,10 @@
                                         demandPopin="true">
                                         <Text id="_IDGenText6" text="Remark" />
                                     </Column>
+                                    <Column id="_IDGenColumnCancel" popinDisplay="Inline" importance="High"  hAlign="End"
+                                        demandPopin="true" width="10rem">
+                                        <Text id="_IDGenTextCancel" text="" />
+                                    </Column>
                                 </columns>
                                 <items>
 
@@ -221,7 +222,6 @@
                                             title="{path: 'Flushing>Material', formatter: '.FormatCostCenter'}"
                                             text="ItemNo: {Flushing>ItemNo}" /> -->
                                             <Text id="_IDGenTextDisplayItemNo" text="{Flushing>ItemNo}"/>
-                                            <Button id="_IDGenButtonCancel" text="Cancel" type="Negative" visible="{ parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'}],formatter: '.visibleCancel'}" press="_handleCancelGI" />
                                             <FlexBox id="_IDGenFlexBox3" alignItems="Center"
                                                 justifyContent="SpaceBetween">
                                                 <HBox id="_IDGenHBox1">
@@ -392,6 +392,8 @@
 
                                             <Text id="_IDGenTextDisplay6"
                                                 text="{path: 'Flushing>ItemText'}" />
+                                                <Button id="_IDGenButtonCancel" text="Cancel" type="Negative" visible="{ parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'}],formatter: '.visibleCancel'}" press="_handleCancelGI" />
+
                                         </cells>
                                     </ColumnListItem>
                                 </items>

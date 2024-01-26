@@ -102,6 +102,9 @@
           "refreshAfterChange": false,
           "metadataUrlParams": {
             "sap-value-list": "none"
+          },
+          "headers": {
+            "sap-language": "en"
           }
         }
       }

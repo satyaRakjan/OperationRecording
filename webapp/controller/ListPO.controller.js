@@ -5,11 +5,21 @@ sap.ui.define(
     "sap/ui/model/FilterOperator",
     "sap/ui/model/json/JSONModel",
     "zppe0021/baseController/formatDateInput",
+    "sap/ui/core/Fragment",
+    "sap/m/MessageBox",
   ],
   /**
    * @param {typeof sap.ui.core.mvc.Controller} Controller
    */
-  function (Controller, Filter, FilterOperator, JSONModel, formatDateInput) {
+  function (
+    Controller,
+    Filter,
+    FilterOperator,
+    JSONModel,
+    formatDateInput,
+    Fragment,
+    MessageBox
+  ) {
     "use strict";
 
     return Controller.extend("zppe0021.controller.ListPO", {
@@ -29,6 +39,16 @@ sap.ui.define(
         this.oRouter
           .getRoute("RouteListPO")
           .attachPatternMatched(this._onProductMatched, this);
+        var oView = this.getView();
+
+        this._assignUser = Fragment.load({
+          id: this.createId("assignDialog"),
+          name: "zppe0021.view.fragment.assignUser",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
       },
       _onProductMatched: function (oEvent) {
         this._Plant = oEvent.getParameter("arguments").Plant;
@@ -54,28 +74,38 @@ sap.ui.define(
           setDateFilter = new Filter("ScheduledDate", "EQ", this._SchedDate);
         }
 
-        var oModel = this.getView().getModel("ListPO");
-        var getFilter = [setDateFilter, new Filter("Plant", "EQ", this._Plant)];
+        this.getFilter = [
+          setDateFilter,
+          new Filter("Plant", "EQ", this._Plant),
+        ];
+
+        var that = this;
         if (this._WorkCenter !== "All") {
           var workCenterArray = this._WorkCenter.split(",");
+          console.log(workCenterArray);
           workCenterArray.forEach(function (object) {
-            getFilter.push(new Filter("WorkCenter", "EQ", object));
+            that.getFilter.push(new Filter("WorkCenter", "EQ", object));
           });
         }
-
         if (this._Shift !== "All") {
           var ShiftArray = this._Shift.split(",");
           ShiftArray.forEach(function (object) {
-            getFilter.push(new Filter("Shift", "EQ", object));
+            that.getFilter.push(new Filter("Shift", "EQ", object));
           });
         }
+
+        this.refreshView(this.getFilter);
+      },
+      refreshView: function (sFilter) {
+        console.log(sFilter);
+        var oModel = this.getView().getModel("ListPO");
 
         var getOdata = this.fetchOdata(
           "ProductionOrderListSet",
           false,
-          getFilter
-          // this._getFilter
+          sFilter
         );
+
         getOdata
           .then(
             function (data) {
@@ -123,6 +153,23 @@ sap.ui.define(
             console.log(oError);
           });
       },
+      createOdata: function (EntityName, oVal) {
+        var that = this;
+
+        return new Promise(function (resolve, reject) {
+          that._oModel.create("/" + EntityName, oVal, {
+            success: (oData, response) => {
+              var msg = JSON.parse(response.headers["sap-message"]);
+              console.log(response.headers["sap-message"]);
+              resolve(msg);
+            },
+            error: (oError) => {
+              console.log(oError);
+              reject(oError);
+            },
+          });
+        });
+      },
       fetchOdata: function (EntityName, oExpand, oFilter) {
         var setFilter = [],
           setExpand = {
@@ -153,7 +200,118 @@ sap.ui.define(
         });
       },
       _handleEdit: function () {
-        this._oModel.removeData();
+        var POTable = this.getView().byId("tablePO"),
+          CurrentType = POTable.getItems()[0].getType(),
+          setType;
+
+        if (CurrentType === "DetailAndActive") {
+          setType = "Navigation";
+        } else if (CurrentType === "Navigation") {
+          setType = "DetailAndActive";
+        }
+        POTable.getItems().forEach(function (item) {
+          item.setType(setType);
+        });
+        // GIBatchPage.setShowFooter(footerState);
+        // this._oModel.removeData();
+      },
+      _handleAssignUser: async function (oEvent) {
+        var oModel = this.getView().getModel("ListPO");
+        var oCell = oEvent.getSource().getBindingContext("ListPO");
+        console.log(oCell.getProperty("ProductionOrder"));
+        var getUser = this.fetchOdata("GetUserSet", false, [
+          new Filter("WorkCenter", "EQ", oCell.getProperty("WorkCenter")),
+        ]);
+        console.log(oCell.getProperty("ProductionOrder"));
+        // var getUser = new Promise((resolve, reject) => {
+        //   var setPath =
+        //     "/GetUserSet(UserID='',ProductionOrder='" +
+        //     oCell.getProperty("ProductionOrder") +
+        //     "')";
+        //   console.log(setPath);
+        //   this._oModel.read(setPath, {
+        //     method: "GET",
+        //     success: (oData) => {
+        //       console.log(oData);
+        //       resolve(oData);
+        //     },
+        //     error: (oError) => {
+        //       reject(0);
+        //     },
+        //   });
+        // });
+        // var sUser = await getUser;
+        // console.log(sUser);
+        var setUser = await getUser;
+        if (setUser) {
+          this._assignUser.then(
+            function (oDialog) {
+              this.oAssignUser = oDialog;
+              var oDialogModel = new JSONModel({
+                listItem: setUser.results,
+                ProductionOrder: oCell.getProperty("ProductionOrder"),
+              });
+              oDialog.setModel(oDialogModel, "dialog");
+              console.log(oDialog.getModel("dialog"));
+              // // this._UpdateTable(0, newBatch);
+              oDialog.open();
+              oDialog.getModel("dialog").refresh(true);
+            }.bind(this)
+          );
+        }
+      },
+      _onSearchTable: function (oEvent) {
+        var sValue = oEvent.getParameters("value").newValue;
+        var oFilter = [
+          new Filter("UserID", FilterOperator.Contains, sValue),
+          new Filter("UserDesc", FilterOperator.Contains, sValue),
+        ];
+
+        var userTable = Fragment.byId(
+          this.createId("assignDialog"),
+          "_Usertable"
+        );
+        var oBinding = userTable.getBinding("items");
+        oFilter = new sap.ui.model.Filter(oFilter, false);
+        oBinding.filter([oFilter]);
+      },
+      _onSaveAssignUser: async function (oEvent) {
+        var userTable = Fragment.byId(
+          this.createId("assignDialog"),
+          "_Usertable"
+        );
+
+        var getPoOrder = this.oAssignUser
+          .getModel("dialog")
+          .getProperty("/ProductionOrder");
+
+        var getSelect = userTable
+          .getSelectedItem()
+          .getBindingContext("dialog")
+          .getObject();
+
+        var oModel = this.getView().getModel("ListPO");
+
+        getSelect.ProductionOrder = getPoOrder;
+        // console.log(getSelect);
+        var result = await this.createOdata("GetUserSet", getSelect);
+        if (result.severity === "success") {
+          this.refreshView(this.getFilter);
+          MessageBox.information(result.message);
+          this.oAssignUser.close();
+        } else {
+          this.oAssignUser.close();
+        }
+        // this.oAssignUser.close();
+        // this.refreshView(this.getOdata);
+      },
+      _onCancelButtonPress: function (sEvent) {
+        // var inPutDialog = Fragment.byId(
+        //   this.createId("addPoFragment"),
+        //   "ProductCodeIuput"
+        // );
+        // inPutDialog.setValue();
+        this.oAssignUser.close();
       },
       onSearch: function () {
         var filterrBar = this.getView().byId("filterbar");

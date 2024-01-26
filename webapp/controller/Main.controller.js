@@ -343,6 +343,7 @@ sap.ui.define(
       onScanSuccess: function (oEvent) {
         var setPlantValue = this.getView().byId("PlantInput"),
           getWCValue = this.getView().byId("WCInput"),
+          getShiftValue = this.getView().byId("Shift"),
           getDateValue = this.getView().byId("dynamic-range"),
           setDateObj = { operator: "", values: [] };
         if (oEvent.getParameter("cancelled")) {
@@ -374,17 +375,38 @@ sap.ui.define(
               var formatDate = formatDateInput.DateFormat(object);
               getAllDate.push(formatDate);
             });
-            var dateString;
+            var dateString, passShift, passWorkCenter;
             if (getAllDate.length > 1) {
               dateString = getAllDate.join("to");
             } else {
               dateString = getAllDate[0];
             }
+
+            if (getWCValue.getTokens().length == 0) {
+              passWorkCenter = "All";
+            } else {
+              var arrayInput = [];
+              getWCValue.getTokens().forEach(function (object) {
+                arrayInput.push(object.getText());
+              });
+              passWorkCenter = arrayInput.join(",");
+            }
+
+            if (getShiftValue.getTokens().length == 0) {
+              passShift = "All";
+            } else {
+              var arrayInput = [];
+              getShiftValue.getTokens().forEach(function (object) {
+                arrayInput.push(object.getText());
+              });
+              passShift = arrayInput.join(",");
+            }
+
             this.oRouter.navTo("RouteListPO", {
               Plant: setPlantValue.getValue(),
-              WorkCenter: getWCValue.getValue(),
+              WorkCenter: passWorkCenter,
               Date: dateString,
-              Shift: "All",
+              Shift: passShift,
             });
             // oScanResultText.setText(oEvent.getParameter("text"));
           } else {

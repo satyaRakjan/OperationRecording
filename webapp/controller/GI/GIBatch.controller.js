@@ -124,6 +124,15 @@ sap.ui.define(
           return oDialog;
         });
 
+        this._addManyBatchDialog = Fragment.load({
+          id: this.createId("addManyBatchDialog"),
+          name: "zppe0021.view.fragment.BatchDialogNetWeight",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
         this._PostDateDialog = Fragment.load({
           id: this.createId("PostingDateDialog"),
           name: "zppe0021.view.fragment.PostingDate",
@@ -169,6 +178,12 @@ sap.ui.define(
         var oModel = this.getView().getModel("GIBatch");
         oModel.setProperty("/ComponentList", []);
         oModel.setProperty("/ComponentTemp", this._TempModel);
+
+        var selectMrp = GIForm.findFormName(this._PassDB.MRPController)[0];
+        var getSelectedIcontab = this.getView().byId("ScreenType");
+        console.log(selectMrp);
+        getSelectedIcontab.setSelectedKey(selectMrp.default);
+
         var defaultBatch = {
           Actual: "0.000",
           BOM: this.haveReqQty,
@@ -218,7 +233,9 @@ sap.ui.define(
           LossGainPercent: "0.000",
           ConvertQty: "0.000",
           ConvertUnit: "",
-          VolumeObs: "",
+          VolumeObs: "0.000",
+          ParallelQty: "0.000",
+          ParallelUoM: "",
           // PlanUoMObserve: "",
           CancelConfirm: false,
           SortString: this._PassDB.SortString,
@@ -232,6 +249,7 @@ sap.ui.define(
           temp: true,
           default: true,
         };
+        console.log(defaultBatch);
 
         let parts = this._PCId.split("-");
 
@@ -263,6 +281,10 @@ sap.ui.define(
           new Filter("ProductCode", "EQ", this._PCId),
         ]);
 
+        var getUnit = this.fetchOdata("MatAddUoMSet", [
+          new Filter("Material", "EQ", this._PCId),
+        ]);
+
         var setSlocHelp;
         if (this._PassDB.BatchFlag == true) {
           setSlocHelp = getStorageList;
@@ -274,6 +296,7 @@ sap.ui.define(
           setSlocHelp,
           getBatchHelpList,
           getProductList,
+          getUnit,
           getOdata,
         ];
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
@@ -311,8 +334,15 @@ sap.ui.define(
 
             TableFilterProduct.setModel(oModel);
 
+            //Unit
+            var oDataUnit = results[3].results;
+
+            const uniqueArray = that.removeDuplicateObjects(oDataUnit);
+            // uniqueArray.push(noSelcetObject);
+            oModel.setProperty("/unitList", uniqueArray);
+
             ///getData
-            var oDataDB = results[3].results;
+            var oDataDB = results[4].results;
             console.log(oDataDB);
             that.getTable.setBusy(false);
             if (that.haveReqQty === true) {
@@ -322,7 +352,7 @@ sap.ui.define(
                     obj.DeleteFlag === false && obj.Batch === defaultBatch.Batch
                   );
                 });
-                if (getBatch.length == 0) {
+                if (getBatch.length === 0) {
                   var filterBatch = [...batchDB].find(function (obj) {
                     return obj.Batch === defaultBatch.Batch;
                   });
@@ -338,6 +368,27 @@ sap.ui.define(
                     // defaultBatch.ProdnSup = filteredProducts.ProdnSup;
                     defaultBatch.ProdnSup = filteredProducts.ProdnSup;
                     defaultBatch.MatGrp = filteredProducts.MatGrp;
+                    var setConvertUnit = oDataUnit.find(
+                      (obj) => obj.UoM !== defaultBatch.Unit
+                    );
+                    var setUnit;
+                    if (setConvertUnit) {
+                      setUnit = setConvertUnit.UoM;
+                    } else {
+                      setUnit = defaultBatch.Unit;
+                    }
+
+                    var setParallelUoM, ConvertUnit;
+                    if (that._PassDB.CWM === true) {
+                      setParallelUoM = setUnit;
+                      ConvertUnit = "";
+                    } else {
+                      setParallelUoM = "";
+                      ConvertUnit = setUnit;
+                    }
+                    defaultBatch.ParallelUoM = setParallelUoM;
+                    defaultBatch.ConvertUnit = ConvertUnit;
+
                     if (that._PassDB.MRPController === "R01") {
                       var getBatchObj = {
                         ProductCode: defaultBatch.Material,
@@ -385,11 +436,8 @@ sap.ui.define(
             oModel.setProperty("/GI", that._PassDB);
             oModel.setProperty("/ComponentList", addTempToDataCopie);
 
-            var getSelectedIcontab = that.getView().byId("ScreenType");
             if (sType === "Init") {
-              var result = GIForm.findFormName(that._PassDB.MRPController)[0];
-              if (result) {
-                getSelectedIcontab.setSelectedKey(result.default);
+              if (selectMrp) {
                 that._setBidingForm(getSelectedIcontab.getSelectedKey());
               }
             }
@@ -399,24 +447,20 @@ sap.ui.define(
             console.error(error);
           });
 
-        var getUnit = this.fetchOdata("MatAddUoMSet", [
-          new Filter("Material", "EQ", this._PCId),
-        ]);
-
-        getUnit
-          .then(
-            function (data) {
-              var oDataCopie = [...data.results];
-              console.log(oDataCopie);
-              const uniqueArray = this.removeDuplicateObjects(oDataCopie);
-              // uniqueArray.push(noSelcetObject);
-              oModel.setProperty("/unitList", uniqueArray);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            MessageBox.error(oError);
-            console.log(oError);
-          });
+        // getUnit
+        //   .then(
+        //     function (data) {
+        //       var oDataCopie = [...data.results];
+        //       console.log(oDataCopie);
+        //       const uniqueArray = this.removeDuplicateObjects(oDataCopie);
+        //       // uniqueArray.push(noSelcetObject);
+        //       oModel.setProperty("/unitList", uniqueArray);
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     MessageBox.error(oError);
+        //     console.log(oError);
+        //   });
       },
 
       removeDuplicateObjects: function (arr) {
@@ -562,7 +606,7 @@ sap.ui.define(
         return feildElement;
       },
 
-      _onAddBatch: function () {
+      _getNewStructure: function () {
         var oModel = this.getView().getModel("GIBatch");
 
         var getListItem = oModel.getProperty("/ComponentList");
@@ -668,7 +712,11 @@ sap.ui.define(
           QtyObsAfter: "0.000",
           temp: true,
         };
-        console.log(newBatch);
+
+        return newBatch;
+      },
+      _onAddBatch: function (oEvent) {
+        var newBatch = this._getNewStructure();
         var batchForm = Fragment.byId(
           this.createId("addBatchDialog"),
           "addBatchForm"
@@ -693,6 +741,8 @@ sap.ui.define(
 
           batchForm.addFormContainer(fContainer);
         });
+        // if (this._detectScreenType() === "03") {
+        // }
 
         this._addBatchDialog.then(
           function (oDialog) {
@@ -701,6 +751,72 @@ sap.ui.define(
             oDialog.open();
           }.bind(this)
         );
+      },
+      _onAddMany: function (oEvent) {
+        this.oBatchDialog.close();
+
+        var oDialogModel = new JSONModel({
+          listItem: [this._getNewStructure()],
+          // InOut: false,
+          // refItem: setRefItem,
+        });
+
+        this._addManyBatchDialog.then(
+          function (oDialog) {
+            this.oBatchDialog = oDialog;
+            oDialog.setModel(oDialogModel, "dialog");
+            // oDialog.setModel(oDialogModel);
+            oDialog.open();
+            var getDialogModel = oDialog.getModel("dialog");
+            this._UpdateTable(
+              getDialogModel.getProperty("/listItem").length - 1,
+              this._getNewStructure()
+            );
+          }.bind(this)
+        );
+      },
+      _UpdateTable: function (sIndex, sObj) {
+        // console.log(this.oBatchDialog.getModel("dialog"));
+        var batchList = Fragment.byId(
+          this.createId("addManyBatchDialog"),
+          "ListDialog"
+        );
+
+        var batchModel = batchList
+          .getModel("dialog")
+          .getContext("/listItem")
+          .getObject();
+
+        var getFormat = this._setFormatAddManyForm(
+          sObj,
+          "addNew"
+          // batchScreen.getSelectedKey(),
+          // sIndex
+        );
+        console.log(getFormat);
+        var responsiveGridLayout = new sap.ui.layout.form.ResponsiveGridLayout({
+          labelSpanXL: 3,
+          labelSpanL: 3,
+          labelSpanM: 3,
+          labelSpanS: 12,
+          adjustLabelSpan: false,
+          emptySpanXL: 4,
+          emptySpanL: 4,
+          emptySpanM: 4,
+          emptySpanS: 0,
+          columnsXL: 1,
+          columnsL: 1,
+          columnsM: 1,
+          singleContainerFullSize: false,
+        });
+
+        var batchForm = new sap.ui.layout.form.Form({
+          layout: responsiveGridLayout,
+        });
+        console.log(batchForm);
+        // batchForm.addFormContainer(getFormat);
+        // var iIndex = sIndex;
+        // batchList.getItems()[iIndex].addContent(batchForm);
       },
       _onAddNewBatch: function (oEvent) {
         var AddbatchForm = Fragment.byId(
@@ -1032,6 +1148,7 @@ sap.ui.define(
         jQuery.sap.storage(jQuery.sap.storage.Type.local).put("TempModel", {
           GI: sTenp,
           GR: tempModel.GR,
+          GRUsed: tempModel.GRUsed,
           Flushing: tempModel.Flushing,
           TimeCon: tempModel.TimeCon,
         });
@@ -2120,6 +2237,55 @@ sap.ui.define(
 
         return transformedArray;
       },
+      formatPath: function (sType, sPath) {
+        var path;
+        if (sType === "addNew") {
+          path = "dialog>" + sPath;
+        } else {
+          path = "/" + sPath;
+        }
+        return path;
+      },
+      _setFormatAddManyForm: function (oContext, sType) {
+        var MRPController;
+        var getSelectedIcontab = this.getView().byId("ScreenType");
+        MRPController = getSelectedIcontab.getSelectedKey();
+
+        var result = GIForm.findFormName(MRPController);
+        var fElements = [];
+        var element;
+        var FormEML = [];
+
+        Object.entries(result).forEach(([key, value]) => {
+          Object.entries(value.form).forEach(([keyForm, valueForm]) => {
+            element = this._detectBidingAddMany(valueForm, oContext, sType, 0);
+            FormEML.push(element);
+            fElements.push({
+              header: valueForm.headerText,
+              element: element,
+            });
+          });
+        });
+        const transformedArray = [];
+        for (const item of fElements) {
+          const existingGroup = transformedArray.find(
+            (group) => group.header === item.header
+          );
+
+          if (existingGroup) {
+            existingGroup.element.push(item.element);
+          } else {
+            transformedArray.push({
+              header: item.header,
+              element: [item.element],
+            });
+          }
+        }
+        // var fContainer = new FormContainer({
+        //   formElements: [FormEML],
+        // });
+        return transformedArray;
+      },
       formatNumberWithCommas: function (sValue) {
         // Format the number with commas
         var formattedNumber = parseFloat(sValue).toLocaleString(undefined, {
@@ -2174,7 +2340,6 @@ sap.ui.define(
           setQtyUom = "/ConvertQty";
         }
 
-        // var that = this;
         switch (oValForm.valueID) {
           case "Material":
             oInputHelp = new Input({
@@ -2196,11 +2361,6 @@ sap.ui.define(
               showClearIcon: true,
               suggestionItemSelected: this.onChangeMaterial.bind(this),
               liveChange: this.onChangeMaterial.bind(this),
-              // layoutData: new GridData({
-              //   span: "XL1 L2 M3 S6",
-              // }),
-              // suggestionItemSelected: this.onChangeSloc.bind(this),
-              // liveChange: this.onChangeSloc.bind(this),
             });
             var setFeildMat = [];
 
@@ -2305,27 +2465,7 @@ sap.ui.define(
                 enabled: setQtyEnable,
                 description: setBaseUnit,
                 fieldWidth: "60%",
-                // layoutData: new GridData({
-                //   span: "XL1 L2 M2 S4",
-                // }),
               }),
-              // new sap.m.Select({
-              //   layoutData: new GridData({
-              //     span: "XL1 L2 M2 S4",
-              //   }),
-              //   selectedKey: {
-              //     path: "/Unit",
-              //   },
-              //   // change: this.onSelectUom.bind(this),
-              //   items: {
-              //     path: "GIBatch>/unitList",
-              //     template: new sap.ui.core.Item({
-              //       key: "{GIBatch>UoM}",
-              //       text: "{GIBatch>UoM}",
-              //     }),
-              //   },
-              //   enabled: false,
-              // }),
             ];
             result = new FormElement({
               label: new Label({
@@ -2428,8 +2568,6 @@ sap.ui.define(
                   type: "Number",
                   editable: true,
                   valueLiveUpdate: true,
-                  // description: setUnit,
-                  // fieldWidth: "60%",
                 }),
               ],
             });
@@ -2929,7 +3067,7 @@ sap.ui.define(
                       key: "SamplingQty",
                       text: "Sampling Qty",
                     }),
-                    new sap.ui.core.Item({ key: "LossQty", text: "Loss Qty" }),
+                    // new sap.ui.core.Item({ key: "LossQty", text: "Loss Qty" }),
                   ],
                   enabled: true,
                 }),
@@ -2986,6 +3124,523 @@ sap.ui.define(
                   fieldWidth: "60%",
                 }),
               ],
+            });
+            break;
+        }
+
+        return result;
+      },
+      _detectBidingAddMany: function (oValForm, oContext, sType, sIndex) {
+        var result, oInputHelp;
+        var getGI = oContext.GI;
+        var setEnable = true;
+        if (getGI !== true) {
+          setEnable = true;
+        }
+        var setUnit = "KG",
+          setBaseUnit = {
+            path: this.formatPath(sType, "BaseUnit"),
+          };
+
+        var setQtyEnable = false;
+
+        var setUnitUom, setQtyUom;
+        if (this._PassDB.CWM == true) {
+          setUnitUom = this.formatPath(sType, "ParallelUoM");
+          setQtyUom = this.formatPath(sType, "ParallelQty");
+        } else {
+          setUnitUom = this.formatPath(sType, "ConvertUnit");
+          setQtyUom = this.formatPath(sType, "ConvertQty");
+        }
+
+        switch (oValForm.valueID) {
+          case "Material":
+            oInputHelp = new Input({
+              enabled: false,
+              showValueHelp: true,
+              valueHelpOnly: false,
+              showSuggestion: true,
+              suggestionItems: {
+                path: "GIBatch>/ProductCodeList",
+                template: new sap.ui.core.Item({
+                  text: "{GIBatch>ProductCode}",
+                }),
+              },
+              valueHelpRequest: this.onValueHelpProductCode.bind(this),
+              value: {
+                path: this.formatPath(sType, "Material"),
+              },
+              valueLiveUpdate: true,
+              showClearIcon: true,
+              suggestionItemSelected: this.onChangeMaterial.bind(this),
+              liveChange: this.onChangeMaterial.bind(this),
+            });
+            var setFeildMat = [];
+
+            var changeBtn = new sap.m.Button({
+              layoutData: new GridData({
+                span: "XL1 L2 M2 S3",
+              }),
+              press: this.ChangeMatBtn.bind(this),
+              text: "Change",
+            });
+            if (this._detectScreenType() === "03") {
+              oInputHelp.setLayoutData(
+                new GridData({
+                  span: "XL1 L2 M3 S8",
+                })
+              );
+              setFeildMat.push(oInputHelp);
+              setFeildMat.push(changeBtn);
+            } else {
+              setFeildMat.push(oInputHelp);
+              // setFeildMat.push(changeBtn);
+            }
+
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: setFeildMat,
+            });
+            break;
+          case "Location":
+            oInputHelp = new Input({
+              enabled: setEnable,
+              showValueHelp: true,
+              valueHelpOnly: false,
+              showSuggestion: true,
+              suggestionItems: {
+                path: "GIBatch>/StorageList",
+                template: new sap.ui.core.Item({
+                  text: "{GIBatch>StorageLocation}",
+                }),
+              },
+              suggest: this._setSuggest.bind(this),
+              valueHelpRequest: this.onValueHelpStorage.bind(this),
+              value: {
+                path: this.formatPath(sType, "Location"),
+              },
+              valueLiveUpdate: true,
+              showClearIcon: true,
+              suggestionItemSelected: this.onChangeSloc.bind(this),
+              liveChange: this.onChangeSloc.bind(this),
+            });
+
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [oInputHelp],
+            });
+            break;
+          case "Batch":
+            oInputHelp = new Input({
+              enabled: this._PassDB.BatchFlag,
+              showValueHelp: true,
+              valueHelpOnly: false,
+              showSuggestion: true,
+              suggestionItems: {
+                path: "GIBatch>/BatchHelpList",
+                template: new sap.ui.core.Item({
+                  text: "{GIBatch>Batch}",
+                }),
+              },
+              valueHelpRequest: this.onValueHelpBatchNo.bind(this),
+              value: {
+                path: this.formatPath(sType, "Batch"),
+              },
+              valueLiveUpdate: true,
+              showClearIcon: true,
+              suggest: this._setSuggest.bind(this),
+              suggestionItemSelected: this.onChangeBatch.bind(this),
+              liveChange: this.onChangeBatch.bind(this),
+            });
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [oInputHelp],
+            });
+
+            break;
+          case "Qty":
+            var setFeild = [];
+            setFeild = [
+              new Input({
+                value: {
+                  path: this.formatPath(sType, "Qty"),
+                },
+                liveChange: this.onChange.bind(this),
+                valueLiveUpdate: true,
+                type: "Number",
+                enabled: setQtyEnable,
+                description: setBaseUnit,
+                fieldWidth: "60%",
+              }),
+            ];
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: setFeild,
+            });
+            break;
+          case "OnHand":
+            var setFeild = [];
+            setFeild = [
+              new Input({
+                value: {
+                  path: this.formatPath(sType, "OnHand"),
+                },
+                // liveChange: this.onChange.bind(this),
+                valueLiveUpdate: true,
+                type: "Number",
+                enabled: setQtyEnable,
+                description: {
+                  path: this.formatPath(sType, "Unit"),
+                },
+                fieldWidth: "60%",
+              }),
+            ];
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: setFeild,
+            });
+            break;
+
+          case "ItemText":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: setEnable,
+                  value: {
+                    path: this.formatPath(sType, "ItemText"),
+                  },
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "MeterBefore":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: setEnable,
+                  value: {
+                    path: this.formatPath(sType, "MeterBefore"),
+                    formatter: function (sValue) {
+                      return parseFloat(sValue);
+                    },
+                  },
+                  liveChange: this.onChange.bind(this),
+                  type: "Number",
+                  editable: true,
+                  valueLiveUpdate: true,
+                }),
+              ],
+            });
+            break;
+          case "MeterAfter":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: setEnable,
+                  value: {
+                    path: this.formatPath(sType, "MeterAfter"),
+                    formatter: function (sValue) {
+                      return parseFloat(sValue);
+                    },
+                  },
+                  liveChange: this.onChange.bind(this),
+                  type: "Number",
+                  editable: true,
+                  valueLiveUpdate: true,
+                }),
+              ],
+            });
+            break;
+
+          case "Size":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: false,
+                  value: {
+                    parts: [
+                      {
+                        path: this.formatPath(sType, "Material"),
+                      },
+                    ],
+                    formatter: this.findSize.bind(this),
+                  },
+                  valueLiveUpdate: true,
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "NetQty":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    parts: [
+                      {
+                        path: this.formatPath(sType, "OnHand"),
+                      },
+                      {
+                        path: this.formatPath(sType, "Size"),
+                      },
+                    ],
+                    formatter: this.calculateNetQty.bind(this),
+                  },
+                  valueLiveUpdate: true,
+                  enabled: false,
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "Actual":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    parts: [
+                      {
+                        path: this.formatPath(sType, "MeterBefore"),
+                      },
+                      {
+                        path: this.formatPath(sType, "MeterAfter"),
+                      },
+                      {
+                        path: this.formatPath(sType, "ScreenType"),
+                      },
+                    ],
+                    formatter: this.calculateActual.bind(this),
+                  },
+                  // valueLiveUpdate: true,
+                  enabled: false,
+                  editable: true,
+                  description: "KG",
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+
+          case "PartFull":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    parts: [
+                      {
+                        path: this.formatPath(sType, "OnHand"),
+                      },
+                      {
+                        path: this.formatPath(sType, "Size"),
+                      },
+                      {
+                        path: this.formatPath(sType, "MeterBefore"),
+                      },
+                      {
+                        path: this.formatPath(sType, "MeterAfter"),
+                      },
+                      {
+                        path: this.formatPath(sType, "ScreenType"),
+                      },
+                      {
+                        path: this.formatPath(sType, "EmptyTank"),
+                      },
+                      {
+                        path: this.formatPath(sType, "GainLoss"),
+                      },
+                    ],
+                    formatter: this.calculatePartFull.bind(this),
+                  },
+                  enabled: false,
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "GainLoss":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    parts: [
+                      {
+                        path: this.formatPath(sType, "OnHand"),
+                      },
+                      {
+                        path: this.formatPath(sType, "Size"),
+                      },
+                      {
+                        path: this.formatPath(sType, "MeterBefore"),
+                      },
+                      {
+                        path: this.formatPath(sType, "MeterAfter"),
+                      },
+                      {
+                        path: this.formatPath(sType, "ScreenType"),
+                      },
+                      {
+                        path: this.formatPath(sType, "EmptyTank"),
+                      },
+                    ],
+                    formatter: this.calculateLG.bind(this),
+                  },
+                  enabled: false,
+                  editable: true,
+                  description: setUnit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+
+          case "EmptyTank":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new sap.m.CheckBox({
+                  selected: {
+                    path: this.formatPath(sType, "EmptyTank"),
+                  },
+                  enabled: true,
+                }),
+              ],
+            });
+            break;
+          case "ConvertQty":
+            var setFieldConvert = [];
+
+            var convertInput = new Input({
+              value: {
+                parts: [
+                  {
+                    path: setUnitUom,
+                  },
+                  {
+                    path: this.formatPath(sType, "Qty"),
+                  },
+                  {
+                    path: this.formatPath(sType, "Actual"),
+                  },
+                  {
+                    path: setQtyUom,
+                  },
+                  {
+                    path: this.formatPath(sType, "OnHand"),
+                  },
+                  {
+                    path: this.formatPath(sType, "EmptyTank"),
+                  },
+                  {
+                    path: this.formatPath(sType, "Unit"),
+                  },
+                  {
+                    path: this.formatPath(sType, "BaseUnit"),
+                  },
+                  {
+                    path: this.formatPath(sType, "Material"),
+                  },
+                  {
+                    path: this.formatPath(sType, "Plant"),
+                  },
+                  {
+                    path: this.formatPath(sType, "Batch"),
+                  },
+                  {
+                    path: this.formatPath(sType, "ScreenType"),
+                  },
+                ],
+                formatter: this.calculateConvert.bind(this),
+              },
+              enabled: false,
+            });
+
+            var convertSelect = new sap.m.Select({
+              layoutData: new GridData({
+                span: "XL1 L2 M2 S4",
+              }),
+              selectedKey: {
+                parts: [
+                  { path: "/ScreenType" },
+                  { path: setUnitUom },
+                  { path: "/Unit" },
+                ],
+                formatter: this._setUnitUom.bind(this),
+              },
+              change: this.onSelectUom.bind(this),
+              items: {
+                path: "GIBatch>/unitList",
+                template: new sap.ui.core.Item({
+                  key: "{GIBatch>UoM}",
+                  text: "{GIBatch>UoM}",
+                }),
+              },
+              enabled: setQtyEnable,
+            });
+
+            if (this._detectScreenType() === "03") {
+              convertInput.bindProperty("description", {
+                path: "/BaseUnit",
+              });
+              // convertInput.setDescription("DR");
+              convertInput.setFieldWidth("60%");
+              setFieldConvert.push(convertInput);
+            } else {
+              convertInput.setLayoutData(
+                new GridData({
+                  span: "XL1 L2 M2 S4",
+                })
+              );
+              setFieldConvert.push(convertInput);
+
+              setFieldConvert.push(convertSelect);
+            }
+
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: setFieldConvert,
             });
             break;
         }
@@ -3225,6 +3880,20 @@ sap.ui.define(
           } else {
             batchDialogModel.setProperty("/ConvertUnit", selectKey);
           }
+        }
+      },
+      upDateModel: function (sType, sIndex, sField, sVal) {
+        var getModel;
+        if (sType === "addNew") {
+          getModel = this.oBatchDialog.getModel("dialog");
+          getModel.setProperty("/listItem/" + sIndex + "/" + sField, sVal);
+          console.log(
+            getModel.getProperty("/listItem/" + sIndex + "/" + sField)
+          );
+        } else if (sType === "Edit") {
+          getModel = this.oBatchDialog.getModel();
+          getModel.setProperty("/" + sField, sVal);
+          console.log(getModel.getProperty("/" + sField));
         }
       },
       convertUom: async function (

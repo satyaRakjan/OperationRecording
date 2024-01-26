@@ -56,7 +56,7 @@
                                 groupName="Group1"
                                 visibleInFilterBar="true">
                                 <fb:control>
-                                    <DynamicDateRange  required="true"  
+                                    <DynamicDateRange   
                                     id="dynamic-range"
                                     options="DATE,TODAY,YESTERDAY,TOMORROW,DATERANGE,THISWEEK,LASTWEEK,NEXTWEEK,THISMONTH,LASTMONTH,NEXTMONTH,THISYEAR,LASTYEAR,NEXTYEAR"
                                     change=".onChange"/>
@@ -135,6 +135,8 @@
                                         <OverflowToolbar id="_IDGenOverflowToolbar2">
                                             <Title id="listTitle" text="Production List()" level="H2" />
                                             <ToolbarSpacer id="_IDGenToolbarSpacer1" />
+                                            <Button ariaHasPopup="Dialog" id="_IDGenButton" tooltip="edit"
+                                            icon="sap-icon://user-edit" text="Assign User" press="_handleEdit" />
                                         </OverflowToolbar>
                                     </headerToolbar>
                 <columns>
@@ -194,7 +196,7 @@
                 </columns>
 
                 <items>
-                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Navigation" press="onPOPress">
+                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Navigation" detailPress="_handleAssignUser" press="onPOPress">
                         <cells>
                             <ObjectIdentifier id="_IDGenTextDisplay1" title="{ListPO>ProductionOrder}" />
                             <Text id="_IDGenTextDisplay10" text="{path: 'ListPO>ScheduledDate',type: 'sap.ui.model.odata.type.Date',

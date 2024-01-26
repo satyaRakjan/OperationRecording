@@ -132,7 +132,7 @@
                                     <Column id="_IDGenColumn4" popinDisplay="Inline"
                                         minScreenWidth="Tablet"
                                         demandPopin="true">
-                                        <Text id="_IDGenText4" text="Withdrawal Qty" />
+                                        <Text id="_IDGenText4" text="Receipt Qty" />
                                     </Column>
                                     <Column id="_IDGenColumn5" popinDisplay="Inline"
                                         minScreenWidth="Tablet"

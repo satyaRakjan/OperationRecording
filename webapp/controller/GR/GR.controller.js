@@ -73,7 +73,12 @@ sap.ui.define(
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getTable = this.getView().byId("tableGR");
         this.getTable.setBusy(true);
-        var oFilter = [new Filter("ProductionOrder", "EQ", this._POId)];
+        var oFilter = [
+          new Filter("ProductionOrder", "EQ", this._POId),
+          new Filter("TransType", "EQ", "02"),
+          // new Filter("TransType", "NotContains", "02"),
+        ];
+
         var getOdata = this.fetchOdata("ComponentListGRSet", oFilter);
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
@@ -84,7 +89,10 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-              console.log(oDataCopie);
+              // let filteredArray = oDataCopie.filter(
+              //   (obj) => obj.TransType === "02"
+              // );
+
               this.getTable.setBusy(false);
               oModel.setProperty("/PO", this._POId);
               oModel.setProperty("/ComponentList", oDataCopie);
@@ -285,12 +293,14 @@ sap.ui.define(
           ProductCodeIuput.setValueState("None");
 
           var newComponent = {
+            OrderItem: "0000",
             ProductionOrder: this._POId,
             ProductCode: this._getPoCodeObject.getProperty("ProductCode"),
             ProductName: this._getPoCodeObject.getProperty("ProductDesc"),
             CWM: this._getPoCodeObject.getProperty("CWM"),
             RequirementQty: "0.000",
             WithdrawalQty: "0.000",
+            BaseUnit: this._getPoCodeObject.getProperty("Unit"),
             Unit: this._getPoCodeObject.getProperty("Unit"),
             RequirementDate: this._PassDB.ScheduledDate,
             Plant: this._getPoCodeObject.getProperty("Plant"),

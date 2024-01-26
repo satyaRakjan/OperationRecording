@@ -151,65 +151,65 @@ sap.ui.define(
         oModel.setProperty("/ComponentList", []);
         oModel.setProperty("/ComponentTemp", this._TempModel);
 
-        var defaultBatch = {
-          Actual: "0.000",
-          BOM: this.haveReqQty,
-          Batch: this._POModel.BatchNo,
-          DeleteFlag: false,
-          Density: "0.000",
-          DocDate: this._PassDB.RequirementDate.replace(/-/g, ""),
-          // GI: false,
-          GI: false,
-          GI_CANCEL: false,
-          GainLoss: "0.000",
-          ItemNo: this.generateRunningItemNo(
-            oModel.getProperty("/ComponentList")
-          ),
-          ItemText: "",
-          Location: "",
-          MRPController: this._PassDB.MRPController,
-          Material: this._PCId,
-          MeterAfter: "0000000000",
-          MeterBefore: "0000000000",
-          NetQty: "0.000",
-          Order: this._POId,
-          PartFull: "0.000",
-          Plant: this._PlantId,
-          PostingDate: "00000000",
-          Qty: "0.000",
-          Size: "0.000",
-          Temperature: "0.00",
-          TransType: "02",
-          Unit: this._PassDB.Unit,
-          OrderType: this._POModel.OrderType,
-          ProdnSup: this._PassDB.ProdnSup,
-          MatGrp: this._PassDB.MatGrp,
-          ScreenType: this._detectScreenType(),
-          ReqQty: this._PassDB.RequirementQty,
-          WithdrawQty: "0.000",
-          EmptyTank: false,
-          DL: "",
-          DipBefore: "0.000",
-          DipAfter: "0.000",
-          TempBefore: "0.000",
-          TempAfter: "0.000",
-          LastBatch: "",
-          EstimateQty: "0.000",
-          LossGainQty: "0.000",
-          LossGainPercent: "0.000",
-          ConvertQty: "0.000",
-          ConvertUnit: "",
-          VolumeObs: "0.000",
-          ParallelQty: "0.000",
-          ParallelUoM: "",
-          CancelConfirm: false,
-          OrderItem: this._PassDB.OrderItem,
-          temp: true,
-        };
+        // var defaultBatch = {
+        //   Actual: "0.000",
+        //   BOM: this.haveReqQty,
+        //   Batch: this._POModel.BatchNo,
+        //   DeleteFlag: false,
+        //   Density: "0.000",
+        //   DocDate: this._PassDB.RequirementDate.replace(/-/g, ""),
+        //   // GI: false,
+        //   GI: false,
+        //   GI_CANCEL: false,
+        //   GainLoss: "0.000",
+        //   ItemNo: this.generateRunningItemNo(
+        //     oModel.getProperty("/ComponentList")
+        //   ),
+        //   ItemText: "",
+        //   Location: "",
+        //   MRPController: this._PassDB.MRPController,
+        //   Material: this._PCId,
+        //   MeterAfter: "0000000000",
+        //   MeterBefore: "0000000000",
+        //   NetQty: "0.000",
+        //   Order: this._POId,
+        //   PartFull: "0.000",
+        //   Plant: this._PlantId,
+        //   PostingDate: "00000000",
+        //   Qty: "0.000",
+        //   Size: "0.000",
+        //   Temperature: "0.00",
+        //   TransType: "05",
+        //   Unit: this._PassDB.Unit,
+        //   OrderType: this._POModel.OrderType,
+        //   ProdnSup: this._PassDB.ProdnSup,
+        //   MatGrp: this._PassDB.MatGrp,
+        //   ScreenType: this._detectScreenType(),
+        //   ReqQty: this._PassDB.RequirementQty,
+        //   WithdrawQty: "0.000",
+        //   EmptyTank: false,
+        //   DL: "",
+        //   DipBefore: "0.000",
+        //   DipAfter: "0.000",
+        //   TempBefore: "0.000",
+        //   TempAfter: "0.000",
+        //   LastBatch: "",
+        //   EstimateQty: "0.000",
+        //   LossGainQty: "0.000",
+        //   LossGainPercent: "0.000",
+        //   ConvertQty: "0.000",
+        //   ConvertUnit: "",
+        //   VolumeObs: "0.000",
+        //   ParallelQty: "0.000",
+        //   ParallelUoM: "",
+        //   CancelConfirm: false,
+        //   OrderItem: this._PassDB.OrderItem,
+        //   temp: true,
+        // };
 
         var oFilter = [
           new Filter("Order", "EQ", this._POId),
-          new Filter("TransType", "EQ", "02"),
+          new Filter("TransType", "EQ", "05"),
           new Filter("Material", "EQ", this._PCId),
           new Filter("OrderItem", "EQ", this._PassDB.OrderItem),
         ];
@@ -236,6 +236,9 @@ sap.ui.define(
           // new Filter("ProductCode", "EQ", this._PCId),
         ]);
         var setSlocHelp = this.fetchOdata("SlocHelpSet", filterSloc);
+        var getUnit = this.fetchOdata("MatAddUoMSet", [
+          new Filter("Material", "EQ", this._PCId),
+        ]);
         // if (this._PassDB.BatchFlag == true) {
         //   setSlocHelp = getStorageList;
         // } else {
@@ -246,6 +249,7 @@ sap.ui.define(
           setSlocHelp,
           getBatchHelpList,
           getProductList,
+          getUnit,
           getOdata,
         ];
         var getStorageList = this.fetchOdata("SlocHelpSet", [
@@ -254,7 +258,7 @@ sap.ui.define(
 
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var that = this;
-
+        console.log(this._TempModel.GRUsed);
         Promise.all(oDataPromises)
           .then(function (results) {
             //sloc
@@ -278,48 +282,76 @@ sap.ui.define(
             //Material
             var ProductCodeDB = results[2].results;
             oModel.setProperty("/ProductCodeList", [...ProductCodeDB]);
+
+            //Unit
+            var oDataUnit = results[3].results;
+
+            const uniqueArray = that.removeDuplicateObjects(oDataUnit);
+            // uniqueArray.push(noSelcetObject);
+            oModel.setProperty("/unitList", uniqueArray);
+
             //DB
-            var oDataDB = results[3].results;
+            var oDataDB = results[4].results;
             console.log(oDataDB);
 
             that.getTable.setBusy(false);
-            if (that.haveReqQty === true) {
-              if (defaultBatch.Batch !== "") {
-                var getBatch = [...oDataDB].filter(function (obj) {
-                  return (
-                    obj.DeleteFlag === false && obj.Batch === defaultBatch.Batch
-                  );
-                });
-                if (getBatch.length == 0) {
-                  var filterBatch = [...batchDB].find(function (obj) {
-                    return obj.Batch === defaultBatch.Batch;
-                  });
-                  if (filterBatch) {
-                    defaultBatch.Location = filterBatch.StorageLocation;
-                  }
-                  var productCodeList = oModel.getProperty("/ProductCodeList");
-                  console.log(filterBatch);
-                  if (filterBatch !== undefined) {
-                    var filteredProducts = productCodeList.find(
-                      (product) =>
-                        product.ProductCode === filterBatch.ProductCode
-                    );
-                    defaultBatch.ProdnSup = filteredProducts.ProdnSup;
-                    defaultBatch.MatGrp = filteredProducts.MatGrp;
-                    var foundObject = ComponentTemp.find(function (obj) {
-                      return Object.keys(defaultBatch).every(function (key) {
-                        return obj[key] === defaultBatch[key];
-                      });
-                    });
-                    if (foundObject) {
-                    } else {
-                      ComponentTemp.push(defaultBatch);
-                    }
-                  }
-                }
-              }
-            }
+            // if (that.haveReqQty === true) {
+            //   if (defaultBatch.Batch !== "") {
+            //     var getBatch = [...oDataDB].filter(function (obj) {
+            //       return (
+            //         obj.DeleteFlag === false && obj.Batch === defaultBatch.Batch
+            //       );
+            //     });
+            //     if (getBatch.length === 0) {
+            //       var filterBatch = [...batchDB].find(function (obj) {
+            //         return obj.Batch === defaultBatch.Batch;
+            //       });
+            //       if (filterBatch) {
+            //         defaultBatch.Location = filterBatch.StorageLocation;
+            //       }
+            //       var productCodeList = oModel.getProperty("/ProductCodeList");
+            //       if (filterBatch !== undefined) {
+            //         var filteredProducts = productCodeList.find(
+            //           (product) =>
+            //             product.ProductCode === filterBatch.ProductCode
+            //         );
+            //         defaultBatch.ProdnSup = filteredProducts.ProdnSup;
+            //         defaultBatch.MatGrp = filteredProducts.MatGrp;
+            //         var foundObject = ComponentTemp.find(function (obj) {
+            //           return Object.keys(defaultBatch).every(function (key) {
+            //             return obj[key] === defaultBatch[key];
+            //           });
+            //         });
 
+            //         var setConvertUnit = oDataUnit.find(
+            //           (obj) => obj.UoM !== defaultBatch.Unit
+            //         );
+            //         var setUnit;
+            //         if (setConvertUnit) {
+            //           setUnit = setConvertUnit.UoM;
+            //         } else {
+            //           setUnit = defaultBatch.Unit;
+            //         }
+
+            //         var setParallelUoM, ConvertUnit;
+            //         if (that._PassDB.CWM === true) {
+            //           setParallelUoM = setUnit;
+            //           ConvertUnit = "";
+            //         } else {
+            //           setParallelUoM = "";
+            //           ConvertUnit = setUnit;
+            //         }
+            //         defaultBatch.ParallelUoM = setParallelUoM;
+            //         defaultBatch.ConvertUnit = ConvertUnit;
+
+            //         if (foundObject) {
+            //         } else {
+            //           ComponentTemp.push(defaultBatch);
+            //         }
+            //       }
+            //     }
+            //   }
+            // }
             var Order = that._POId,
               Material = that._PCId,
               filterTemp = ComponentTemp.filter(function (component) {
@@ -364,23 +396,22 @@ sap.ui.define(
         //     console.error(oError);
         //   });
 
-        var getUnit = this.fetchOdata("MatAddUoMSet", [
-          new Filter("Material", "EQ", this._PCId),
-        ]);
-        getUnit
-          .then(
-            function (data) {
-              var oDataCopie = [...data.results];
-              // var noSelcetObject = { Material: "", UoM: "", UoMText: "" };
-              const uniqueArray = this.removeDuplicateObjects(oDataCopie);
-              // uniqueArray.push(noSelcetObject);
-              oModel.setProperty("/unitList", uniqueArray);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            MessageBox.error(oError);
-            console.log(oError);
-          });
+        // var getUnit = this.fetchOdata("MatAddUoMSet", [
+        //   new Filter("Material", "EQ", this._PCId),
+        // ]);
+        // getUnit
+        //   .then(
+        //     function (data) {
+        //       var oDataCopie = [...data.results];
+        //       // var noSelcetObject = { Material: "", UoM: "", UoMText: "" };
+        //       const uniqueArray = this.removeDuplicateObjects(oDataCopie);
+        //       // uniqueArray.push(noSelcetObject);
+        //       oModel.setProperty("/unitList", uniqueArray);
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     console.log(oError);
+        //   });
       },
       removeDuplicateObjects: function (arr) {
         return arr.filter((obj, index, self) => {
@@ -456,9 +487,9 @@ sap.ui.define(
         jQuery.sap.storage(jQuery.sap.storage.Type.local).put("TempModel", {
           GI: tempModel.GI,
           GR: tempModel.GR,
+          GRUsed: sTenp,
           Flushing: tempModel.Flushing,
           TimeCon: tempModel.TimeCon,
-          GRUsed: sTenp,
         });
       },
 
@@ -559,11 +590,6 @@ sap.ui.define(
           setUnit = this._PassDB.Unit;
         }
 
-        // var setLasBatch = "";
-        // if (this._detectScreenType() === "02") {
-        //   setLasBatch = await this.findLastBatch();
-        // }
-
         var setParallelUoM, ConvertUnit;
         if (this._PassDB.CWM === true) {
           setParallelUoM = setUnit;
@@ -598,7 +624,7 @@ sap.ui.define(
           Qty: "0.000",
           Size: "0.000",
           Temperature: "0.00",
-          TransType: "02",
+          TransType: "05",
           OrderType: this._POModel.OrderType,
           ProdnSup: this._PassDB.ProdnSup,
           MatGrp: this._PassDB.MatGrp,
@@ -2968,8 +2994,7 @@ sap.ui.define(
                 copieObject.DipAfter = copieObject.DipAfter.toString();
                 copieObject.TempBefore = copieObject.TempBefore.toString();
                 copieObject.TempAfter = copieObject.TempAfter.toString();
-                copieObject.QtyObsBefore = copieObject.QtyObsBefore.toString();
-                copieObject.QtyObsAfter = copieObject.QtyObsAfter.toString();
+
                 if (copieObject.GI == true) {
                   oMessage = {
                     title: "รายการ: " + copieObject.ItemNo,

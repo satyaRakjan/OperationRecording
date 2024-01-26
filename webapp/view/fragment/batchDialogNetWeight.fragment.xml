@@ -1,0 +1,38 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:f="sap.ui.layout.form"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core">
+	
+	<Dialog
+	     title="ชั่งหลายถัง"
+		id="addManyBatchDialog">
+		<content>
+			<List id="ListDialog" sticky="HeaderToolbar,InfoToolbar"   mode="Delete" delete="DeleteDialog"  items="{path: 'dialog>/listItem'}" >
+				<headerToolbar>
+					<OverflowToolbar id="_IDGenOverflowToolbar1">
+						<ToolbarSpacer id="_IDGenToolbarSpacer1" />
+						<Button id="editButton" icon="sap-icon://add" text="Item" type="Transparent"
+						press="._AddMoreInOut" />
+					</OverflowToolbar>
+				</headerToolbar>
+				<CustomListItem id="_IDGenCustomListItem1">
+					<!-- <HBox id="_IDGenHBox1">
+						<core:Icon id="_IDGenIcon1" size="2rem" src="sap-icon://attachment-photo" class="sapUiSmallMarginBegin sapUiSmallMarginTopBottom" />
+						<VBox id="_IDGenVBox1" class="sapUiSmallMarginBegin sapUiSmallMarginTopBottom" >
+							<Link id="_IDGenLink1" text="{Name}" target="{ProductPicUrl}" press="handlePress"/>
+							<Label id="_IDGenLabel1" text="{ProductId}"/>
+						</VBox>
+					</HBox> -->
+				</CustomListItem>
+			</List>
+		</content>
+		<buttons>
+			<Button id="_addManyGenButtonSave" type="Emphasized" text="Add" press="_onAddNewBatch"
+				ariaHasPopup="Dialog" />
+			<Button id="_addManyGenButtonCancel" text="Cancel" press="_onCancelAdd"
+				ariaHasPopup="Dialog" />
+		</buttons>
+		
+	</Dialog>
+</core:FragmentDefinition>

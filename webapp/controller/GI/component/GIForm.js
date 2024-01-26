@@ -56,7 +56,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Sampling/Loss Qty",
+      label: "Reason of Movement",
       valueID: "SamplingLoss",
       unit: false,
       headerText: false,
@@ -67,12 +67,12 @@ sap.ui.define([], function () {
       unit: true,
       headerText: false,
     },
-    {
-      label: "Loss Qty",
-      valueID: "LossQty",
-      unit: true,
-      headerText: false,
-    },
+    // {
+    //   label: "Loss Qty",
+    //   valueID: "LossQty",
+    //   unit: true,
+    //   headerText: false,
+    // },
     {
       label: "Remark",
       valueID: "ItemText",
@@ -455,7 +455,7 @@ sap.ui.define([], function () {
           break;
         case "F20":
           Form.push({
-            form: GR,
+            form: Packaging,
           });
           break;
         case "02":
