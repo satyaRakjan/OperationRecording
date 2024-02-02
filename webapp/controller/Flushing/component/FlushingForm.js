@@ -197,6 +197,12 @@ sap.ui.define([], function () {
       header: false,
     },
     {
+      label: "Reason of Movement",
+      valueID: "ReasonMovent",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Remark",
       valueID: "ItemText",
       unit: false,

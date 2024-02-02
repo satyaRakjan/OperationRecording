@@ -1,3 +1,16 @@
 {
-  "SAP HANA Database Explorer.displaySapWebAnalyticsStartupNotification": false
+  "SAP HANA Database Explorer.displaySapWebAnalyticsStartupNotification": false,
+  "editor.scrollBeyondLastLine": false,
+  "editor.padding.bottom": 0,
+  "editor.scrollBeyondLastColumn": 0,
+  "output.smartScroll.enabled": false,
+  "editor.fastScrollSensitivity": 0,
+  "editor.scrollbar.horizontal": "auto",
+  "editor.scrollbar.ignoreHorizontalScrollbarInContentHeight": false,
+  "editor.find.cursorMoveOnType": false,
+  "editor.padding.top": 0,
+  "ipynb.pasteImagesAsAttachments.enabled": true,
+  "prettier.enable": false,
+  "prettier.embeddedLanguageFormatting": "auto",
+  "prettier.endOfLine": "crlf"
 }

@@ -21,28 +21,9 @@
                     <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
                         type="Emphasized"
                         tooltip="Upload" press="_handlePost" />
-                    <!-- <Button id="_IDGenOverflowToolbarButton2" text="Cancel"
-                        type="Critical" press="_handleCancelGI" /> -->
                 </uxap:actions>
-                <!-- <uxap:expandedContent>
-                    <VBox id="_IDGenVerticalLayout1">
-                        <Text id="_IDGenTextDisplay"  text="Production Order" />
-                    </VBox>
-           
-                </uxap:expandedContent> -->
 
-                <!-- <uxap:snappedContent>
-                </uxap:snappedContent> -->
-
-                <!-- <uxap:snappedTitleOnMobile>
-                    <Title id="_IDGenOnMobileTitle" text="{GI>/PO}"></Title>
-                </uxap:snappedTitleOnMobile> -->
             </uxap:ObjectPageDynamicHeaderTitle>
-            <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/PO}"
-            showTitleSelector="true"
-                titleSelectorPress="handleTitleSelectorPress" objectSubtitle="Production Order"
-                titleSelectorTooltip="Custom Tooltip">
-            </uxap:ObjectPageHeader> -->
         </uxap:headerTitle>
         <uxap:headerContent>
             <Text id="text"
@@ -50,7 +31,6 @@
                 text="Flushing" />
         </uxap:headerContent>
         <uxap:sections>
-            <!-- {= ${ComponentListReserSet}.length} -->
             <uxap:ObjectPageSection showTitle="false" id="ObjectPageSectionFlushing"
                 titleUppercase="false">
                 <uxap:subSections>
@@ -68,11 +48,7 @@
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
                                         <Title id="listTitle" text="Order" level="H2" />
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
-                                        <!-- <Button id="_IDGenButton6" ariaHasPopup="Dialog"
-                                        icon="sap-icon://alert"
-                                                text="{= ${Flushing>/messageNoti}.length }"
-                                                visible="{= ${Flushing>/messageNoti}.length > 0 }" type="Emphasized"
-                                                press="_onMessagePopoverPress" /> -->
+
                                         <Button ariaHasPopup="Dialog" type="Default"
                                             id="_IDGenButton1" text="Add"
                                             tooltip="Add" icon="sap-icon://add"
@@ -96,17 +72,18 @@
                                             press="_onMessagePopoverPress" />
                                     </OverflowToolbar>
                                 </infoToolbar>
-                                <!-- minScreenWidth="Tablet" hAlign="End" -->
                                 <columns>
                                     <Column id="_IDGenColumn2" importance="High">
                                         <Text id="_IDGenText2" text="ItemNo" />
                                     </Column>
-                              
-                                    <Column id="_IDGenColumnMat" popinDisplay="Inline"  minScreenWidth="Desktop"
-                                        demandPopin="true" 	width="10rem">
+
+                                    <Column id="_IDGenColumnMat" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true" width="10rem">
                                         <Text id="_IDGenTextMat" text="Material" />
                                     </Column>
-                                    <Column id="_IDGenColumn7" popinDisplay="Inline"  minScreenWidth="Desktop"
+                                    <Column id="_IDGenColumn7" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenText7" text="Status" />
                                     </Column>
@@ -150,7 +127,7 @@
                                         demandPopin="true">
                                         <Text id="_IDGenTextActual" text="Actual Use" />
                                     </Column>
-                                    <Column id="_IDGenColumnDipBe" popinDisplay="Inline"
+                                    <!-- <Column id="_IDGenColumnDipBe" popinDisplay="Inline"
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenTextDipBe" text="Dip Before" />
@@ -174,13 +151,14 @@
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenTextTempDen" text="Density @15C" />
-                                    </Column>
-                                    <Column id="_IDGenColumnTempLastBatch" popinDisplay="Inline"
+                                    </Column> -->
+                                    <!-- <Column id="_IDGenColumnTempLastBatch"
+                                    popinDisplay="Inline"
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenTextTempLastBatch" text="Last Batch" />
-                                    </Column>
-                                    <Column id="_IDGenColumnTempLG" popinDisplay="Inline"
+                                    </Column> -->
+                                    <!-- <Column id="_IDGenColumnTempLG" popinDisplay="Inline"
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenTextTempLG" text="QtyObsBefore" />
@@ -194,34 +172,50 @@
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenTextTempQtyObs" text="Qty Obs" />
-                                    </Column>
-                                    <Column id="_IDGenColumnTempEstimate" popinDisplay="Inline"
+                                    </Column> -->
+                                    <!-- <Column id="_IDGenColumnTempEstimate" popinDisplay="Inline"
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenTextTempEstimate" text="Estimate @15C" />
+                                    </Column> -->
+                                    <Column id="_IDGenColumnReasonOfMvt" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextReasonOfMvt" text="Reason of Movement" />
                                     </Column>
                                     <Column id="_IDGenColumn6" popinDisplay="Inline"
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
                                         <Text id="_IDGenText6" text="Remark" />
                                     </Column>
-                                    <Column id="_IDGenColumnCancel" popinDisplay="Inline" importance="High"  hAlign="End"
+                                    <Column id="_IDGenColumnCreateBy" popinDisplay="Inline"
+                                        minScreenWidth="Desktop" demandPopin="true">
+                                        <Text id="_IDGenTextCreateBy" text="CreateBy" />
+                                    </Column>
+                                    <Column id="_IDGenColumnChangeBy" popinDisplay="Inline"
+                                        minScreenWidth="Desktop" demandPopin="true">
+                                        <Text id="_IDGenTextChangeBy" text="ChangeBy" />
+                                    </Column>
+                                    <Column id="_IDGenColumnPostingDate" popinDisplay="Inline"
+                                        minScreenWidth="Desktop" demandPopin="true">
+                                        <Text id="_IDGenTextPostingDate" text="PostingDate" />
+                                    </Column>
+                                    <Column id="_IDGenColumnCancel" popinDisplay="Inline"
+                                        importance="High" hAlign="End"
                                         demandPopin="true" width="10rem">
                                         <Text id="_IDGenTextCancel" text="" />
                                     </Column>
                                 </columns>
                                 <items>
 
-                                    <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
                                         type="DetailAndActive"
                                         detailPress="_onItemPress"
                                         highlight="{ parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'},{path: 'Flushing>temp'}],formatter: '.highlightFormatter'}">
                                         <cells>
-                                            <!-- <ObjectIdentifier id="_IDGenTextDisplay1"
-                                            title="{path: 'Flushing>Material', formatter: '.FormatCostCenter'}"
-                                            text="ItemNo: {Flushing>ItemNo}" /> -->
-                                            <Text id="_IDGenTextDisplayItemNo" text="{Flushing>ItemNo}"/>
+
+                                            <Text id="_IDGenTextDisplayItemNo"
+                                                text="{Flushing>ItemNo}" />
                                             <FlexBox id="_IDGenFlexBox3" alignItems="Center"
                                                 justifyContent="SpaceBetween">
                                                 <HBox id="_IDGenHBox1">
@@ -264,7 +258,6 @@
                                                     showMeasure: false
                                                     }
                                                 }" />
-                                            <!-- unit="{Flushing>Unit}"  -->
                                             <ObjectNumber id="_IDGenTextDisplayAfter"
                                                 number="{
                                                 path:'Flushing>MeterAfter',
@@ -276,7 +269,6 @@
                                                 }
                                             }" />
 
-                                            <!-- unit="{Flushing>Unit}"  -->
                                             <ObjectNumber id="_IDGenTextDisplayActual"
                                                 number="{
                                                 path:'Flushing>Actual',
@@ -286,9 +278,10 @@
                                                   maxFractionDigits: 2,
                                                   showMeasure: false
                                                 }
-                                            }" unit="{Flushing>Unit}" />
+                                            }"
+                                                unit="{Flushing>Unit}" />
 
-                                            <ObjectNumber id="_IDGenTextDisplayDipBe"
+                                            <!-- <ObjectNumber id="_IDGenTextDisplayDipBe"
                                                 number="{
                                                 path:'Flushing>DipBefore',
                                                 type: 'sap.ui.model.type.Float',
@@ -388,11 +381,22 @@
                           maxFractionDigits: 2,
                           showMeasure: false
                         }
-                    }" unit="{path: 'Flushing>Unit'}" />
-
+                    }" unit="{path: 'Flushing>Unit'}" /> -->
+                                            <Text id="_IDGenTextDisplayReason"
+                                                text="{path: 'Flushing>ReasonOfMvt',formatter:'.formateReasonDes'}" />
                                             <Text id="_IDGenTextDisplay6"
                                                 text="{path: 'Flushing>ItemText'}" />
-                                                <Button id="_IDGenButtonCancel" text="Cancel" type="Negative" visible="{ parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'}],formatter: '.visibleCancel'}" press="_handleCancelGI" />
+                                            <Text id="_IDGenTextDisplayCreateBy"
+                                                text="{Flushing>CreateBy}" />
+                                            <Text id="_IDGenTextDisplayChangeBy"
+                                                text="{Flushing>ChangeBy}" />
+                                            <Text id="_IDGenTextDisplayPostingDate"
+                                                text="{path: 'Flushing>PostingDate',type: 'sap.ui.model.odata.type.Date',
+												constraints: { displayFormat: 'Date' }}" />
+                                            <Button id="_IDGenButtonCancel" text="Cancel"
+                                                type="Negative"
+                                                visible="{ parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'}],formatter: '.visibleCancel'}"
+                                                press="_handleCancelGI" />
 
                                         </cells>
                                     </ColumnListItem>

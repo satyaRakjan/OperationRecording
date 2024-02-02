@@ -30,23 +30,50 @@ sap.ui.define([], function () {
       label: "Requirement Qty",
       valueID: "RequirementQty",
       unit: true,
+      unitPath: { path: "GRBatch>Unit" },
       headerText: false,
     },
     {
       label: "Receipt Qty",
       valueID: "Qty",
       unit: true,
+      unitPath: { path: "GRBatch>Unit" },
       headerText: false,
     },
     {
       label: "Qty in Parallel ",
       valueID: "ConvertQty",
       unit: true,
+      unitPath: { path: "GRBatch>ConvertUnit" },
+      headerText: false,
+    },
+    {
+      label: "Reason of Movement",
+      valueID: "ReasonMovent",
+      unit: false,
       headerText: false,
     },
     {
       label: "Remark",
       valueID: "ItemText",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "CreateBy",
+      valueID: "CreateBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "ChangeBy",
+      valueID: "ChangeBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "PostingDate",
+      valueID: "PostingDate",
       unit: false,
       headerText: false,
     },
@@ -82,30 +109,35 @@ sap.ui.define([], function () {
       label: "Requirement Qty",
       valueID: "RequirementQty",
       unit: true,
+      unitPath: { path: "GRBatch>Unit" },
       headerText: false,
     },
     {
       label: "Dip Before",
       valueID: "DipBefore",
       unit: true,
+      unitPath: { value: "mm" },
       headerText: false,
     },
     {
       label: "Dip After",
       valueID: "DipAfter",
       unit: true,
+      unitPath: { value: "mm" },
       headerText: false,
     },
     {
       label: "Temp Before",
       valueID: "TempBefore",
       unit: true,
+      unitPath: { value: "C" },
       headerText: false,
     },
     {
       label: "Temp After",
       valueID: "TempAfter",
       unit: true,
+      unitPath: { value: "C" },
       headerText: false,
     },
     {
@@ -124,30 +156,65 @@ sap.ui.define([], function () {
       label: "QtyObs Before",
       valueID: "QtyObsBefore",
       unit: true,
+      unitPath: { path: "GRBatch>Unit" },
       headerText: false,
     },
     {
       label: "QtyObs After",
       valueID: "QtyObsAfter",
       unit: true,
+      unitPath: { path: "GRBatch>Unit" },
       headerText: false,
     },
     {
       label: "Qty Obs",
       valueID: "VolumeObs",
       unit: true,
+      unitPath: { value: "L" },
       headerText: false,
     },
     {
       label: "Qty in Parallel ",
       valueID: "ConvertQty",
       unit: true,
+      unitPath: { path: "GRBatch>ConvertUom" },
+
       headerText: false,
     },
     {
       label: "Estimate @15C",
       valueID: "EstimateQty",
       unit: true,
+      headerText: false,
+    },
+    {
+      label: "Reason of Movement",
+      valueID: "ReasonMovent",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Remark",
+      valueID: "ItemText",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "CreateBy",
+      valueID: "CreateBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "ChangeBy",
+      valueID: "ChangeBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "PostingDate",
+      valueID: "PostingDate",
+      unit: false,
       headerText: false,
     },
     // {
@@ -162,13 +229,6 @@ sap.ui.define([], function () {
     //   unit: true,
     //   headerText: false,
     // },
-
-    {
-      label: "Remark",
-      valueID: "ItemText",
-      unit: false,
-      headerText: false,
-    },
   ];
 
   return {
@@ -185,6 +245,10 @@ sap.ui.define([], function () {
       } else if (MRP === "02") {
         Form.push({
           form: Measurement,
+        });
+      } else {
+        Form.push({
+          form: GR,
         });
       }
       // switch (MRP) {

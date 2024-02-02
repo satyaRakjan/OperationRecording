@@ -32,7 +32,7 @@
 							<core:Item id="_IDGenItem2" key="04" text="Net Qty" />
 						</Select>
 						<Select id="ScreenTypeIN" forceSelection="false" selectedKey="01" visible="{= ${dialog>/InOut} === true}" >
-							<core:Item id="_IDGenItem2IN" key="02" text="Measurement" />
+							<!-- <core:Item id="_IDGenItem2IN" key="02" text="Measurement" /> -->
 							<core:Item id="_IDGenItem1IN" key="01" text="Net Qty" />
 
 						</Select>

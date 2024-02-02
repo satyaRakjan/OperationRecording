@@ -211,6 +211,8 @@ sap.ui.define(
                 OrderItem: that._PassDB.OrderItem,
                 Unit: that._PassDB.Unit,
                 ReqQty: that._PassDB.RequirementQty,
+                CreateBy: "",
+                ChangeBy: "",
                 GI: false,
                 GI_CANCEL: false,
                 CancelConfirm: false,
@@ -241,6 +243,9 @@ sap.ui.define(
                   foundItem.Actual = parseFloat(item.Actual);
                   foundItem.ItemNo = item.ItemNo;
                   foundItem.ItemText = item.ItemText;
+                  foundItem.CreateBy = item.CreateBy;
+                  foundItem.ChangeBy = item.ChangeBy;
+                  foundItem.PostingDate = item.PostingDate;
                 } else {
                   resultMap[key].DefectList.push(setObj);
                 }
@@ -296,7 +301,7 @@ sap.ui.define(
         var msgList = [];
         var msg;
         if (oType === "Post") {
-          msg = "submitted";
+          msg = "ส่งรายการ Defect";
         } else if (oType === "Delete") {
           msg = "Delete";
         } else if (oType === "Cancel") {
@@ -321,7 +326,7 @@ sap.ui.define(
                 subtitle: "",
                 type: MessageType.Success,
                 message: msg + "สำเร็จ",
-                description: "Defect list has been " + msg,
+                description: msg + " สำเร็จ",
               };
               resolve(message);
             },
@@ -329,7 +334,7 @@ sap.ui.define(
               new Message({
                 message: "Error ",
                 type: MessageType.Error,
-                description: msg + " รายการ Defect ไม่สำเร็จ",
+                description: msg + " ไม่สำเร็จ",
               });
               console.log(oError);
               reject(Message);
@@ -603,6 +608,13 @@ sap.ui.define(
           } else if (GI_CANCEL == true && CancelConfirm == true) {
             return false;
           }
+        } else {
+          return false;
+        }
+      },
+      visibleDrescription: function (sMvt) {
+        if (sMvt === "1012" || sMvt === "2023") {
+          return true;
         } else {
           return false;
         }

@@ -33,6 +33,7 @@ sap.ui.define(
           UserID: [],
           WorkCenter: [],
           Shift: [],
+          OrderType: [],
         });
 
         this.getView().setModel(oModel, "ListPO");
@@ -116,6 +117,7 @@ sap.ui.define(
               var getUserID = [];
               var getShift = [];
               var getWorkCenter = [];
+              var getOrderType = [];
               var conpieObje = [...data.results];
               Object.entries(data.results).forEach(([key, value]) => {
                 if (value.CombinationOrder !== "") {
@@ -125,6 +127,7 @@ sap.ui.define(
                 getUserID.push(value.UserID);
                 getShift.push(value.Shift);
                 getWorkCenter.push(value.WorkCenter);
+                getOrderType.push(value.OrderType);
               });
               var uniqueArray = getCombine.filter(function (item, pos) {
                 return getCombine.indexOf(item) == pos;
@@ -137,6 +140,7 @@ sap.ui.define(
               var uniqueUserID = [...new Set(getUserID)];
               var uniqueShift = [...new Set(getShift)];
               var uniqueWorkCente = [...new Set(getWorkCenter)];
+              var uniqueOrderType = [...new Set(getOrderType)];
 
               oModel.setProperty("/TempOrderListSet", data.results);
               oModel.setProperty("/ProductionOrderListSet", filteredArray);
@@ -144,6 +148,7 @@ sap.ui.define(
               oModel.setProperty("/UserID", uniqueUserID);
               oModel.setProperty("/Shift", uniqueShift);
               oModel.setProperty("/WorkCenter", uniqueWorkCente);
+              oModel.setProperty("/OrderType", uniqueOrderType);
 
               this.getTable.setBusy(false);
               oModel.refresh(true);

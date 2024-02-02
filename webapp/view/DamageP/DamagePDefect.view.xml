@@ -19,19 +19,6 @@
                     </VBox>
                 </uxap:snappedHeading>
 
-                <!-- <uxap:expandedContent>
-                    <VBox id="_IDGenVerticalLayout1">
-                        <Text id="_IDGenTextDisplay" text="Production Order" />
-                    </VBox>
-
-                </uxap:expandedContent>
-
-                <uxap:snappedContent>
-                </uxap:snappedContent> -->
-                <!-- 
-                <uxap:snappedTitleOnMobile>
-                    <Title id="_IDGenOnMobileTitle" text="{GIBatch>/ProductCode}"></Title>
-                </uxap:snappedTitleOnMobile> -->
                 <uxap:actions>
                     <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
                         type="Emphasized"
@@ -39,15 +26,7 @@
                 </uxap:actions>
 
             </uxap:ObjectPageDynamicHeaderTitle>
-            <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{GIBatch>/PO}"
-            showTitleSelector="false"
-                titleSelectorPress="handleTitleSelectorPress" objectSubtitle="Production Order"
-                titleSelectorTooltip="Custom Tooltip">
-                <uxap:actions>
-                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post" type="Emphasized"
-                        tooltip="Upload" press="_handlePost" />
-                </uxap:actions>
-            </uxap:ObjectPageHeader> -->
+
         </uxap:headerTitle>
         <uxap:headerContent>
             <VBox id="_IDGenVBox2">
@@ -91,15 +70,8 @@
                     <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom"
                         number="{path:'Defect>/ComponentList', formatter: '.calculateTotal'} / {path:'Defect>/Defect/RequirementQty', formatter: '.currencyFormatter'}"
                         unit="PC" />
-                    <!-- <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom"
-                    number="{
-						parts:[{path:'GIBatch>/GI/RequirementQty'},{path:'GIBatch>/GI/Unit'}],
-						type: 'sap.ui.model.type.Currency',
-						formatOptions: {showMeasure: false}
-					}" unit="{=${GIBatch>/GI/MRPController}==='R02' ? 'KG' : ${GIBatch>/GI/Unit}}" /> -->
+
                 </FlexBox>
-                <!-- <Text id="text5" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize
-                HeadetTextSize" text="{ItemText}" /> -->
 
             </VBox>
 
@@ -111,8 +83,8 @@
                         titleUppercase="false">
                         <uxap:blocks>
                             <VBox id="_IDGenHBox2">
-                       
-                               
+
+
                                 <Label id="_IDGenLabel2" text="Batch" labelFor="BatchInput" />
                                 <Input
                                     id="BatchInput"
@@ -151,27 +123,49 @@
                                                                     class="sapUiTinyMargin"
                                                                     justifyContent="SpaceBetween"
                                                                     alignItems="Center">
-                                                                    <VBox id="_IDGenVBox4"
-                                                                        class="sapUiSmallMarginEnd">
-                                                                        <Text
-                                                                            id="_IDGenText1"
+                                                                    <VBox id="_IDGenVBox4">
+                                                                        <Text id="_IDGenText1"
                                                                             text="{Defect>ReasonMvt}"></Text>
-                                                                        <Label id="_IDGenLabel1"
-                                                                            text="{Defect>ReasonMvtDesc}"
-                                                                            wrapping="true" />
                                                                         <ObjectStatus
                                                                             id="_IDGenTextDisplay4"
                                                                             text=" {parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}], formatter: '.statusFormatter'}"
                                                                             state="{parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}], formatter: '.highlightFormatter'}" />
+                                                                        <Label
+                                                                            id="_IDGenLabel1"
+                                                                            labelFor="productInput"
+                                                                            text="{Defect>ReasonMvtDesc}"
+                                                                            wrapping="true" />
+                                                                        <Input
+                                                                            id="productInput"
+                                                                            value="{path: 'Defect>ItemText'}"
+                                                                            visible="{ parts: [{path: 'Defect>ReasonMvt'}],formatter: '.visibleDrescription'}"
+                                                                            placeholder="Enter Description" />
+                                                                        <ObjectStatus
+                                                                            id="_IDGenObjectStatusCreateBy"
+                                                                            title="CreateBy"
+                                                                            text="{path: 'Defect>CreateBy'}" />
+                                                                        <ObjectStatus
+                                                                            id="_IDGenObjectChangeBy"
+                                                                            title="ChangeBy"
+                                                                            text="{path: 'Defect>ChangeBy'}" />
+                                                                        <ObjectStatus
+                                                                            id="_IDGenObjectPostDate"
+                                                                            title="Date"
+                                                                            text="{path: 'Defect>PostingDate',type: 'sap.ui.model.odata.type.Date',
+                                                                            constraints: { displayFormat: 'Date' }}" />
+
                                                                     </VBox>
                                                                     <VBox id="_IDGenVBox5">
-                                                                        <Button id="_IDGenButtonCancel" text="Cancel" type="Negative" visible="{ parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}],formatter: '.visibleCancel'}" press="_handleCancelGI" />
-
-                                                                        <!-- max="" -->
+                                                                        <Button
+                                                                            id="_IDGenButtonCancel"
+                                                                            text="Cancel"
+                                                                            type="Negative"
+                                                                            visible="{ parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}],formatter: '.visibleCancel'}"
+                                                                            press="_handleCancelGI" />
                                                                         <StepInput
                                                                             id="_IDGenStepInput1"
                                                                             value="{Defect>Qty}"
-                                                                            min="0" 
+                                                                            min="0"
                                                                             width="120px"
                                                                             step="{step}"
                                                                             largerStep="{largerStep}"
@@ -205,11 +199,7 @@
         <uxap:footer>
             <OverflowToolbar id="_IDGenOverflowToolbar1">
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel GI"
-                press="_handleCancelGI" /> -->
-                <!-- <Button id="_IDGenButton2" tooltip="Delete" text="Delete"
-                icon="sap-icon://delete" press="_handleDelete"
-                    type="Reject" /> -->
+
                 <Button id="_IDGenButton5" text="Cancel" press="_handleCancel" />
             </OverflowToolbar>
         </uxap:footer>

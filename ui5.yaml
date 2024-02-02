@@ -18,7 +18,7 @@ server:
           directLoad: true
         backend:
           - path: /sap
-            url: "https://vhpppds4ci.sap.psp.co.th:44300/"
+            url: "https://vhpppds4ci.sap.psp.co.th:44300"
             client: "300"
     - name: fiori-tools-appreload
       afterMiddleware: compression

@@ -89,6 +89,7 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
+              console.log(oDataCopie)
               // let filteredArray = oDataCopie.filter(
               //   (obj) => obj.TransType === "02"
               // );

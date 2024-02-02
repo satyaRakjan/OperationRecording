@@ -53,7 +53,7 @@ sap.ui.define(
           ComponentList: [],
           ComponentTemp: [],
           ProductCodeList: [],
-          StorageList: [],
+          StorageListGR: [],
           BatchHelpList: [],
           messageNoti: [],
           unitList: [],
@@ -67,7 +67,7 @@ sap.ui.define(
         var oView = this.getView();
         this._StroageDialog = Fragment.load({
           id: this.createId("filterStroage"),
-          name: "zppe0021.view.fragment.filterStorageLocation",
+          name: "zppe0021.view.fragment.filterStorageLocationGR",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -264,10 +264,10 @@ sap.ui.define(
             //sloc
             var sLocDB = results[0].results;
 
-            oModel.setProperty("/StorageList", sLocDB);
+            oModel.setProperty("/StorageListGR", sLocDB);
             var TableFilterStroage = Fragment.byId(
               that.createId("filterStroage"),
-              "StorageLocationDialog"
+              "StorageLocationDialogGR"
             );
             TableFilterStroage.setModel(oModel);
             ///batch
@@ -912,6 +912,7 @@ sap.ui.define(
         var row = [];
         var setColumn;
         var setRow;
+        console.log(result)
         Object.entries(result).forEach(([key, value]) => {
           Object.entries(value.form).forEach(([key, val]) => {
             if (val.valueID === "ItemNo") {
@@ -1166,6 +1167,14 @@ sap.ui.define(
                     formatter: this.highlightFormatter.bind(this),
                   },
                 });
+              } else if (val.valueID === "PostingDate") {
+                setRow = new sap.m.Text({
+                  text: {
+                    path: "GRBatchUsed>" + val.valueID,
+                    type: "sap.ui.model.odata.type.Date",
+                    constraints: { displayFormat: "Date" },
+                  },
+                });
               } else {
                 setRow = new sap.m.Text({
                   text: {
@@ -1183,7 +1192,7 @@ sap.ui.define(
             header: new Text({
               text: "",
             }),
-            demandPopin: true,
+            importance: "High",
             hAlign: "End",
           })
         );
@@ -1594,7 +1603,7 @@ sap.ui.define(
               // valueHelpOnly: true,
               showSuggestion: true,
               suggestionItems: {
-                path: "GRBatchUsed>/StorageList",
+                path: "GRBatchUsed>/StorageListGR",
                 template: new sap.ui.core.Item({
                   text: "{GRBatchUsed>StorageLocation}",
                 }),

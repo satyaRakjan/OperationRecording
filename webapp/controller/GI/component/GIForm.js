@@ -31,6 +31,7 @@ sap.ui.define([], function () {
       unit: false,
       headerText: false,
     },
+    
     {
       label: "Requirement Qty",
       valueID: "RequirementQty",
@@ -43,6 +44,12 @@ sap.ui.define([], function () {
       unit: true,
       headerText: false,
     },
+    // {
+    //   label: "Plan Qty Observe",
+    //   valueID: "VolumeObs",
+    //   unit: true,
+    //   headerText: false,
+    // },
     {
       label: "Entry Qty",
       valueID: "Qty",
@@ -57,16 +64,16 @@ sap.ui.define([], function () {
     },
     {
       label: "Reason of Movement",
-      valueID: "SamplingLoss",
+      valueID: "ReasonMovent",
       unit: false,
       headerText: false,
     },
-    {
-      label: "Sampling Qty",
-      valueID: "SamplingQty",
-      unit: true,
-      headerText: false,
-    },
+    // {
+    //   label: "Sampling Qty",
+    //   valueID: "SamplingQty",
+    //   unit: true,
+    //   headerText: false,
+    // },
     // {
     //   label: "Loss Qty",
     //   valueID: "LossQty",
@@ -76,6 +83,24 @@ sap.ui.define([], function () {
     {
       label: "Remark",
       valueID: "ItemText",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "CreateBy",
+      valueID: "CreateBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "ChangeBy",
+      valueID: "ChangeBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "PostingDate",
+      valueID: "PostingDate",
       unit: false,
       headerText: false,
     },
@@ -126,7 +151,12 @@ sap.ui.define([], function () {
       unit: true,
       headerText: false,
     },
-
+    {
+      label: "Plan Qty Observe",
+      valueID: "VolumeObs",
+      unit: true,
+      headerText: false,
+    },
     {
       label: "Net Qty",
       valueID: "NetQty",
@@ -180,6 +210,24 @@ sap.ui.define([], function () {
       valueID: "EmptyTank",
       unit: false,
       headerText: "Net Weight",
+    },
+    {
+      label: "CreateBy",
+      valueID: "CreateBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "ChangeBy",
+      valueID: "ChangeBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "PostingDate",
+      valueID: "PostingDate",
+      unit: false,
+      headerText: false,
     },
   ];
 
@@ -276,6 +324,24 @@ sap.ui.define([], function () {
       unit: false,
       headerText: "Plan",
     },
+    {
+      label: "CreateBy",
+      valueID: "CreateBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "ChangeBy",
+      valueID: "ChangeBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "PostingDate",
+      valueID: "PostingDate",
+      unit: false,
+      headerText: false,
+    },
   ];
 
   //Mass Flow Meter 02
@@ -311,6 +377,12 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Plan Qty Observe",
+      valueID: "VolumeObs",
+      unit: true,
+      headerText: false,
+    },
+    {
       label: "Before Used",
       valueID: "MeterBefore",
       unit: true,
@@ -337,6 +409,24 @@ sap.ui.define([], function () {
     {
       label: "Remark",
       valueID: "ItemText",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "CreateBy",
+      valueID: "CreateBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "ChangeBy",
+      valueID: "ChangeBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "PostingDate",
+      valueID: "PostingDate",
       unit: false,
       headerText: false,
     },
@@ -396,73 +486,90 @@ sap.ui.define([], function () {
   return {
     findFormName: function (MRP) {
       var Form = [];
-      switch (MRP) {
-        case "R01":
+      switch (true) {
+        case MRP === "R01":
           Form.push({
             form: BaseOil,
+            default: "01",
           });
           break;
-        case "01":
+        case MRP === "01":
           Form.push({
             form: BaseOil,
+            default: "01",
           });
           break;
-        case "R02":
+        case MRP === "R02":
           Form.push({
             form: Additive,
             default: "03",
           });
           break;
-        case "03":
+        case MRP === "03":
           Form.push({
             form: Additive,
+            default: "03",
           });
           break;
-        case "P01":
+        case MRP === "P01":
           Form.push({
             form: Packaging,
             default: "04",
           });
           break;
-        case "04":
-          Form.push({
-            form: Packaging,
-          });
-          break;
-        case "S01":
+        case MRP === "04":
           Form.push({
             form: Packaging,
             default: "04",
           });
           break;
-        case "I01":
+        case MRP === "S01":
           Form.push({
             form: Packaging,
             default: "04",
           });
           break;
-        case "I02":
+        case MRP === "I01":
           Form.push({
             form: Packaging,
             default: "04",
           });
           break;
-        case "F30":
+        case MRP === "I02":
           Form.push({
             form: Packaging,
             default: "04",
           });
           break;
-        case "F20":
+        case MRP === "F30":
           Form.push({
             form: Packaging,
+            default: "04",
           });
           break;
-        case "02":
+        case MRP.includes("F"):
+          Form.push({
+            form: Packaging,
+            default: "04",
+          });
+          break;
+        case MRP === "F20":
+          Form.push({
+            form: Packaging,
+            default: "04",
+          });
+          break;
+        case MRP === "02":
           Form.push({
             form: Mass,
+            default: "02",
           });
           break;
+        default:
+          Form.push({
+            form: Packaging,
+            default: "04",
+          });
       }
       return Form;
     },

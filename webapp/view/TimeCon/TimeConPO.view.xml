@@ -215,6 +215,18 @@
 										minScreenWidth="Desktop" demandPopin="true">
 										<Text id="_IDGenTextRemark" text="Remark" />
 									</Column>
+									<Column id="_IDGenColumnCreateBy" popinDisplay="Inline"
+										minScreenWidth="Desktop" demandPopin="true">
+										<Text id="_IDGenTextCreateBy" text="CreateBy" />
+									</Column>
+									<Column id="_IDGenColumnChangeBy" popinDisplay="Inline"
+										minScreenWidth="Desktop" demandPopin="true">
+										<Text id="_IDGenTextChangeBy" text="ChangeBy" />
+									</Column>
+									<Column id="_IDGenColumnPostingDate" popinDisplay="Inline"
+										minScreenWidth="Desktop" demandPopin="true">
+										<Text id="_IDGenTextPostingDate" text="PostingDate" />
+									</Column>
 									<Column id="_IDGenColumnCancel" popinDisplay="Inline"
 										importance="High" hAlign="End"
 										demandPopin="true" width="10rem">
@@ -281,6 +293,13 @@
 												text="{parts:[ {path:'TimeConPO>ExeStartDate'},{path:'TimeConPO>ExeStartTime'},{path:'TimeConPO>ExeEndDate'},{path:'TimeConPO>ExeEndTime'},{path:'TimeConPO>BreakTime'}], formatter: '._formatProcessTime'}" />
 											<Text id="_IDGenTextDisplayRemark"
 												text="{TimeConPO>Remark}" />
+											<Text id="_IDGenTextDisplayCreateBy"
+												text="{TimeConPO>CreateBy}" />
+											<Text id="_IDGenTextDisplayChangeBy"
+												text="{TimeConPO>ChangeBy}" />
+											<Text id="_IDGenTextDisplayPostingDate"
+												text="{path: 'TimeConPO>PostingDate',type: 'sap.ui.model.odata.type.Date',
+												constraints: { displayFormat: 'Date' }}" />
 											<Button id="_IDGenBtnCancel" text="Cancel"
 												type="Negative"
 												visible="{ parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>Cancelled'},{path: 'TimeConPO>CancelConfirm'}],formatter: '.visibleCancel'}"
