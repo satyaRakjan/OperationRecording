@@ -34,17 +34,31 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Entry Unit",
+      valueID: "SelectUnit",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Receipt Qty",
       valueID: "Qty",
       unit: true,
       unitPath: { path: "GRBatch>Unit" },
       headerText: false,
     },
+
     {
-      label: "Qty in Parallel ",
+      label: "Convert Qty",
       valueID: "ConvertQty",
       unit: true,
       unitPath: { path: "GRBatch>ConvertUnit" },
+      headerText: false,
+    },
+    {
+      label: "Qty in Parallel",
+      valueID: "ParallelQty",
+      unitPath: { path: "GRBatch>ParallelUoM" },
+      unit: true,
       headerText: false,
     },
     {
@@ -174,6 +188,13 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Qty in Parallel",
+      valueID: "ParallelQty",
+      unitPath: { path: "GRBatch>ParallelUoM" },
+      unit: true,
+      headerText: false,
+    },
+    {
       label: "Qty in Parallel ",
       valueID: "ConvertQty",
       unit: true,
@@ -187,12 +208,12 @@ sap.ui.define([], function () {
       unit: true,
       headerText: false,
     },
-    {
-      label: "Reason of Movement",
-      valueID: "ReasonMovent",
-      unit: false,
-      headerText: false,
-    },
+    // {
+    //   label: "Reason of Movement",
+    //   valueID: "ReasonMovent",
+    //   unit: false,
+    //   headerText: false,
+    // },
     {
       label: "Remark",
       valueID: "ItemText",

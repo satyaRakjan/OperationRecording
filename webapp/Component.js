@@ -30,6 +30,7 @@ sap.ui.define(
 
         this.setModel(models.createDeviceModel(), "device");
         this.setModel(this.getModel("ZPPE002_Product"));
+        this.setModel(this.getModel("API_CV_ATTACHMENT_SRV1"));
 
         var getTempModel = jQuery.sap
           .storage(jQuery.sap.storage.Type.local)

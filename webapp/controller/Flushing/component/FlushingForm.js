@@ -38,13 +38,24 @@ sap.ui.define([], function () {
       header: false,
     },
     {
+      label: "Entry Unit",
+      valueID: "SelectUnit",
+      unit: false,
+    },
+    {
       label: "Withdrawal/Receive Qty",
       valueID: "Qty",
       unit: true,
       header: false,
     },
     {
-      label: "Qty in Parallel ",
+      label: "Qty in Parallel",
+      valueID: "ParallelQty",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "ConvertQty ",
       valueID: "ConvertQty",
       unit: true,
       headerText: false,
@@ -115,11 +126,18 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Qty in Parallel",
+      label: "Convert Qty",
       valueID: "ConvertQty",
       unit: true,
       header: false,
     },
+    // {
+    //   label: "Qty in Parallel",
+    //   valueID: "ParallelQty",
+    //   unit: true,
+    //   headerText: false,
+    //   visibleTable: false,
+    // },
     {
       label: "Convert Unit",
       valueID: "ConvertUnit",
@@ -173,6 +191,11 @@ sap.ui.define([], function () {
       header: false,
     },
     {
+      label: "Entry Unit",
+      valueID: "SelectUnit",
+      unit: false,
+    },
+    {
       label: "Receipt Qty",
       valueID: "Qty",
       unit: true,
@@ -185,10 +208,16 @@ sap.ui.define([], function () {
       header: false,
     },
     {
-      label: "Qty in Parallel",
+      label: "Convert Qty",
       valueID: "ConvertQty",
       unit: true,
       header: false,
+    },
+    {
+      label: "Qty in Parallel",
+      valueID: "ParallelQty",
+      unit: true,
+      headerText: false,
     },
     {
       label: "Convert Unit",
@@ -362,11 +391,12 @@ sap.ui.define([], function () {
       } else {
         if (sScreen === "01") {
           setform = FlushIN;
-        } else if (sScreen === "02") {
-          setform = Measurement;
-        } else {
-          setform = FlushIN;
         }
+        // else if (sScreen === "02") {
+        //   setform = Measurement;
+        // } else {
+        //   setform = FlushIN;
+        // }
       }
       return setform;
     },

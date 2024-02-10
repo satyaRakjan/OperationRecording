@@ -1,57 +1,77 @@
-<mvc:View controllerName="zppe0021.controller.DetailPO" xmlns:mvc="sap.ui.core.mvc" displayBlock="true"
+<mvc:View controllerName="zppe0021.controller.DetailPO" xmlns:mvc="sap.ui.core.mvc"
+    displayBlock="true"
     xmlns:core="sap.ui.core" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout">
     <uxap:ObjectPageLayout id="DetailPO" upperCaseAnchorBar="false">
         <uxap:headerTitle>
-            <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{Product>productionOrder}" showTitleSelector="true"
+            <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{Product>productionOrder}"
+            showTitleSelector="true"
                 titleSelectorPress="handleTitleSelectorPress">
             </uxap:ObjectPageHeader> -->
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
-                        <Title id="_IDGenexpandedTitle" text="{DetailPo>/ProductionOrder/ProductionOrder}"></Title>
+                        <Title id="_IDGenexpandedTitle" level="H4"
+                            text="{DetailPo>/ProductionOrder/ProductionOrder}"></Title>
                         <VBox id="_IDGenVerticalLayout1">
-                        <HBox id="_IDGenHBox1">
-                            <Text id="_IDGenTextDisplay9"
-                                class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
-                                text="{DetailPo>/ProductionOrder/OrderTypeDesc}" />
-                        </HBox>
-                        <ObjectStatus id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" title="Product Code" text="{DetailPo>/ProductionOrder/ProductCode}" />
-                        <!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code : {ProductCode}" /> -->
-                        <Text id="_IDGenText2" class="sapThemeFontSize secondHeaderSize" text="{DetailPo>/ProductionOrder/ProductName}" />
-                        <ObjectStatus id="_IDGenObjectStatus1"  title="Batch No" text="{DetailPo>/ProductionOrder/BatchNo}" />
-                    </VBox>
-                    <FlexBox id="_IDGenFlexBox2" alignItems="Center" justifyContent="SpaceBetween">
-                        <ObjectStatus id="_IDGenObjectStatus2" title="Total Qty" inverted="true"
-                            text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" />
-                        <ObjectStatus id="_IDGenObjectStatus3" title="Delivery Qty" inverted="true" state="Success"
-                            text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
-                    </FlexBox>
+                            <HBox id="_IDGenHBox1">
+                                <Text id="_IDGenTextDisplay9"
+                                    class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+                                    text="{DetailPo>/ProductionOrder/OrderTypeDesc}" />
+                            </HBox>
+                            <ObjectStatus id="_IDGenTextDisplay10"
+                                class="sapThemeFontSize HeadetTextSize" title="Product Code"
+                                text="{DetailPo>/ProductionOrder/ProductCode}" />
+                            <!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize
+                            HeadetTextSize" text="Product Code : {ProductCode}" /> -->
+                            <Text id="_IDGenText2" class="sapThemeFontSize secondHeaderSize"
+                                text="{DetailPo>/ProductionOrder/ProductName}" />
+                            <ObjectStatus id="_IDGenObjectStatus1" title="Batch No"
+                                text="{DetailPo>/ProductionOrder/BatchNo}" />
+                        </VBox>
+                        <FlexBox id="_IDGenFlexBox2" alignItems="Center"
+                            justifyContent="SpaceBetween">
+                            <ObjectStatus id="_IDGenObjectStatus2" title="Total Qty" inverted="true"
+                                text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" />
+                            <ObjectStatus id="_IDGenObjectStatus3" title="Delivery Qty"
+                                inverted="true" state="Success"
+                                text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
+                        </FlexBox>
                     </VBox>
                 </uxap:expandedHeading>
 
                 <uxap:snappedHeading>
                     <VBox id="_IDGenVBoxsnappedHeading">
-                        <Title id="_IDGensnappedTitle" text="{DetailPo>/ProductionOrder/ProductionOrder}"></Title>
+                        <Title id="_IDGensnappedTitle"
+                            text="{DetailPo>/ProductionOrder/ProductionOrder}"></Title>
                         <VBox id="_IDGenVerticalLayoutsnappedHeading1">
-                        <HBox id="_IDGenHBoxsnappedHeading1">
-                            <Text id="_IDGenTextDisplaysnappedHeading9"
-                                class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
-                                text="{DetailPo>/ProductionOrder/OrderTypeDesc}" />
-                        </HBox>
-                        <ObjectStatus id="_IDGenTextDisplaysnappedHeading10" class="sapThemeFontSize HeadetTextSize" title="Product Code" text="{DetailPo>/ProductionOrder/ProductCode}" />
-                        <!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code : {ProductCode}" /> -->
-                        <Text id="_IDGenTextsnappedHeading2" class="sapThemeFontSize secondHeaderSize" text="{DetailPo>/ProductionOrder/ProductName}" />
-                        <ObjectStatus id="_IDGenObjectStatussnappedHeading1"  title="Batch No" text="{DetailPo>/ProductionOrder/BatchNo}" />
-                    </VBox>
-                    <FlexBox id="_IDGenFlexBoxsnappedHeading2" alignItems="Center" justifyContent="SpaceBetween">
-                        <ObjectStatus id="_IDGenObjectStatussnappedHeading2" title="Total Qty" inverted="true"
-                            text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" />
-                        <ObjectStatus id="_IDGenObjectStatussnappedHeading3" title="Delivery Qty" inverted="true" state="Success"
-                            text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
-                    </FlexBox>
+                            <HBox id="_IDGenHBoxsnappedHeading1">
+                                <Text id="_IDGenTextDisplaysnappedHeading9"
+                                    class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
+                                    text="{DetailPo>/ProductionOrder/OrderTypeDesc}" />
+                            </HBox>
+                            <ObjectStatus id="_IDGenTextDisplaysnappedHeading10"
+                                class="sapThemeFontSize HeadetTextSize" title="Product Code"
+                                text="{DetailPo>/ProductionOrder/ProductCode}" />
+                            <!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize
+                            HeadetTextSize" text="Product Code : {ProductCode}" /> -->
+                            <Text id="_IDGenTextsnappedHeading2"
+                                class="sapThemeFontSize secondHeaderSize"
+                                text="{DetailPo>/ProductionOrder/ProductName}" />
+                            <ObjectStatus id="_IDGenObjectStatussnappedHeading1" title="Batch No"
+                                text="{DetailPo>/ProductionOrder/BatchNo}" />
+                        </VBox>
+                        <FlexBox id="_IDGenFlexBoxsnappedHeading2" alignItems="Center"
+                            justifyContent="SpaceBetween">
+                            <ObjectStatus id="_IDGenObjectStatussnappedHeading2" title="Total Qty"
+                                inverted="true"
+                                text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" />
+                            <ObjectStatus id="_IDGenObjectStatussnappedHeading3"
+                                title="Delivery Qty" inverted="true" state="Success"
+                                text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
+                        </FlexBox>
                     </VBox>
                 </uxap:snappedHeading>
-                
+
                 <!-- <uxap:snappedContent>
                
                 </uxap:snappedContent> -->
@@ -62,50 +82,69 @@
                 <!-- <uxap:snappedTitleOnMobile>
                     <Title id="_IDGenOnMobileTitle" text="{ProductionOrder}"></Title>
                 </uxap:snappedTitleOnMobile> -->
+                <uxap:actions>
+                    <OverflowToolbarButton id="_IDGenOverflowToolbarButton1"
+                        icon="sap-icon://attachment" type="Transparent" press="onAttachment"
+                        tooltip="attachment" />
+                </uxap:actions>
             </uxap:ObjectPageDynamicHeaderTitle>
+
         </uxap:headerTitle>
         <uxap:headerContent>
-            <layout:VerticalLayout id="_IDGenVerticalLayout2" class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
-                <Text id="_IDGenText3" class="sapThemeFontSize HeadetTextSize" text="Production Order Infomation" />
+            <layout:VerticalLayout id="_IDGenVerticalLayout2"
+                class="sapUiLargeMarginEnd sapUiSmallMarginBottom">
+                <Text id="_IDGenText3" class="sapThemeFontSize HeadetTextSize"
+                    text="Production Order Infomation" />
                 <ObjectStatus id="_IDGenObjectStatus4" title="BOM Version"
                     text="{DetailPo>/ProductionOrder/AlterBOM} {DetailPo>/ProductionOrder/AlterText}" />
-                <ObjectStatus id="_IDGenObjectStatus5" title="Family" text="{DetailPo>/ProductionOrder/Family}" />
-                <ObjectStatus id="_IDGenObjectStatus6" title="Sales Order" text="{DetailPo>/ProductionOrder/SalesOrder}" />
-                <ObjectStatus id="_IDGenObjectStatus7" title="Customer Name" text="{DetailPo>/ProductionOrder/CustomerName}" />
+                <ObjectStatus id="_IDGenObjectStatus5" title="Family"
+                    text="{DetailPo>/ProductionOrder/Family}" />
+                <ObjectStatus id="_IDGenObjectStatus6" title="Sales Order"
+                    text="{DetailPo>/ProductionOrder/SalesOrder}" />
+                <ObjectStatus id="_IDGenObjectStatus7" title="Customer Name"
+                    text="{DetailPo>/ProductionOrder/CustomerName}" />
             </layout:VerticalLayout>
         </uxap:headerContent>
         <uxap:sections>
-            <uxap:ObjectPageSection id="_IDGenObjectPageSection1" titleUppercase="false" showTitle="false">
+            <uxap:ObjectPageSection id="_IDGenObjectPageSection1" titleUppercase="false"
+                showTitle="false">
                 <uxap:subSections>
-                    <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
+                    <uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1"
+                        titleUppercase="false">
                         <uxap:blocks>
-                         <VBox id="_IDGenVBox3">
-                            <List id="_IDGenList1">
-                                <DisplayListItem id="listFlushing" label="Flushing/Drain" value="" type="Navigation"
-                                press="onListPress" />
-                                <DisplayListItem id="listGI" label="Goods Issue" value="" type="Navigation"
-                                    press="onListPress" />
-                                <DisplayListItem id="listGR" label="Goods Receipt" value="" type="Navigation"
-                                    press="onListPress" />
-                                    <DisplayListItem id="listTC" label="Time Confirmation" value="" type="Navigation"
-                                    press="onListPress" />
-                                <DisplayListItem id="ListDP" label="Damaged Package" value="" type="Navigation"
-                                    press="onListPress" />
-                                <DisplayListItem id="ListSampling" label="Product Sampling (Blending)" value="" type="Navigation"
-                                    press="onListPress" />
-                                    <DisplayListItem id="Used" label="Good Receipt (Package Used)" value="" type="Navigation"
-                                    press="onListPress" />
+                            <VBox id="_IDGenVBox3">
+                                <List id="_IDGenList1">
+                                    <DisplayListItem id="listFlushing" label="Flushing/Drain"
+                                        value="" type="Navigation"
+                                        press="onListPress" />
+                                    <DisplayListItem id="listGI" label="Goods Issue" value=""
+                                        type="Navigation"
+                                        press="onListPress" />
+                                    <DisplayListItem id="listGR" label="Goods Receipt" value=""
+                                        type="Navigation"
+                                        press="onListPress" />
+                                    <DisplayListItem id="listTC" label="Time Confirmation" value=""
+                                        type="Navigation"
+                                        press="onListPress" />
+                                    <DisplayListItem id="ListDP" label="Damaged Package" value=""
+                                        type="Navigation"
+                                        press="onListPress" />
+                                    <DisplayListItem id="ListSampling"
+                                        label="Product Sampling (Blending)" value=""
+                                        type="Navigation"
+                                        press="onListPress" />
+                                    <DisplayListItem id="Used" label="Good Receipt (Package Used)"
+                                        value="" type="Navigation"
+                                        press="onListPress" />
 
-                                    
-                         
-                            </List>
+
+                                </List>
                             </VBox>
                         </uxap:blocks>
                     </uxap:ObjectPageSubSection>
-                    
+
                 </uxap:subSections>
             </uxap:ObjectPageSection>
-
 
 
         </uxap:sections>

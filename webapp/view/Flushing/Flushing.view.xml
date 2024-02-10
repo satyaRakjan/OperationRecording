@@ -112,6 +112,11 @@
                                         demandPopin="true">
                                         <Text id="_IDGenTextParallel" text="Qty in Parallel" />
                                     </Column>
+                                    <Column id="_IDGenColumnConvert" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextConvert" text="Convert Qty" />
+                                    </Column>
                                     <Column id="_IDGenColumnBefore" popinDisplay="Inline"
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
@@ -127,57 +132,6 @@
                                         demandPopin="true">
                                         <Text id="_IDGenTextActual" text="Actual Use" />
                                     </Column>
-                                    <!-- <Column id="_IDGenColumnDipBe" popinDisplay="Inline"
-                                        minScreenWidth="Desktop"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextDipBe" text="Dip Before" />
-                                    </Column>
-                                    <Column id="_IDGenColumnDipAf" popinDisplay="Inline"
-                                        minScreenWidth="Desktop"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextDipAf" text="Dip After" />
-                                    </Column>
-                                    <Column id="_IDGenColumnTempBe" popinDisplay="Inline"
-                                        minScreenWidth="Desktop"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextTempBe" text="Temp Before" />
-                                    </Column>
-                                    <Column id="_IDGenColumnTempAf" popinDisplay="Inline"
-                                        minScreenWidth="Desktop"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextTempAf" text="Temp After" />
-                                    </Column>
-                                    <Column id="_IDGenColumnTempDen" popinDisplay="Inline"
-                                        minScreenWidth="Desktop"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextTempDen" text="Density @15C" />
-                                    </Column> -->
-                                    <!-- <Column id="_IDGenColumnTempLastBatch"
-                                    popinDisplay="Inline"
-                                        minScreenWidth="Desktop"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextTempLastBatch" text="Last Batch" />
-                                    </Column> -->
-                                    <!-- <Column id="_IDGenColumnTempLG" popinDisplay="Inline"
-                                        minScreenWidth="Desktop"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextTempLG" text="QtyObsBefore" />
-                                    </Column>
-                                    <Column id="_IDGenColumnTempLGPercen" popinDisplay="Inline"
-                                        minScreenWidth="Desktop"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextTempLGPercen" text="QtyObsAfter" />
-                                    </Column>
-                                    <Column id="_IDGenColumnTempQtyObs" popinDisplay="Inline"
-                                        minScreenWidth="Desktop"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextTempQtyObs" text="Qty Obs" />
-                                    </Column> -->
-                                    <!-- <Column id="_IDGenColumnTempEstimate" popinDisplay="Inline"
-                                        minScreenWidth="Desktop"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextTempEstimate" text="Estimate @15C" />
-                                    </Column> -->
                                     <Column id="_IDGenColumnReasonOfMvt" popinDisplay="Inline"
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
@@ -246,144 +200,32 @@
                                                 }"
                                                 unit="{Flushing>Unit}" />
                                             <ObjectNumber id="_IDGenTextDisplayParallel"
-                                                number="{parts: [{path: 'Flushing>CWM'},{path: 'Flushing>ConvertQty'},{path: 'Flushing>ParallelQty'}], formatter: '.formatterConverQty'}"
+                                                number="{parts: [{value: 'Parallel'},{path:'Flushing>Qty'},{ path:'Flushing>Actual'},{ path: 'Flushing>ConvertQty'},{ path: 'Flushing>ParallelQty' },{ path: 'Flushing>CWM' },{ path: 'Flushing>Unit'}
+                                                ,{ path: 'Flushing>BaseUnit' }, { path: 'Flushing>ConvertUnit' }, { path: 'Flushing>ParallelUoM' },{ path: 'Flushing>ScreenType' }, { value: '0' }, { value: 'view' }],formatter:'.visibleConvert'}"
+                                                unit="{parts: [{path: 'Flushing>CWM'},{path: 'Flushing>ConvertUnit'},{path: 'Flushing>ParallelUoM'}], formatter: '.formatterConvertUnit'}" />
+                                            <ObjectNumber id="_IDGenTextDisplayConvert"
+                                                number="{parts: [{value: 'ConvertQty'},{path:'Flushing>Qty'},{ path:'Flushing>Actual'},{ path: 'Flushing>ConvertQty'},{ path: 'Flushing>ParallelQty' },{ path: 'Flushing>CWM' },{ path: 'Flushing>Unit'}
+                                                ,{ path: 'Flushing>BaseUnit' }, { path: 'Flushing>ConvertUnit' }, { path: 'Flushing>ParallelUoM' },{ path: 'Flushing>ScreenType' }, { value: '0' }, { value: 'view' }],formatter:'.visibleConvert'}"
                                                 unit="{parts: [{path: 'Flushing>CWM'},{path: 'Flushing>ConvertUnit'},{path: 'Flushing>ParallelUoM'}], formatter: '.formatterConvertUnit'}" />
                                             <ObjectNumber id="_IDGenTextDisplayBefore"
                                                 number="{
                                                     path:'Flushing>MeterBefore',
-                                                    type: 'sap.ui.model.type.Float',
-                                                    formatOptions: {
-                                                    minFractionDigits: 2,
-                                                    maxFractionDigits: 2,
-                                                    showMeasure: false
-                                                    }
+                                                    type: 'sap.ui.model.type.Float'
                                                 }" />
                                             <ObjectNumber id="_IDGenTextDisplayAfter"
                                                 number="{
                                                 path:'Flushing>MeterAfter',
-                                                type: 'sap.ui.model.type.Float',
-                                                formatOptions: {
-                                                  minFractionDigits: 2,
-                                                  maxFractionDigits: 2,
-                                                  showMeasure: false
-                                                }
+                                                type: 'sap.ui.model.type.Float'
                                             }" />
 
                                             <ObjectNumber id="_IDGenTextDisplayActual"
                                                 number="{
                                                 path:'Flushing>Actual',
-                                                type: 'sap.ui.model.type.Float',
-                                                formatOptions: {
-                                                  minFractionDigits: 2,
-                                                  maxFractionDigits: 2,
-                                                  showMeasure: false
-                                                }
+                                                type: 'sap.ui.model.type.Float'
                                             }"
                                                 unit="{Flushing>Unit}" />
-
-                                            <!-- <ObjectNumber id="_IDGenTextDisplayDipBe"
-                                                number="{
-                                                path:'Flushing>DipBefore',
-                                                type: 'sap.ui.model.type.Float',
-                                                formatOptions: {
-                                                  minFractionDigits: 2,
-                                                  maxFractionDigits: 2,
-                                                  showMeasure: false
-                                                }
-                                            }" unit="mm" />
-
-                                            <ObjectNumber id="_IDGenTextDisplayDipAf"
-                                            number="{
-                                            path:'Flushing>DipAfter',
-                                            type: 'sap.ui.model.type.Float',
-                                            formatOptions: {
-                                              minFractionDigits: 2,
-                                              maxFractionDigits: 2,
-                                              showMeasure: false
-                                            }
-                                        }" unit="mm" />
-
-                                        <ObjectNumber id="_IDGenTextDisplayTempBe"
-                                        number="{
-                                        path:'Flushing>TempBefore',
-                                        type: 'sap.ui.model.type.Float',
-                                        formatOptions: {
-                                          minFractionDigits: 2,
-                                          maxFractionDigits: 2,
-                                          showMeasure: false
-                                        }
-                                    }" unit="C" />
-
-                                    <ObjectNumber id="_IDGenTextDisplayTempAf"
-                                    number="{
-                                    path:'Flushing>TempAfter',
-                                    type: 'sap.ui.model.type.Float',
-                                    formatOptions: {
-                                      minFractionDigits: 2,
-                                      maxFractionDigits: 2,
-                                      showMeasure: false
-                                    }
-                                }" unit="C" />
-
-                                <ObjectNumber id="_IDGenTextDisplayDen"
-                                number="{
-                                path:'Flushing>DensityLast',
-                                type: 'sap.ui.model.type.Float',
-                                formatOptions: {
-                                  minFractionDigits: 2,
-                                  maxFractionDigits: 2,
-                                  showMeasure: false
-                                }
-                            }" unit="C" />
-
-                            <Text id="_IDGenTextLastBatch"
-                            text="{path: 'Flushing>LastBatch'}" />
-
-                            <ObjectNumber id="_IDGenTextDisplayLG"
-                            number="{
-                                path:'Flushing>QtyObsBefore',
-                                type: 'sap.ui.model.type.Float',
-                                formatOptions: {
-                                  minFractionDigits: 2,
-                                  maxFractionDigits: 2,
-                                  showMeasure: false
-                                }
-                            }" unit="{path: 'Flushing>Unit'}" />
-        
-        
-                            <ObjectNumber id="_IDGenTextDisplayLGPercen"
-                            number="{
-                            path:'Flushing>QtyObsAfter',
-                            type: 'sap.ui.model.type.Float',
-                            formatOptions: {
-                              minFractionDigits: 2,
-                              maxFractionDigits: 2,
-                              showMeasure: false
-                            } }" unit="{path: 'Flushing>Unit'}" />
-
-                            <ObjectNumber id="_IDGenTextDisplayQtyObs"
-                            number="{
-                            path:'Flushing>Qty',
-                            type: 'sap.ui.model.type.Float',
-                            formatOptions: {
-                              minFractionDigits: 2,
-                              maxFractionDigits: 2,
-                              showMeasure: false
-                            }
-                        }" unit="{path: 'Flushing>Unit'}" />
-
-                        <ObjectNumber id="_IDGenTextDisplayEstimate"
-                        number="{
-                        path:'Flushing>EstimateQty',
-                        type: 'sap.ui.model.type.Float',
-                        formatOptions: {
-                          minFractionDigits: 2,
-                          maxFractionDigits: 2,
-                          showMeasure: false
-                        }
-                    }" unit="{path: 'Flushing>Unit'}" /> -->
                                             <Text id="_IDGenTextDisplayReason"
-                                                text="{path: 'Flushing>ReasonOfMvt',formatter:'.formateReasonDes'}" />
+                                                text="{path: 'Flushing>ReasonMvt',formatter:'.formateReasonDes'}" />
                                             <Text id="_IDGenTextDisplay6"
                                                 text="{path: 'Flushing>ItemText'}" />
                                             <Text id="_IDGenTextDisplayCreateBy"

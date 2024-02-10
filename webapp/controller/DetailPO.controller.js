@@ -3,27 +3,31 @@ sap.ui.define(
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
     "sap/ui/model/Filter",
+    "sap/m/MessageBox",
   ],
   /**
    * @param {typeof sap.ui.core.mvc.Controller} Controller
    */
-  function (Controller, JSONModel, Filter) {
+  function (Controller, JSONModel, Filter, MessageBox) {
     "use strict";
 
     return Controller.extend("zppe0021.controller.DetailPO", {
       onInit: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-
+        this._AttachModel = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
         var oModel = new JSONModel({
           ProductionOrder: "",
         });
-        console.log(this._oModel);
         this.getView().setModel(oModel, "DetailPo");
         // this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
         this.oRouter
           .getRoute("RouteDetailPO")
           .attachPatternMatched(this._onProductMatched, this);
+
+
+        // var url = "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='" + val.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + val.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocPart='" + val.DocumentInfoRecordDocPart + "',DocumentInfoRecordDocVersion='" + val.DocumentInfoRecordDocVersion + "',LogicalDocument='" + val.LogicalDocument + "',ArchiveDocumentID='" + val.ArchiveDocumentID + "',LinkedSAPObjectKey='" + val.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + val.BusinessObjectTypeName + "')/$value";
+
       },
       _onProductMatched: function (oEvent) {
         this._POId = oEvent.getParameter("arguments").PO;
@@ -37,7 +41,6 @@ sap.ui.define(
         this._ListPO = jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .get("ProductionOrderList");
-        console.log(this._PassDB);
         var oModel = this.getView().getModel("DetailPo");
         oModel.setProperty("/ProductionOrder", this._PassDB);
       },
@@ -59,6 +62,42 @@ sap.ui.define(
           });
         });
       },
+      onAttachment: async function (oEvent) {
+        var getProductCode = this._PassDB.ProductCode;
+        var urlParameter = {
+          LinkedSAPObjectKey: getProductCode,
+          BusinessObjectTypeName: 'MARA',
+          HarmonizedDocumentType: '',
+          SAPObjectType: '',
+          SAPObjectNodeType: ''
+        };
+        var that = this;
+        this._AttachModel = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
+        var getAttach = new Promise((resolve, reject) => {
+          that._AttachModel.callFunction("/GetAllOriginals", {
+            method: "GET",
+            urlParameters: urlParameter,
+            success: function (oData, response) {
+              console.log(oData.results[0])
+              resolve(oData.results);
+            },
+            error: function (req, status, oError) {
+              console.log(oError)
+              reject([]);
+            }
+          });
+        });
+        var result = await getAttach;
+        if (result.length > 0) {
+          var pdfUrl = "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='ZM5',DocumentInfoRecordDocNumber='17000000009',DocumentInfoRecordDocVersion='00',DocumentInfoRecordDocPart='000',LogicalDocument='351FCAEE17761EEEB1C6D2A88D58888A',ArchiveDocumentID='351FCAEE17761EEEB1C6D2A88D58C88A',LinkedSAPObjectKey='" + getProductCode + "',BusinessObjectTypeName='MARA')/$value";
+          sap.m.URLHelper.redirect(pdfUrl, true);
+          // var pdfUrl = "https://fiorids4.sap.psp.co.th/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='ZM5',DocumentInfoRecordDocNumber='17000000009',DocumentInfoRecordDocVersion='00',DocumentInfoRecordDocPart='000',LogicalDocument='351FCAEE17761EEEB1C6D2A88D58888A',ArchiveDocumentID='351FCAEE17761EEEB1C6D2A88D58C88A',LinkedSAPObjectKey='ID00833-00000',BusinessObjectTypeName='MARA')/$value"; console.log(pdfUrl)
+          // window.open(pdfUrl, "_blank");
+        } else {
+          MessageBox.information("not Found");
+        }
+      },
+
       onListPress: function (oEvent) {
         const label = oEvent.getSource().getLabel();
         var getID = oEvent.getSource().getId();

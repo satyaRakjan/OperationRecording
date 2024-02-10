@@ -30,10 +30,14 @@
                         text="No filters active"
                     />
                 </f:snappedContent>
+
+
             </f:DynamicPageTitle>
         </f:title>
+
         <f:header>
             <f:DynamicPageHeader id="_IDGenDynamicPageHeader1">
+
                 <f:content>
                     <fb:FilterBar
                         id="filterbar"
@@ -167,10 +171,16 @@
                         </fb:filterGroupItems>
 
                     </fb:FilterBar>
+
                 </f:content>
+
             </f:DynamicPageHeader>
+
         </f:header>
+
         <f:content>
+
+
             <Table
                 id="tablePO"
                 autoPopinMode="true"
@@ -389,6 +399,19 @@
                             text="Order Status"
                         />
                     </Column>
+                    <Column
+                        id="_IDGenColumnPlanner"
+                        popinDisplay="Inline"
+                        minScreenWidth="Desktop"
+                        demandPopin="true"
+                    >
+                        <Text
+                            id="_IDGenPlanner"
+                            text="Planner Group"
+                        />
+                    </Column>
+
+
                 </columns>
 
                 <items>
@@ -486,6 +509,10 @@
                             <Text
                                 id="_IDGenTextDisplayOrderStatus"
                                 text="{ListPO>OrderStatus}"
+                            />
+                            <Text
+                                id="_IDGenTextDisplayOrderPlane"
+                                text="{ListPO>PlanGrp}"
                             />
                         </cells>
                     </ColumnListItem>
