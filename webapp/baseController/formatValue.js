@@ -5,14 +5,36 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
         "groupingSize": 3,        // the amount of digits to be grouped (here: thousand)
         "decimalSeparator": "."   // the decimal separator must be different from the grouping separator
     });
+    var floatType = new sap.ui.model.type.Float({
+        groupingEnabled: true,
+        groupingSeparator: ",",
+        minFractionDigits: 2
+    });
+    var formatComma = {
+        groupingEnabled: true, minIntegerDigits: 1, maxIntegerDigits: 99,
+        minFractionDigits: 0, maxFractionDigits: 3,
+        groupingSeparator: ",",
+        decimalSeparator: "."
+    };
+
     return {
         FormatCurrency: function (sVal) {
-
             return oFormat.format(parseFloat(sVal));
-            // console.log(splitVal)
-            // splitVal[0].replace(/[^0-9.]/g, '')
         },
-
+        formatComma: function () {
+            return formatComma;
+        },
+        formatConstraint: function () {
+            return {
+                minimum: 1,
+                maximum: 99
+            };
+        },
+        formateDecimal: function (sVal) {
+            console.log(sVal)
+            var formattedValue = floatType.formatValue(sVal, "string");
+            return formattedValue;
+        },
         DateFormat: function (vDate) {
             var oDateFormat = DateFormat.getInstance({
                 pattern: "yyyyMMdd",

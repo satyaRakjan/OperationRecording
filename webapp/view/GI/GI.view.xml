@@ -47,25 +47,20 @@
                     text="{GI>/GI/WorkCenter}" />
                 <ObjectAttribute id="_IDGenObjectAttribute2" active="true" title="Product Code"
                     text="{GI>/GI/ProductCode}" />
-                <ObjectAttribute id="_IDGenObjectAttribute3" title="Product Name"
+                <ObjectAttribute id="_IDGenObjectAttribute3" active="true" title="Product Name"
                     text="{GI>/GI/ProductName}" />
-                <ObjectAttribute id="_IDGenObjectAttribute4" title="Batch" text="{GI>/GI/BatchNo}" />
-                <ObjectAttribute id="_IDGenObjectAttribute5" title="Customer Name"
+                <ObjectAttribute id="_IDGenObjectAttribute4" active="true" title="Batch"
+                    text="{GI>/GI/BatchNo}" />
+                <ObjectAttribute id="_IDGenObjectAttribute5" active="true" title="Customer Name"
                     text="{GI>/GI/CustomerName}" />
-                <!-- <Text id="text2" class="sapThemeFontSize HeadetTextSize" text="Tank :{path:
-                    'GI>/GI/WorkCenter'}">
-                        <layoutData>
-                            <FlexItemData id="_IDGenFlexItemData1" growFactor="1" />
-                        </layoutData>
-                    </Text> -->
-                <Text id="text3"
+
+                <!-- <Text id="text3"
                     class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue"
-                    text="{GIBatch>/GI/ProductName}">
+                    text="{GI>/GI/ProductName}">
                     <layoutData>
                         <FlexItemData id="_IDGenFlexItemData2" growFactor="3" />
                     </layoutData>
-                </Text>
-                <!-- </FlexBox> -->
+                </Text> -->
                 <Title id="text"
                     class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
                     text="Order Components" />
@@ -216,7 +211,8 @@
             <OverflowToolbar id="_IDGenOverflowToolbar2">
 
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel GI" press="_handleCancelGI" /> -->
+                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel GI"
+                press="_handleCancelGI" /> -->
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete"
                     press="_handleDelete"
                     type="Reject" />

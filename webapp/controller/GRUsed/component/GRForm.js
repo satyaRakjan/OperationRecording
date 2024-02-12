@@ -34,19 +34,39 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Entry Unit",
+      valueID: "SelectUnit",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Receipt Qty",
       valueID: "Qty",
       unit: true,
       unitPath: { path: "GRBatch>Unit" },
       headerText: false,
     },
+
     {
-      label: "Qty in Parallel ",
+      label: "Convert Qty",
       valueID: "ConvertQty",
       unit: true,
       unitPath: { path: "GRBatch>ConvertUnit" },
       headerText: false,
     },
+    {
+      label: "Qty in Parallel",
+      valueID: "ParallelQty",
+      unitPath: { path: "GRBatch>ParallelUoM" },
+      unit: true,
+      headerText: false,
+    },
+    // {
+    //   label: "Reason of Movement",
+    //   valueID: "ReasonMovent",
+    //   unit: false,
+    //   headerText: false,
+    // },
     {
       label: "Remark",
       valueID: "ItemText",
@@ -72,139 +92,11 @@ sap.ui.define([], function () {
       headerText: false,
     },
   ];
-  //02
-  //Measurement
-  // var Measurement = [
-  //   {
-  //     label: "Item No",
-  //     valueID: "ItemNo",
-  //     unit: false,
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Status",
-  //     valueID: "Status",
-  //     unit: false,
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Stroage Location",
-  //     valueID: "Location",
-  //     unit: "StorageUnit",
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Batch",
-  //     valueID: "Batch",
-  //     unit: false,
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Requirement Qty",
-  //     valueID: "RequirementQty",
-  //     unit: true,
-  //     unitPath: { path: "GRBatch>Unit" },
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Dip Before",
-  //     valueID: "DipBefore",
-  //     unit: true,
-  //     unitPath: { value: "mm" },
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Dip After",
-  //     valueID: "DipAfter",
-  //     unit: true,
-  //     unitPath: { value: "mm" },
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Temp Before",
-  //     valueID: "TempBefore",
-  //     unit: true,
-  //     unitPath: { value: "C" },
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Temp After",
-  //     valueID: "TempAfter",
-  //     unit: true,
-  //     unitPath: { value: "C" },
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Density @15C",
-  //     valueID: "Density",
-  //     unit: false,
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Last Batch",
-  //     valueID: "LastBatch",
-  //     unit: false,
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "QtyObs Before",
-  //     valueID: "QtyObsBefore",
-  //     unit: true,
-  //     unitPath: { path: "GRBatch>Unit" },
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "QtyObs After",
-  //     valueID: "QtyObsAfter",
-  //     unit: true,
-  //     unitPath: { path: "GRBatch>Unit" },
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Qty Obs",
-  //     valueID: "VolumeObs",
-  //     unit: true,
-  //     unitPath: { value: "L" },
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Qty in Parallel ",
-  //     valueID: "ConvertQty",
-  //     unit: true,
-  //     unitPath: { path: "GRBatch>ConvertUom" },
 
-  //     headerText: false,
-  //   },
-  //   {
-  //     label: "Estimate @15C",
-  //     valueID: "EstimateQty",
-  //     unit: true,
-  //     headerText: false,
-  //   },
-  //   // {
-  //   //   label: "Loss/Gain Qty",
-  //   //   valueID: "LossGainQty",
-  //   //   unit: true,
-  //   //   headerText: false,
-  //   // },
-  //   // {
-  //   //   label: "Loss/Gain Percent",
-  //   //   valueID: "LossGainPercent",
-  //   //   unit: true,
-  //   //   headerText: false,
-  //   // },
-
-  //   {
-  //     label: "Remark",
-  //     valueID: "ItemText",
-  //     unit: false,
-  //     headerText: false,
-  //   },
-  // ];
 
   return {
     findFormName: function (MRP) {
-      var Form = [{  form: GR}];
+      var Form = [{ form: GR }];
       // if (MRP.includes("F") || MRP.includes("I") || MRP.includes("J")) {
       //   Form.push({
       //     form: GR,

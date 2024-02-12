@@ -10,11 +10,11 @@ sap.ui.define([], function () {
 
                 } else {
                     getModel = sDialog.getModel();
-                    console.log(getModel)
                     return getModel.getProperty("/");
-
                 }
-
+            } else if (sType === "addMany") {
+                getModel = sDialog.getModel("dialog");
+                return getModel.getProperty("/listItem/" + sIndex);
 
             } else if (sType === "Edit") {
                 getModel = sDialog.getModel();
@@ -35,6 +35,9 @@ sap.ui.define([], function () {
                     getModel.setProperty("/" + sField, sVal);
                 }
 
+            } else if (sType === "addMany") {
+                getModel = sDialog.getModel("dialog");
+                getModel.setProperty("/listItem/" + sIndex + "/" + sField, sVal);
             } else if (sType === "Edit") {
                 getModel = sDialog.getModel();
                 getModel.setProperty("/" + sField, sVal);
@@ -45,8 +48,14 @@ sap.ui.define([], function () {
         },
         formatPath: function (sTranType, sType, sPath) {
             var path;
-            if (sTranType === "02") {
+            if (sTranType === "02" || sTranType === "05") {
                 path = "/" + sPath;
+            } else if (sTranType === "01") {
+                if (sType === "addMany") {
+                    path = "dialog>" + sPath;
+                } else {
+                    path = "/" + sPath;
+                }
             } else {
                 if (sType === "addNew") {
                     path = "dialog>" + sPath;
@@ -56,6 +65,47 @@ sap.ui.define([], function () {
             }
 
             return path;
+        },
+        convertUom: async function (sModel, sPoCode, sPlant, sBatch, sUnitIn, sUnitOut, sQty
+        ) {
+            var encodedsQty = encodeURIComponent(sQty + "m");
+            var TempDegree = encodeURIComponent(0 + "m");
+            var Den = encodeURIComponent(0 + "m");
+            var getConvertQty = new Promise((resolve, reject) => {
+                var setPath =
+                    "/ConvertUoMSet(ProductCode='" +
+                    sPoCode +
+                    "',Plant='" +
+                    sPlant +
+                    "',Batch='" +
+                    sBatch +
+                    "',UoMIn='" +
+                    sUnitIn +
+                    "',UoMOut='" +
+                    sUnitOut +
+                    "',QuantityIn=" +
+                    encodedsQty +
+                    ",TempDegree=" +
+                    TempDegree +
+                    ",Density=" +
+                    Den +
+                    ")";
+                console.log(setPath)
+                sModel.read(setPath, {
+                    method: "GET",
+                    success: (oData) => {
+                        console.log(oData)
+                        resolve(oData.QuantityOut);
+                    },
+                    error: (oError) => {
+                        console.log(oError)
+                        reject(0);
+                    },
+                });
+            });
+            var result = await getConvertQty;
+
+            return result;
         },
     };
 });

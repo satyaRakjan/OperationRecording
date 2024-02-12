@@ -20,6 +20,7 @@ sap.ui.define(
     "sap/m/GroupHeaderListItem",
     "sap/ui/layout/GridData",
     "zppe0021/baseController/formatValue",
+    "zppe0021/baseController/baseController",
   ],
   function (
     BaseController,
@@ -41,7 +42,8 @@ sap.ui.define(
     formatDateInput,
     GroupHeaderListItem,
     GridData,
-    customFormat
+    customFormat,
+    callFunction
   ) {
     "use strict";
 
@@ -749,7 +751,7 @@ sap.ui.define(
         console.log(sVal)
         return 123
       },
-      _checkValidate: function (sForm, sType) {
+      _checkValidate: async function (sForm, sType) {
         //dialog
         var addBatchModel, BatchObj, getContent;
         var oModel = this.getView().getModel("Flushing");
@@ -838,11 +840,10 @@ sap.ui.define(
                 "After Used"
               )
             );
-          } else if (val.InOut === true && val.ScreenType === "02") {
           } else {
             checkValidate.push(
               this._returnValidate(
-                this._FormElement(getContent, 0, 4),
+                this._FormElement(getContent, 0, 5),
                 "string",
                 val.Qty,
                 "Withdrawal Qty"
@@ -855,26 +856,37 @@ sap.ui.define(
         });
         if (allTrue) {
           if (sType === "Edit") {
+            // this.oBatchDialog.setBusy(true);
+            var getContent = sForm;
             var getPath = this.oBatchDialog.getModel("Path");
             // var oModel = this.getView().getModel("Flushing");
             // BatchObj[0].Actual = this.calculateActual(
             //   BatchObj[0].MeterBefore,
             //   BatchObj[0].MeterAfter
             // );
-            // if (
-            //   BatchObj[0].InOut === false &&
-            //   BatchObj[0].ScreenType === "02"
-            // ) {
-            //   BatchObj[0].Qty = this.calculateActual(
-            //     BatchObj[0].MeterBefore,
-            //     BatchObj[0].MeterAfter
-            //   );
-            // }
+            if (BatchObj[0].InOut === false && BatchObj[0].ScreenType === "02"
+            ) {
+              // BatchObj[0].Qty = this.calculateActual(
+              //   BatchObj[0].MeterBefore,
+              //   BatchObj[0].MeterAfter
+              // );
+              BatchObj[0]["EditState"] = true;
+              oModel.setProperty(getPath, BatchObj[0]);
+              oModel.refresh(true);
+              this.oBatchDialog.setBusy(false);
+              this.oBatchDialog.close();
+            } else {
+              this._FormElement(getContent, 0, 5).onChange();
 
-            BatchObj[0]["EditState"] = true;
-            oModel.setProperty(getPath, BatchObj[0]);
-            oModel.refresh(true);
-            this.oBatchDialog.close();
+              BatchObj[0]["EditState"] = true;
+              oModel.setProperty(getPath, BatchObj[0]);
+              oModel.refresh(true);
+              this.oBatchDialog.setBusy(false);
+              this.oBatchDialog.close();
+            }
+
+
+
           } else if (sType === "addNew") {
             var setItemRef;
             var getRefItem = addBatchModel.getProperty("/refItem");
@@ -883,11 +895,6 @@ sap.ui.define(
               setItemRef = getRefItem;
             } else {
               setItemRef = BatchObj[0].Material + "|" + BatchObj[0].ItemNo;
-              // if (BatchObj.length > 1) {
-              //   setItemRef = BatchObj[0].Material + "|" + BatchObj[0].ItemNo;
-              // } else {
-              //   setItemRef = "";
-              // }
             }
             Object.entries(BatchObj).forEach(async ([key, val]) => {
               val.RefItem = setItemRef;
@@ -2066,7 +2073,7 @@ sap.ui.define(
 
         }
 
-        return customFormat.FormatCurrency(sum);;
+        return customFormat.FormatCurrency(sum);
       },
       convertObsBefore: async function (
         sLocation,
@@ -2216,14 +2223,15 @@ sap.ui.define(
             } else if (sProperty === "ParallelQty" || sProperty === "ConvertQty") {
               // this.upDateModel(sType, sIndex, "Qty", "0.000");
             }
-            this._PassValueToCalConvert(getObject, sIndex, sType)
+            // this._PassValueToCalConvert(getObject, sIndex, sType)
           } else if (getObject.ScreenType === "02") {
             var BeforeModel = parseFloat(getObject.MeterBefore);
             var AfterModel = parseFloat(getObject.MeterAfter);
             if (sProperty === "MeterBefore") {
-              // this.upDateModel(sType, sIndex, "MeterBefore", sNewValue);
+
+              this.upDateModel(sType, sIndex, "MeterBefore", sNewValue);
               if (parseFloat(AfterModel) >= sNewValue) {
-                // this._PassValueToCalConvert(getObject, sIndex, sType)
+                this._PassValueToCalConvert(getObject, sIndex, sType)
                 inputControl.setValueState("None");
               } else {
                 inputControl.setValueStateText(
@@ -2234,9 +2242,9 @@ sap.ui.define(
 
 
             } else if (sProperty === "MeterAfter") {
-              // this.upDateModel(sType, sIndex, "MeterAfter", sNewValue);
+              this.upDateModel(sType, sIndex, "MeterAfter", sNewValue);
               if (parseFloat(BeforeModel) <= sNewValue) {
-                // this._PassValueToCalConvert(getObject, sIndex, sType)
+                this._PassValueToCalConvert(getObject, sIndex, sType)
                 inputControl.setValueState("None");
               } else {
                 inputControl.setValueStateText(
@@ -2255,24 +2263,30 @@ sap.ui.define(
       },
       onSubmit: function (oEvent, sProperty, sType, sIndex) {
         var inputControl = oEvent.getSource();
-        var getLabelText = oEvent.oSource.getLabels()[0].getText();
-        var sNewValue = oEvent.getParameter("value").replace(/[^0-9.]/g, '');
-        var oBindingContext, BatchObj;
+        console.log(inputControl)
+        var cleanedStr = oEvent.getParameter("value").replace(/[^0-9.]/g, '');
+        var sNewValue = parseFloat(cleanedStr).toFixed(3);
         inputControl.setValue(sNewValue)
         var getObject = this.getDataModel(sType, sIndex);
         if (getObject.InOut === true) {
           if (sProperty === "Qty") {
             this.upDateModel(sType, sIndex, "Qty", sNewValue);
-          } else if (sProperty === "ParallelQty" || sProperty === "ConvertQty") {
+          } else if (sProperty === "ParallelQty") {
+            this.upDateModel(sType, sIndex, "ParallelQty", sNewValue);
             // this.upDateModel(sType, sIndex, "Qty", "0.000");
+          } else if (sProperty === "ConvertQty") {
+            this.upDateModel(sType, sIndex, "ConvertQty", sNewValue);
           }
           this._PassValueToCalConvert(getObject, sIndex, sType)
         } else if (getObject.InOut === false) {
           if (getObject.ScreenType === "04") {
             if (sProperty === "Qty") {
               this.upDateModel(sType, sIndex, "Qty", sNewValue);
-            } else if (sProperty === "ParallelQty" || sProperty === "ConvertQty") {
+            } else if (sProperty === "ParallelQty") {
+              this.upDateModel(sType, sIndex, "ParallelQty", sNewValue);
               // this.upDateModel(sType, sIndex, "Qty", "0.000");
+            } else if (sProperty === "ConvertQty") {
+              this.upDateModel(sType, sIndex, "ConvertQty", sNewValue);
             }
             this._PassValueToCalConvert(getObject, sIndex, sType)
           } else if (getObject.ScreenType === "02") {
@@ -2434,7 +2448,7 @@ sap.ui.define(
 
         var setQty, setUnitIn, setUnitOut;
         if (sInOut === true) {
-          if (sParallelUoM === sSelectUnit || sParallelUoM === sConvertUnit) {
+          if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
             if (sCWM === true && sParallelUoM === "KG") {
               setUnitIn = sParallelUoM
               setQty = sParallelQty;
@@ -2454,7 +2468,7 @@ sap.ui.define(
           }
         } else if (sInOut === false) {
           if (sScreenType === "04") {
-            if (sParallelUoM === sSelectUnit || sParallelUoM === sConvertUnit) {
+            if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
               if (sCWM === true && sParallelUoM === "KG") {
                 setUnitIn = sParallelUoM
                 setQty = sParallelQty;
@@ -2497,7 +2511,7 @@ sap.ui.define(
         );
         if (typeof this.oBatchDialog !== "undefined") {
           if (sInOut === true) {
-            if (sParallelUoM === sSelectUnit || sParallelUoM === sConvertUnit) {
+            if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
               this.upDateModel(sType, sIndex, "Qty", conVertUnit);
               this.upDateModel(sType, sIndex, "Unit", setUnitOut);
 
@@ -2512,7 +2526,7 @@ sap.ui.define(
             }
           } else if (sInOut === false) {
             if (sScreenType === "04") {
-              if (sParallelUoM === sSelectUnit || sParallelUoM === sConvertUnit) {
+              if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
                 this.upDateModel(sType, sIndex, "Qty", conVertUnit);
                 this.upDateModel(sType, sIndex, "Unit", setUnitOut);
 
@@ -2933,7 +2947,11 @@ sap.ui.define(
               },
               fields: [
                 new Input({
-                  value: { path: this.formatPath(sType, "Qty"), type: 'sap.ui.model.type.Float' },
+                  value: {
+                    path: this.formatPath(sType, "Qty"), type: 'sap.ui.model.type.Float',
+                    formatOptions: customFormat.formatComma(),
+                    constraints: customFormat.formatConstraint()
+                  },
                   change: function (oEvent) {
                     this.onSubmit(oEvent, 'Qty', sType, sIndex);
                   }.bind(this),
@@ -3200,7 +3218,9 @@ sap.ui.define(
             var setFieldConvert = [];
             var convertInput = new Input({
               value: {
-                path: this.formatPath(sType, "ParallelQty"), type: 'sap.ui.model.type.Float'
+                path: this.formatPath(sType, "ParallelQty"), type: 'sap.ui.model.type.Float',
+                formatOptions: customFormat.formatComma(),
+                constraints: customFormat.formatConstraint()
               },
               liveChange: function (oEvent) {
                 this.onChange(oEvent, 'ParallelQty', sType, sIndex);
@@ -3297,15 +3317,17 @@ sap.ui.define(
               fields: [
                 new Input({
                   value: {
-                    path: this.formatPath(sType, "MeterBefore"), type: 'sap.ui.model.type.Float'
+                    path: this.formatPath(sType, "MeterBefore"), type: 'sap.ui.model.type.Float',
+                    // formatOptions: customFormat.formatComma(),
+                    // constraints: customFormat.formatConstraint()
                   },
-                  // valueLiveUpdate: true,
+                  valueLiveUpdate: true,
                   liveChange: function (oEvent) {
                     this.onChange(oEvent, 'MeterBefore', sType, sIndex);
                   }.bind(this),
-                  change: function (oEvent) {
-                    this.onSubmit(oEvent, 'MeterBefore', sType, sIndex);
-                  }.bind(this),
+                  // change: function (oEvent) {
+                  //   this.onSubmit(oEvent, 'MeterBefore', sType, sIndex);
+                  // }.bind(this),
                   // type: "Number",
                   editable: true,
                   // description: "KG",
@@ -3322,15 +3344,17 @@ sap.ui.define(
               fields: [
                 new Input({
                   value: {
-                    path: this.formatPath(sType, "MeterAfter"), type: 'sap.ui.model.type.Float'
+                    path: this.formatPath(sType, "MeterAfter"), type: 'sap.ui.model.type.Float',
+                    // formatOptions: customFormat.formatComma(),
+                    // constraints: customFormat.formatConstraint()
                   },
                   // valueLiveUpdate: true,
                   liveChange: function (oEvent) {
                     this.onChange(oEvent, 'MeterAfter', sType, sIndex);
                   }.bind(this),
-                  change: function (oEvent) {
-                    this.onSubmit(oEvent, 'MeterAfter', sType, sIndex);
-                  }.bind(this),
+                  // change: function (oEvent) {
+                  //   this.onSubmit(oEvent, 'MeterAfter', sType, sIndex);
+                  // }.bind(this),
                   // type: "Number",
                   // description: "KG",
                   // fieldWidth: "60%",
@@ -3411,89 +3435,7 @@ sap.ui.define(
               ],
             });
             break;
-          case "DipBefore":
-            result = new FormElement({
-              label: new Label({
-                text: oValForm.label,
-              }),
-              fields: [
-                new Input({
-                  enabled: true,
-                  value: {
-                    path: this.formatPath(sType, "DipBefore"),
-                  },
-                  valueLiveUpdate: true,
-                  type: "Number",
-                  editable: true,
-                  description: "mm",
-                  fieldWidth: "60%",
-                }),
-              ],
-            });
-            break;
-          case "DipAfter":
-            result = new FormElement({
-              label: new Label({
-                text: oValForm.label,
-              }),
-              fields: [
-                new Input({
-                  enabled: true,
-                  value: {
-                    path: this.formatPath(sType, "DipAfter"),
-                  },
-                  valueLiveUpdate: true,
-                  // liveChange: this.onChange.bind(this),
-                  type: "Number",
-                  editable: true,
-                  description: "mm",
-                  fieldWidth: "60%",
-                }),
-              ],
-            });
-            break;
-          case "TempBefore":
-            result = new FormElement({
-              label: new Label({
-                text: oValForm.label,
-              }),
-              fields: [
-                new Input({
-                  enabled: true,
-                  value: {
-                    path: this.formatPath(sType, "TempBefore"),
-                  },
-                  valueLiveUpdate: true,
-                  // liveChange: this.onChange.bind(this),
-                  type: "Number",
-                  editable: true,
-                  description: "C",
-                  fieldWidth: "60%",
-                }),
-              ],
-            });
-            break;
-          case "TempAfter":
-            result = new FormElement({
-              label: new Label({
-                text: oValForm.label,
-              }),
-              fields: [
-                new Input({
-                  enabled: true,
-                  value: {
-                    path: this.formatPath(sType, "TempAfter"),
-                  },
-                  valueLiveUpdate: true,
-                  // liveChange: this.onChange.bind(this),
-                  type: "Number",
-                  editable: true,
-                  description: "C",
-                  fieldWidth: "60%",
-                }),
-              ],
-            });
-            break;
+
           case "LastBatch":
             result = new FormElement({
               label: new Label({

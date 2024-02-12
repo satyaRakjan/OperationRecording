@@ -224,7 +224,7 @@ sap.ui.define(
         oModel.refresh(true);
         var tableGI = this.getView().byId("tableGI");
         var oBinding = tableGI.getBinding("items");
-        var oSorter = [new Sorter("ProductCode", false)];
+        var oSorter = [new Sorter("RequirementQty", true), new Sorter("ProductCode", false)];
         oBinding.sort(oSorter);
       },
       _handleAdd: function (oEvent) {
@@ -250,7 +250,7 @@ sap.ui.define(
         var result = sVal.replace(/^0+/, "");
         return result;
       },
-      _onInputSelectItem: function (oEvent) {},
+      _onInputSelectItem: function (oEvent) { },
       _handleEdit: function (oEvent) {
         var GIPage = this.getView().byId("GI"),
           footerState = GIPage.getShowFooter() ? false : true;

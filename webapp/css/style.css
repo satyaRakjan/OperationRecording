@@ -9,6 +9,12 @@
   font-size: 16px !important;
   font-weight: bold;
 }
+
+.BigHeadetTextSize {
+  font-size: 18px !important;
+  font-weight: bold;
+}
+
 .secondHeaderSize {
   font-size: 16px !important;
 }

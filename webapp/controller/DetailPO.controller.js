@@ -43,6 +43,7 @@ sap.ui.define(
           .get("ProductionOrderList");
         var oModel = this.getView().getModel("DetailPo");
         oModel.setProperty("/ProductionOrder", this._PassDB);
+        console.log(this._PassDB)
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;

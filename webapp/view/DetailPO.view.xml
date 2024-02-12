@@ -10,8 +10,8 @@
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
-                        <Title id="_IDGenexpandedTitle" level="H4"
-                            text="{DetailPo>/ProductionOrder/ProductionOrder}"></Title>
+                        <Text id="_IDGenexpandedTitle" class="sapThemeFontSize HeadetTextSize"
+                            text="{DetailPo>/ProductionOrder/ProductionOrder}"></Text>
                         <VBox id="_IDGenVerticalLayout1">
                             <HBox id="_IDGenHBox1">
                                 <Text id="_IDGenTextDisplay9"
@@ -19,8 +19,11 @@
                                     text="{DetailPo>/ProductionOrder/OrderTypeDesc}" />
                             </HBox>
                             <ObjectStatus id="_IDGenTextDisplay10"
-                                class="sapThemeFontSize HeadetTextSize" title="Product Code"
+                                class="sapThemeFontSize BigHeadetTextSize" title="Product Code"
                                 text="{DetailPo>/ProductionOrder/ProductCode}" />
+                            <ObjectStatus id="_IDGenTank"
+                                class="sapThemeFontSize BigHeadetTextSize" title="Tank No"
+                                text="{DetailPo>/ProductionOrder/WorkCenter}" />
                             <!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize
                             HeadetTextSize" text="Product Code : {ProductCode}" /> -->
                             <Text id="_IDGenText2" class="sapThemeFontSize secondHeaderSize"

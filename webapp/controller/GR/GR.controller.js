@@ -29,6 +29,7 @@ sap.ui.define(
 
         var oModel = new JSONModel({
           PO: "",
+          GR: "",
           ComponentList: [],
           ProductCodeList: [],
           messageNoti: [],
@@ -72,6 +73,9 @@ sap.ui.define(
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getTable = this.getView().byId("tableGR");
+        var oModel = this.getView().getModel("GR");
+        oModel.setProperty("/PO", this._POId);
+        oModel.setProperty("/GR", this._PassDB);
         this.getTable.setBusy(true);
         var oFilter = [
           new Filter("ProductionOrder", "EQ", this._POId),
@@ -83,7 +87,6 @@ sap.ui.define(
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
         ]);
-        var oModel = this.getView().getModel("GR");
 
         getOdata
           .then(
@@ -95,7 +98,6 @@ sap.ui.define(
               // );
 
               this.getTable.setBusy(false);
-              oModel.setProperty("/PO", this._POId);
               oModel.setProperty("/ComponentList", oDataCopie);
             }.bind(this)
           )

@@ -37,7 +37,20 @@
         </uxap:headerTitle>
         <uxap:headerContent>
             <VBox id="_IDGenVBox2">
-                <Text id="text"
+                <!-- <FlexBox id="_IDGenFlexBox2" alignItems="Start"> -->
+                <ObjectAttribute id="_IDGenObjectAttribute1" active="true" title="Tank"
+                    text="{GR>/GR/WorkCenter}" />
+                <ObjectAttribute id="_IDGenObjectAttribute2" active="true" title="Product Code"
+                    text="{GR>/GR/ProductCode}" />
+                <ObjectAttribute id="_IDGenObjectAttribute3" active="true" title="Product Name"
+                    text="{GR>/GR/ProductName}" />
+                <ObjectAttribute id="_IDGenObjectAttribute4" active="true" title="Batch"
+                    text="{GI>/GI/BatchNo}" />
+                <ObjectAttribute id="_IDGenObjectAttribute5" active="true" title="Customer Name"
+                    text="{GR>/GR/CustomerName}" />
+
+
+                <Title id="text"
                     class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
                     text="Goods Receipt" />
                 <Text id="text2" text="Report as Finished" />
@@ -54,7 +67,8 @@
                             <Table id="tableGR" inset="false" mode="MultiSelect"
                                 items="{path: 'GR>/ComponentList',sorter: {
                                     path: 'GR>ProductCode'
-                                }}" updateFinished="._onTableUpate">
+                                }}"
+                                updateFinished="._onTableUpate">
                                 <headerToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
                                         <Title id="listTitle" text="Components" level="H2" />
@@ -123,7 +137,8 @@
                                         press="_onItemPress"
                                         highlight="{path: 'GR>GR', formatter: '.highlightFormatter'}">
                                         <cells>
-                                            <!-- <Text id="_IDGenTextItemNo" text="{path: 'GR>OrderItem'}" /> -->
+                                            <!-- <Text id="_IDGenTextItemNo" text="{path:
+                                            'GR>OrderItem'}" /> -->
                                             <ObjectIdentifier id="_IDGenTextDisplay1"
                                                 title="{path: 'GR>ProductCode', formatter: '.FormatCostCenter'}" />
                                             <ObjectStatus id="_IDGenObjectStatus1"
