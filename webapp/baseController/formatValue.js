@@ -16,6 +16,11 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
         groupingSeparator: ",",
         decimalSeparator: "."
     };
+    var formatComma2 = {
+        groupingEnabled: true, minIntegerDigits: 1, maxIntegerDigits: 99,
+        minFractionDigits: 0, maxFractionDigits: 0,
+        groupingSeparator: ",",
+    };
 
     return {
         FormatCurrency: function (sVal) {
@@ -23,6 +28,9 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
         },
         formatComma: function () {
             return formatComma;
+        },
+        formatCommaWithOutDecimal: function () {
+            return formatComma2;
         },
         formatConstraint: function () {
             return {

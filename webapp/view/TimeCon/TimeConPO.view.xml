@@ -135,7 +135,8 @@
 								</items>
 							</List> -->
 							<Table id="tableTimeConPO" inset="false"
-								sticky="HeaderToolbar,ColumnHeaders"
+								sticky="HeaderToolbar,ColumnHeaders" autoPopinMode="true"
+								contextualWidth="Auto"
 								mode="None" delete="onDelete" selectionChange="onSelectionChange"
 								items="{path: 'TimeConPO>/ComponentList'}"
 								updateFinished="._onTableUpate">
@@ -147,10 +148,18 @@
 										<Button ariaHasPopup="Dialog" type="Default"
 											id="_IDGenButton1" text="Add"
 											tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
-										<Button ariaHasPopup="Dialog" id="_IDGenEditBtn"
+										<Button ariaHasPopup="Dialog" id="EditBtn"
+											tooltip="edit"
+											icon="sap-icon://upload" text="Send"
+											press="_handleEdit" visible="false" />
+										<Button ariaHasPopup="Dialog" id="DeleteBtn"
+											tooltip="Delete"
+											icon="sap-icon://delete" text="Delete"
+											press="_handleDelete" type="Reject" visible="true" />
+										<!-- <Button ariaHasPopup="Dialog" id="_IDGenEditBtn"
 											tooltip="edit"
 											icon="sap-icon://user-edit" text="Edit"
-											press="_handleEdit" />
+											press="_handleEdit" /> -->
 									</OverflowToolbar>
 								</headerToolbar>
 								<infoToolbar>
@@ -348,10 +357,10 @@
 				<!-- <Button id="_IDGenButton2" tooltip="Delete" text="Delete"
 				icon="sap-icon://delete" press="_handleDelete"
                     type="Reject" /> -->
-				<Button ariaHasPopup="Dialog" id="_IDGenButton"
+				<!-- <Button ariaHasPopup="Dialog" id="_IDGenButton"
 					tooltip="Delete" text="Delete" type="Reject"
 					icon="sap-icon://delete" press="_handleDelete" />
-				<Button id="_IDGenButtonCancel" text="Cancel" press="_handleCancel" />
+				<Button id="_IDGenButtonCancel" text="Cancel" press="_handleCancel" /> -->
 			</OverflowToolbar>
 		</uxap:footer>
 	</uxap:ObjectPageLayout>

@@ -9,6 +9,7 @@ sap.ui.define(
     "sap/ui/core/message/Message",
     "sap/ui/core/library",
     "sap/ui/model/Sorter",
+    "zppe0021/baseController/formatValue",
   ],
   function (
     BaseController,
@@ -19,11 +20,13 @@ sap.ui.define(
     MessageBox,
     Message,
     library,
-    Sorter
+    Sorter,
+    customFormat
   ) {
     "use strict";
 
     var MessageType = library.MessageType;
+    var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
 
     return BaseController.extend("zppe0021.controller.GI.GI", {
       onInit() {
@@ -33,6 +36,7 @@ sap.ui.define(
           PO: "",
           GI: "",
           ComponentList: [],
+          ComponentTemp: [],
           ProductCodeList: [],
           messageNoti: [],
         });
@@ -67,17 +71,11 @@ sap.ui.define(
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
+        this._TempModel = oLocalStorage.get("TempModel").GI.filter(obj => obj.Order === this._POId);
+        this._POModel = oLocalStorage.get("ListPOModel");
+        this._Combine = oLocalStorage.get("ListCombineModel");
 
-        this._POModel = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("ListPOModel");
-        this._Combine = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("ListCombineModel");
-
-        jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .put("OriginOrder", this._POModel);
+        oLocalStorage.put("OriginOrder", this._POModel);
 
         if (this._POModel.CombinationOrder !== "") {
           this._PassDB = this._Combine;
@@ -99,18 +97,29 @@ sap.ui.define(
         var getOdata = this.fetchOdata("ComponentListReserSet", oFilter);
         oModel.setProperty("/PO", this._POId);
         oModel.setProperty("/GI", this._POModel);
-        console.log(this._POModel);
+        oModel.setProperty("/ComponentTemp", this._TempModel);
+        var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
         ]);
+
+
         getOdata
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-              console.log(oDataCopie);
+              var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode));
+              console.log(oDataCopie)
+              if (filteredArray.length > 0) {
+                var setFormatCompont = this.formatComponent(filteredArray);
+                var merageArr = oDataCopie.concat(setFormatCompont);
+                oModel.setProperty("/ComponentList", merageArr);
+              } else {
+                oModel.setProperty("/ComponentList", oDataCopie);
+              }
+              console.log(filteredArray);
               this.getTable.setBusy(false);
 
-              oModel.setProperty("/ComponentList", oDataCopie);
               this.refreshTable(oModel);
             }.bind(this)
           )
@@ -137,6 +146,39 @@ sap.ui.define(
             MessageBox.error(oError);
             console.error(oError);
           });
+      },
+      formatComponent: function (sArray) {
+        var setFormat = [];
+        sArray.forEach(function (sItem) {
+          var year = sItem.DocDate.substr(0, 4);
+          var month = sItem.DocDate.substr(4, 2);
+          var day = sItem.DocDate.substr(6, 2);
+          var setNewDate = new Date(year, month - 1, day);
+          var formatDate = customFormat.DateFormat2(setNewDate);
+
+          console.log(sItem.DocDate)
+          var setObj = {
+            BaseUnit: sItem.BaseUnit,
+            Batch: sItem.Batch,
+            BatchFlag: true,
+            CWM: sItem.CWM,
+            GI: false,
+            MRPController: sItem.MRPController,
+            OrderItem: sItem.OrderItem,
+            Plant: sItem.Plant,
+            ProductCode: sItem.Material,
+            ProductName: "",
+            ProductionOrder: sItem.Order,
+            RequirementDate: formatDate,
+            RequirementQty: 0,
+            SortString: "",
+            Unit: sItem.Unit,
+            WithdrawalQty: "",
+            temp: true
+          };
+          setFormat.push(setObj);
+        });
+        return setFormat
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
@@ -623,19 +665,30 @@ sap.ui.define(
           footerState = GIPage.getShowFooter() ? false : true;
         GIPage.setShowFooter(footerState);
       },
-      highlightFormatter: function (sGI) {
-        if (sGI == true) {
-          return sap.ui.core.MessageType.Success;
+      highlightFormatter: function (sGI, sTemp) {
+        if (sTemp === true) {
+          return sap.ui.core.MessageType.Information;
         } else {
-          return sap.ui.core.MessageType.None;
+          if (sGI == true) {
+            return sap.ui.core.MessageType.Success;
+          } else {
+            return sap.ui.core.MessageType.None;
+          }
         }
+
       },
-      statusFormatter: function (sGI) {
-        if (sGI == true) {
-          return "Approved";
+      statusFormatter: function (sGI, sTemp) {
+        if (sTemp === true) {
+          return "New"
         } else {
-          return "";
+          if (sGI == true) {
+            return "Approved";
+          } else {
+            return "";
+          }
         }
+
+
       },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GI");

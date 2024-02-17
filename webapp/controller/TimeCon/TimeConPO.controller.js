@@ -36,6 +36,7 @@ sap.ui.define(
     "use strict";
 
     var MessageType = library.MessageType;
+    var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
 
     return BaseController.extend("zppe0021.controller.TimeCon.TimeConPO", {
       onInit() {
@@ -109,16 +110,10 @@ sap.ui.define(
         this._Operation = oEvent.getParameter("arguments").PC;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
-        this._ListPO = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("ListPOModel");
-        this._PassDB = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("ObjModel");
+        this._ListPO = oLocalStorage.get("ListPOModel");
+        this._PassDB = oLocalStorage.get("ObjModel");
 
-        this._TempModel = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("TempModel").TimeCon;
+        this._TempModel = oLocalStorage.get("TempModel").TimeCon;
 
         this._onClearMsg();
         this._refreshView();
@@ -212,9 +207,14 @@ sap.ui.define(
         } else if (oType === "Delete") {
           msg = "ลบ";
         }
+        oVal["ConfirmationItem"].forEach(function (sObj, index) {
+          delete sObj.EditState;
+          delete sObj.temp;
+        })
         return new Promise(function (resolve, reject) {
           that._oModel.create("/" + EntityName, oVal, {
-            success: (oData) => {
+            success: (oData, respon) => {
+              console.log(respon)
               oData.ConfirmationItem.results.forEach((item) => {
                 var message = {
                   title: "ItemNo: " + item.ItemNo,
@@ -222,6 +222,7 @@ sap.ui.define(
                   type: MessageType.Success,
                   message: msg + "สำเร็จ",
                   description: " ItemNo: " + item.ItemNo + msg + "สำเร็จ",
+                  key: item.Order + item.Operation + item.ItemNo
                 };
                 msgList.push(message);
               });
@@ -427,8 +428,9 @@ sap.ui.define(
             oModel.setProperty(getPath, BatchObj);
           } else if (sType === "New") {
             ComponentList.push(BatchObj);
-            ComponentTemp.push(BatchObj);
-            this._UpdateTemp(ComponentTemp);
+            this._TempModel.push(BatchObj)
+            // ComponentTemp.push(BatchObj);
+            this._UpdateTemp(this._TempModel);
           }
 
           oModel.refresh(true);
@@ -439,8 +441,8 @@ sap.ui.define(
         console.log(SForm);
         // console.log(batchForm.getAggregation("formContainers"));
         var feildElement = SForm.getAggregation("formContainers")
-          [sIndex1].getAggregation("formElements")
-          [sIndex2].getAggregation("fields")[0];
+        [sIndex1].getAggregation("formElements")
+        [sIndex2].getAggregation("fields")[0];
         return feildElement;
       },
       _onCancelBatchchange: function (sEvent) {
@@ -657,15 +659,7 @@ sap.ui.define(
         return { hours: hours, minutes: minutes, seconds: seconds };
       },
 
-      _handleDelete: function (oEvent) {
-        var TimeConPOPage = this.getView().byId("TimeConPO"),
-          tableTimeConPO = this.getView().byId("tableTimeConPO");
 
-        tableTimeConPO.setMode("Delete");
-        // if (footerState == false) {
-        //   tableTimeConPO.setMode("None");
-        // }
-      },
       onChange: function (oEvent) {
         var batchDialogModel;
         if (this.oBatchDialog) {
@@ -743,28 +737,38 @@ sap.ui.define(
           var copieObject = {
             ...oSelectedObject,
           };
+          copieObject.BreakTime = copieObject.BreakTime.toString();
+
           if (sType === "Post") {
             if (
               copieObject.Confirmation === "0000000000" ||
-              copieObject.Confirmation === ""
+              copieObject.Confirmation.length === 0
             ) {
               copieObject.PostingDate = formatDateInput.DateFormat2(PostDate);
             }
-          }
-          copieObject.BreakTime = copieObject.BreakTime.toString();
-          if (copieObject.temp == true) {
-            const indexTemp = ComponentTemp.findIndex((obj) =>
-              Object.entries(copieObject).every(
-                ([key, value]) => obj[key] === value
-              )
-            );
+            postlist.push(copieObject);
 
-            ComponentTemp.splice(indexTemp, 1);
-            that._UpdateTemp(ComponentTemp);
-            delete copieObject.temp;
+          } else if (sType === "Delete") {
+            if (copieObject.temp === true) {
+
+            } else {
+              postlist.push(copieObject);
+
+            }
+
           }
-          delete copieObject.EditState;
-          postlist.push(copieObject);
+          // if (copieObject.temp == true) {
+          //   const indexTemp = ComponentTemp.findIndex((obj) =>
+          //     Object.entries(copieObject).every(
+          //       ([key, value]) => obj[key] === value
+          //     )
+          //   );
+
+          //   ComponentTemp.splice(indexTemp, 1);
+          //   that._UpdateTemp(ComponentTemp);
+          //   delete copieObject.temp;
+          // }
+          // delete copieObject.EditState;
         });
 
         if (postlist.length > 0) {
@@ -775,10 +779,30 @@ sap.ui.define(
           );
           if (sType == "Post") {
             result.forEach((msg, index) => {
+              var tempModel = that._TempModel;
+              var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Operation + obj.ItemNo) === msg.key)
+              console.log(foudObject)
+              if (foudObject !== -1) {
+                tempModel.splice(foudObject, 1);
+                that._UpdateTemp(tempModel);
+              }
+              if (postlist.length == index + 1) {
+                that._handleRefresh(oModel);
+              }
               getNotis.push(msg);
             });
           }
-          that._handleRefresh(oModel);
+          // that._handleRefresh(oModel);
+        } else {
+          console.log(true)
+          if (sType === "Delete") {
+            var result = await that.createOdata(
+              "ConfirmationListSet",
+              { ConfirmationItem: [] },
+              "Post"
+            );
+          }
+
         }
       },
       _UpdateTemp: function (sTenp) {
@@ -795,9 +819,30 @@ sap.ui.define(
         });
       },
       _handleEdit: function (oEvent) {
-        var TimeConPO = this.getView().byId("TimeConPO"),
-          footerState = TimeConPO.getShowFooter() ? false : true;
-        TimeConPO.setShowFooter(footerState);
+        var EditBtn = this.getView().byId("EditBtn"),
+          EditState = EditBtn.getVisible() ? false : true,
+          DeleteBtn = this.getView().byId("DeleteBtn"),
+          DeleteState = DeleteBtn.getVisible() ? false : true;
+        EditBtn.setVisible(EditState);
+        DeleteBtn.setVisible(DeleteState);
+
+        var tableTimeConPO = this.getView().byId("tableTimeConPO");
+        tableTimeConPO.setMode("None");
+        // var TimeConPO = this.getView().byId("TimeConPO"),
+        //   footerState = TimeConPO.getShowFooter() ? false : true;
+        // TimeConPO.setShowFooter(footerState);
+      },
+      _handleDelete: function (oEvent) {
+        var EditBtn = this.getView().byId("EditBtn"),
+          EditState = EditBtn.getVisible() ? false : true,
+          DeleteBtn = this.getView().byId("DeleteBtn"),
+          DeleteState = DeleteBtn.getVisible() ? false : true;
+        EditBtn.setVisible(EditState);
+        DeleteBtn.setVisible(DeleteState);
+
+        var tableTimeConPO = this.getView().byId("tableTimeConPO");
+        tableTimeConPO.setMode("Delete");
+
       },
       _handleCancel: function (oEvent) {
         var TimeConPO = this.getView().byId("TimeConPO"),
@@ -891,43 +936,103 @@ sap.ui.define(
         );
       },
       onDelete: function (oEvent) {
-        var getDelete = oEvent.getParameters("listItem").listItem;
-        var getpath = getDelete.getBindingContext("TimeConPO").getObject();
+
         var oModel = this.getView().getModel("TimeConPO");
+        var getNotis = oModel.getProperty("/messageNoti");
+        var getDelete = oEvent.getParameters("listItem").listItem;
+        var getObject = getDelete.getBindingContext("TimeConPO").getObject();
         var ComponentList = oModel.getProperty("/ComponentList");
-        var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        var tempModel = this._TempModel;
+        // var getApprove = oCell.getProperty("Confirmation");
+        // if (getApprove == "0000000000" || getApprove == "") {
         var that = this;
-        MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getpath.ItemNo, {
-          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
-          emphasizedAction: MessageBox.Action.OK,
-          onClose: function (sAction) {
-            if (sAction === "OK") {
-              var iIndexToRemove = ComponentList.findIndex(function (item) {
-                return item === getpath;
-              });
-              var iIndexToRemoveTemp = ComponentTemp.findIndex(function (item) {
-                return item === getpath;
-              });
-              console.log(ComponentTemp);
-              if (iIndexToRemoveTemp !== -1) {
-                ComponentTemp.splice(iIndexToRemoveTemp, 1);
-                oModel.setProperty("/ComponentTemp", ComponentTemp);
+        if (getObject.Confirmation === "0000000000" || getObject.length === 0) {
+          MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getObject.ItemNo, {
+            actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+            emphasizedAction: MessageBox.Action.OK,
+            onClose: async function (sAction) {
+              if (sAction === "OK") {
+                var copieObject = {
+                  ...getObject,
+                };
 
-                that._UpdateTemp(ComponentTemp);
+                // copieObject.DeleteFlag = true;
+                if (copieObject.temp === true) {
+                  var tempKey = copieObject.Order + copieObject.Operation + copieObject.ItemNo;
+                  var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Operation + obj.ItemNo) === tempKey)
+                  tempModel.splice(foudObject, 1);
+                  that._UpdateTemp(tempModel);
+                  getNotis.push({
+                    title: "รายการ: " + getObject.ItemNo,
+                    subtitle: "",
+                    type: MessageType.Success,
+                    message: "ลบสำเร็จ",
+                    description:
+                      "รายการ: " + getObject.ItemNo + "ลบสำเร็จ",
+                  });
+                  // oModel.refresh(true)
+                  that._handleRefresh(oModel);
+
+                } else {
+                  var iIndexToRemove = ComponentList.findIndex(function (item) {
+                    return item === getObject;
+                  });
+                  if (iIndexToRemove !== -1) {
+                    ComponentList.splice(iIndexToRemove, 1);
+                    oModel.setProperty("/ComponentList", ComponentList);
+
+                    that._handleUpdateOdata("Delete");
+
+                  }
+
+
+                }
+
+
               }
-              if (iIndexToRemove !== -1) {
-                // ComponentTemp.splice(iIndexToRemove, 1);
-                // oModel.setProperty("/ComponentTemp", ComponentTemp);
+            },
+          });
+        } else {
+          MessageBox.warning("รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถลบได้");
 
-                ComponentList.splice(iIndexToRemove, 1);
-                oModel.setProperty("/ComponentList", ComponentList);
-              }
 
-              // oModel.refresh(true);
-              that._handleUpdateOdata("Post");
-            }
-          },
-        });
+        }
+
+        // var getDelete = oEvent.getParameters("listItem").listItem;
+        // var getpath = getDelete.getBindingContext("TimeConPO").getObject();
+        // var oModel = this.getView().getModel("TimeConPO");
+        // var ComponentList = oModel.getProperty("/ComponentList");
+        // var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        // var that = this;
+        // MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getpath.ItemNo, {
+        //   actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+        //   emphasizedAction: MessageBox.Action.OK,
+        //   onClose: function (sAction) {
+        //     if (sAction === "OK") {
+        //       var iIndexToRemove = ComponentList.findIndex(function (item) {
+        //         return item === getpath;
+        //       });
+        //       var iIndexToRemoveTemp = ComponentTemp.findIndex(function (item) {
+        //         return item === getpath;
+        //       });
+        //       console.log(ComponentTemp);
+        //       if (iIndexToRemoveTemp !== -1) {
+        //         ComponentTemp.splice(iIndexToRemoveTemp, 1);
+        //         oModel.setProperty("/ComponentTemp", ComponentTemp);
+
+        //         that._UpdateTemp(ComponentTemp);
+        //       }
+        //       if (iIndexToRemove !== -1) {
+
+
+        //         ComponentList.splice(iIndexToRemove, 1);
+        //         oModel.setProperty("/ComponentList", ComponentList);
+        //       }
+
+        //       that._handleUpdateOdata("Post");
+        //     }
+        //   },
+        // });
       },
       onValueHelpWorkCenter: function (oEvent) {
         // this.setStroageLocate = oEvent.getSource();

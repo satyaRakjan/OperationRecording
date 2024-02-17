@@ -87,17 +87,27 @@
 
                                 <Table id="tableGRBatch" inset="false"
                                     sticky="HeaderToolbar,ColumnHeaders" autoPopinMode="true"
+                                    contextualWidth="Auto"
                                     mode="MultiSelect" selectionChange="onSelectionChange"
+                                    delete="onDelete"
                                     items="{path: 'GRBatch>/ComponentList'}"
                                     updateFinished="._onTableUpate">
                                     <headerToolbar>
                                         <OverflowToolbar id="_IDGenOverflowToolbar2">
                                             <Title id="listTitle" text="Batch List()" level="H2" />
                                             <ToolbarSpacer id="_IDGenToolbarSpacer1" />
-                                            <Button ariaHasPopup="Dialog" id="_IDGenButton"
+                                            <!-- <Button ariaHasPopup="Dialog" id="_IDGenButton"
                                                 tooltip="edit"
                                                 icon="sap-icon://user-edit" text="Edit"
-                                                press="_handleEdit" />
+                                                press="_handleEdit" /> -->
+                                            <Button ariaHasPopup="Dialog" id="EditBtn"
+                                                tooltip="edit"
+                                                icon="sap-icon://upload" text="Send"
+                                                press="_handleEdit" visible="false" />
+                                            <Button ariaHasPopup="Dialog" id="DeleteBtn"
+                                                tooltip="Delete"
+                                                icon="sap-icon://delete" text="Delete"
+                                                press="_handleDelete" type="Reject" visible="true" />
                                         </OverflowToolbar>
                                     </headerToolbar>
                                     <infoToolbar>
@@ -140,10 +150,11 @@
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
                 <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel Doc."
                 press="_handleCancelGI" /> -->
-                <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete"
+                <!-- <Button id="_IDGenButton2" tooltip="Delete" text="Delete"
+                icon="sap-icon://delete"
                     press="_handleDelete"
                     type="Reject" />
-                <Button id="_IDGenButton5" text="Cancel" press="_handleCancel" />
+                <Button id="_IDGenButton5" text="Cancel" press="_handleCancel" /> -->
             </OverflowToolbar>
         </uxap:footer>
     </uxap:ObjectPageLayout>

@@ -167,24 +167,24 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "QtyObs Before",
+      label: "Qty@30 Before",
       valueID: "QtyObsBefore",
       unit: true,
       unitPath: { path: "GRBatch>Unit" },
       headerText: false,
     },
     {
-      label: "QtyObs After",
+      label: "Qty@30 After",
       valueID: "QtyObsAfter",
       unit: true,
       unitPath: { path: "GRBatch>Unit" },
       headerText: false,
     },
     {
-      label: "Qty Obs",
+      label: "Qty@30",
       valueID: "VolumeObs",
       unit: true,
-      unitPath: { value: "L" },
+      unitPath: { value: "L30" },
       headerText: false,
     },
     {
@@ -194,16 +194,16 @@ sap.ui.define([], function () {
       unit: true,
       headerText: false,
     },
-    {
-      label: "Qty in Parallel ",
-      valueID: "ConvertQty",
-      unit: true,
-      unitPath: { path: "GRBatch>ConvertUom" },
+    // {
+    //   label: "",
+    //   valueID: "ConvertQty",
+    //   unit: true,
+    //   unitPath: { path: "GRBatch>ConvertUom" },
 
-      headerText: false,
-    },
+    //   headerText: false,
+    // },
     {
-      label: "Estimate @15C",
+      label: "Estimate @30C",
       valueID: "EstimateQty",
       unit: true,
       headerText: false,

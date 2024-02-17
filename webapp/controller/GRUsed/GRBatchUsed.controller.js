@@ -45,7 +45,7 @@ sap.ui.define(
   ) {
     "use strict";
     var MessageType = library.MessageType;
-
+    var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
     return BaseController.extend("zppe0021.controller.GRUsed.GRBatchUsed", {
       onInit() {
         this.oRouter = this.getOwnerComponent().getRouter();
@@ -125,20 +125,14 @@ sap.ui.define(
         this._PlantId = oEvent.getParameter("arguments").Plant;
         this._POId = oEvent.getParameter("arguments").PO;
         this._PCId = oEvent.getParameter("arguments").PC;
-        this._PassDB = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("ObjModel");
+        this._PassDB = oLocalStorage.get("ObjModel");
 
-        this._POModel = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("ListPOModel");
+        this._POModel = oLocalStorage.get("ListPOModel");
 
-        this._TempModel = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("TempModel").GRUsed;
+        this._TempModel = oLocalStorage.get("TempModel").GRUsed;
 
-        this.haveReqQty =
-          parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
+        this.haveReqQty = parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
+
         this._onClearMsg();
         this._refreshView("Init");
       },
@@ -296,6 +290,11 @@ sap.ui.define(
         } else if (oType === "Cancel") {
           msg = "CancelGI";
         }
+        oVal["ItemSet"].forEach(function (sObj, index) {
+          // delete sObj.default
+          delete sObj.EditState;
+          delete sObj.temp;
+        })
         return new Promise(function (resolve, reject) {
           that._oModel.create("/" + EntityName, oVal, {
             success: (oData, response) => {
@@ -306,6 +305,7 @@ sap.ui.define(
                   type: MessageType.Success,
                   message: msg + "สำเร็จ",
                   description: "รายการ: " + item.ItemNo + " " + msg + "สำเร็จ",
+                  key: item.Order + item.Material + item.ItemNo
                 };
 
                 msgList.push(message);
@@ -596,8 +596,8 @@ sap.ui.define(
           } else if (sType === "New") {
             // BatchObj.Actual = BatchObj.Qty;
             ComponentList.push(BatchObj);
-            ComponentTemp.push(BatchObj);
-            this._UpdateTemp(ComponentTemp);
+            this._TempModel.push(BatchObj)
+            this._UpdateTemp(this._TempModel);
 
             oModel.refresh(true);
             this.oBatchDialog.setBusy(false);
@@ -1958,7 +1958,7 @@ sap.ui.define(
         var getModel = callFunction.getDataModel(this.oBatchDialog, sSetType, sSetPath);
         if (sDailogName === "Code") {
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Material", sSelected.ProductCode);
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BatchFlag", sSelected.BatchFlag);
+          // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BatchFlag", sSelected.BatchFlag);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MRPController", sSelected.MRPController);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ProdnSup", sSelected.ProdnSup);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MatGrp", sSelected.MatGrp);
@@ -1979,7 +1979,7 @@ sap.ui.define(
             (product) => product.ProductCode === sSelected.ProductCode
           );
           if (filteredProducts) {
-            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BatchFlag", filteredProducts.BatchFlag);
+            // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BatchFlag", filteredProducts.BatchFlag);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MRPController", filteredProducts.MRPController);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ProdnSup", filteredProducts.ProdnSup);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MatGrp", filteredProducts.MatGrp);
@@ -2047,9 +2047,104 @@ sap.ui.define(
         }
       },
       _handleEdit: function (oEvent) {
-        var GRBatchPage = this.getView().byId("GRBatchUsed"),
-          footerState = GRBatchPage.getShowFooter() ? false : true;
-        GRBatchPage.setShowFooter(footerState);
+        var EditBtn = this.getView().byId("EditBtn"),
+          EditState = EditBtn.getVisible() ? false : true,
+          DeleteBtn = this.getView().byId("DeleteBtn"),
+          DeleteState = DeleteBtn.getVisible() ? false : true;
+        EditBtn.setVisible(EditState);
+        DeleteBtn.setVisible(DeleteState);
+
+        var tableGRBatchUsed = this.getView().byId("tableGRBatchUsed");
+        tableGRBatchUsed.setMode("MultiSelect");
+      },
+      _handleDelete: function (oEvent) {
+        var EditBtn = this.getView().byId("EditBtn"),
+          EditState = EditBtn.getVisible() ? false : true,
+          DeleteBtn = this.getView().byId("DeleteBtn"),
+          DeleteState = DeleteBtn.getVisible() ? false : true;
+        EditBtn.setVisible(EditState);
+        DeleteBtn.setVisible(DeleteState);
+
+        var tableGRBatchUsed = this.getView().byId("tableGRBatchUsed");
+        tableGRBatchUsed.setMode("Delete");
+
+      },
+      onDelete: function (oEvent) {
+        var oModel = this.getView().getModel("GRBatchUsed");
+        var getNotis = oModel.getProperty("/messageNoti");
+        var getDelete = oEvent.getParameters("listItem").listItem;
+        var getObject = getDelete.getBindingContext("GRBatchUsed").getObject();
+        var tempModel = this._TempModel;
+
+        var that = this;
+        if (getObject.GI === true) {
+          MessageBox.warning("รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถลบได้");
+        } else {
+          MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getObject.ItemNo, {
+            actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+            emphasizedAction: MessageBox.Action.OK,
+            onClose: async function (sAction) {
+              if (sAction === "OK") {
+                var copieObject = {
+                  ...getObject,
+                };
+                // copieObject.PostingDate = customFormat.DateFormat(PostDate);
+                copieObject.Density = copieObject.Density.toString();
+                copieObject.Actual = copieObject.Actual.toString();
+                copieObject.MeterAfter = copieObject.MeterAfter.toString();
+                copieObject.MeterBefore = copieObject.MeterBefore.toString();
+                copieObject.NetQty = copieObject.NetQty.toString();
+                copieObject.PartFull = copieObject.PartFull.toString();
+                copieObject.Qty = copieObject.Qty.toString();
+                copieObject.VolumeObs = copieObject.VolumeObs.toString();
+                copieObject.ParallelQty = copieObject.ParallelQty.toString();
+                copieObject.ConvertQty = copieObject.ConvertQty.toString();
+                copieObject.Temperature = copieObject.Temperature.toString();
+                copieObject.LossGainQty = copieObject.LossGainQty.toString();
+                copieObject.EstimateQty = copieObject.EstimateQty.toString();
+                copieObject.DipBefore = copieObject.DipBefore.toString();
+                copieObject.DipAfter = copieObject.DipAfter.toString();
+                copieObject.TempBefore = copieObject.TempBefore.toString();
+                copieObject.TempAfter = copieObject.TempAfter.toString();
+                copieObject.DeleteFlag = true;
+                if (copieObject.temp === true) {
+                  var tempKey = copieObject.Order + copieObject.TransType + copieObject.Material + copieObject.ItemNo;
+                  var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Material + obj.ItemNo) === tempKey)
+                  if (foudObject !== -1) {
+                    tempModel.splice(foudObject, 1);
+                    that._UpdateTemp(tempModel);
+                    getNotis.push({
+                      title: "รายการ: " + getObject.ItemNo,
+                      subtitle: "",
+                      type: MessageType.Success,
+                      message: "ลบสำเร็จ",
+                      description:
+                        "รายการ: " + getObject.ItemNo + "ลบสำเร็จ",
+                    });
+
+                    that._handleRefresh(oModel);
+                  }
+
+
+                } else {
+                  var result = await that.createOdata(
+                    "ZPPE002LogSet",
+                    {
+                      ItemSet: [copieObject],
+                    },
+                    "Delete"
+                  );
+                  result.forEach((msg, index) => {
+                    getNotis.push(msg);
+                    that._handleRefresh(oModel);
+                  });
+                }
+
+
+              }
+            },
+          });
+        }
       },
       _handleCancel: function (oEvent) {
         var GRBatchPage = this.getView().byId("GRBatchUsed"),
@@ -2058,6 +2153,7 @@ sap.ui.define(
         var oModel = this.getView().getModel("GRBatchUsed");
         oModel.setProperty("/messageNoti", []);
       },
+
       _onMessagePopoverPress: function (oEvent) {
         var oSourceControl = oEvent.getSource();
 
@@ -2102,18 +2198,7 @@ sap.ui.define(
       _onCancelPost: function (event) {
         this.oBatchDialog.close();
       },
-      _handleDelete: function (oEvent) {
-        var that = this;
-        MessageBox.warning("คุณแน่ใจที่จะลบรายการที่เลือก", {
-          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
-          emphasizedAction: MessageBox.Action.OK,
-          onClose: function (sAction) {
-            if (sAction === "OK") {
-              that._handleUpdateOdata("Delete");
-            }
-          },
-        });
-      },
+
       _handleCancelGI: function (oEvent) {
         var oButton = oEvent.getSource();
         var oModel = this.getView().getModel("GRBatchUsed");
@@ -2237,60 +2322,7 @@ sap.ui.define(
               };
               getNotis.push(oMessage);
             } else {
-              if (oType == "Delete") {
-                if (oSelectedObject.temp == true) {
-                  var iIndexToRemove = ComponentTemp.findIndex(function (item) {
-                    return item === oSelectedObject;
-                  });
-
-                  var iIndexToRemoveList = ComponentList.findIndex(function (
-                    item
-                  ) {
-                    return item === oSelectedObject;
-                  });
-                  if (iIndexToRemove !== -1 && iIndexToRemoveList !== -1) {
-                    ComponentTemp.splice(iIndexToRemove, 1);
-                    oModel.setProperty("/ComponentTemp", ComponentTemp);
-                    that._UpdateTemp(ComponentTemp);
-                    ComponentList.splice(iIndexToRemoveList, 1);
-                    oModel.setProperty("/ComponentList", ComponentList);
-                    oMessage = {
-                      title: "รายการ: " + oSelectedObject.ItemNo,
-                      subtitle: "",
-                      type: MessageType.Success,
-                      message: "ลบสำเร็จ",
-                      description:
-                        "รายการ: " + oSelectedObject.ItemNo + "ลบสำเร็จ",
-                    };
-                    getNotis.push(oMessage);
-                  }
-                } else {
-                  if (oSelectedObject.GI == true) {
-                    oMessage = {
-                      title: "รายการ: " + oSelectedObject.ItemNo,
-                      subtitle: "",
-                      type: MessageType.Warning,
-                      message: "ไม่สามารถลบได้เนื่องจากมีการนำไปออกเอกสารแล้ว",
-                      description:
-                        "ไม่สามารถลบได้เนื่องจากมีการนำไปออกเอกสารแล้ว",
-                    };
-                    getNotis.push(oMessage);
-                  } else {
-                    copieObject["DeleteFlag"] = true;
-                    delete copieObject.ItemSet;
-                    delete copieObject.__metadata;
-                    if (copieObject["DeleteFlag"] === true) {
-                      upDateList.push(copieObject);
-                    }
-                  }
-                  // copieObject["DeleteFlag"] = true;
-                  // delete copieObject.ItemSet;
-                  // delete copieObject.__metadata;
-                  // if (copieObject["DeleteFlag"] === true) {
-                  //   upDateList.push(copieObject);
-                  // }
-                }
-              } else if (oType == "Post") {
+              if (oType == "Post") {
                 // copieObject.PostingDate = oDateFormat.format(new Date());
                 copieObject.PostingDate = customFormat.DateFormat(PostDate);
                 copieObject.Density = copieObject.Density.toString();
@@ -2327,20 +2359,11 @@ sap.ui.define(
                     that.doMessageboxAction(copieObject, oSelectedObject)
                   );
                 } else {
-                  delete copieObject.temp;
-                  delete copieObject.ItemSet;
-                  delete copieObject.EditState;
+
                   if (that.haveReqQty === true) {
                     copieObject.BOM = true;
                   } else {
                     copieObject.BOM = false;
-                  }
-                  if (oSelectedObject.temp === true) {
-                    const indexTemp = ComponentTemp.findIndex(
-                      (item) => item.ItemNo === oSelectedObject.ItemNo
-                    );
-                    ComponentTemp.splice(indexTemp, 1);
-                    that._UpdateTemp(ComponentTemp);
                   }
                   upDateList.push(copieObject);
                 }
@@ -2364,6 +2387,14 @@ sap.ui.define(
                 oType
               );
               result.forEach((msg, index) => {
+
+                var tempModel = that._TempModel;
+                var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Material + obj.ItemNo) === msg.key)
+                console.log(foudObject)
+                if (foudObject !== -1) {
+                  tempModel.splice(foudObject, 1);
+                  that._UpdateTemp(tempModel);
+                }
                 getNotis.push(msg);
                 if (postArray.length == index + 1) {
                   that._handleRefresh(oModel);
@@ -2390,18 +2421,7 @@ sap.ui.define(
               emphasizedAction: MessageBox.Action.OK,
               onClose: function (oAction) {
                 if (oAction === sap.m.MessageBox.Action.OK) {
-                  delete item.temp;
-                  delete item.default;
-                  delete item.EditState;
-                  if (oSelectedObject.temp === true) {
-                    const indexTemp = ComponentTemp.findIndex(
-                      (item) => item.ItemNo === oSelectedObject.ItemNo
-                    );
-                    ComponentTemp.splice(indexTemp, 1);
-                    that._UpdateTemp(ComponentTemp);
-                  }
-                  //do something
-                  //etc
+
                   resolve(item); // or some other variable
                 } else {
                   resolve(null);

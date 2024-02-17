@@ -165,7 +165,7 @@
                                     <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
                                         type="Navigation"
-                                        highlight="{path: 'GI>GI', formatter: '.highlightFormatter'}"
+                                        highlight="{parts:[{path: 'GI>GI'},{path: 'GI>temp'}], formatter: '.highlightFormatter'}"
                                         press="_onItemPress">
                                         <cells>
                                             <!-- <Text id="_IDGenTextItemNo"
@@ -173,8 +173,8 @@
                                             <ObjectIdentifier id="_IDGenTextDisplay1"
                                                 title="{path: 'GI>ProductCode', formatter: '.FormatCostCenter'}" />
                                             <ObjectStatus id="_IDGenObjectStatus1"
-                                                text="{path: 'GI>GI', formatter: '.statusFormatter'}"
-                                                state="{path: 'GI>GI', formatter: '.highlightFormatter'}" />
+                                                text="{parts:[{path: 'GI>GI'},{path: 'GI>temp'}], formatter: '.statusFormatter'}"
+                                                state="{parts:[{path: 'GI>GI'},{path: 'GI>temp'}], formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2"
                                                 class="sapThemeBrand-asColor textColorBlue"
                                                 text="{GI>ProductName}" />

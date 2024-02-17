@@ -25,15 +25,7 @@
                 </uxap:actions>
 
             </uxap:ObjectPageDynamicHeaderTitle>
-            <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{GIBatch>/PO}"
-            showTitleSelector="false"
-                titleSelectorPress="handleTitleSelectorPress" objectSubtitle="Production Order"
-                titleSelectorTooltip="Custom Tooltip">
-                <uxap:actions>
-                    <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Post" type="Emphasized"
-                        tooltip="Upload" press="_handlePost" />
-                </uxap:actions>
-            </uxap:ObjectPageHeader> -->
+
         </uxap:headerTitle>
         <uxap:headerContent>
             <VBox id="_IDGenVBox2">
@@ -105,19 +97,24 @@
                                     </items>
                                 </IconTabHeader>
                                 <Table id="tableGIBatch" inset="false"
-                                    sticky="HeaderToolbar,ColumnHeaders"
+                                    sticky="HeaderToolbar,ColumnHeaders" contextualWidth="Auto"
                                     mode="MultiSelect" autoPopinMode="true"
                                     selectionChange="onSelectionChange"
                                     items="{path: 'GIBatch>/ComponentList'}"
+                                    delete="onDelete"
                                     updateFinished="._onTableUpate">
                                     <headerToolbar>
                                         <OverflowToolbar id="_IDGenOverflowToolbar2">
                                             <Title id="listTitle" text="Batch List()" level="H2" />
                                             <ToolbarSpacer id="_IDGenToolbarSpacer1" />
-                                            <Button ariaHasPopup="Dialog" id="_IDGenButton"
+                                            <Button ariaHasPopup="Dialog" id="EditBtn"
                                                 tooltip="edit"
-                                                icon="sap-icon://user-edit" text="Edit"
-                                                press="_handleEdit" />
+                                                icon="sap-icon://upload" text="Send"
+                                                press="_handleEdit" visible="false" />
+                                            <Button ariaHasPopup="Dialog" id="DeleteBtn"
+                                                tooltip="Delete"
+                                                icon="sap-icon://delete" text="Delete"
+                                                press="_handleDelete" type="Reject" visible="true" />
                                         </OverflowToolbar>
                                     </headerToolbar>
                                     <infoToolbar>
@@ -161,10 +158,11 @@
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
                 <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel GI"
                 press="_handleCancelGI" /> -->
-                <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete"
+                <!-- <Button id="_IDGenButton2" tooltip="Delete" text="Delete"
+                icon="sap-icon://delete"
                     press="_handleDelete"
                     type="Reject" />
-                <Button id="_IDGenButton5" text="Cancel" press="_handleCancel" />
+                <Button id="_IDGenButton5" text="Cancel" press="_handleCancel" /> -->
             </OverflowToolbar>
         </uxap:footer>
     </uxap:ObjectPageLayout>
