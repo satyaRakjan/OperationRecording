@@ -3,45 +3,52 @@
 	xmlns:f="sap.ui.layout.form"
 	xmlns:mvc="sap.ui.core.mvc"
 	xmlns:core="sap.ui.core">
-	
+
 	<Dialog
-	     title="Item Ref: {dialog>/refItem}"
+		title="Item Ref: {dialog>/refItem}  "
 		id="addBatchDialog">
 		<content>
-			<List id="ListDialog" sticky="HeaderToolbar,InfoToolbar"   mode="Delete" delete="DeleteDialog"  items="{path: 'dialog>/listItem'}" >
+			<List id="ListDialog" sticky="HeaderToolbar,InfoToolbar" mode="Delete"
+				delete="DeleteDialog" items="{path: 'dialog>/listItem'}">
 				<headerToolbar>
 					<OverflowToolbar id="_IDGenOverflowToolbar1">
 						<VBox id="_IDGenVBox1"></VBox>
 						<HBox id="_IDGenHBox1" alignItems="Center">
-							<Label id="_IDGInOutenSwitch1" text="IN / OUT:" class="sapUiTinyMarginEnd"/>
-							<Switch id="InOut" state="{dialog>/InOut}" customTextOn="IN" customTextOff="OUT" change="._onSwitchChange" />
+							<Label id="_IDGInOutenSwitch1" text="IN / OUT:"
+								class="sapUiTinyMarginEnd" />
+							<Switch id="InOut" state="{dialog>/InOut}" customTextOn="IN"
+								customTextOff="OUT" change="._onSwitchChange"
+								enabled="{= ${dialog>/default} === false}" />
 						</HBox>
-					
+
 						<ToolbarSpacer id="_IDGenToolbarSpacer1" />
 						<Button id="editButton" icon="sap-icon://add" text="Item" type="Transparent"
-						press="._AddMoreInOut" />
+							press="._AddMoreInOut" />
 						<!-- <Button id="editButton" icon="sap-icon://add" type="Transparent"
 						press="._AddMoreInOut" /> -->
 					</OverflowToolbar>
 				</headerToolbar>
 				<infoToolbar>
-					
-					<OverflowToolbar id="_IDGenOverflowToolbar2"  >
-						<Select id="ScreenType" forceSelection="false" selectedKey="04" visible="{= ${dialog>/InOut} === false}" >
+
+					<OverflowToolbar id="_IDGenOverflowToolbar2">
+						<Select id="ScreenType" forceSelection="false" selectedKey="04"
+							visible="{= ${dialog>/InOut} === false}">
 							<core:Item id="_IDGenItem1" key="02" text="Mass Flow Meter" />
 							<core:Item id="_IDGenItem2" key="04" text="Net Qty" />
 						</Select>
-						<Select id="ScreenTypeIN" forceSelection="false" selectedKey="01" visible="{= ${dialog>/InOut} === true}" >
+						<Select id="ScreenTypeIN" forceSelection="false" selectedKey="01"
+							visible="{= ${dialog>/InOut} === true}">
 							<!-- <core:Item id="_IDGenItem2IN" key="02" text="Measurement" /> -->
 							<core:Item id="_IDGenItem1IN" key="01" text="Net Qty" />
 
 						</Select>
-						
+
 					</OverflowToolbar>
 				</infoToolbar>
 				<CustomListItem id="_IDGenCustomListItem1">
 					<!-- <HBox id="_IDGenHBox1">
-						<core:Icon id="_IDGenIcon1" size="2rem" src="sap-icon://attachment-photo" class="sapUiSmallMarginBegin sapUiSmallMarginTopBottom" />
+						<core:Icon id="_IDGenIcon1" size="2rem" src="sap-icon://attachment-photo"
+					class="sapUiSmallMarginBegin sapUiSmallMarginTopBottom" />
 						<VBox id="_IDGenVBox1" class="sapUiSmallMarginBegin sapUiSmallMarginTopBottom" >
 							<Link id="_IDGenLink1" text="{Name}" target="{ProductPicUrl}" press="handlePress"/>
 							<Label id="_IDGenLabel1" text="{ProductId}"/>
@@ -56,6 +63,6 @@
 			<Button id="_addPoIDGenButtonCancel" text="Cancel" press="_onCancelAdd"
 				ariaHasPopup="Dialog" />
 		</buttons>
-		
+
 	</Dialog>
 </core:FragmentDefinition>

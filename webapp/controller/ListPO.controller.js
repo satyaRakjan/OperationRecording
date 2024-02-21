@@ -84,7 +84,6 @@ sap.ui.define(
         var that = this;
         if (this._WorkCenter !== "All") {
           var workCenterArray = this._WorkCenter.split(",");
-          console.log(workCenterArray);
           workCenterArray.forEach(function (object) {
             that.getFilter.push(new Filter("WorkCenter", "EQ", object));
           });
@@ -96,6 +95,8 @@ sap.ui.define(
           });
         }
 
+
+        this._clearFilterBar();
         this.refreshView(this.getFilter);
       },
       refreshView: async function (sFilter) {
@@ -111,15 +112,15 @@ sap.ui.define(
         getOdata
           .then(
             function (data) {
-              // console.log(data);
-              console.log(data.results);
               var getCombine = [];
               var getOrderStatus = [];
               var getUserID = [];
               var getShift = [];
               var getWorkCenter = [];
               var getOrderType = [];
-              var conpieObje = [...data.results];
+              var conpieObj = [...data.results];
+              console.log(conpieObj);
+
               Object.entries(data.results).forEach(([key, value]) => {
                 if (value.CombinationOrder !== "") {
                   getCombine.push(value.CombinationOrder);
@@ -133,7 +134,7 @@ sap.ui.define(
               var uniqueArray = getCombine.filter(function (item, pos) {
                 return getCombine.indexOf(item) == pos;
               });
-              const filteredArray = conpieObje.filter(
+              const filteredArray = conpieObj.filter(
                 (obj) => !uniqueArray.includes(obj.ProductionOrder)
               );
 
@@ -288,6 +289,23 @@ sap.ui.define(
             },
           });
         });
+      },
+      _clearFilterBar: function () {
+        var oFilterBar = this.getView().byId("filterbar");
+        var OrderStatus = this.getView().byId("OrderStatus");
+        var DateInput = this.getView().byId("dynamic-range");
+        var WorkCenter = this.getView().byId("WorkCenter");
+        var UserID = this.getView().byId("UserID");
+        var Shift = this.getView().byId("Shift");
+        var OrderType = this.getView().byId("OrderType");
+        OrderStatus.removeAllSelectedItems();
+        DateInput.setValue(undefined);
+        WorkCenter.removeAllSelectedItems();
+        UserID.removeAllSelectedItems();
+        Shift.removeAllSelectedItems();
+        OrderType.removeAllSelectedItems();
+        oFilterBar.fireSearch()
+        // oFilterBar.clear();
       },
       _handleEdit: function () {
         var POTable = this.getView().byId("tablePO"),
@@ -456,7 +474,6 @@ sap.ui.define(
 
             return aResult;
           }, []);
-        console.log(aTableFilters);
         var TablePO = this.getView().byId("tablePO");
         TablePO.getBinding("items").filter(aTableFilters);
       },

@@ -242,11 +242,8 @@ sap.ui.define(
             oModel.setProperty("/ComponentList", addTempToDataCopie);
             console.log(oDataDB);
             var getSelectedIcontab = that.getView().byId("ScreenType");
-            if (sType === "Init") {
-              console.log(true);
+            that._setBidingForm(getSelectedIcontab.getSelectedKey());
 
-              that._setBidingForm(getSelectedIcontab.getSelectedKey());
-            }
           })
           .catch(function (error) {
             MessageBox.error(error);
@@ -428,7 +425,20 @@ sap.ui.define(
       },
       _BlankBatch: function (sType, sModel) {
         //itemNo:
+        var getUnitUom = sModel.getProperty("/unitList");
+        var setConvertUnit = "";
+        var setParallelUom = "";
+        var getConvertList = getUnitUom.find((obj) => obj.UoM !== this._PassDB.Unit);
+        console.log(getUnitUom)
+        console.log(getConvertList)
+        if (this._PassDB.CWM === true) {
+          setParallelUom = "KG";
+        } else {
+          if (getConvertList) {
+            setConvertUnit = getConvertList.UoM;
 
+          }
+        }
         //screenType this._detectScreenType()
         var defaultBatch = {
           Actual: "0.000",
@@ -476,10 +486,10 @@ sap.ui.define(
           LossGainQty: "0.000",
           LossGainPercent: "0.000",
           ConvertQty: "0.000",
-          ConvertUnit: "",
+          ConvertUnit: setConvertUnit,
           VolumeObs: "0.000",
           ParallelQty: "0.000",
-          ParallelUoM: "",
+          ParallelUoM: setParallelUom,
           OrderItem: this._PassDB.OrderItem,
           ReasonMvt: "",
           SelectUnit: this._PassDB.Unit,
@@ -1581,10 +1591,10 @@ sap.ui.define(
                     formatter: this._setUnitUom.bind(this),
                   },
                   items: {
-                    path: "GRBatch>/unitList",
+                    path: "GRBatchUsed>/unitList",
                     template: new sap.ui.core.Item({
-                      key: "{GRBatch>UoM}",
-                      text: "{GRBatch>UoM}",
+                      key: "{GRBatchUsed>UoM}",
+                      text: "{GRBatchUsed>UoM}",
                     }),
                   },
                   enabled: true,
@@ -1693,6 +1703,7 @@ sap.ui.define(
               if (sCWM === true && sParallelUoM === "KG") {
                 result = false
               } else {
+                console.log(sConvertUnit)
                 if (sCWM === false && sConvertUnit.length > 0) {
                   result = true;
                 } else {
@@ -1736,6 +1747,21 @@ sap.ui.define(
           return result;
         } catch {
           return false
+        }
+      },
+      onSelectUom: function (oEvent, sType, sIndex) {
+        var selectKey = oEvent.getParameter("selectedItem").getKey();
+        var batchDialogModel = this.oBatchDialog.getModel();
+        var getObject = batchDialogModel.getObject("/")
+        if (sType === "ConvertQty") {
+          if (getObject.CWM === true && selectKey === "KG") {
+            batchDialogModel.setProperty("/ParallelUoM", selectKey);
+            batchDialogModel.setProperty("/ConvertUnit", "");
+          } else {
+            batchDialogModel.setProperty("/ConvertUnit", selectKey);
+            batchDialogModel.setProperty("/ParallelUoM", "");
+          }
+          this._PassValueToCalConvert(getObject, sIndex, sType)
         }
       },
       onSelectUnit: function (oEvent, sProperty, sIndex, sType) {
@@ -1890,7 +1916,7 @@ sap.ui.define(
           );
         }
         console.log(conVertUnit)
-        if (typeof this.oBatchDialog !== "undefined") {
+        if (typeof this.oBatchDialog !== "undefined" && typeof conVertUnit !== "undefined") {
           if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
             callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", conVertUnit);
             callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Unit", setUnitOut);
@@ -1939,18 +1965,18 @@ sap.ui.define(
       _onFilterSearch: function (oEvent, oDailogName) {
         var sValue = oEvent.getParameter("value");
         var oFilter = [];
+        var MaterialFilter = [];
         if (oDailogName == "Stroage") {
-          oFilter.push(
-            new Filter("StorageLocation", FilterOperator.Contains, sValue),
-            new Filter("Description", FilterOperator.Contains, sValue)
-          );
-          oFilter = new sap.ui.model.Filter(oFilter, false);
+          oFilter.push(new Filter("Description", FilterOperator.Contains, sValue))
+          oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
         } else if (oDailogName == "Batch") {
           oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
+          oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
+          oFilter.push(new Filter("Description", FilterOperator.Contains, sValue));
         }
-
+        MaterialFilter.push(new sap.ui.model.Filter(oFilter, false));
         var oBinding = oEvent.getParameter("itemsBinding");
-        oBinding.filter(oFilter);
+        oBinding.filter(MaterialFilter, true);
       },
       _getUpdateStruture: async function (sDailogName, sSetType, sSetPath, sGetObj, sSelected) {
         var oModel = this.getView().getModel("GRBatchUsed");
@@ -1965,7 +1991,7 @@ sap.ui.define(
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "CWM", sSelected.CWM);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Unit", sSelected.Unit);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "SelectUnit", sSelected.Unit);
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BaseUnit", sSelected.Unit);
+          // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BaseUnit", sSelected.Unit);
 
 
         } else if (sDailogName === "Stroage") {
@@ -1985,14 +2011,19 @@ sap.ui.define(
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MatGrp", filteredProducts.MatGrp);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "CWM", filteredProducts.CWM);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Unit", filteredProducts.Unit);
-            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BaseUnit", filteredProducts.Unit);
+            // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BaseUnit", filteredProducts.Unit);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "SelectUnit", filteredProducts.Unit);
             if (filteredProducts.CWM === true && sSelected.UoMParallel === "KG") {
               callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ParallelUoM", sSelected.UoMParallel);
               callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ConvertUnit", "");
             } else {
               callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ParallelUoM", "");
-              callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ConvertUnit", sSelected.UoMParallel);
+              if (filteredProducts.Unit === sSelected.UoMParallel) {
+                // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ConvertUnit", "");
+              } else {
+                callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ConvertUnit", sSelected.UoMParallel);
+
+              }
             }
           }
           // findLastBatch: async function (sProductCode,sPlant,sSloc) {
@@ -2108,7 +2139,7 @@ sap.ui.define(
                 copieObject.TempAfter = copieObject.TempAfter.toString();
                 copieObject.DeleteFlag = true;
                 if (copieObject.temp === true) {
-                  var tempKey = copieObject.Order + copieObject.TransType + copieObject.Material + copieObject.ItemNo;
+                  var tempKey = copieObject.Order + copieObject.Material + copieObject.ItemNo;
                   var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Material + obj.ItemNo) === tempKey)
                   if (foudObject !== -1) {
                     tempModel.splice(foudObject, 1);

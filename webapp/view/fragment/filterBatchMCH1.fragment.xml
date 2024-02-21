@@ -1,0 +1,52 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:f="sap.ui.layout.form" xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core">
+
+	<TableSelectDialog
+		id="BatchpMCHDialog"
+		noDataText="No BatchNo Found"
+		title="Batch No."
+		search="_onFilterSearch($event ,'BatchMCH1')"
+		confirm="_onFilterConfirm($event ,'BatchMCH1')"
+		cancel="_onFilterConfirm($event ,'BatchMCH1')"
+		items="{path: '/BatchHelpMCH1'}">
+		<ColumnListItem id="_IDGenColumnListItemMCH1" vAlign="Middle">
+			<cells>
+				<Text id="_IDGenTextMCH" text="{Batch}" />
+				<Text id="_IDGenText2" text="{UoM}" />
+				<!-- <Text id="_IDGenMCH" text="{StorageLocation}" />
+				<Text id="_IDGenTextMCH2" text="{Description}" /> -->
+				<!-- <ObjectNumber id="_IDGenTextDisplayMCH4"
+					number="{
+					parts:[{path:'URStock'},{path:'UoM'}],
+					type: 'sap.ui.model.type.Currency',
+					formatOptions: {showMeasure: false}
+				}"
+					unit="{UoM}" /> -->
+			</cells>
+		</ColumnListItem>
+		<columns>
+			<Column id="_IDGenColumnMCH1">
+				<header>
+					<Text id="_IDGenTextMCH3" text="Batch No." />
+				</header>
+			</Column>
+			<!-- <Column id="_IDGenColumnMCH0">
+				<header>
+					<Text id="_IDGenTextaMCH" text="Storage" />
+				</header>
+			</Column>
+			<Column id="_IDGenColumnMCH2">
+				<header>
+					<Text id="_IDGenTextMCH4" text="Description" />
+				</header>
+			</Column> -->
+			<Column id="_IDGenColumnMCHURStock" hAlign="End">
+				<header>
+					<Text id="_IDGenTextaMCHURUnit" text="Unit" />
+				</header>
+			</Column>
+
+
+		</columns>
+	</TableSelectDialog>
+</core:FragmentDefinition>

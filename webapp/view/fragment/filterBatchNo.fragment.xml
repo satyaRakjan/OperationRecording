@@ -1,18 +1,5 @@
 <core:FragmentDefinition xmlns="sap.m" xmlns:f="sap.ui.layout.form" xmlns:mvc="sap.ui.core.mvc"
 	xmlns:core="sap.ui.core">
-	<!-- <SelectDialog
-		id="selectDialog"
-		title="Product Code"
-		items="{path: '/ProductListSet',filters :[ { path : 'Plant', operator : 'EQ', value1 : '2001'}]}"
-		search="_onCompoSearch"
-		confirm="_onCompoClose"
-		cancel="_onCompoClose">
-		<StandardListItem id="_IDGenStandardListItem1"
-			iconDensityAware="true"
-			iconInset="true"
-			title="{ProductCode}"
-			info="{ProductDesc}"/>
-	</SelectDialog> -->
 
 	<TableSelectDialog
 		id="BatchNoDialog"
@@ -28,12 +15,13 @@
 				<!-- <Text id="_IDGenText2" text="{Batch}" /> -->
 				<Text id="_IDGenText" text="{StorageLocation}" />
 				<Text id="_IDGenText2" text="{Description}" />
-				<ObjectNumber id="_IDGenTextDisplay4" number="{
+				<ObjectNumber id="_IDGenTextDisplay4"
+					number="{
 					parts:[{path:'URStock'},{path:'UoM'}],
 					type: 'sap.ui.model.type.Currency',
 					formatOptions: {showMeasure: false}
-				}" unit="{UoM}" />
-				<!-- <Text id="_IDGenTextURStock" text="{URStock}{UoM}" /> -->
+				}"
+					unit="{UoM}" />
 			</cells>
 		</ColumnListItem>
 		<columns>
@@ -52,13 +40,13 @@
 					<Text id="_IDGenText4" text="Description" />
 				</header>
 			</Column>
-			<Column id="_IDGenColumnURStock"  hAlign="End">
+			<Column id="_IDGenColumnURStock" hAlign="End">
 				<header>
 					<Text id="_IDGenTextaURStock" text="Stock Qty." />
 				</header>
 			</Column>
-	
-	
+
+
 		</columns>
 	</TableSelectDialog>
 </core:FragmentDefinition>

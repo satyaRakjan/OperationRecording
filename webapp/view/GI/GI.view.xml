@@ -79,9 +79,7 @@
                                 sticky="HeaderToolbar,ColumnHeaders,InfoToolbar"
                                 mode="MultiSelect"
                                 selectionChange="onSelectionChange"
-                                items="{path: 'GI>/ComponentList' ,sorter: {
-                                    path: 'GI>ProductCode'
-                                }}"
+                                items="{path: 'GI>/ComponentList'}"
                                 updateFinished="._onTableUpate">
                                 <headerToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">

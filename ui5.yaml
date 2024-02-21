@@ -1,5 +1,3 @@
-# yaml-language-server: $schema=https://sap.github.io/ui5-tooling/schema/ui5.yaml.json
-
 specVersion: "2.6"
 metadata:
   name: zppe0021
@@ -9,7 +7,7 @@ server:
     - name: fiori-tools-proxy
       afterMiddleware: compression
       configuration:
-        ignoreCertError: true # If set to true, certificate errors will be ignored. E.g. self-signed certificates will be accepted
+        ignoreCertError: true
         ui5:
           path:
             - /resources
@@ -17,12 +15,12 @@ server:
           url: https://ui5.sap.com
           directLoad: true
         backend:
-          - path: /sap
-            url: "https://vhpppds4ci.sap.psp.co.th:44300"
+          - path: /sap/opu/odata/sap/ZPPE002_SRV
+            url: https://vhpppds4ci.sap.psp.co.th:44300
             client: "300"
           - path: /sap
             url: https://vhpppds4ci.sap.psp.co.th:44300
-            client: '300'
+            client: "300"
     - name: fiori-tools-appreload
       afterMiddleware: compression
       configuration:

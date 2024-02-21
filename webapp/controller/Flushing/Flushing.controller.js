@@ -61,6 +61,7 @@ sap.ui.define(
           StorageList: [],
           StorageListGR: [],
           BatchHelpList: [],
+          BatchHelpMCH1: [],
           messageNoti: [],
           unitList: [],
           ReasonMovement: []
@@ -102,6 +103,15 @@ sap.ui.define(
         this._BatchNoDialog = Fragment.load({
           id: this.createId("filterBatch"),
           name: "zppe0021.view.fragment.filterBatchNo",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._BatchMCH1Dialog = Fragment.load({
+          id: this.createId("filterBatchMCH1"),
+          name: "zppe0021.view.fragment.filterBatchMCH1",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -151,16 +161,16 @@ sap.ui.define(
         this._POId = oEvent.getParameter("arguments").PO;
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._PassDB = oLocalStorage.get("ListPOModel");
-
         this._TempModel = oLocalStorage.get("TempModel").Flushing;
-
+        console.log(this._PassDB)
         this._onClearMsg();
         this._refreshView();
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getTable = this.getView().byId("tableFlushing");
-        this.getTable.setBusy(true);
+        var DefaultBtn = this.getView().byId("DefaultBatch");
+        // this.getTable.setBusy(true);
         var oModel = this.getView().getModel("Flushing");
         oModel.setProperty("/ComponentList", []);
         oModel.setProperty("/ComponentTemp", this._TempModel);
@@ -184,34 +194,138 @@ sap.ui.define(
         var getStorageListGR = this.fetchOdata("SlocHelpSet", filterPlant);
         var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterBatch);
         var getProductList = this.fetchOdata("ProductListSet", filterMaterial);
+        var getBatchMCH1 = this.fetchOdata("BatchHelp1Set", []);
+
         var getReason = this.fetchOdata("GetReasonMvtSet", [
           new Filter("TransType", "EQ", "03"),
           new Filter("FlushCost", "EQ", false),
         ]);
 
-        getOdata
-          .then(
-            function (data) {
-              var oDataCopie = [...data.results];
-              console.log(oDataCopie);
-              this.getTable.setBusy(false);
-              var Order = this._POId,
-                ComponentTemp = oModel
-                  .getProperty("/ComponentTemp")
-                  .filter(function (component) {
-                    return component.Order === Order;
-                  });
-              var addTempToDataCopie = oDataCopie.concat([...ComponentTemp]);
+        var oDataPromises = [
+          getProductList,
+          getBatchMCH1,
+          getOdata
+        ]
+        var that = this;
+        Promise.all(oDataPromises)
+          .then(function (results) {
+            var ProductCodeList = results[0].results;
+            oModel.setProperty("/ProductCodeList", ProductCodeList);
+            var TableFilterProduct = Fragment.byId(
+              that.createId("ProductCode"),
+              "ProductCodeDialog"
+            );
 
-              oModel.setProperty("/PO", this._POId);
-              oModel.setProperty("/ComponentList", addTempToDataCopie);
-              this.refreshTable(oModel);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            MessageBox.error(oError);
-            console.error(oError);
+            TableFilterProduct.setModel(oModel);
+
+
+            var MCH1 = results[1].results;
+            oModel.setProperty("/BatchHelpMCH1", MCH1);
+            var TableFilterBatchMCH1 = Fragment.byId(
+              that.createId("filterBatchMCH1"),
+              "BatchpMCHDialog"
+            );
+            TableFilterBatchMCH1.setModel(oModel);
+
+            var oDataDB = results[2].results;
+            var Order = that._POId,
+              ComponentTemp = oModel
+                .getProperty("/ComponentTemp")
+                .filter(function (component) {
+                  return component.Order === Order;
+                });
+
+            if (that._PassDB.OrderType === "BL01" && that._PassDB.MRPController === "I03") {
+              // DefaultBtn.setVisible(true)
+
+              // var checkDefault = oDataDB.filter(function (component) {
+              //   return (
+              //     component.DeafaultType === true && component.Material === that._PassDB.ProductCode
+              //     && component.DeleteFlag === false
+              //   );
+              // });
+              // if (checkDefault.length > 0) {
+
+              // } else {
+              // var getUnit = MCH1.find(sObj => sObj.ProductCode === that._PassDB.ProductCode);
+              // var getMaterialDetail = ProductCodeList.find(sObj => sObj.ProductCode === that._PassDB.ProductCode);
+              // var defaultBatch = that._blankBatch();
+              // defaultBatch.ItemNo = that.generateRunningItemNo(oModel, "default");
+              // defaultBatch.Material = that._PassDB.ProductCode;
+              // defaultBatch.Batch = that._PassDB.BatchNo;
+              // defaultBatch.DeafaultType = true;
+              // defaultBatch.Location = "";
+              // defaultBatch.InOut = true;
+              // defaultBatch.ScreenType = "01";
+              // defaultBatch.ReasonMvt = "3003";
+              // if (getMaterialDetail) {
+              //   defaultBatch.MatGrp = getMaterialDetail.MatGrp;
+              //   defaultBatch.CWM = getMaterialDetail.CWM;
+              //   defaultBatch.ProdnSup = getMaterialDetail.ProdnSup;
+              // }
+              // if (getUnit) {
+              //   defaultBatch.Unit = getUnit.UoM;
+              //   defaultBatch.BaseUnit = getUnit.UoM;
+              //   defaultBatch.SelectUnit = getUnit.UoM;
+              // }
+              // ComponentTemp.push(defaultBatch)
+              // }
+
+
+            } else {
+              console.log(false)
+              // DefaultBtn.setVisible(false)
+            }
+
+            oModel.setProperty("/PO", that._POId);
+            var addTempToDataCopie = oDataDB.concat([...ComponentTemp]);
+
+            oModel.setProperty("/ComponentList", addTempToDataCopie);
+            that.refreshTable(oModel);
+
+            // that.getTable.setBusy(false);
+          })
+          .catch(function (error) {
+            console.log(error)
+            // MessageBox.error(error);
+            // Handle error if any of the OData requests fail
           });
+
+        // getOdata
+        //   .then(
+        //     function (data) {
+        //       var oDataCopie = [...data.results];
+        //       // this.getTable.setBusy(false);
+        //       var Order = this._POId,
+        //         ComponentTemp = oModel
+        //           .getProperty("/ComponentTemp")
+        //           .filter(function (component) {
+        //             return component.Order === Order;
+        //           });
+
+        //       if (this._PassDB.OrderType === "BL01" && this._PassDB.MRPController === "I01") {
+        //         var defaultBatch = this._blankBatch();
+        //         defaultBatch.ItemNo = this.generateRunningItemNo(oModel, "default");
+        //         defaultBatch.Material = this._PassDB.ProductCode;
+        //         defaultBatch.Batch = this._PassDB.BatchNo;
+        //         defaultBatch.DeafaultType = true;
+        //         defaultBatch.InOut = true;
+        //         defaultBatch.ScreenType = "01";
+        //         ComponentTemp.push(defaultBatch)
+
+        //       }
+
+        //       oModel.setProperty("/PO", this._POId);
+        //       var addTempToDataCopie = oDataCopie.concat([...ComponentTemp]);
+
+        //       oModel.setProperty("/ComponentList", addTempToDataCopie);
+        //       this.refreshTable(oModel);
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     MessageBox.error(oError);
+        //     console.error(oError);
+        //   });
 
         getStorageListGR
           .then(
@@ -229,7 +343,6 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            MessageBox.error(oError);
             console.error(oError);
           });
 
@@ -248,29 +361,28 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            MessageBox.error(oError);
             console.error(oError);
           });
 
-        getProductList
-          .then(
-            function (data) {
-              var oDataCopie = [...data.results];
-              console.log(oDataCopie);
-              oModel.setProperty("/ProductCodeList", oDataCopie);
 
-              var TableFilterProduct = Fragment.byId(
-                this.createId("ProductCode"),
-                "ProductCodeDialog"
-              );
+        // getProductList
+        //   .then(
+        //     function (data) {
+        //       var oDataCopie = [...data.results];
+        //       console.log(oDataCopie);
+        //       oModel.setProperty("/ProductCodeList", oDataCopie);
 
-              TableFilterProduct.setModel(oModel);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            MessageBox.error(oError);
-            console.error(oError);
-          });
+        //       var TableFilterProduct = Fragment.byId(
+        //         this.createId("ProductCode"),
+        //         "ProductCodeDialog"
+        //       );
+
+        //       TableFilterProduct.setModel(oModel);
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     console.error(oError);
+        //   });
 
         getReason
           .then(
@@ -318,7 +430,7 @@ sap.ui.define(
           if (typeof sObj.CWM !== "boolean") {
             delete sObj.CWM;
           }
-          delete sObj.default
+          // delete sObj.default
           delete sObj.EditState;
           delete sObj.temp;
           delete sObj.BatchFlag;
@@ -339,7 +451,7 @@ sap.ui.define(
                   type: MessageType.Success,
                   message: msg + "สำเร็จ",
                   description: "Material: " + item.Material + " รายการ :" + item.ItemNo + " " + msg + "สำเร็จ",
-                  key: item.Order + item.TransType + item.Material + item.ItemNo
+                  key: item.Order + item.Material + item.ItemNo
                 };
 
                 msgList.push(message);
@@ -506,17 +618,23 @@ sap.ui.define(
         var result = sVal.replace(/^0+/, "");
         return result;
       },
-      _handleAdd: function (oEvent, sType) {
-        var setRefItem;
+      _handleAdd: function (oEvent, sType, sDefault) {
+        var setRefItem, setInOut;
         if (sType !== "AddNew") {
           setRefItem = sType;
         } else {
           setRefItem = "Add New";
         }
+        if (sDefault === true) {
+          setInOut = true;
+        } else {
+          setInOut = false;
+        }
         var oDialogModel = new JSONModel({
           listItem: [],
-          InOut: false,
+          InOut: setInOut,
           refItem: setRefItem,
+          default: sDefault
         });
 
         this._addBatchDialog.then(
@@ -527,60 +645,66 @@ sap.ui.define(
           }.bind(this)
         );
       },
+      _blankBatch: function () {
+        var newBatch = {
+          Batch: "",
+          BatchFlag: false,
+          DeleteFlag: false,
+          DocDate: this._PassDB.ScheduledDate,
+          ItemNo: "",
+          ItemText: "",
+          Location: "",
+          Material: "",
+          InOut: false,
+          MRPController: "",
+          Order: this._POId,
+          Plant: this._Plant,
+          PostingDate: "00000000",
+          Qty: "0.000",
+          MeterBefore: 0,
+          MeterAfter: 0,
+          Actual: 0,
+          TransType: "03",
+          Unit: "",
+          BaseUnit: "",
+          ProdnSup: "",
+          MatGrp: "",
+          OrderType: this._PassDB.OrderType,
+          RefItem: "",
+          DipBefore: "0.000",
+          DipAfter: "0.000",
+          TempBefore: "0.000",
+          TempAfter: "0.000",
+          LastBatch: "",
+          Density: "0.000",
+          DensityLast: "0.000",
+          VolumeObs: "0.000",
+          EstimateQty: "0.000",
+          LossGainQty: "0.000",
+          LossGainPercent: "0.000",
+          ParallelQty: "0.000",
+          ParallelUoM: "",
+          ConvertQty: "0.000",
+          ConvertUnit: "",
+          CancelConfirm: false,
+          CWM: "",
+          QtyObsBefore: "0.000",
+          QtyObsAfter: "0.000",
+          ReasonMvt: "",
+          SelectUnit: "",
+          DeafaultType: false,
+          temp: true,
+        };
+
+        return newBatch;
+      },
       _AddMoreInOut: function (oEvent) {
         this._addBatchDialog.then(
           function (oDialog) {
             this.oBatchDialog = oDialog;
             var getDialogModel = oDialog.getModel("dialog");
-
-            var newBatch = {
-              Batch: "",
-              BatchFlag: false,
-              DeleteFlag: false,
-              DocDate: this._PassDB.ScheduledDate,
-              ItemNo: "",
-              ItemText: "",
-              Location: "",
-              Material: "",
-              InOut: false,
-              MRPController: "",
-              Order: this._POId,
-              Plant: this._Plant,
-              PostingDate: "00000000",
-              Qty: "0.000",
-              MeterBefore: 0,
-              MeterAfter: 0,
-              Actual: 0,
-              TransType: "03",
-              Unit: "",
-              BaseUnit: "",
-              ProdnSup: "",
-              MatGrp: "",
-              OrderType: this._PassDB.OrderType,
-              RefItem: "",
-              DipBefore: "0.000",
-              DipAfter: "0.000",
-              TempBefore: "0.000",
-              TempAfter: "0.000",
-              LastBatch: "",
-              Density: "0.000",
-              DensityLast: "0.000",
-              VolumeObs: "0.000",
-              EstimateQty: "0.000",
-              LossGainQty: "0.000",
-              LossGainPercent: "0.000",
-              ParallelQty: "0.000",
-              ParallelUoM: "",
-              ConvertQty: "0.000",
-              ConvertUnit: "",
-              CancelConfirm: false,
-              CWM: "",
-              QtyObsBefore: "0.000",
-              QtyObsAfter: "0.000",
-              ReasonMvt: "",
-              SelectUnit: "",
-              temp: true,
-            };
+            var newBatch = this._blankBatch();
+            newBatch.DeafaultType = getDialogModel.getProperty("/default");
             getDialogModel.getProperty("/listItem").push(newBatch);
             getDialogModel.refresh(true);
             this._UpdateTable(
@@ -622,6 +746,9 @@ sap.ui.define(
         sObj.ScreenType = batchScreen.getSelectedKey();
         if (sObj.InOut === true) {
           sObj.ReasonMvt = "3003";
+        }
+        if (sObj.DeafaultType === true) {
+          sObj.Batch = this._PassDB.BatchNo;
         }
         var getFormat = this._setFormatForm(
           sObj,
@@ -762,6 +889,13 @@ sap.ui.define(
         var oModel = this.getView().getModel("Flushing");
         var ComponentList = oModel.getProperty("/ComponentList");
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        var ProductCodeList = oModel.getProperty("/ProductCodeList");
+        var BatchHelpMCH1 = oModel.getProperty("/BatchHelpMCH1");
+        // ProductCodeList: [],
+        // StorageList: [],
+        // StorageListGR: [],
+        // BatchHelpList: [],
+        // BatchHelpMCH1: [],
         var checkValidate = [];
         if (sType === "addNew") {
           addBatchModel = this.oBatchDialog.getModel("dialog");
@@ -776,23 +910,44 @@ sap.ui.define(
           } else {
             getContent = sForm;
           }
+          var checkBatch;
+          if (val.DeafaultType === true) {
+            checkBatch = BatchHelpMCH1.find(obj => obj.Batch === val.Batch);
+            console.log(checkBatch)
+            if (checkBatch) {
+
+            } else {
+              checkValidate.push(
+                this._returnValidate(
+                  this._FormElement(getContent, 0, 3),
+                  "string",
+                  "",
+                  "ไม่มี Batch No. นี้ในรายการ"
+                )
+              );
+            }
+          }
+
           if (val.BatchFlag == true) {
             checkValidate.push(
               this._returnValidate(
                 this._FormElement(getContent, 0, 3),
                 "string",
                 val.Batch,
-                "Batch No."
+                "โปรดระบุ Batch No."
               )
             );
           }
+
+
+
 
           checkValidate.push(
             this._returnValidate(
               this._FormElement(getContent, 0, 1).getAggregation("items")[0],
               "string",
               val.Material,
-              "Material"
+              "โปรดระบุ Material"
             )
           );
 
@@ -801,7 +956,7 @@ sap.ui.define(
               this._FormElement(getContent, 0, 2),
               "string",
               val.Location,
-              "Storage Location"
+              "โปรดระบุ Storage Location"
             )
           );
 
@@ -836,6 +991,7 @@ sap.ui.define(
                 "Before Used"
               )
             );
+
 
             checkValidate.push(
               this._returnValidate(
@@ -956,7 +1112,7 @@ sap.ui.define(
             result = true;
           } else {
             sElment.setValueState("Error");
-            sElment.setValueStateText("โปรดระบุ " + sText);
+            sElment.setValueStateText(sText);
             result = false;
           }
         } else if (sType === "number") {
@@ -1051,8 +1207,8 @@ sap.ui.define(
                 copieObject.QtyObsAfter = copieObject.QtyObsAfter.toString();
                 copieObject.DeleteFlag = true;
                 if (copieObject.temp === true) {
-                  var tempKey = copieObject.Order + copieObject.TransType + copieObject.Material + copieObject.ItemNo;
-                  var foudObject = tempModel.findIndex(obj => (obj.Order + obj.TransType + obj.Material + obj.ItemNo) === tempKey)
+                  var tempKey = copieObject.Order + copieObject.Material + copieObject.ItemNo;
+                  var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Material + obj.ItemNo) === tempKey)
                   if (foudObject !== -1) {
                     tempModel.splice(foudObject, 1);
                     that._UpdateTemp(tempModel);
@@ -1136,6 +1292,9 @@ sap.ui.define(
           var InOut = this.HelpAddNew.getProperty(
             this.HelpAddNew.sPath + "/InOut"
           );
+          var DeafaultType = this.HelpAddNew.getProperty(
+            this.HelpAddNew.sPath + "/DeafaultType"
+          );
 
           if (InOut === false) {
             oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
@@ -1173,16 +1332,21 @@ sap.ui.define(
           this.HelpAddNew = "";
           var batchDialogModel = this.oBatchDialog.getModel();
           var InOut = batchDialogModel.getProperty("/InOut");
-
+          var DeafaultType = batchDialogModel.getProperty("/DeafaultType");
           if (InOut === false) {
             oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
-            oFilter.push(
-              new Filter(
-                "StorageLocation",
-                FilterOperator.Contains,
-                batchDialogModel.getProperty("/Location")
-              )
-            );
+            if (Location === "") {
+
+            } else {
+              oFilter.push(
+                new Filter(
+                  "StorageLocation",
+                  FilterOperator.Contains,
+                  batchDialogModel.getProperty("/Location")
+                )
+              );
+            }
+
             oFilter.push(
               new Filter(
                 "ProductCode",
@@ -1206,10 +1370,19 @@ sap.ui.define(
           // ];
         }
         var sInputValue = oEvent.getSource().getValue();
-        this._BatchNoDialog.then(function (oDialog) {
-          oDialog.getBinding("items").filter(oFilter);
-          oDialog.open(sInputValue);
-        });
+        console.log(DeafaultType)
+        if (DeafaultType === true) {
+          this._BatchMCH1Dialog.then(function (oDialog) {
+            oDialog.getBinding("items").filter(oFilter);
+            oDialog.open(sInputValue);
+          });
+        } else if (DeafaultType === false) {
+          this._BatchNoDialog.then(function (oDialog) {
+            oDialog.getBinding("items").filter(oFilter);
+            oDialog.open(sInputValue);
+          });
+        }
+
       },
       onValueHelpStorage: function (oEvent, sType) {
         var Material, InOut;
@@ -1233,7 +1406,7 @@ sap.ui.define(
         }
 
         if (InOut === false) {
-          oFilter.push(new Filter("ProductCode", FilterOperator.EQ, Material));
+          oFilter.push(new Filter("ProductCode", FilterOperator.Contains, Material));
         } else {
           // oFilter.push(new Filter("ProductCode", FilterOperator.EQ, Material));
         }
@@ -1252,7 +1425,7 @@ sap.ui.define(
         }
       },
       onValueHelpProductCode: function (oEvent, sType) {
-        var InOut;
+        var InOut, defaultType;
         var oFilter = [];
         if (sType === "addNew") {
           this.HelpAddNew = oEvent
@@ -1261,15 +1434,23 @@ sap.ui.define(
             .getBindingContext("dialog");
 
           InOut = this.HelpAddNew.getProperty(this.HelpAddNew.sPath + "/InOut");
+          defaultType = this.HelpAddNew.getProperty(this.HelpAddNew.sPath + "/DeafaultType");
         } else {
           var batchDialogModel = this.oBatchDialog.getModel();
           this.HelpAddNew = "";
-          var InOut = batchDialogModel.getProperty("/InOut");
+          InOut = batchDialogModel.getProperty("/InOut");
+          defaultType = batchDialogModel.getProperty("/DeafaultType");
+        }
+        if (defaultType === true) {
+          oFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZJ"));
+        } else {
+          oFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZI"));
+          oFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZR"));
+          oFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZJ"));
         }
 
-        oFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZI"));
-        oFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZR"));
-        oFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZJ"));
+
+
 
         // new Filter("MatType", "StartsWith", "ZI"),
         // new Filter("MatType", "StartsWith", "ZR"),
@@ -1285,63 +1466,78 @@ sap.ui.define(
         });
       },
       _onFilterSearch: function (oEvent, oDailogName) {
-        var getMatertial, InOut;
+        var getMatertial, InOut, defaultType;
         if (this.HelpAddNew) {
           var helpModel = this.HelpAddNew.getModel("");
           getMatertial = helpModel.getProperty(
             this.HelpAddNew.sPath + "/Material"
           );
           InOut = this.HelpAddNew.getProperty(this.HelpAddNew.sPath + "/InOut");
+          defaultType = this.HelpAddNew.getProperty(this.HelpAddNew.sPath + "/DeafaultType");
         } else {
           var batchDialogModel = this.oBatchDialog.getModel();
           getMatertial = batchDialogModel.getProperty("/Material");
           InOut = batchDialogModel.getProperty("/InOut");
+          defaultType = batchDialogModel.getProperty("/DeafaultType");
         }
 
         var sValue = oEvent.getParameter("value");
         var oFilter = [];
+        var MaterialFilter = [];
         if (oDailogName == "Stroage") {
           if (InOut === false) {
-            oFilter.push(
-              new Filter("StorageLocation", FilterOperator.Contains, sValue),
-              new Filter("Description", FilterOperator.Contains, sValue),
-              new Filter("ProductCode", FilterOperator.EQ, getMatertial)
-            );
+            oFilter.push(new Filter("Description", FilterOperator.Contains, sValue))
+            oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
+            MaterialFilter.push(new Filter("ProductCode", FilterOperator.EQ, getMatertial))
             // oFilter = new sap.ui.model.Filter(oFilter, false);
           } else {
-            oFilter.push(
-              new Filter("StorageLocation", FilterOperator.Contains, sValue),
-              new Filter("Description", FilterOperator.Contains, sValue)
-            );
-            oFilter = new sap.ui.model.Filter(oFilter, false);
+            oFilter.push(new Filter("Description", FilterOperator.Contains, sValue))
+            oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
+            // oFilter.push(
+            //   new Filter("StorageLocation", FilterOperator.Contains, sValue),
+            //   new Filter("Description", FilterOperator.Contains, sValue)
+            // );
+            // oFilter = new sap.ui.model.Filter(oFilter, false);
           }
 
           // oFilter = new sap.ui.model.Filter(oFilter, false);
         } else if (oDailogName == "Batch") {
           if (InOut === false) {
-            oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
-            oFilter.push(
-              new Filter("Batch", FilterOperator.Contains, sValue),
-              new Filter("ProductCode", FilterOperator.EQ, getMatertial)
-            );
+            oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue))
+            oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
+            oFilter.push(new Filter("Description", FilterOperator.Contains, sValue));
+            MaterialFilter.push(new Filter("ProductCode", FilterOperator.EQ, getMatertial))
           } else {
-            // oFilter.push(new Filter("Batch", FilterOperator.NE, "DAMAGE"));
+            MaterialFilter.push(new Filter("Batch", FilterOperator.NE, "DAMAGE"));
             oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
+            oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
+            oFilter.push(new Filter("Description", FilterOperator.Contains, sValue));
           }
 
         } else if (oDailogName == "Code") {
+          console.log(defaultType)
+          if (defaultType === true) {
+            MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZJ"));
 
-          oFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZI"));
-          oFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZR"));
-          oFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZJ"));
-          oFilter.push(
-            new Filter("ProductCode", FilterOperator.Contains, sValue)
-          );
+          } else {
+            MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZI"));
+            MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZR"));
+            MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZJ"));
+          }
+
+          oFilter.push(new Filter("ProductDesc", FilterOperator.Contains, sValue));
+          oFilter.push(new Filter("ProductCode", FilterOperator.Contains, sValue));
 
           // oFilter = new sap.ui.model.Filter(oFilter, false);
+        } else if (oDailogName === "BatchMCH1") {
+          oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue))
+          oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
+          oFilter.push(new Filter("Description", FilterOperator.Contains, sValue));
+          // MaterialFilter.push(new Filter("ProductCode", FilterOperator.EQ, getMatertial))
         }
+        MaterialFilter.push(new sap.ui.model.Filter(oFilter, false));
         var oBinding = oEvent.getParameter("itemsBinding");
-        oBinding.filter(oFilter);
+        oBinding.filter(MaterialFilter, true);
       },
       _getNewStructure: async function (sDailogName, sSetType, sSetPath, sGetObj, sSelected) {
         var oModel = this.getView().getModel("Flushing");
@@ -1364,10 +1560,13 @@ sap.ui.define(
         } else if (sDailogName === "Stroage") {
           this.upDateModel(sSetType, sSetPath, "Location", sSelected.StorageLocation);
         } else if (sDailogName == "Batch") {
-          this.upDateModel(sSetType, sSetPath, "Material", sSelected.ProductCode);
           this.upDateModel(sSetType, sSetPath, "Batch", sSelected.Batch);
-          this.upDateModel(sSetType, sSetPath, "Location", sSelected.StorageLocation);
-          console.log(sSelected)
+          if (sSetType === "EditPath") {
+            this.upDateModel(sSetType, sSetPath, "Material", sSelected.ProductCode);
+            this.upDateModel(sSetType, sSetPath, "Location", sSelected.StorageLocation);
+          }
+
+
           var filteredProducts = productCodeList.find(
             (product) => product.ProductCode === sSelected.ProductCode
           );
@@ -1390,10 +1589,15 @@ sap.ui.define(
             this._FetchSlocData(sSelected);
 
           }
+        } else if (sDailogName === "BatchMCH1") {
+          console.log(sSelected)
+          this.upDateModel(sSetType, sSetPath, "Batch", sSelected.Batch);
+          // this.upDateModel(sSetType, sSetPath, "Unit", sSelected.UoM);
+          // this.upDateModel(sSetType, sSetPath, "BaseUnit", sSelected.UoM);
+          // this.upDateModel(sSetType, sSetPath, "SelectUnit", sSelected.UoM);
 
 
         }
-        console.log(getModel)
 
 
       },
@@ -1524,6 +1728,7 @@ sap.ui.define(
         var filteredBatchLists = BatchList.find(
           (product) => product.Batch === getInputValue
         );
+        console.log(filteredBatchLists)
         if (filteredBatchLists) {
           this._getNewStructure("Batch", sType, sIndex, getObject, filteredBatchLists);
         }
@@ -1654,20 +1859,21 @@ sap.ui.define(
         getUnit
           .then(
             function (data) {
-              var setDefaultUnit = [{ UoM: "", UoMText: "" }];
               var oDataCopie = [...data.results];
               const uniqueArray = this.removeDuplicateObjects(oDataCopie);
-              var merageArr = setDefaultUnit.concat(uniqueArray);
-              oModel.setProperty("/unitList", merageArr);
+              // var merageArr = setDefaultUnit.concat(uniqueArray);
+              oModel.setProperty("/unitList", uniqueArray);
+              console.log(oDataCopie)
               if (sType === "Add") {
                 sObj.ParallelUoM = "";
                 sObj.ConvertUnit = "";
-                var getUoM = merageArr.find((obj) => obj.UoM === "KG");
-                var getConvertList = merageArr.find((obj) => obj.UoM !== sObj.Unit && obj.UoM !== "");
+                var getUoM = uniqueArray.find((obj) => obj.UoM === "KG");
+                var getConvertList = uniqueArray.find((obj) => obj.UoM !== sObj.Unit);
 
                 // var setConvertUnit = merageArr.find(
                 //   (obj) => obj.UoM !== sObj.Unit
                 // );
+                console.log(sObj.CWM)
                 if (sObj.CWM === true) {
                   if (getUoM) {
                     sObj.ParallelUoM = getUoM.UoM;
@@ -1677,9 +1883,14 @@ sap.ui.define(
                     }
                   }
                 } else {
-                  if (getConvertList) {
-                    sObj.ConvertUnit = getConvertList.UoM;
+                  if (sObj.Unit === getConvertList.UoM) {
+
+                  } else {
+                    if (getConvertList) {
+                      sObj.ConvertUnit = getConvertList.UoM;
+                    }
                   }
+
                 }
 
               }
@@ -1931,7 +2142,7 @@ sap.ui.define(
               );
               result.forEach((msg, index) => {
                 var tempModel = that._TempModel;
-                var foudObject = tempModel.findIndex(obj => (obj.Order + obj.TransType + obj.Material + obj.ItemNo) === msg.key)
+                var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Material + obj.ItemNo) === msg.key)
                 if (foudObject !== -1) {
                   tempModel.splice(foudObject, 1);
                   that._UpdateTemp(tempModel);
@@ -2088,7 +2299,7 @@ sap.ui.define(
         }
         return Enable;
       },
-      FormatterEnabled: function (sMaterial) {
+      FormatterEnabled: function (sMaterial, sDefault) {
         if (sMaterial) {
           var oModel = this.getView().getModel("Flushing");
           var productCodeList = oModel.getProperty("/ProductCodeList");
@@ -2097,11 +2308,16 @@ sap.ui.define(
           );
 
           var result;
-          if (filteredProducts) {
-            result = filteredProducts.BatchFlag;
+          if (sDefault === true) {
+            result = true
           } else {
-            result = false;
+            if (filteredProducts) {
+              result = filteredProducts.BatchFlag;
+            } else {
+              result = false;
+            }
           }
+
           return result;
         }
       },
@@ -2700,6 +2916,7 @@ sap.ui.define(
         var result;
         if (sProperty === "Qty") {
           if (sUse === "Enabled") {
+
             if (sSelectUnit === sUnit) {
               result = true
             } else {
@@ -2923,23 +3140,37 @@ sap.ui.define(
             });
             break;
           case "Batch":
+            if (oContext.DeafaultType === true) {
+              setSuggest = {
+                path: "Flushing>/BatchHelpMCH1",
+                template: new sap.ui.core.Item({
+                  text: "{Flushing>Batch}",
+                }),
+              };
+            } else if (oContext.DeafaultType === false) {
+              setSuggest = {
+                path: "Flushing>/BatchHelpList",
+                template: new sap.ui.core.Item({
+                  text: "{Flushing>Batch}",
+                }),
+              };
+
+            }
             oInputHelp = new Input({
               enabled: {
                 parts: [
                   {
                     path: this.formatPath(sType, "Material"),
                   },
+                  {
+                    path: this.formatPath(sType, "DeafaultType"),
+                  },
                 ],
                 formatter: this.FormatterEnabled.bind(this),
               },
               showValueHelp: true,
               showSuggestion: true,
-              suggestionItems: {
-                path: "Flushing>/BatchHelpList",
-                template: new sap.ui.core.Item({
-                  text: "{Flushing>Batch}",
-                }),
-              },
+              suggestionItems: setSuggest,
               suggest: this.onSuggestBatch.bind(this),
 
               valueHelpRequest: function (oEvent) {

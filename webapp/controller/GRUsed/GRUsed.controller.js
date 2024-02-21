@@ -8,6 +8,7 @@ sap.ui.define(
     "sap/ui/core/message/Message",
     "sap/ui/core/library",
     "sap/m/MessageBox",
+    "zppe0021/baseController/formatValue",
   ],
   function (
     BaseController,
@@ -17,11 +18,13 @@ sap.ui.define(
     Fragment,
     Message,
     library,
-    MessageBox
+    MessageBox,
+    customFormat
   ) {
     "use strict";
 
     var MessageType = library.MessageType;
+    var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
 
     return BaseController.extend("zppe0021.controller.GRUsed.GRUsed", {
       onInit() {
@@ -29,7 +32,9 @@ sap.ui.define(
 
         var oModel = new JSONModel({
           PO: "",
+          GRUsed: "",
           ComponentList: [],
+          ComponentTemp: [],
           ProductCodeList: [],
           messageNoti: [],
         });
@@ -63,9 +68,8 @@ sap.ui.define(
         this._POId = oEvent.getParameter("arguments").PO;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
-        this._PassDB = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("ListPOModel");
+        this._PassDB = oLocalStorage.get("ListPOModel");
+        this._TempModel = oLocalStorage.get("TempModel").GRUsed.filter(obj => obj.Order === this._POId);
         this._onClearMsg();
         this._refreshView();
       },
@@ -82,17 +86,27 @@ sap.ui.define(
           new Filter("Plant", "EQ", this._Plant),
         ]);
         var oModel = this.getView().getModel("GRUsed");
-
+        oModel.setProperty("/PO", this._POId);
+        oModel.setProperty("/GR", this._PassDB);
+        oModel.setProperty("/ComponentTemp", this.removeDuplicateObjects(this._TempModel));
+        var ComponentTemp = oModel.getProperty("/ComponentTemp");
         getOdata
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
+              var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode));
+              if (filteredArray.length > 0) {
+                var setFormatCompont = this.formatComponent(filteredArray);
+                var merageArr = oDataCopie.concat(setFormatCompont);
+                oModel.setProperty("/ComponentList", merageArr);
+              } else {
+                oModel.setProperty("/ComponentList", oDataCopie);
+              }
               // let filteredArray = oDataCopie.filter(
               //   (obj) => obj.TransType === "05"
               // );
               this.getTable.setBusy(false);
-              oModel.setProperty("/PO", this._POId);
-              oModel.setProperty("/ComponentList", oDataCopie);
+              // oModel.setProperty("/ComponentList", oDataCopie);
             }.bind(this)
           )
           .catch(function (oError) {
@@ -117,6 +131,40 @@ sap.ui.define(
             MessageBox.error(oError);
             console.error(oError);
           });
+      },
+      removeDuplicateObjects: function (arr) {
+        return arr.filter((obj, index, self) => {
+          return index === self.findIndex((o) => o.Material === obj.Material);
+        });
+      },
+      formatComponent: function (sArray) {
+        var setFormat = [];
+        sArray.forEach(function (sItem) {
+          var year = sItem.DocDate.substr(0, 4);
+          var month = sItem.DocDate.substr(4, 2);
+          var day = sItem.DocDate.substr(6, 2);
+          var setNewDate = new Date(year, month - 1, day);
+          var formatDate = customFormat.DateFormat2(setNewDate);
+
+          var setObj = {
+            BatchFlag: true,
+            CWM: sItem.CWM,
+            GR: false,
+            MRPController: sItem.MRPController,
+            Plant: sItem.Plant,
+            ProductCode: sItem.Material,
+            ProductName: "",
+            ProductionOrder: sItem.Order,
+            RequirementDate: formatDate,
+            RequirementQty: 0,
+            SortString: "",
+            Unit: sItem.Unit,
+            WithdrawalQty: "",
+            temp: true
+          };
+          setFormat.push(setObj);
+        });
+        return setFormat
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;

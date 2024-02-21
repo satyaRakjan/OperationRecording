@@ -268,11 +268,11 @@ sap.ui.define(
             //Unit
             var oDataUnit = results[3].results;
             console.log(oDataUnit)
-            var setDefaultUnit = [{ UoM: "", UoMText: "" }];
+            // var setDefaultUnit = [{ UoM: "", UoMText: "" }];
             const uniqueArray = that.removeDuplicateObjects(oDataUnit);
-            var merageArr = setDefaultUnit.concat(oDataUnit);
+            // var merageArr = setDefaultUnit.concat(oDataUnit);
             // uniqueArray.push(noSelcetObject);
-            oModel.setProperty("/unitList", merageArr);
+            oModel.setProperty("/unitList", uniqueArray);
 
             //DB
             var oDataDB = results[4].results;
@@ -284,6 +284,7 @@ sap.ui.define(
                   obj.DeleteFlag === false && obj.Batch === that._POModel.BatchNo
                 );
               });
+              console.log(getBatch.length)
               if (getBatch.length > 0) {
 
 
@@ -291,7 +292,7 @@ sap.ui.define(
                 var defaultBatch = that._BlankBatch("default", oModel);
                 defaultBatch["Batch"] = that._POModel.BatchNo;
                 var defaultBatch = await that.upDateDefaultBatch(oModel, defaultBatch);
-
+                console.log(defaultBatch)
 
 
                 var foundObject = ComponentTemp.find(function (obj) {
@@ -317,11 +318,13 @@ sap.ui.define(
 
             oModel.setProperty("/ComponentList", addTempToDataCopie);
             var getSelectedIcontab = that.getView().byId("ScreenType");
-            getSelectedIcontab.setSelectedKey(setDefualtScreenType);
             that.getTable.setBusy(false);
 
             if (sType === "Init") {
+              getSelectedIcontab.setSelectedKey(setDefualtScreenType);
 
+              that._setBidingForm(getSelectedIcontab.getSelectedKey());
+            } else {
               that._setBidingForm(getSelectedIcontab.getSelectedKey());
             }
           })
@@ -449,7 +452,7 @@ sap.ui.define(
                   type: MessageType.Success,
                   message: msg + "สำเร็จ",
                   description: "รายการ: " + item.ItemNo + " " + msg + "สำเร็จ",
-                  key: item.Order + item.TransType + item.Material + item.ItemNo
+                  key: item.Order + item.Material + item.ItemNo
                 };
 
                 msgList.push(message);
@@ -573,6 +576,7 @@ sap.ui.define(
         //itemNo:
         var setScreenType = "";
         var getUnitUom = sModel.getProperty("/unitList");
+        console.log(getUnitUom)
         if (sType === "default") {
           if (this._PassDB.MRPController === "I01" && this._POModel.OrderType.includes("BL") === true) {
             setScreenType = "02";
@@ -580,14 +584,18 @@ sap.ui.define(
             setScreenType = "01";
           }
         }
-        console.log(getUnitUom)
         var setConvertUnit = "";
         var setParallelUom = "";
         var getConvertList = getUnitUom.find((obj) => obj.UoM !== this._PassDB.Unit);
         if (this._PassDB.CWM === true) {
           setParallelUom = "KG";
         } else {
-          setConvertUnit = getConvertList;
+          if (getConvertList) {
+            setConvertUnit = getConvertList.UoM;
+          }
+          console.log(getConvertList)
+
+          // setConvertUnit = getConvertList.UoM;
         }
         // unitList
 
@@ -2541,6 +2549,7 @@ sap.ui.define(
       },
       convertObsAfter: async function (sLocation, sDensity, sTemp, sDip) {
         var result = await this.convertObs(sLocation, sDensity, sTemp, sDip);
+        console.log(result)
         if (typeof this.oBatchDialog !== "undefined") {
           var batchDialogModel = this.oBatchDialog.getModel();
 
@@ -2757,18 +2766,18 @@ sap.ui.define(
       _onFilterSearch: function (oEvent, oDailogName) {
         var sValue = oEvent.getParameter("value");
         var oFilter = [];
+        var MaterialFilter = [];
         if (oDailogName == "Stroage") {
-          oFilter.push(
-            new Filter("StorageLocation", FilterOperator.Contains, sValue),
-            new Filter("Description", FilterOperator.Contains, sValue)
-          );
-          oFilter = new sap.ui.model.Filter(oFilter, false);
+          oFilter.push(new Filter("Description", FilterOperator.Contains, sValue))
+          oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
         } else if (oDailogName == "Batch") {
           oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
+          oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
+          oFilter.push(new Filter("Description", FilterOperator.Contains, sValue));
         }
-
+        MaterialFilter.push(new sap.ui.model.Filter(oFilter, false));
         var oBinding = oEvent.getParameter("itemsBinding");
-        oBinding.filter(oFilter);
+        oBinding.filter(MaterialFilter, true);
       },
       _getUpdateStruture: async function (sDailogName, sSetType, sSetPath, sGetObj, sSelected) {
         var oModel = this.getView().getModel("GRBatch");
@@ -2811,7 +2820,7 @@ sap.ui.define(
             } else {
               callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ParallelUoM", "");
               if (filteredProducts.Unit === sSelected.UoMParallel) {
-                callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ConvertUnit", "");
+                // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ConvertUnit", "");
               } else {
                 callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ConvertUnit", sSelected.UoMParallel);
 
@@ -2940,8 +2949,8 @@ sap.ui.define(
                 copieObject.QtyObsAfter = copieObject.QtyObsAfter.toString();
                 copieObject.DeleteFlag = true;
                 if (copieObject.temp === true) {
-                  var tempKey = copieObject.Order + copieObject.TransType + copieObject.Material + copieObject.ItemNo;
-                  var foudObject = tempModel.findIndex(obj => (obj.Order + obj.TransType + obj.Material + obj.ItemNo) === tempKey)
+                  var tempKey = copieObject.Order + copieObject.Material + copieObject.ItemNo;
+                  var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Material + obj.ItemNo) === tempKey)
                   if (foudObject !== -1) {
                     tempModel.splice(foudObject, 1);
                     that._UpdateTemp(tempModel);
@@ -3280,7 +3289,7 @@ sap.ui.define(
               result.forEach((msg, index) => {
 
                 var tempModel = that._TempModel;
-                var foudObject = tempModel.findIndex(obj => (obj.Order + obj.TransType + obj.Material + obj.ItemNo) === msg.key)
+                var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Material + obj.ItemNo) === msg.key)
                 if (foudObject !== -1) {
                   tempModel.splice(foudObject, 1);
                   that._UpdateTemp(tempModel);

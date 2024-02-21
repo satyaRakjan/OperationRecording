@@ -97,7 +97,7 @@ sap.ui.define(
         var getOdata = this.fetchOdata("ComponentListReserSet", oFilter);
         oModel.setProperty("/PO", this._POId);
         oModel.setProperty("/GI", this._POModel);
-        oModel.setProperty("/ComponentTemp", this._TempModel);
+        oModel.setProperty("/ComponentTemp", this.removeDuplicateObjects(this._TempModel));
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
@@ -109,15 +109,32 @@ sap.ui.define(
             function (data) {
               var oDataCopie = [...data.Data.results];
               var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode));
-              console.log(oDataCopie)
+              var setObjetArray = ""
               if (filteredArray.length > 0) {
                 var setFormatCompont = this.formatComponent(filteredArray);
                 var merageArr = oDataCopie.concat(setFormatCompont);
-                oModel.setProperty("/ComponentList", merageArr);
+                setObjetArray = merageArr;
+                // oModel.setProperty("/ComponentList", merageArr);
               } else {
-                oModel.setProperty("/ComponentList", oDataCopie);
+                setObjetArray = oDataCopie;
+                // oModel.setProperty("/ComponentList", oDataCopie);
               }
-              console.log(filteredArray);
+              var bom = setObjetArray.filter(val => parseFloat(val.RequirementQty) > 0);
+              var notBom = setObjetArray.filter(val => parseFloat(val.RequirementQty) === 0);
+              var sortbom = bom.sort((a, b) => parseInt(a.OrderItem) - parseInt(b.OrderItem));
+              notBom.forEach(obj2 => {
+                const prefix = obj2.ProductCode.substring(0, 5);
+
+                const found = sortbom.findIndex(obj1 => obj1.ProductCode.substring(0, 5) === prefix);
+                console.log(found)
+                if (found > -1) {
+                  sortbom.splice(found + 1, 0, obj2);
+                  // sortbom.push(obj2);
+                }
+              });
+              console.log(sortbom)
+
+              oModel.setProperty("/ComponentList", sortbom);
               this.getTable.setBusy(false);
 
               this.refreshTable(oModel);
@@ -147,6 +164,11 @@ sap.ui.define(
             console.error(oError);
           });
       },
+      removeDuplicateObjects: function (arr) {
+        return arr.filter((obj, index, self) => {
+          return index === self.findIndex((o) => o.Material === obj.Material);
+        });
+      },
       formatComponent: function (sArray) {
         var setFormat = [];
         sArray.forEach(function (sItem) {
@@ -156,7 +178,6 @@ sap.ui.define(
           var setNewDate = new Date(year, month - 1, day);
           var formatDate = customFormat.DateFormat2(setNewDate);
 
-          console.log(sItem.DocDate)
           var setObj = {
             BaseUnit: sItem.BaseUnit,
             Batch: sItem.Batch,
@@ -266,8 +287,9 @@ sap.ui.define(
         oModel.refresh(true);
         var tableGI = this.getView().byId("tableGI");
         var oBinding = tableGI.getBinding("items");
-        var oSorter = [new Sorter("RequirementQty", true), new Sorter("ProductCode", false)];
-        oBinding.sort(oSorter);
+        // var oSorter = [new Sorter("OrderItem", false)];
+        // var oSorter = [new Sorter("OrderItem", false)];
+        // oBinding.sort(oSorter);
       },
       _handleAdd: function (oEvent) {
         if (!this.oMPDialog) {

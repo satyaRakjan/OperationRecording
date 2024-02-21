@@ -343,7 +343,7 @@ sap.ui.define(
         // TableGI.setMode("MultiSelect");
       },
 
-      onSelectionChange: function (oEvent) {},
+      onSelectionChange: function (oEvent) { },
 
       _onTableUpate: function (event) {
         var getPageTitle = this.getView().byId("listTitle");

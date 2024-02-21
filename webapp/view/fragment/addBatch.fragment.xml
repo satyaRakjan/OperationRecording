@@ -2,6 +2,7 @@
 	xmlns="sap.m"
 	xmlns:f="sap.ui.layout.form"
 	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:ndc="sap.ndc"
 	xmlns:core="sap.ui.core">
 	<Dialog
 		title="Add New"
@@ -9,6 +10,15 @@
 		<content>
 			<f:Form id="addBatchForm"
 				editable="true">
+				<f:toolbar>
+					<Toolbar id="TB1" visible="{= ${/TransType} === '01'}">
+						<ToolbarSpacer id="_IDGenToolbarSpacer1" />
+						<ndc:BarcodeScannerButton id="sampleBarcodeScannerButton"
+							scanSuccess="onScanSuccess"
+							scanFail="onScanError" inputLiveUpdate="onScanLiveupdate"
+							dialogTitle="QR CODE Scanner" tooltip="Scan" />
+					</Toolbar>
+				</f:toolbar>
 				<f:layout>
 					<f:ResponsiveGridLayout id="_IDGenResponsiveGridLayout1"
 						labelSpanXL="3"
@@ -29,9 +39,9 @@
 			</f:Form>
 		</content>
 		<buttons>
-			<Button id="_addPoIDGenButtonCheck" icon="sap-icon://activate" type="Success"
+			<!-- <Button id="_addPoIDGenButtonCheck" icon="sap-icon://activate" type="Success"
 				text="activate" press="_onActivateInput"
-				ariaHasPopup="Dialog" />
+				ariaHasPopup="Dialog" /> -->
 			<Button id="_addMoreGenButtonSave" type="Emphasized"
 				visible="{= ${/TransType} === '01'  &amp;&amp;  ${/ScreenType} === '03' }"
 				text="ชั่งหลายถัง" press="_onAddMany"

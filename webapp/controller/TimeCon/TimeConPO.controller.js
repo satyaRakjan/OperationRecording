@@ -202,44 +202,90 @@ sap.ui.define(
         var that = this;
         var msgList = [];
         var msg;
+
+        console.log(oType)
         if (oType === "Post") {
+          oVal["ConfirmationItem"].forEach(function (sObj, index) {
+            delete sObj.EditState;
+            delete sObj.temp;
+          })
           msg = "โพสต์";
+          return new Promise(function (resolve, reject) {
+            that._oModel.create("/" + EntityName, oVal, {
+              success: (oData, respon) => {
+                console.log(respon)
+                oData.ConfirmationItem.results.forEach((item) => {
+                  var message = {
+                    title: "ItemNo: " + item.ItemNo,
+                    subtitle: "",
+                    type: MessageType.Success,
+                    message: msg + " สำเร็จ",
+                    description: " ItemNo: " + item.ItemNo + msg + " สำเร็จ",
+                    key: item.Order + item.Operation + item.ItemNo
+                  };
+                  msgList.push(message);
+                });
+                resolve(msgList);
+              },
+              error: (oError) => {
+                console.log(oError);
+                reject(
+                  new Message({
+                    message: "Error ",
+                    type: MessageType.Error,
+                    description: msg + " ไม่สำเร็จ",
+                  })
+                );
+              },
+            });
+          });
         } else if (oType === "Delete") {
           msg = "ลบ";
-        }
-        oVal["ConfirmationItem"].forEach(function (sObj, index) {
-          delete sObj.EditState;
-          delete sObj.temp;
-        })
-        return new Promise(function (resolve, reject) {
-          that._oModel.create("/" + EntityName, oVal, {
-            success: (oData, respon) => {
-              console.log(respon)
-              oData.ConfirmationItem.results.forEach((item) => {
+          console.log(oVal)
+          // var getObj = oVal["ConfirmationItem"][0];
+          // console.log(getObj)
+          // var key = {
+          //   Order:
+          //     Operation: oVal.ItemNo,
+          //   ItemNo: oVal.ItemNo
+          // }
+          console.log(true)
+          console.log(EntityName)
+          return new Promise(function (resolve, reject) {
+            that._oModel.remove("/" + EntityName, {
+              method: "DELETE",
+              success: (oData, respon) => {
+                console.log(oData)
+                console.log(respon)
+                // oData.ConfirmationItem.results.forEach((item) => {
                 var message = {
-                  title: "ItemNo: " + item.ItemNo,
+                  title: "ItemNo: " + oVal.ItemNo,
                   subtitle: "",
                   type: MessageType.Success,
-                  message: msg + "สำเร็จ",
-                  description: " ItemNo: " + item.ItemNo + msg + "สำเร็จ",
-                  key: item.Order + item.Operation + item.ItemNo
+                  message: msg + " สำเร็จ",
+                  description: " ItemNo: " + oVal.ItemNo + msg + " สำเร็จ",
+                  // key: oVal.Order + oVal.Operation + oVal.ItemNo
                 };
+                console.log(message)
                 msgList.push(message);
-              });
-              resolve(msgList);
-            },
-            error: (oError) => {
-              console.log(oError);
-              reject(
-                new Message({
-                  message: "Error ",
-                  type: MessageType.Error,
-                  description: msg + "ไม่สำเร็จ",
-                })
-              );
-            },
+                // });
+                resolve(msgList);
+              },
+              error: (oError) => {
+                console.log(oError);
+                reject(
+                  new Message({
+                    message: "Error ",
+                    type: MessageType.Error,
+                    description: msg + " ไม่สำเร็จ",
+                  })
+                );
+              },
+            });
           });
-        });
+        }
+
+
       },
       refreshTable: function (oModel) {
         oModel.refresh(true);
@@ -261,6 +307,7 @@ sap.ui.define(
         oModel.refresh(true);
       },
       _handleAdd: function (oEvent) {
+        // this._PassDB.Confirm
         var setoBJ = {
           Order: this._PassDB.Order,
           Operation: this._PassDB.Operation,
@@ -279,7 +326,7 @@ sap.ui.define(
           BreakTimeUnit: "MIN",
           PostingDate: "0000-00-00",
           PlanConf: this._PassDB.PlanConfirm,
-          ActConf: this._PassDB.Confirm,
+          ActConf: "0.000",
           Cancelled: false,
           CancelConfirm: false,
           temp: true,
@@ -748,15 +795,16 @@ sap.ui.define(
             }
             postlist.push(copieObject);
 
-          } else if (sType === "Delete") {
-            if (copieObject.temp === true) {
-
-            } else {
-              postlist.push(copieObject);
-
-            }
-
           }
+          //  else if (sType === "Delete") {
+          //   if (copieObject.temp === true) {
+
+          //   } else {
+          //     postlist.push(copieObject);
+
+          //   }
+
+          // }
           // if (copieObject.temp == true) {
           //   const indexTemp = ComponentTemp.findIndex((obj) =>
           //     Object.entries(copieObject).every(
@@ -775,7 +823,7 @@ sap.ui.define(
           var result = await that.createOdata(
             "ConfirmationListSet",
             { ConfirmationItem: postlist },
-            "Post"
+            sType
           );
           if (sType == "Post") {
             result.forEach((msg, index) => {
@@ -786,23 +834,14 @@ sap.ui.define(
                 tempModel.splice(foudObject, 1);
                 that._UpdateTemp(tempModel);
               }
+              getNotis.push(msg);
+
               if (postlist.length == index + 1) {
                 that._handleRefresh(oModel);
               }
-              getNotis.push(msg);
             });
           }
           // that._handleRefresh(oModel);
-        } else {
-          console.log(true)
-          if (sType === "Delete") {
-            var result = await that.createOdata(
-              "ConfirmationListSet",
-              { ConfirmationItem: [] },
-              "Post"
-            );
-          }
-
         }
       },
       _UpdateTemp: function (sTenp) {
@@ -980,8 +1019,18 @@ sap.ui.define(
                   if (iIndexToRemove !== -1) {
                     ComponentList.splice(iIndexToRemove, 1);
                     oModel.setProperty("/ComponentList", ComponentList);
+                    var setPathDelete = "ConfirmationListSet(Order='" + getObject.Order +
+                      "',Operation='" + getObject.Operation +
+                      "',ItemNo='" + getObject.ItemNo + "')";
+                    var result = await that.createOdata(
+                      setPathDelete,
+                      getObject,
+                      "Delete"
+                    );
 
-                    that._handleUpdateOdata("Delete");
+                    getNotis.push(result[0])
+                    that._handleRefresh(oModel);
+                    // that._handleUpdateOdata("Delete");
 
                   }
 

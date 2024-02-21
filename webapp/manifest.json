@@ -29,7 +29,7 @@
             },
             "annotation": {
                 "type": "ODataAnnotation",
-                "uri": "localService/annotation.xml",
+                "uri": "localService/ZPPE002_SRV/annotation.xml",
                 "settings": {
                     "localUri": "localService/ZPPE002_SRV/annotation.xml"
                 }

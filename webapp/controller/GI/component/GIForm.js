@@ -173,7 +173,7 @@ sap.ui.define([], function () {
       valueID: "VolumeObs",
       unit: true,
       headerText: false,
-      visibleTable: true,
+      visibleTable: false,
     },
     {
       label: "Net Qty",

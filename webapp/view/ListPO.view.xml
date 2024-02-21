@@ -57,7 +57,7 @@
                             >
                                 <fb:control>
                                     <MultiComboBox
-                                        id="_IDGenMultiComboBox1"
+                                        id="OrderStatus"
                                         name="Order Status"
                                         items="{path: 'ListPO>/OrderStatus'}"
                                     >
@@ -93,7 +93,7 @@
                             >
                                 <fb:control>
                                     <MultiComboBox
-                                        id="_IDGenMultiComboBoxWC"
+                                        id="WorkCenter"
                                         name="WorkCenter"
                                         items="{path: 'ListPO>/WorkCenter'}"
                                     >
@@ -114,7 +114,7 @@
                             >
                                 <fb:control>
                                     <MultiComboBox
-                                        id="_IDGenMultiComboBoxUser"
+                                        id="UserID"
                                         name="User ID"
                                         items="{path: 'ListPO>/UserID'}"
                                     >
@@ -135,7 +135,7 @@
                             >
                                 <fb:control>
                                     <MultiComboBox
-                                        id="_IDGenMultiComboBoxShift"
+                                        id="Shift"
                                         name="Shift"
                                         items="{path: 'ListPO>/Shift'}"
                                     >
@@ -156,8 +156,8 @@
                             >
                                 <fb:control>
                                     <MultiComboBox
-                                        id="_IDGenMultiComboBoxOrderType"
-                                        name="Shift"
+                                        id="OrderType"
+                                        name="OrderType"
                                         items="{path: 'ListPO>/OrderType'}"
                                     >
                                         <core:Item
@@ -273,10 +273,11 @@
                         minScreenWidth="Desktop"
                         demandPopin="true"
                     >
-                        <Text
-                            id="_IDGenText3"
-                            text="Product"
-                        />
+                        <Text id="_IDGenText3" text="Product" />
+                    </Column>
+                    <Column id="_IDGenColumnMrp" popinDisplay="Inline"
+                        minScreenWidth="Desktop" demandPopin="true">
+                        <Text id="_IDGenMrp" text=" MRP Controller " />
                     </Column>
                     <Column
                         id="_IDGenColumn6"
@@ -322,15 +323,6 @@
                             text="Delivery Qty"
                         />
                     </Column>
-
-                    <!-- <Column id="_IDGenColumn7" popinDisplay="Inline" minScreenWidth="Tablet"
-                    demandPopin="true">
-                        <Text id="_IDGenText7" text="Sales Order" />
-                    </Column> -->
-                    <!-- <Column id="_IDGenColumn8" popinDisplay="Inline" minScreenWidth="Tablet"
-                    demandPopin="true">
-                        <Text id="_IDGenText8" text="Customer Name" />
-                    </Column> -->
                     <Column
                         id="_IDGenColumn8"
                         popinDisplay="Inline"
@@ -355,6 +347,10 @@
                             text="Combined Order"
                         />
                     </Column>
+                    <Column id="_IDGenColumnOrderStatus" popinDisplay="Inline"
+                        minScreenWidth="Desktop" demandPopin="true">
+                        <Text id="_IDGenOrderStatus" text="Order Status" />
+                    </Column>
                     <Column
                         id="_IDGenColumnShift"
                         popinDisplay="Inline"
@@ -366,6 +362,7 @@
                             text="Shift"
                         />
                     </Column>
+
                     <Column
                         id="_IDGenColumnUser"
                         popinDisplay="Inline"
@@ -388,17 +385,7 @@
                             text="UserStatus"
                         />
                     </Column>
-                    <Column
-                        id="_IDGenColumnOrderStatus"
-                        popinDisplay="Inline"
-                        minScreenWidth="Desktop"
-                        demandPopin="true"
-                    >
-                        <Text
-                            id="_IDGenOrderStatus"
-                            text="Order Status"
-                        />
-                    </Column>
+
                     <Column
                         id="_IDGenColumnPlanner"
                         popinDisplay="Inline"
@@ -452,6 +439,9 @@
                                 class="sapThemeBrand-asColor textColorBlue"
                                 text="{ListPO>ProductCode}"
                             />
+                            <Text id="_IDGenTextDisplayMarp"
+                                text="{ListPO>MRPController} ({ListPO>MRPConName})"
+                            />
                             <Text
                                 id="_IDGenTextDisplay6"
                                 text="{ListPO>BatchNo}"
@@ -493,6 +483,10 @@
                                 text="{ListPO>CombinationOrder}"
                             />
                             <Text
+                                id="_IDGenTextDisplayOrderStatus"
+                                text="{ListPO>OrderStatus}"
+                            />
+                            <Text
                                 id="_IDGenTextDisplayShift"
                                 class="sapThemeBrand-asColor textColorBlue"
                                 text="{ListPO>Shift}"
@@ -506,10 +500,7 @@
                                 id="_IDGenTextDisplayStatus"
                                 text="{ListPO>UserStatus}"
                             />
-                            <Text
-                                id="_IDGenTextDisplayOrderStatus"
-                                text="{ListPO>OrderStatus}"
-                            />
+
                             <Text
                                 id="_IDGenTextDisplayOrderPlane"
                                 text="{ListPO>PlanGrp}"
