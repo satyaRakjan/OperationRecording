@@ -18,31 +18,13 @@
                     </VBox>
                 </uxap:snappedHeading>
 
-                <!-- <uxap:expandedContent>
-                    <VBox id="_IDGenVerticalLayout1">
-                        <Text id="_IDGenTextDisplay"  text="Production Order" />
-                    </VBox>
-           
-                </uxap:expandedContent> -->
-
-                <!-- <uxap:snappedContent>
-                </uxap:snappedContent> -->
-
-                <!-- <uxap:snappedTitleOnMobile>
-                    <Title id="_IDGenOnMobileTitle" text="{GI>/PO}"></Title>
-                </uxap:snappedTitleOnMobile> -->
                 <uxap:actions>
                 </uxap:actions>
             </uxap:ObjectPageDynamicHeaderTitle>
-            <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/PO}"
-            showTitleSelector="true"
-                titleSelectorPress="handleTitleSelectorPress" objectSubtitle="Production Order"
-                titleSelectorTooltip="Custom Tooltip">
-            </uxap:ObjectPageHeader> -->
+
         </uxap:headerTitle>
         <uxap:headerContent>
             <VBox id="_IDGenVBox2">
-                <!-- <FlexBox id="_IDGenFlexBox2" alignItems="Start"> -->
                 <ObjectAttribute id="_IDGenObjectAttribute1" active="true" title="Tank"
                     text="{GI>/GI/WorkCenter}" />
                 <ObjectAttribute id="_IDGenObjectAttribute2" active="true" title="Product Code"
@@ -54,13 +36,7 @@
                 <ObjectAttribute id="_IDGenObjectAttribute5" active="true" title="Customer Name"
                     text="{GI>/GI/CustomerName}" />
 
-                <!-- <Text id="text3"
-                    class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue"
-                    text="{GI>/GI/ProductName}">
-                    <layoutData>
-                        <FlexItemData id="_IDGenFlexItemData2" growFactor="3" />
-                    </layoutData>
-                </Text> -->
+
                 <Title id="text"
                     class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
                     text="Order Components" />
@@ -118,11 +94,7 @@
                                     <Column id="_IDGenColumn1" demandPopin="true">
                                         <Text id="_IDGenText1" text="Item No" />
                                     </Column>
-                                    <!-- <Column id="_IDGenColumnMat" popinDisplay="Inline"
-                                        minScreenWidth="Tablet"
-                                        demandPopin="true">
-                                        <Text id="_IDGenTextMat" text="Material" />
-                                    </Column> -->
+
                                     <Column id="_IDGenColumnStatus" popinDisplay="Inline"
                                         minScreenWidth="Tablet"
                                         demandPopin="true">

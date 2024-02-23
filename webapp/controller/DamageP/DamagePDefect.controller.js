@@ -24,6 +24,7 @@ sap.ui.define(
     "use strict";
 
     var MessageType = library.MessageType;
+    var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
 
     return BaseController.extend("zppe0021.controller.DamageP.DamagePDefect", {
       onInit() {
@@ -38,7 +39,7 @@ sap.ui.define(
           ComponentList: [],
           ComponentTemp: [],
           masterHelpList: [],
-          StorageList: [],
+          StorageListGR: [],
           BatchHelpList: [],
           messageNoti: [],
         });
@@ -53,7 +54,7 @@ sap.ui.define(
 
         this._StroageDialog = Fragment.load({
           id: this.createId("filterStroage"),
-          name: "zppe0021.view.fragment.filterStorageLocation",
+          name: "zppe0021.view.fragment.filterStorageLocationGR",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -82,10 +83,9 @@ sap.ui.define(
         this._PlantId = oEvent.getParameter("arguments").Plant;
         this._POId = oEvent.getParameter("arguments").PO;
         this._PCId = oEvent.getParameter("arguments").PC;
-        this._PassDB = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("ObjModel");
-
+        this._PassDB = oLocalStorage.get("ObjModel");
+        this._TempModel = oLocalStorage.get("TempModel").Damage;
+        this._checkBom = parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
         this._refreshView();
       },
       _refreshView: function () {
@@ -95,8 +95,11 @@ sap.ui.define(
         var oModel = this.getView().getModel("Defect");
         oModel.setProperty("/PO", this._POId);
         oModel.setProperty("/Defect", this._PassDB);
+
+        oModel.setProperty("/ComponentTemp", this._TempModel.filter(obj => obj.Order === this._POId && obj.Material === this._PCId));
+        var componentTemp = oModel.getProperty("/ComponentTemp");
         var oDataPromises = [];
-        console.log(this._PassDB);
+
         var filter = [new Filter("MatGrp", "EQ", this._PassDB.MatGrp)];
         var oFilter = [
           new Filter("Order", "EQ", this._POId),
@@ -126,10 +129,10 @@ sap.ui.define(
             function (data) {
               var oDataCopie = [...data.results];
               console.log(oDataCopie);
-              oModel.setProperty("/StorageList", oDataCopie);
+              oModel.setProperty("/StorageListGR", oDataCopie);
               var TableFilterStroage = Fragment.byId(
                 this.createId("filterStroage"),
-                "StorageLocationDialog"
+                "StorageLocationDialogGR"
               );
               TableFilterStroage.setModel(oModel);
             }.bind(this)
@@ -168,14 +171,22 @@ sap.ui.define(
         var that = this;
         Promise.all(oDataPromises)
           .then(function (results) {
-            var oDataLog = results[0].results;
-            console.log(results);
-            if (oDataLog.length > 0) {
+            var setTemp = true;
+            var oDataLog = [];
+            if (results[0].results.length > 0) {
+              oDataLog = results[0].results;
+              setTemp = false;
               // oModel.setProperty("/Batch", oDataLog[0].Batch);
               oModel.setProperty("/Sloc", oDataLog[0].Location);
             } else {
+              if (componentTemp.length > 0) {
+                oDataLog = componentTemp;
+                oModel.setProperty("/Sloc", oDataLog[0].Location);
+              } else {
+                oModel.setProperty("/Sloc", "");
+              }
+
               // oModel.setProperty("/Batch", "");
-              oModel.setProperty("/Sloc", "");
             }
 
             var oDataMasterHelp = results[1].results;
@@ -194,12 +205,12 @@ sap.ui.define(
                 Material: that._PassDB.ProductCode,
                 ItemNo: "",
                 MRPController: that._PassDB.MRPController,
-                DocDate: that._PassDB.RequirementDate,
+                DocDate: that._PassDB.RequirementDate.replace(/-/g, ""),
                 PostingDate: "",
                 Plant: that._PassDB.Plant,
                 Actual: "0.000",
                 Qty: 0,
-                ReqQty: that._PassDB.RequirementQty,
+                // ReqQty: that._PassDB.RequirementQty,
                 Batch: "DAMAGE",
                 Location: oModel.getProperty("/Sloc"),
                 MatGrp: item.MatGrp,
@@ -210,12 +221,13 @@ sap.ui.define(
                 ReasonMvtDesc: item.ReasonMvtDesc,
                 OrderItem: that._PassDB.OrderItem,
                 Unit: that._PassDB.Unit,
-                ReqQty: that._PassDB.RequirementQty,
+                BOM: that._checkBom,
                 CreateBy: "",
                 ChangeBy: "",
                 GI: false,
                 GI_CANCEL: false,
                 CancelConfirm: false,
+                temp: true,
               };
               if (filteredArray) {
                 setObj.GI = filteredArray.GI;
@@ -246,17 +258,49 @@ sap.ui.define(
                   foundItem.CreateBy = item.CreateBy;
                   foundItem.ChangeBy = item.ChangeBy;
                   foundItem.PostingDate = item.PostingDate;
+                  foundItem.temp = setTemp;
                 } else {
+                  // that._TempModel.push(setObj)
                   resultMap[key].DefectList.push(setObj);
                 }
               }
             });
             that.getTable.setBusy(false);
             var resultArray = Object.values(resultMap);
-            console.log(resultArray);
-            // if(resultArray[0].DefectList[0].Batch === undefined ){
+            resultArray.forEach((object, index) => {
+              object["DefectList"].forEach((DefectList, index2) => {
+                if (DefectList.ItemNo.length > 0) {
 
+                } else {
+                  var itemNo = parseInt(DefectList.ItemNo, 10);
+                  if (!isNaN(itemNo) && itemNo > highestItemNo) {
+                    obj.ItemNo = itemNo;
+                    // highestItemNo = ;
+                  }
+                }
+              })
+            })
+
+
+            // if(resultArray[0].DefectList[0].Batch === undefined ){
+            if (results[0].results.length > 0) {
+
+            } else {
+              if (componentTemp.length > 0) {
+
+              } else {
+                resultArray.forEach((object, index) => {
+                  object["DefectList"].forEach((DefectList, index2) => {
+                    that._TempModel.push(DefectList)
+                  })
+                })
+
+                that._UpdateTemp(that._TempModel);
+              }
+
+            }
             // }else
+            console.log(resultArray)
             oModel.setProperty("/ComponentList", resultArray);
           })
           .catch(function (error) {
@@ -264,6 +308,20 @@ sap.ui.define(
             console.error(error);
             // Handle error if any of the OData requests fail
           });
+      },
+      _UpdateTemp: function (sTenp) {
+        var tempModel = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("TempModel");
+
+        jQuery.sap.storage(jQuery.sap.storage.Type.local).put("TempModel", {
+          GI: tempModel.GI,
+          GR: tempModel.GR,
+          GRUsed: tempModel.GRUsed,
+          Flushing: tempModel.Flushing,
+          TimeCon: tempModel.TimeCon,
+          Damage: sTenp,
+        });
       },
 
       generateRunningItemNo: function (arr) {
@@ -307,28 +365,30 @@ sap.ui.define(
         } else if (oType === "Cancel") {
           msg = "CancelGI";
         }
+        oVal["ItemSet"].forEach(function (sObj, index) {
+          delete sObj.temp;
+        })
         return new Promise(function (resolve, reject) {
           that._oModel.create("/" + EntityName, oVal, {
             success: (oData, response) => {
-              // oData.ItemSet.results.forEach((item) => {
-              //   var message = {
-              //     title: "รายการ: " + item.ItemNo,
-              //     subtitle: "",
-              //     type: MessageType.Success,
-              //     message: msg + "สำเร็จ",
-              //     description: "รายการ: " + item.ItemNo + " " + msg + "สำเร็จ",
-              //   };
-
-              //   msgList.push(message);
-              // });
-              var message = {
-                // title: "รายการ: " + item.ItemNo,
-                subtitle: "",
-                type: MessageType.Success,
-                message: msg + "สำเร็จ",
-                description: msg + " สำเร็จ",
-              };
-              resolve(message);
+              oData.ItemSet.results.forEach((item) => {
+                var message = {
+                  title: "รายการ: " + item.ItemNo,
+                  subtitle: "",
+                  type: MessageType.Success,
+                  message: msg + " สำเร็จ",
+                  description: "รายการ: " + item.ItemNo + " " + msg + " สำเร็จ",
+                  key: item.Order + item.Material + item.ItemNo
+                };
+                msgList.push(message);
+              });
+              // var message = {
+              //   subtitle: "",
+              //   type: MessageType.Success,
+              //   message: msg + "สำเร็จ",
+              //   description: msg + " สำเร็จ",
+              // };
+              resolve(msgList);
             },
             error: (oError) => {
               new Message({
@@ -345,18 +405,17 @@ sap.ui.define(
       _onFilterSearch: function (oEvent, oDailogName) {
         var sValue = oEvent.getParameter("value");
         var oFilter = [];
+        var MaterialFilter = [];
         if (oDailogName == "Stroage") {
-          oFilter.push(
-            new Filter("StorageLocation", FilterOperator.Contains, sValue),
-            new Filter("Description", FilterOperator.Contains, sValue)
-          );
+          oFilter.push(new Filter("Description", FilterOperator.Contains, sValue))
+          oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
           oFilter = new sap.ui.model.Filter(oFilter, false);
         } else if (oDailogName == "Batch") {
           oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
         }
-
+        MaterialFilter.push(new sap.ui.model.Filter(oFilter, false));
         var oBinding = oEvent.getParameter("itemsBinding");
-        oBinding.filter(oFilter);
+        oBinding.filter(MaterialFilter, true);
       },
 
       onValueHelpStorage: function (oEvent) {
@@ -578,6 +637,7 @@ sap.ui.define(
             console.log(oVal);
             oVal.Qty = oVal.Qty.toString();
             oVal.Actual = oVal.Qty;
+            // delete oVal.temp;
             // oVal.Actual = oVal.Actual.toString();
           });
           if (getAllDefectList.length > 0) {
@@ -589,13 +649,32 @@ sap.ui.define(
               },
               oType
             );
-            if (result.type == "Success") {
-              MessageBox.success(result.description);
-            } else {
-              MessageBox.error(result.description);
-            }
+            result.forEach((msg, index) => {
+              var tempModel = that._TempModel;
+              console.log(msg)
+              console.log(tempModel)
+              // 110000000112PL02371-P0000
+              var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Material + obj.ItemNo) === msg.key)
+              console.log(foudObject)
 
-            this._refreshView();
+              if (foudObject !== -1) {
+                tempModel.splice(foudObject, 1);
+                that._UpdateTemp(tempModel);
+              }
+
+              // getNotis.push(msg);
+              if (getAllDefectList.length == index + 1) {
+                if (result[0].type == "Success") {
+                  MessageBox.success(result[0].description);
+                } else {
+                  MessageBox.error(result[0].description);
+                }
+                that._refreshView();
+              }
+            });
+
+
+            // this._refreshView();
           }
         }
       },
@@ -657,13 +736,16 @@ sap.ui.define(
         var getReq = oModel.getProperty("/Defect/RequirementQty");
         var getListComponent = this.getDefectList(listComponent);
         var TotalSumDefect = this.sumTotal(getListComponent);
-        if (TotalSumDefect > parseInt(getReq)) {
-          MessageBox.error("จำนวน Defect ห้ามมากกว่า RequirementQty");
-          console.log(this.findSum(TotalSumDefect, parseInt(getReq)));
-          oEvent
-            .getSource()
-            .setValue(this.findSum(TotalSumDefect, parseInt(getReq)));
+        if (parseInt(getReq) > 0) {
+          if (TotalSumDefect > parseInt(getReq)) {
+            MessageBox.error("จำนวน Defect ห้ามมากกว่า RequirementQty");
+            // console.log(this.findSum(TotalSumDefect, parseInt(getReq)));
+            // oEvent
+            //   .getSource()
+            //   .setValue(this.findSum(TotalSumDefect, parseInt(getReq)));
+          }
         }
+
 
         oModel.refresh(true);
       },
@@ -675,31 +757,41 @@ sap.ui.define(
 
         return Math.abs(Second);
       },
-      highlightFormatter: function (sGI, GI_CANCEL, CancelConfirm) {
-        if (sGI == true) {
-          if (GI_CANCEL == false && CancelConfirm == false) {
-            return sap.ui.core.MessageType.Success;
-          } else if (GI_CANCEL == true && CancelConfirm == false) {
-            return sap.ui.core.MessageType.Warning;
-          } else if (GI_CANCEL == true && CancelConfirm == true) {
+      highlightFormatter: function (sTemp, sGI, GI_CANCEL, CancelConfirm) {
+        if (sTemp == true) {
+          return sap.ui.core.MessageType.Information;
+        } else {
+          if (sGI == true) {
+            if (GI_CANCEL == false && CancelConfirm == false) {
+              return sap.ui.core.MessageType.Success;
+            } else if (GI_CANCEL == true && CancelConfirm == false) {
+              return sap.ui.core.MessageType.Warning;
+            } else if (GI_CANCEL == true && CancelConfirm == true) {
+              return sap.ui.core.MessageType.Warning;
+            }
+          } else {
             return sap.ui.core.MessageType.Warning;
           }
-        } else {
-          return sap.ui.core.MessageType.Warning;
         }
+
       },
-      statusFormatter: function (sGI, GI_CANCEL, CancelConfirm) {
-        if (sGI == true) {
-          if (GI_CANCEL == false && CancelConfirm == false) {
-            return "Approve";
-          } else if (GI_CANCEL == true && CancelConfirm == false) {
-            return "Pending Cancel";
-          } else if (GI_CANCEL == true && CancelConfirm == true) {
-            return "Cancel";
-          }
+      statusFormatter: function (sTemp, sGI, GI_CANCEL, CancelConfirm) {
+        if (sTemp == true) {
+          return "New";
         } else {
-          return "Pending";
+          if (sGI == true) {
+            if (GI_CANCEL == false && CancelConfirm == false) {
+              return "Approve";
+            } else if (GI_CANCEL == true && CancelConfirm == false) {
+              return "Pending Cancel";
+            } else if (GI_CANCEL == true && CancelConfirm == true) {
+              return "Cancel";
+            }
+          } else {
+            return "Pending";
+          }
         }
+
       },
       currencyFormatter: function (sVal) {
         var result = Math.round(sVal);

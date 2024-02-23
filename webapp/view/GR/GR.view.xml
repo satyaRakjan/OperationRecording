@@ -45,7 +45,7 @@
                 <ObjectAttribute id="_IDGenObjectAttribute3" active="true" title="Product Name"
                     text="{GR>/GR/ProductName}" />
                 <ObjectAttribute id="_IDGenObjectAttribute4" active="true" title="Batch"
-                    text="{GI>/GI/BatchNo}" />
+                    text="{GR>/GR/BatchNo}" />
                 <ObjectAttribute id="_IDGenObjectAttribute5" active="true" title="Customer Name"
                     text="{GR>/GR/CustomerName}" />
 

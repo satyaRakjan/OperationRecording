@@ -245,6 +245,10 @@
                             text="Order Type"
                         />
                     </Column>
+                    <Column id="_IDGenColumnMrp" popinDisplay="Inline"
+                        minScreenWidth="Desktop" demandPopin="true">
+                        <Text id="_IDGenMrp" text=" MRP Controller " />
+                    </Column>
                     <Column
                         id="_IDGenColumnTank"
                         popinDisplay="Inline"
@@ -275,10 +279,7 @@
                     >
                         <Text id="_IDGenText3" text="Product" />
                     </Column>
-                    <Column id="_IDGenColumnMrp" popinDisplay="Inline"
-                        minScreenWidth="Desktop" demandPopin="true">
-                        <Text id="_IDGenMrp" text=" MRP Controller " />
-                    </Column>
+
                     <Column
                         id="_IDGenColumn6"
                         popinDisplay="Inline"
@@ -290,6 +291,18 @@
                             text="Batch"
                         />
                     </Column>
+                    <Column
+                        id="_IDGenColumnLocation"
+                        popinDisplay="Inline"
+                        minScreenWidth="Desktop"
+                        demandPopin="true"
+                    >
+                        <Text
+                            id="_IDGenTextLocation"
+                            text="Location"
+                        />
+                    </Column>
+
                     <Column
                         id="_IDGenColumnFam"
                         popinDisplay="Inline"
@@ -424,6 +437,9 @@
                                 id="_IDGenTextDisplayOrderType"
                                 text="{ListPO>OrderType}"
                             />
+                            <Text id="_IDGenTextDisplayMarp"
+                                text="{ListPO>MRPController} ({ListPO>MRPConName})"
+                            />
                             <Text
                                 id="_IDGenTextDisplayTank"
                                 class="sapThemeBrand-asColor textColorBlue"
@@ -439,12 +455,14 @@
                                 class="sapThemeBrand-asColor textColorBlue"
                                 text="{ListPO>ProductCode}"
                             />
-                            <Text id="_IDGenTextDisplayMarp"
-                                text="{ListPO>MRPController} ({ListPO>MRPConName})"
-                            />
+
                             <Text
                                 id="_IDGenTextDisplay6"
                                 text="{ListPO>BatchNo}"
+                            />
+                            <Text
+                                id="_IDGenTextDisplayLocation"
+                                text="{ListPO>Location}"
                             />
                             <Text
                                 id="_IDGenTextDisplayFam"

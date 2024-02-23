@@ -12,6 +12,8 @@
 		<ColumnListItem id="_IDGenColumnListItemMCH1" vAlign="Middle">
 			<cells>
 				<Text id="_IDGenTextMCH" text="{Batch}" />
+				<Text id="_IDGenTextMaterialType" text="{MaterialType}" />
+
 				<Text id="_IDGenText2" text="{UoM}" />
 				<!-- <Text id="_IDGenMCH" text="{StorageLocation}" />
 				<Text id="_IDGenTextMCH2" text="{Description}" /> -->
@@ -30,16 +32,12 @@
 					<Text id="_IDGenTextMCH3" text="Batch No." />
 				</header>
 			</Column>
-			<!-- <Column id="_IDGenColumnMCH0">
+			<Column id="_IDGenColumnMCH0">
 				<header>
-					<Text id="_IDGenTextaMCH" text="Storage" />
+					<Text id="_IDGenTextaMCH" text="MaterialType" />
 				</header>
 			</Column>
-			<Column id="_IDGenColumnMCH2">
-				<header>
-					<Text id="_IDGenTextMCH4" text="Description" />
-				</header>
-			</Column> -->
+
 			<Column id="_IDGenColumnMCHURStock" hAlign="End">
 				<header>
 					<Text id="_IDGenTextaMCHURUnit" text="Unit" />

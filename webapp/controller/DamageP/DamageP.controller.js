@@ -10,6 +10,7 @@ sap.ui.define(
     "sap/ui/core/message/Message",
     "sap/ui/core/library",
     "sap/ui/model/Sorter",
+    "zppe0021/baseController/formatValue",
   ],
   function (
     BaseController,
@@ -21,7 +22,8 @@ sap.ui.define(
     DateFormat,
     Message,
     library,
-    Sorter
+    Sorter,
+    customFormat
   ) {
     "use strict";
     var oDateFormat = DateFormat.getInstance({
@@ -31,6 +33,7 @@ sap.ui.define(
     });
 
     var MessageType = library.MessageType;
+    var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
     return BaseController.extend("zppe0021.controller.DamageP.DamageP", {
       onInit() {
         // this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
@@ -44,6 +47,7 @@ sap.ui.define(
           Manufacture: "",
           Expiration: "",
           ComponentList: [],
+          ComponentTemp: [],
           ProductCodeList: [],
           messageNoti: [],
         });
@@ -78,9 +82,8 @@ sap.ui.define(
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
-        this._PassDB = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("ListPOModel");
+        this._PassDB = oLocalStorage.get("ListPOModel");
+        this._TempModel = oLocalStorage.get("TempModel").Damage.filter(obj => obj.Order === this._POId);
         this._refreshView();
       },
       _refreshView: async function () {
@@ -88,17 +91,21 @@ sap.ui.define(
         this.getTable = this.getView().byId("tableDamageP");
         this.getTable.setBusy(true);
         var oModel = this.getView().getModel("DamageP");
+        oModel.setProperty("/ComponentTemp", this.removeDuplicateObjects(this._TempModel));
+        var ComponentTemp = oModel.getProperty("/ComponentTemp");
+
         this.Product = this.getOwnerComponent().getModel("Product");
         this.getView().setModel(this.Product);
         var oFilter = [
           new Filter("ProductionOrder", "EQ", this._POId),
-          new Filter("MRPController", "EQ", "P01"),
+          // new Filter("MRPController", "EQ", "P01"),
         ];
 
         var getOdata = this.fetchOdata("ComponentListDamageSet", oFilter);
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
-          new Filter("MRPController", "EQ", "P01"),
+          new Filter("MRPController", "StartsWith", "P"),
+          new Filter("MRPController", "StartsWith", "S"),
         ]);
         console.log(this._PassDB);
 
@@ -106,10 +113,19 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
+              console.log(oDataCopie)
+              var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode));
+              var setObjetArray = ""
+              if (filteredArray.length > 0) {
+                var setFormatCompont = this.formatComponent(filteredArray);
+                var merageArr = oDataCopie.concat(setFormatCompont);
+                setObjetArray = merageArr;
+              } else {
+                setObjetArray = oDataCopie;
+              }
               this.getTable.setBusy(false);
-              console.log(oDataCopie);
               oModel.setProperty("/PO", this._POId);
-              oModel.setProperty("/ComponentList", oDataCopie);
+              oModel.setProperty("/ComponentList", setObjetArray);
               oModel.refresh(true);
             }.bind(this)
           )
@@ -122,7 +138,10 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-              console.log(oDataCopie);
+
+
+
+
               oModel.setProperty("/ProductCodeList", oDataCopie);
               var TableFilterProduct = Fragment.byId(
                 this.createId("ProductCode"),
@@ -137,27 +156,7 @@ sap.ui.define(
             console.error(oError);
           });
 
-        // var ShelfLife = this.fetchOdata("BatchCharSet", [
-        //   new Filter("ProductCode", "EQ", this._PassDB.ProductCode),
-        //   new Filter("Batch", "EQ", this._PassDB.BatchNo),
-        // ]);
 
-        // ShelfLife.then(
-        //   function (data) {
-        //     var oDataCopie = [...data.Data.results];
-        //     console.log(oDataCopie);
-        //     // oModel.setProperty("/ProductCodeList", oDataCopie);
-        //     // var TableFilterProduct = Fragment.byId(
-        //     //   this.createId("ProductCode"),
-        //     //   "ProductCodeDialog"
-        //     // );
-
-        //     // TableFilterProduct.setModel(oModel);
-        //   }.bind(this)
-        // ).catch(function (oError) {
-        //   MessageBox.error(oError);
-        //   console.error(oError);
-        // });
 
         var geBatchChar = new Promise((resolve, reject) => {
           var setPath =
@@ -232,6 +231,44 @@ sap.ui.define(
         oModel.setProperty("/Manufacture", ShelfLife.Manufacture);
         oModel.setProperty("/Expiration", ShelfLife.Expiration);
       },
+      removeDuplicateObjects: function (arr) {
+        return arr.filter((obj, index, self) => {
+          console.log(obj)
+          return index === self.findIndex((o) => o.Material === obj.Material);
+        });
+      },
+      formatComponent: function (sArray) {
+        var setFormat = [];
+        sArray.forEach(function (sItem) {
+          var year = sItem.DocDate.substr(0, 4);
+          var month = sItem.DocDate.substr(4, 2);
+          var day = sItem.DocDate.substr(6, 2);
+          var setNewDate = new Date(year, month - 1, day);
+          var formatDate = customFormat.DateFormat2(setNewDate);
+
+          var setObj = {
+            BaseUnit: sItem.BaseUnit,
+            Batch: sItem.Batch,
+            BatchFlag: true,
+            CWM: sItem.CWM,
+            GI: false,
+            MRPController: sItem.MRPController,
+            OrderItem: sItem.OrderItem,
+            Plant: sItem.Plant,
+            ProductCode: sItem.Material,
+            ProductName: "",
+            ProductionOrder: sItem.Order,
+            RequirementDate: formatDate,
+            RequirementQty: 0,
+            SortString: "",
+            Unit: sItem.Unit,
+            WithdrawalQty: "",
+            temp: true
+          };
+          setFormat.push(setObj);
+        });
+        return setFormat
+      },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
         return new Promise(function (resolve, reject) {
@@ -297,8 +334,8 @@ sap.ui.define(
         oModel.refresh(true);
         var tableDamageP = this.getView().byId("tableDamageP");
         var oBinding = tableDamageP.getBinding("items");
-        var oSorter = [new Sorter("Material", false)];
-        oBinding.sort(oSorter);
+        // var oSorter = [new Sorter("Material", false)];
+        // oBinding.sort(oSorter);
       },
       _handleAdd: function (oEvent) {
         if (!this.oMPDialog) {
@@ -319,19 +356,29 @@ sap.ui.define(
           }.bind(this)
         );
       },
-      highlightFormatter: function (sGI) {
-        if (sGI == true) {
-          return sap.ui.core.MessageType.Success;
+      highlightFormatter: function (sGI, sTemp) {
+        if (sTemp === true) {
+          return sap.ui.core.MessageType.Information;
         } else {
-          return sap.ui.core.MessageType.None;
+          if (sGI == true) {
+            return sap.ui.core.MessageType.Success;
+          } else {
+            return sap.ui.core.MessageType.None;
+          }
         }
+
       },
-      statusFormatter: function (sGI) {
-        if (sGI == true) {
-          return "Approved";
+      statusFormatter: function (sGI, sTemp) {
+        if (sTemp === true) {
+          return "New";
         } else {
-          return "";
+          if (sGI == true) {
+            return "Approved";
+          } else {
+            return "";
+          }
         }
+
       },
       _onInputSelectItem: function (oEvent) {
         console.log(oEvent);
@@ -424,6 +471,7 @@ sap.ui.define(
           // console.log(this._getPoCodeObject.getProperty("MatGrp"));
           var newComponent = {
             ProductionOrder: this._POId,
+            CWM: this._getPoCodeObject.getProperty("CWM"),
             ProductCode: this._getPoCodeObject.getProperty("ProductCode"),
             ProductName: this._getPoCodeObject.getProperty("ProductDesc"),
             RequirementQty: "0.000",
@@ -434,8 +482,9 @@ sap.ui.define(
             MRPController: this._getPoCodeObject.getProperty("MRPController"),
             GI: false,
             BatchFlag: this._getPoCodeObject.getProperty("BatchFlag"),
-            ProdnSup: this._getPoCodeObject.getProperty("ProdnSup"),
+            // ProdnSup: this._getPoCodeObject.getProperty("ProdnSup"),
             MatGrp: this._getPoCodeObject.getProperty("MatGrp"),
+            OrderItem: "0000",
             temp: true,
           };
           // this._refreshView();

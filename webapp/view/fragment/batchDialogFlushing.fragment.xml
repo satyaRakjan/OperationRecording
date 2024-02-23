@@ -17,8 +17,7 @@
 							<Label id="_IDGInOutenSwitch1" text="IN / OUT:"
 								class="sapUiTinyMarginEnd" />
 							<Switch id="InOut" state="{dialog>/InOut}" customTextOn="IN"
-								customTextOff="OUT" change="._onSwitchChange"
-								enabled="{= ${dialog>/default} === false}" />
+								customTextOff="OUT" change="._onSwitchChange" />
 						</HBox>
 
 						<ToolbarSpacer id="_IDGenToolbarSpacer1" />

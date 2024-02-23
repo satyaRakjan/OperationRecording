@@ -17,19 +17,19 @@ sap.ui.define(
         this._AttachModel = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
         var oModel = new JSONModel({
           ProductionOrder: "",
+          Manufacture: "",
+          Expiration: "",
         });
         this.getView().setModel(oModel, "DetailPo");
         // this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
-        this.oRouter
-          .getRoute("RouteDetailPO")
-          .attachPatternMatched(this._onProductMatched, this);
+        this.oRouter.getRoute("RouteDetailPO").attachPatternMatched(this._onProductMatched, this);
 
 
         // var url = "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='" + val.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + val.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocPart='" + val.DocumentInfoRecordDocPart + "',DocumentInfoRecordDocVersion='" + val.DocumentInfoRecordDocVersion + "',LogicalDocument='" + val.LogicalDocument + "',ArchiveDocumentID='" + val.ArchiveDocumentID + "',LinkedSAPObjectKey='" + val.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + val.BusinessObjectTypeName + "')/$value";
 
       },
-      _onProductMatched: function (oEvent) {
+      _onProductMatched: async function (oEvent) {
         this._POId = oEvent.getParameter("arguments").PO;
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
@@ -43,6 +43,31 @@ sap.ui.define(
           .get("ProductionOrderList");
         var oModel = this.getView().getModel("DetailPo");
         oModel.setProperty("/ProductionOrder", this._PassDB);
+
+
+        var geBatchChar = new Promise((resolve, reject) => {
+          var setPath =
+            "/BatchCharSet(ProductCode='" +
+            this._PassDB.ProductCode +
+            "',Batch='" +
+            this._PassDB.BatchNo +
+            "')";
+          console.log(setPath);
+          this._oModel.read(setPath, {
+            method: "GET",
+            success: (oData) => {
+              console.log(oData);
+              resolve(oData);
+            },
+            error: (oError) => {
+              console.log(oError);
+              reject("");
+            },
+          });
+        });
+        var ShelfLife = await geBatchChar;
+        oModel.setProperty("/Manufacture", ShelfLife.Manufacture);
+        oModel.setProperty("/Expiration", ShelfLife.Expiration);
         console.log(this._PassDB)
       },
       fetchOdata: function (EntityName, oFilter) {

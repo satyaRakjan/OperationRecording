@@ -26,17 +26,17 @@
 
                     <ObjectAttribute id="_IDGenObjectAttribute1" active="true" title="Density"
                         text="{DamageP>/Density}" />
-    
+
                     <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
                         title="Date of Manufacture"
                         text="{DamageP>/Manufacture}" />
-    
+
                     <ObjectAttribute id="_IDGenObjectAttribute-" active="true"
                         title="Shelf Life Expiration"
                         text="{DamageP>/Expiration}">
                     </ObjectAttribute>
-    
-                    
+
+
                 </VBox>
 
                 <Title id="text"
@@ -44,7 +44,7 @@
                     text="Order Components">
                 </Title>
             </FlexBox>
-       
+
 
             <!-- <VBox id="_IDGenVBox2">
 
@@ -86,14 +86,18 @@
                         titleUppercase="false">
                         <uxap:blocks>
                             <Table id="tableDamageP" inset="false" mode="MultiSelect"
-                                items="{path: 'DamageP>/ComponentList' ,sorter: {
-                                    path: 'DamageP>ProductCode'
-                                }}"
+                                items="{path: 'DamageP>/ComponentList' }"
                                 updateFinished="._onTableUpate">
                                 <headerToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
                                         <Title id="listTitle" text="Components" level="H2" />
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
+                                        <Button ariaHasPopup="Dialog" type="Default"
+                                            id="_IDGenButton1" text="Add"
+                                            tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
+                                        <Button ariaHasPopup="Dialog" id="_IDGenButton"
+                                            tooltip="edit" text="Edit"
+                                            icon="sap-icon://user-edit" press="_handleEdit" />
                                         <!-- <Button id="_IDGenButton5" ariaHasPopup="Dialog"
                                         icon="sap-icon://alert"
                     text="{= ${DamageP>/messageNoti}.length }" visible="{= ${DamageP>/messageNoti}.length > 0 }"
@@ -145,7 +149,7 @@
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
                                         type="Navigation"
                                         press="_onItemPress"
-                                        highlight="{path: 'DamageP>GI', formatter: '.highlightFormatter'}">
+                                        highlight="{parts:[{path: 'DamageP>GI'},{path: 'DamageP>temp'}], formatter: '.highlightFormatter'}">
                                         <cells>
                                             <!-- <Text id="_IDGenTextDisplayOrder"
                                             text="{DamageP>OrderItem}" /> -->
@@ -155,8 +159,8 @@
                                                 class="sapThemeBrand-asColor textColorBlue"
                                                 text="{DamageP>ProductName}" />
                                             <ObjectStatus id="_IDGenObjectStatus1"
-                                                text="{path: 'DamageP>GI', formatter: '.statusFormatter'}"
-                                                state="{path: 'DamageP>GI', formatter: '.highlightFormatter'}" />
+                                                text="{parts:[{path: 'DamageP>GI'},{path: 'DamageP>temp'}], formatter: '.statusFormatter'}"
+                                                state="{parts:[{path: 'DamageP>GI'},{path: 'DamageP>temp'}], formatter: '.highlightFormatter'}" />
                                             <ObjectNumber id="_IDGenTextDisplay4"
                                                 number="{
                                     parts:[{path:'DamageP>RequirementQty'},{path:'DamageP>RequirementQty'}],

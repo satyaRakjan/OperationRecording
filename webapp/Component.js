@@ -32,21 +32,31 @@ sap.ui.define(
         this.setModel(this.getModel("ZPPE002_Product"));
         this.setModel(this.getModel("API_CV_ATTACHMENT_SRV1"));
 
-        var getTempModel = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("TempModel");
-        if (getTempModel === null || getTempModel.length == 0) {
-          jQuery.sap
-            .storage(jQuery.sap.storage.Type.local)
-            .put("TempModel", {
-              GI: [],
-              GR: [],
-              GRUsed: [],
-              Flushing: [],
-              TimeCon: [],
-            });
+        var getTempModel = jQuery.sap.storage(jQuery.sap.storage.Type.local).get("TempModel");
+        var setLocal = {
+          GI: [],
+          GR: [],
+          GRUsed: [],
+          Flushing: [],
+          TimeCon: [],
+          Damage: []
+
         }
-        console.log(getTempModel);
+
+        if (getTempModel === null || getTempModel.length == 0) {
+          jQuery.sap.storage(jQuery.sap.storage.Type.local).put("TempModel", setLocal);
+        }
+        if (Object.keys(getTempModel).length !== Object.keys(setLocal).length) {
+
+          jQuery.sap.storage(jQuery.sap.storage.Type.local).put("TempModel", setLocal);
+
+          var myLocation = location;
+          myLocation.reload();
+
+
+
+        }
+        console.log(getTempModel)
         // if(getTempModel){}
 
         // window.addEventListener("beforeunload", this.onBeforeUnload.bind(this));

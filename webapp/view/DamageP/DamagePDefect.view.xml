@@ -117,7 +117,7 @@
                                                         items="{path: 'Defect>DefectList'}">
                                                         <items>
                                                             <CustomListItem
-                                                                highlight="{ parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}],formatter: '.highlightFormatter'}"
+                                                                highlight="{ parts: [{path: 'Defect>temp'},{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}],formatter: '.highlightFormatter'}"
                                                                 id="_IDGenCustomListItem2">
                                                                 <HBox id="_IDGenHBox1"
                                                                     class="sapUiTinyMargin"
@@ -128,8 +128,8 @@
                                                                             text="{Defect>ReasonMvt}"></Text>
                                                                         <ObjectStatus
                                                                             id="_IDGenTextDisplay4"
-                                                                            text=" {parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}], formatter: '.statusFormatter'}"
-                                                                            state="{parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}], formatter: '.highlightFormatter'}" />
+                                                                            text=" {parts: [{path: 'Defect>temp'},{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}], formatter: '.statusFormatter'}"
+                                                                            state="{parts: [{path: 'Defect>temp'},{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}], formatter: '.highlightFormatter'}" />
                                                                         <Label
                                                                             id="_IDGenLabel1"
                                                                             labelFor="productInput"

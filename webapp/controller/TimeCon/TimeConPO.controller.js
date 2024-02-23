@@ -855,6 +855,7 @@ sap.ui.define(
           GRUsed: tempModel.GRUsed,
           Flushing: tempModel.Flushing,
           TimeCon: sTenp,
+          Damage: tempModel.Damage,
         });
       },
       _handleEdit: function (oEvent) {

@@ -106,6 +106,14 @@
                     text="{DetailPo>/ProductionOrder/SalesOrder}" />
                 <ObjectStatus id="_IDGenObjectStatus7" title="Customer Name"
                     text="{DetailPo>/ProductionOrder/CustomerName}" />
+                <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
+                    title="Date of Manufacture"
+                    text="{DetailPo>/Manufacture}" />
+                <ObjectAttribute id="_IDGenObjectAttribute-" active="true"
+                    title="Shelf Life Expiration"
+                    text="{DetailPo>/Expiration}">
+                </ObjectAttribute>
+
             </layout:VerticalLayout>
         </uxap:headerContent>
         <uxap:sections>

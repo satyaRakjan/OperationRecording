@@ -56,7 +56,7 @@ sap.ui.define(
           ComponentTemp: [],
           ProductCodeList: [],
           StorageListGR: [],
-          BatchHelpList: [],
+          BatchHelpMCH1: [],
           messageNoti: [],
           unitList: [],
           ReasonMovement: []
@@ -79,7 +79,7 @@ sap.ui.define(
 
         this._BatchNoDialog = Fragment.load({
           id: this.createId("filterBatch"),
-          name: "zppe0021.view.fragment.filterBatchNo",
+          name: "zppe0021.view.fragment.filterBatchMCH1",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -167,20 +167,20 @@ sap.ui.define(
           new Filter("OrderItem", "EQ", this._PassDB.OrderItem),
         ];
         var filterHelpBatch = [
-          new Filter("Plant", "EQ", this._PlantId),
+          // new Filter("Plant", "EQ", this._PlantId),
           new Filter("ProductCode", "EQ", this._PCId),
-          new Filter("Batch", "NE", "DAMAGE"),
+          // new Filter("Batch", "NE", "DAMAGE"),
         ];
         var filterSloc = [
           new Filter("Plant", "EQ", this._PlantId),
 
         ];
         var getOdata = this.fetchOdata("ZPPE002LogSet", oFilter);
-        var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterHelpBatch);
+        var getBatchHelpMCH1 = this.fetchOdata("BatchHelp1Set", filterHelpBatch);
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._PlantId),
         ]);
-        var getStorageList = this.fetchOdata("BatchHelpSet", filterSloc);
+        // var getStorageList = this.fetchOdata("BatchHelpSet", filterSloc);
 
         var getStockList = this.fetchOdata("StockHelpSet", [
           new Filter("Plant", "EQ", this._PlantId),
@@ -198,7 +198,7 @@ sap.ui.define(
 
         var oDataPromises = [
           setSlocHelp,
-          getBatchHelpList,
+          getBatchHelpMCH1,
           getProductList,
           getUnit,
           getOdata,
@@ -253,11 +253,11 @@ sap.ui.define(
             TableFilterStroage.setModel(oModel);
             ///batch
             var batchDB = results[1].results;
-            oModel.setProperty("/BatchHelpList", [...batchDB]);
-
+            console.log(batchDB)
+            oModel.setProperty("/BatchHelpMCH1", [...batchDB]);
             var TableFilterBatch = Fragment.byId(
               that.createId("filterBatch"),
-              "BatchNoDialog"
+              "BatchpMCHDialog"
             );
             TableFilterBatch.setModel(oModel);
             //Material
@@ -291,6 +291,7 @@ sap.ui.define(
               } else {
                 var defaultBatch = that._BlankBatch("default", oModel);
                 defaultBatch["Batch"] = that._POModel.BatchNo;
+                defaultBatch["Location"] = that._POModel.Location;
                 var defaultBatch = await that.upDateDefaultBatch(oModel, defaultBatch);
                 console.log(defaultBatch)
 
@@ -350,21 +351,16 @@ sap.ui.define(
           });
       },
       upDateDefaultBatch: async function (oModel, sObj) {
-        var BatchHelps = oModel.getProperty("/BatchHelpList");
+        var BatchHelps = oModel.getProperty("/BatchHelpMCH1");
         var productCodeList = oModel.getProperty("/ProductCodeList");
         var filterBatchHelps = BatchHelps.find((batch) => batch.Batch === sObj.Batch);
 
         if (filterBatchHelps) {
-          sObj.Material = filterBatchHelps.ProductCode;
-          sObj.Location = filterBatchHelps.StorageLocation;
+          // sObj.Material = filterBatchHelps.ProductCode;
+          // sObj.Location = filterBatchHelps.StorageLocation;
           var filteredProducts = productCodeList.find((product) => product.ProductCode === filterBatchHelps.ProductCode);
           if (filteredProducts) {
-            // sObj.MRPController = filteredProducts.MRPController;
-            // sObj.ProdnSup = filteredProducts.ProdnSup;
-            // sObj.MatGrp = filteredProducts.MatGrp;
-            // sObj.CWM = filteredProducts.CWM;
-            // sObj.Unit = filteredProducts.Unit;
-            // sObj.BaseUnit = filteredProducts.Unit;
+
             sObj.SelectUnit = sObj.Unit;
             if (sObj.CWM === true && sObj.Unit === "KG") {
               sObj.ParallelUoM = filterBatchHelps.UoMParallel;
@@ -486,6 +482,7 @@ sap.ui.define(
           GRUsed: tempModel.GRUsed,
           Flushing: tempModel.Flushing,
           TimeCon: tempModel.TimeCon,
+          Damage: tempModel.Damage,
         });
       },
 
@@ -1552,7 +1549,7 @@ sap.ui.define(
               showValueHelp: true,
               showSuggestion: true,
               suggestionItems: {
-                path: "GRBatch>/BatchHelpList",
+                path: "GRBatch>/BatchHelpMCH1",
                 template: new sap.ui.core.Item({
                   text: "{GRBatch>Batch}",
                 }),
@@ -2732,7 +2729,6 @@ sap.ui.define(
       },
       onValueHelpBatchNo: function (oEvent) {
         var batchDialogModel = this.oBatchDialog.getModel();
-        this._checkLastBatch = false;
         var oFilter = [];
         if (batchDialogModel.getProperty("/Location")) {
           oFilter = [
@@ -2746,23 +2742,7 @@ sap.ui.define(
           oDialog.open(sInputValue);
         });
       },
-      onValueHelpLastBatch: function (oEvent) {
-        var batchDialogModel = this.oBatchDialog.getModel();
-        this._checkLastBatch = true;
-        var oFilter = [
-          new Filter(
-            "StorageLocation",
-            FilterOperator.Contains,
-            batchDialogModel.getProperty("/Location")
-          ),
-        ];
 
-        var sInputValue = oEvent.getSource().getValue();
-        this._BatchNoDialog.then(function (oDialog) {
-          oDialog.getBinding("items").filter(oFilter);
-          oDialog.open(sInputValue);
-        });
-      },
       _onFilterSearch: function (oEvent, oDailogName) {
         var sValue = oEvent.getParameter("value");
         var oFilter = [];
@@ -2770,7 +2750,7 @@ sap.ui.define(
         if (oDailogName == "Stroage") {
           oFilter.push(new Filter("Description", FilterOperator.Contains, sValue))
           oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
-        } else if (oDailogName == "Batch") {
+        } else if (oDailogName == "BatchMCH1") {
           oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
           oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
           oFilter.push(new Filter("Description", FilterOperator.Contains, sValue));
@@ -2797,7 +2777,7 @@ sap.ui.define(
 
         } else if (sDailogName === "Stroage") {
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Location", sSelected.StorageLocation);
-        } else if (sDailogName == "Batch") {
+        } else if (sDailogName == "BatchMCH1") {
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Material", sSelected.ProductCode);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Batch", sSelected.Batch);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Location", sSelected.StorageLocation);
@@ -2806,13 +2786,11 @@ sap.ui.define(
             (product) => product.ProductCode === sSelected.ProductCode
           );
           if (filteredProducts) {
-            // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BatchFlag", filteredProducts.BatchFlag);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MRPController", filteredProducts.MRPController);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ProdnSup", filteredProducts.ProdnSup);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MatGrp", filteredProducts.MatGrp);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "CWM", filteredProducts.CWM);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Unit", filteredProducts.Unit);
-            // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BaseUnit", filteredProducts.Unit);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "SelectUnit", filteredProducts.Unit);
             if (filteredProducts.CWM === true && sSelected.UoMParallel === "KG") {
               callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ParallelUoM", sSelected.UoMParallel);
@@ -2820,7 +2798,6 @@ sap.ui.define(
             } else {
               callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ParallelUoM", "");
               if (filteredProducts.Unit === sSelected.UoMParallel) {
-                // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ConvertUnit", "");
               } else {
                 callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ConvertUnit", sSelected.UoMParallel);
 
@@ -2873,12 +2850,12 @@ sap.ui.define(
         // callFunction.getDataModel(this.oBatchDialog, setType, setPath);
         var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
         var oModel = this.getView().getModel("GRBatch");
-        var BatchList = oModel.getProperty("/BatchHelpList");
+        var BatchList = oModel.getProperty("/BatchHelpMCH1");
         var filteredBatchLists = BatchList.find(
           (product) => product.Batch === getInputValue
         );
         if (filteredBatchLists) {
-          this._getUpdateStruture("Batch", sType, sIndex, getObject, filteredBatchLists);
+          this._getUpdateStruture("BatchMCH1", sType, sIndex, getObject, filteredBatchLists);
         }
       },
       _handleEdit: function (oEvent) {

@@ -1256,6 +1256,7 @@ sap.ui.define(
           GRUsed: tempModel.GRUsed,
           Flushing: tempModel.Flushing,
           TimeCon: tempModel.TimeCon,
+          Damage: tempModel.Damage,
         });
       },
       _onClearMsg: function (event) {
@@ -2716,18 +2717,18 @@ sap.ui.define(
                   enabled: setEnable,
                   value: {
                     path: callFunction.formatPath("01", sType, "MeterBefore"), type: 'sap.ui.model.type.Float',
-                    // formatOptions: customFormat.formatComma(),
+                    formatOptions: customFormat.formatComma(),
                   },
                   liveChange: function (oEvent) {
                     this.onChange(oEvent, 'MeterBefore', sType, sIndex);
                   }.bind(this),
-                  // change: function (oEvent) {
-                  //   this.onSubmit(oEvent, 'OnHand', sType, sIndex);
-                  // }.bind(this),
+                  change: function (oEvent) {
+                    this.onSubmit(oEvent, 'MeterBefore', sType, sIndex);
+                  }.bind(this),
                   // this.onChange.bind(this),
                   // type: "Number",
                   editable: true,
-                  valueLiveUpdate: true,
+                  // valueLiveUpdate: true,
                 }),
               ],
             });
@@ -2742,15 +2743,18 @@ sap.ui.define(
                   enabled: setEnable,
                   value: {
                     path: callFunction.formatPath("01", sType, "MeterAfter"), type: 'sap.ui.model.type.Float',
-                    // formatOptions: customFormat.formatComma(),
+                    formatOptions: customFormat.formatComma(),
                   },
                   liveChange: function (oEvent) {
                     this.onChange(oEvent, 'MeterAfter', sType, sIndex);
                   }.bind(this),
+                  change: function (oEvent) {
+                    this.onSubmit(oEvent, 'MeterAfter', sType, sIndex);
+                  }.bind(this),
                   // this.onChange.bind(this),
                   // type: "Number",
                   editable: true,
-                  valueLiveUpdate: true,
+                  // valueLiveUpdate: true,
                   // description: setUnit,
                   // fieldWidth: "60%",
                 }),
@@ -3830,7 +3834,7 @@ sap.ui.define(
         var cleanedStr = oEvent.getParameter("value").replace(/[^0-9.]/g, '');
         var sNewValue = parseFloat(cleanedStr);
         var detectDecimal = !Number.isInteger(sNewValue);
-        inputControl.setValue(sNewValue)
+        // inputControl.setValue(sNewValue)
         if (getObject.ScreenType === "01") {
           if (sProperty === "MeterBefore") {
             this._BeforeControl = oEvent.getSource();
@@ -3838,7 +3842,7 @@ sap.ui.define(
               inputControl.setValueStateText("ห้ามใส่เลขทศนิยม");
               inputControl.setValueState("Error");
             } else {
-              callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterBefore", sNewValue);
+              // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterBefore", sNewValue);
               if (parseFloat(getObject.MeterAfter) > sNewValue) {
                 this._PassValueToCalConvert(getObject, sIndex, sType)
                 inputControl.setValueState("None");
@@ -3853,7 +3857,7 @@ sap.ui.define(
               }
             }
           } else if (sProperty === "MeterAfter") {
-            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterAfter", sNewValue);
+            // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterAfter", sNewValue);
             this._AfterControl = oEvent.getSource();
             if (detectDecimal == true) {
               // batchDialogModel.setProperty("/MeterAfter", sNewValue);
@@ -3885,7 +3889,7 @@ sap.ui.define(
           if (sProperty === "MeterBefore") {
             this._BeforeControl = oEvent.getSource();
             // batchDialogModel.setProperty("/MeterBefore", sNewValue);
-            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterBefore", sNewValue);
+            // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterBefore", sNewValue);
             if (parseFloat(getObject.MeterAfter) >= sNewValue) {
               // this._PassValueToCalConvert(getObject, sIndex, sType)
               // this._PassValueToCalConvert(getObj, sIndex, sType)
@@ -3903,7 +3907,7 @@ sap.ui.define(
           } else if (sProperty === "MeterAfter") {
             this._AfterControl = oEvent.getSource();
             // batchDialogModel.setProperty("/MeterAfter", sNewValue);
-            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterAfter", sNewValue);
+            // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterAfter", sNewValue);
             if (parseFloat(getObject.MeterBefore) <= sNewValue) {
               this._PassValueToCalConvert(getObject, sIndex, sType)
               // this._PassValueToCalConvert(getObj, sIndex, sType)
@@ -3925,14 +3929,14 @@ sap.ui.define(
         } else if (getObject.ScreenType === "03") {
           if (sProperty === "MeterBefore") {
             this._BeforeControl = oEvent.getSource();
-            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterBefore", sNewValue);
+            // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterBefore", sNewValue);
             // if (getModel) {
             //   batchDialogModel.setProperty(sPath + "/MeterBefore", sNewValue);
             // } else {
             //   batchDialogModel.setProperty("/MeterBefore", sNewValue);
             // }
             if (parseFloat(getObject.MeterAfter) < sNewValue) {
-              this._PassValueToCalConvert(getObject, sIndex, sType)
+              // this._PassValueToCalConvert(getObject, sIndex, sType)
               inputControl.setValueState("None");
               if (this._AfterControl) {
                 this._AfterControl.setValueState("None");
@@ -3945,14 +3949,14 @@ sap.ui.define(
             }
           } else if (sProperty === "MeterAfter") {
             this._AfterControl = oEvent.getSource();
-            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterAfter", sNewValue);
+            // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterAfter", sNewValue);
             // if (getModel) {
             //   batchDialogModel.setProperty(sPath + "/MeterAfter", sNewValue);
             // } else {
             //   batchDialogModel.setProperty("/MeterAfter", sNewValue);
             // }
             if (parseFloat(getObject.MeterBefore) > sNewValue) {
-              this._PassValueToCalConvert(getObject, sIndex, sType)
+              // this._PassValueToCalConvert(getObject, sIndex, sType)
               inputControl.setValueState("None");
               if (this._BeforeControl) {
                 this._BeforeControl.setValueState("None");
@@ -4023,8 +4027,10 @@ sap.ui.define(
         } else if (getObject.ScreenType === "01") {
           if (sProperty === "MeterBefore") {
             callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterBefore", sNewValue);
+            this._PassValueToCalConvert(getObject, sIndex, sType)
           } else if (sProperty === "MeterAfter") {
             callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterAfter", sNewValue);
+            this._PassValueToCalConvert(getObject, sIndex, sType)
 
           } else if (sProperty === "Temperature") {
             callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Temperature", sNewValue);

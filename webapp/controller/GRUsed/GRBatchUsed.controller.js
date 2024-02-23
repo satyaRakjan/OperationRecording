@@ -56,7 +56,7 @@ sap.ui.define(
           ComponentTemp: [],
           ProductCodeList: [],
           StorageListGR: [],
-          BatchHelpList: [],
+          BatchHelp1Set: [],
           messageNoti: [],
           unitList: [],
         });
@@ -78,7 +78,7 @@ sap.ui.define(
 
         this._BatchNoDialog = Fragment.load({
           id: this.createId("filterBatch"),
-          name: "zppe0021.view.fragment.filterBatchNo",
+          name: "zppe0021.view.fragment.filterBatchMCH1",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -155,24 +155,20 @@ sap.ui.define(
           new Filter("OrderItem", "EQ", this._PassDB.OrderItem),
         ];
         var filterHelpBatch = [
-          new Filter("Plant", "EQ", this._PlantId),
+          // new Filter("Plant", "EQ", this._PlantId),
           new Filter("ProductCode", "EQ", this._PCId),
-          new Filter("Batch", "NE", "DAMAGE"),
+          // new Filter("Batch", "NE", "DAMAGE"),
         ];
         var filterSloc = [
           new Filter("Plant", "EQ", this._PlantId),
 
         ];
         var getOdata = this.fetchOdata("ZPPE002LogSet", oFilter);
-        var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterHelpBatch);
+        var getBatchHelpList = this.fetchOdata("BatchHelp1Set", filterHelpBatch);
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._PlantId),
         ]);
-        var getStorageList = this.fetchOdata("BatchHelpSet", filterSloc);
 
-        var getStockList = this.fetchOdata("StockHelpSet", [
-          new Filter("Plant", "EQ", this._PlantId),
-        ]);
         var setSlocHelp = this.fetchOdata("SlocHelpSet", filterSloc);
         var getUnit = this.fetchOdata("MatAddUoMSet", [
           new Filter("Material", "EQ", this._PCId),
@@ -185,9 +181,6 @@ sap.ui.define(
           getUnit,
           getOdata,
         ];
-        var getStorageList = this.fetchOdata("SlocHelpSet", [
-          new Filter("Plant", "EQ", this._PlantId),
-        ]);
 
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var that = this;
@@ -205,11 +198,11 @@ sap.ui.define(
             TableFilterStroage.setModel(oModel);
             ///batch
             var batchDB = results[1].results;
-            oModel.setProperty("/BatchHelpList", [...batchDB]);
-
+            oModel.setProperty("/BatchHelpMCH1", [...batchDB]);
+            console.log(batchDB)
             var TableFilterBatch = Fragment.byId(
               that.createId("filterBatch"),
-              "BatchNoDialog"
+              "BatchpMCHDialog"
             );
             TableFilterBatch.setModel(oModel);
             //Material
@@ -337,6 +330,7 @@ sap.ui.define(
           GRUsed: sTenp,
           Flushing: tempModel.Flushing,
           TimeCon: tempModel.TimeCon,
+          Damage: tempModel.Damage,
         });
       },
 
@@ -1299,7 +1293,7 @@ sap.ui.define(
               // valueHelpOnly: true,
               showSuggestion: true,
               suggestionItems: {
-                path: "GRBatchUsed>/BatchHelpList",
+                path: "GRBatchUsed>/BatchHelp1Set",
                 template: new sap.ui.core.Item({
                   text: "{GRBatchUsed>Batch}",
                 }),
@@ -1996,7 +1990,7 @@ sap.ui.define(
 
         } else if (sDailogName === "Stroage") {
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Location", sSelected.StorageLocation);
-        } else if (sDailogName == "Batch") {
+        } else if (sDailogName == "BatchMCH1") {
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Material", sSelected.ProductCode);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Batch", sSelected.Batch);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Location", sSelected.StorageLocation);
@@ -2069,7 +2063,7 @@ sap.ui.define(
         // callFunction.getDataModel(this.oBatchDialog, setType, setPath);
         var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
         var oModel = this.getView().getModel("Flushing");
-        var BatchList = oModel.getProperty("/BatchHelpList");
+        var BatchList = oModel.getProperty("/BatchHelp1Set");
         var filteredBatchLists = BatchList.find(
           (product) => product.Batch === getInputValue
         );

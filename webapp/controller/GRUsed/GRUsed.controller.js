@@ -84,6 +84,8 @@ sap.ui.define(
         var getOdata = this.fetchOdata("ComponentListGRSet", oFilter);
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
+          new Filter("MRPController", "StartsWith", "P", "S"),
+          // new Filter("MRPController", "StartsWith", "S"),
         ]);
         var oModel = this.getView().getModel("GRUsed");
         oModel.setProperty("/PO", this._POId);
