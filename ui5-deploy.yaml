@@ -14,8 +14,9 @@ builder:
       afterTask: generateCachebusterInfo
       configuration:
         ignoreCertError: true
+        # log: 4
         target:
-          url: env:fiori_url
+          url: https://fiorids4.sap.psp.co.th/
           scp: false
           client: "100"
           auth: basic

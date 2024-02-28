@@ -373,11 +373,11 @@ sap.ui.define(
             success: (oData, response) => {
               oData.ItemSet.results.forEach((item) => {
                 var message = {
-                  title: "รายการ: " + item.ItemNo,
+                  title: msg + " สำเร็จ",
                   subtitle: "",
                   type: MessageType.Success,
                   message: msg + " สำเร็จ",
-                  description: "รายการ: " + item.ItemNo + " " + msg + " สำเร็จ",
+                  description: msg + " สำเร็จ",
                   key: item.Order + item.Material + item.ItemNo
                 };
                 msgList.push(message);

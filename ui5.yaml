@@ -16,10 +16,10 @@ server:
           directLoad: true
         backend:
           - path: /sap/opu/odata/sap/ZPPE002_SRV
-            url: https://vhpppds4ci.sap.psp.co.th:44300
+            url: https://fiorids4.sap.psp.co.th
             client: "300"
           - path: /sap
-            url: https://vhpppds4ci.sap.psp.co.th:44300
+            url: https://fiorids4.sap.psp.co.th
             client: "300"
     - name: fiori-tools-appreload
       afterMiddleware: compression

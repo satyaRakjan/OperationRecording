@@ -95,6 +95,13 @@ sap.ui.define(
         var oModel = this.getView().getModel("GI");
         var oFilter = [new Filter("ProductionOrder", "EQ", this._POId)];
         var getOdata = this.fetchOdata("ComponentListReserSet", oFilter);
+        console.log(this._POModel)
+
+        var ToleranceSet = this.fetchOdata("ToleranceSet", [
+          new Filter("Division", "EQ", this._POModel.Division),
+          new Filter("OrderType", "EQ", this._POModel.OrderType)
+        ]
+        );
         oModel.setProperty("/PO", this._POId);
         oModel.setProperty("/GI", this._POModel);
         oModel.setProperty("/ComponentTemp", this.removeDuplicateObjects(this._TempModel));
@@ -102,7 +109,6 @@ sap.ui.define(
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
         ]);
-
 
         getOdata
           .then(
@@ -145,6 +151,45 @@ sap.ui.define(
             console.error(oError);
           });
 
+        // var ToleranceSet = this.fetchOdata("ToleranceSet", [
+        //   new Filter("Division", "EQ", this._POModel.Division),
+        //   new Filter("OrderType", "EQ", this._POModel.OrderType)
+        // ]
+        // );
+        // var geBatchChar = new Promise((resolve, reject) => {
+        //   var setPath =
+        //     "/ToleranceSet(Division='" +
+        //     this._POModel.Division +
+        //     "',OrderType='" +
+        //     this._POModel.OrderType +
+        //     "')";
+        //   console.log(setPath);
+        //   this._oModel.read(setPath, {
+        //     method: "GET",
+        //     success: (oData) => {
+        //       console.log(oData);
+        //       resolve(oData);
+        //     },
+        //     error: (oError) => {
+        //       console.log(oError);
+        //       reject("");
+        //     },
+        //   });
+        // });
+        // console.log(geBatchChar)
+        // var ShelfLife = await geBatchChar;
+        ToleranceSet.then(
+          function (data) {
+            console.log(data.Data)
+            // console.log(data.Data.results);
+
+          }.bind(this)
+        )
+          .catch(function (oError) {
+            // MessageBox.error(oError);
+            console.error(oError);
+          });
+
         getProductList
           .then(
             function (data) {
@@ -160,7 +205,7 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            MessageBox.error(oError);
+            // MessageBox.error(oError);
             console.error(oError);
           });
       },

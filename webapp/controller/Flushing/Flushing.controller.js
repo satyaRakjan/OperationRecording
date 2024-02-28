@@ -667,7 +667,7 @@ sap.ui.define(
             this.oBatchDialog = oDialog;
             var getDialogModel = oDialog.getModel("dialog");
             var newBatch = this._blankBatch();
-            newBatch.DeafaultType = getDialogModel.getProperty("/default");
+            // newBatch.DeafaultType = getDialogModel.getProperty("/default");
             getDialogModel.getProperty("/listItem").push(newBatch);
             getDialogModel.refresh(true);
             this._UpdateTable(
@@ -857,6 +857,7 @@ sap.ui.define(
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var ProductCodeList = oModel.getProperty("/ProductCodeList");
         var BatchHelpMCH1 = oModel.getProperty("/BatchHelpMCH1");
+        var BatchHelpList = oModel.getProperty("/BatchHelpList");
         // ProductCodeList: [],
         // StorageList: [],
         // StorageListGR: [],
@@ -876,34 +877,53 @@ sap.ui.define(
           } else {
             getContent = sForm;
           }
-          var checkBatch;
-          if (val.DeafaultType === true) {
-            checkBatch = BatchHelpMCH1.find(obj => obj.Batch === val.Batch);
-            console.log(checkBatch)
-            if (checkBatch) {
-
+          var checkBatch, getBatchFlag = ProductCodeList.find(obj => obj.ProductCode === val.Material);
+          if (getBatchFlag.BatchFlag === true) {
+            if (val.Batch !== "") {
+              if (val.InOut === true) {
+                checkBatch = BatchHelpMCH1.find(obj => obj.Batch === val.Batch);
+                if (checkBatch) {
+                  this._FormElement(getContent, 0, 3).setValueState("None");
+                  checkValidate.push(true);
+                } else {
+                  checkValidate.push(
+                    this._returnValidate(
+                      this._FormElement(getContent, 0, 3),
+                      "string",
+                      "",
+                      "ไม่มี Batch No. นี้ในรายการ"
+                    )
+                  );
+                }
+              } else if (val.InOut === false) {
+                checkBatch = BatchHelpList.find(obj => obj.Batch === val.Batch);
+                if (checkBatch) {
+                  this._FormElement(getContent, 0, 3).setValueState("None");
+                  checkValidate.push(true);
+                } else {
+                  checkValidate.push(
+                    this._returnValidate(
+                      this._FormElement(getContent, 0, 3),
+                      "string",
+                      "",
+                      "ไม่มี Batch No. นี้ในรายการ"
+                    )
+                  );
+                }
+              }
             } else {
               checkValidate.push(
                 this._returnValidate(
                   this._FormElement(getContent, 0, 3),
                   "string",
-                  "",
-                  "ไม่มี Batch No. นี้ในรายการ"
+                  val.Batch,
+                  "โปรดระบุ Batch No."
                 )
               );
             }
+
           }
 
-          if (val.BatchFlag == true) {
-            checkValidate.push(
-              this._returnValidate(
-                this._FormElement(getContent, 0, 3),
-                "string",
-                val.Batch,
-                "โปรดระบุ Batch No."
-              )
-            );
-          }
 
 
 
@@ -1368,7 +1388,6 @@ sap.ui.define(
           MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZI"));
           MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZR"));
           MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZJ"));
-          // MaterialFilter.push(new sap.ui.model.Filter(MatTypeFilter, true));
         }
 
 
@@ -1409,7 +1428,7 @@ sap.ui.define(
           if (getObject.InOut === false) {
             oFilter.push(new Filter("Description", FilterOperator.Contains, sValue))
             oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
-            MaterialFilter.push(new Filter("ProductCode", FilterOperator.EQ, getMatertial))
+            MaterialFilter.push(new Filter("ProductCode", FilterOperator.EQ, getObject.Material))
           } else {
             oFilter.push(new Filter("Description", FilterOperator.Contains, sValue))
             oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
@@ -1421,12 +1440,9 @@ sap.ui.define(
             oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue))
             oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
             oFilter.push(new Filter("Description", FilterOperator.Contains, sValue));
-            MaterialFilter.push(new Filter("ProductCode", FilterOperator.EQ, getMatertial))
+            MaterialFilter.push(new Filter("ProductCode", FilterOperator.EQ, getObject.Material))
           } else {
-            // MaterialFilter.push(new Filter("Batch", FilterOperator.NE, "DAMAGE"));
-            // oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
-            // oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
-            // oFilter.push(new Filter("Description", FilterOperator.Contains, sValue));
+
           }
         } else if (oDailogName == "Code") {
           if (getObject.InOut === true) {
@@ -1653,15 +1669,6 @@ sap.ui.define(
           getInputValue = oEvent.getParameter("value");
         }
 
-        // MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZJ"));
-        // oFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZP"));
-        // oFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZQ"));
-        // oFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZV"));
-        // oFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZF"));
-        // oFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZU"));
-        // oFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZT"));
-        // oFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZR"));
-
         var getObject = this.getDataModel(sType, sIndex);
         var oModel = this.getView().getModel("Flushing");
         var BatchList = oModel.getProperty("/BatchHelpList");
@@ -1695,23 +1702,35 @@ sap.ui.define(
       },
       onSuggestMaterial: function (oEvent, sType, sIndex) {
         var getObject = this.getDataModel(sType, sIndex);
+        var oFilter = [];
+        var MatTyepFilter = [];
+        var MaterialFilter = [];
 
-        var aFilters = [
-          new Filter("ProductCode", FilterOperator.Contains, getObject.Material),
-        ];
+        if (getObject.InOut === true) {
+          if (this._PassDB.OrderType === "BL01" && this._PassDB.MRPController === "I03") {
+            MatTyepFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZR"));
+          }
+          MatTyepFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZP"));
+          MatTyepFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZQ"));
+          MatTyepFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZV"));
+          MatTyepFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZF"));
+          MatTyepFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZU"));
+          MatTyepFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZT"));
+        } else {
+          MatTyepFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZI"));
+          MatTyepFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZR"));
+          MatTyepFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZJ"));
+        }
 
-        aFilters.push(new Filter("MatType", FilterOperator.StartsWith, "ZI"));
-        aFilters.push(new Filter("MatType", FilterOperator.StartsWith, "ZR"));
-        aFilters.push(new Filter("MatType", FilterOperator.StartsWith, "ZJ"));
 
-        oEvent.getSource().getBinding("suggestionItems").filter(aFilters);
+
+        oEvent.getSource().getBinding("suggestionItems").filter(MatTyepFilter);
       },
       onSuggestBatch: function (oEvent, sType, sIndex) {
         var getObject = this.getDataModel(sType, sIndex);
         var sTerm = oEvent.getParameter("suggestValue");
-        var aFilters = [
-        ];
-
+        var aFilters = [];
+        var MatTyepFilter = [];
         if (getObject.InOut === false) {
           aFilters.push(new Filter("ProductCode", FilterOperator.EQ, getObject.Material));
 
@@ -1725,18 +1744,18 @@ sap.ui.define(
             );
           }
           aFilters.push(new Filter("URStock", FilterOperator.NE, "0.000"));
-        } else {
+        } else if (getObject.InOut === true) {
           if (this._PassDB.OrderType === "BL01" && this._PassDB.MRPController === "I03") {
             aFilters.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZR"));
           }
-          aFilters.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZP"));
-          aFilters.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZQ"));
-          aFilters.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZV"));
-          aFilters.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZF"));
-          aFilters.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZU"));
-          aFilters.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZT"));
+          MatTyepFilter.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZP"));
+          MatTyepFilter.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZQ"));
+          MatTyepFilter.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZV"));
+          MatTyepFilter.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZF"));
+          MatTyepFilter.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZU"));
+          MatTyepFilter.push(new Filter("MaterialType", FilterOperator.NotStartsWith, "ZT"));
 
-          // aFilters.push(new Filter("Batch", FilterOperator.NE, "DAMAGE"));
+          aFilters.push(new sap.ui.model.Filter(MatTyepFilter, true));
         }
 
         if (sTerm) {

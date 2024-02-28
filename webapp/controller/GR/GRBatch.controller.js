@@ -828,6 +828,8 @@ sap.ui.define(
         var oModel = this.getView().getModel("GRBatch");
         var ComponentList = oModel.getProperty("/ComponentList");
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        var BatchHelpList = oModel.getProperty("/BatchHelpMCH1");
+
         var checkValidate = [];
         var StroageLocation, BatchNo, Qty, DipBefore, DipAfter, TempBefore, TempAfter
         StroageLocation = this._FormElement(sForm, 0, 0);
@@ -841,10 +843,21 @@ sap.ui.define(
           TempBefore = this._FormElement(sForm, 0, 5);
           TempAfter = this._FormElement(sForm, 0, 6);
         }
+        var checkBatch;
+        checkBatch = BatchHelpList.find(obj => obj.Batch === BatchObj.Batch);
+
         if (this._PassDB.BatchFlag == true) {
           if (BatchObj.Batch !== "") {
-            BatchNo.setValueState("None");
-            checkValidate.push(true);
+            if (checkBatch) {
+              BatchNo.setValueState("None");
+              checkValidate.push(true);
+            } else {
+              BatchNo.setValueState("Error");
+              BatchNo.setValueStateText("ไม่มี Batch No. นี้ในรายการ");
+              checkValidate.push(false);
+            }
+            // BatchNo.setValueState("None");
+            // checkValidate.push(true);
           } else {
             BatchNo.setValueState("Error");
             BatchNo.setValueStateText("โปรดระบุ Batch No.");

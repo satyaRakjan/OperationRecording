@@ -910,6 +910,7 @@ sap.ui.define(
         var oModel = this.getView().getModel("GIBatch");
         var ComponentList = oModel.getProperty("/ComponentList");
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        var BatchHelpList = oModel.getProperty("/BatchHelpList");
 
         if (sType === "Many") {
           addBatchModel = this.oBatchDialog.getModel("dialog");
@@ -938,11 +939,22 @@ sap.ui.define(
           var StroageLocation = this._FormElement(getContent, 0, 1, 0);
           var BatchNo = this._FormElement(getContent, 0, 2, 0);
           var meTerBefore, meTerAfter, Temperature, Qty;
-
+          var checkBatch;
+          checkBatch = BatchHelpList.find(obj => obj.Batch === val.Batch);
+          // console.log(checkBatch)
           if (this._PassDB.BatchFlag == true) {
             if (val.Batch !== "") {
-              BatchNo.setValueState("None");
-              checkValidate.push(true);
+              if (checkBatch) {
+                BatchNo.setValueState("None");
+                checkValidate.push(true);
+              } else {
+                BatchNo.setValueState("Error");
+                BatchNo.setValueStateText("ไม่มี Batch No. นี้ในรายการ");
+                checkValidate.push(false);
+              }
+
+              // BatchNo.setValueState("None");
+              // checkValidate.push(true);
             } else {
               BatchNo.setValueState("Error");
               BatchNo.setValueStateText("โปรดระบุ Batch No.");
@@ -4038,6 +4050,18 @@ sap.ui.define(
           // this.calculateQtyL30(batchDialogModel.getObject("/"));
 
         } else if (getObject.ScreenType === "02") {
+          if (sProperty === "MeterBefore") {
+            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterBefore", sNewValue);
+            this._PassValueToCalConvert(getObject, sIndex, sType)
+
+          } else if (sProperty === "MeterAfter") {
+            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterAfter", sNewValue);
+            this._PassValueToCalConvert(getObject, sIndex, sType)
+
+          } else if (sProperty === "Qty") {
+            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", setQty);
+          }
+        } else if (getObject.ScreenType === "03") {
           if (sProperty === "MeterBefore") {
             callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterBefore", sNewValue);
             this._PassValueToCalConvert(getObject, sIndex, sType)
