@@ -202,7 +202,15 @@ sap.ui.define(
         ToleranceSet.then(
           function (data) {
             if (data.Data.results.length > 0) {
+              console.log(data.Data.results[0])
               oModel.setProperty("/Tolerance", data.Data.results[0]);
+            } else {
+              var setObject = {
+                Over: "0.5",
+                Under: "0.5",
+              };
+              oModel.setProperty("/Tolerance", setObject);
+
             }
           }.bind(this)
         )

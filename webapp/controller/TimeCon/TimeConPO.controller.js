@@ -394,6 +394,8 @@ sap.ui.define(
         var EndDate = this._FormElement(sForm, 2, 0);
         var EndTime = this._FormElement(sForm, 2, 1);
         var BreakTime = this._FormElement(sForm, 2, 2);
+        var setStartDate;
+        var setEndDate;
         // console.log(BreakTime);
 
         if (BatchObj.StartDate === "") {
@@ -410,7 +412,7 @@ sap.ui.define(
           StartTime.setValueStateText("โปรดระบุ Start Time");
           checkValidate.push(false);
         } else {
-          var setStartDate = new Date(BatchObj.ExeStartDate);
+          setStartDate = new Date(BatchObj.ExeStartDate);
           setStartDate.setMilliseconds(BatchObj.ExeStartTime.ms);
 
           StartTime.setValueState("None");
@@ -431,28 +433,56 @@ sap.ui.define(
           EndTime.setValueStateText("โปรดระบุ Start Time");
           checkValidate.push(false);
         } else {
-          var setEndDate = new Date(BatchObj.ExeEndDate);
+          setEndDate = new Date(BatchObj.ExeEndDate);
           setEndDate.setMilliseconds(BatchObj.ExeEndTime.ms);
-
-          if (setStartDate.getTime() == setEndDate.getTime()) {
-            EndTime.setValueState("Error");
-            EndTime.setValueStateText(
-              "Start Date/Time และ Finished Date/Time ไม่ควรเท่ากัน"
-            );
-            checkValidate.push(false);
-          } else if (setEndDate.getTime() < setStartDate.getTime()) {
-            EndTime.setValueState("Error");
-            EndTime.setValueStateText(
-              "Finished Date/Time ไม่ควรน้อยกว่า Start Date/Time"
-            );
-            checkValidate.push(false);
-          } else {
-            EndTime.setValueState("None");
-            checkValidate.push(true);
-          }
-          // EndTime.setValueState("None");
-          // checkValidate.push(true);
         }
+
+
+
+        if (setStartDate.getTime() == setEndDate.getTime()) {
+          EndTime.setValueState("Error");
+          EndTime.setValueStateText(
+            "Start Date/Time และ Finished Date/Time ไม่ควรเท่ากัน"
+          );
+          checkValidate.push(false);
+        } else if (setEndDate.getTime() < setStartDate.getTime()) {
+          EndTime.setValueState("Error");
+          EndTime.setValueStateText(
+            "Finished Date/Time ไม่ควรน้อยกว่า Start Date/Time"
+          );
+          checkValidate.push(false);
+        } else {
+          EndTime.setValueState("None");
+          checkValidate.push(true);
+        }
+
+        var currentDateTime = new Date();
+        if (setStartDate.getTime() > currentDateTime) {
+          StartTime.setValueState("Error");
+          StartTime.setValueStateText("ห้ามระบุ Date/Time มากกว่า Date/Time ปัจจุบัน");
+          checkValidate.push(false);
+        } else {
+          StartTime.setValueState("None");
+          checkValidate.push(true);
+        }
+
+        if (setEndDate.getTime() > currentDateTime) {
+          EndTime.setValueState("Error");
+          EndTime.setValueStateText("ห้ามระบุ Date/Time มากกว่า Date/Time ปัจจุบัน");
+          checkValidate.push(false);
+        } else {
+          EndTime.setValueState("None");
+          checkValidate.push(true);
+        }
+
+        // if(setStartDate)
+
+        // else {
+
+
+
+
+        // }
 
         if (isNaN(BatchObj.BreakTime) || BatchObj.BreakTime < 0) {
           BreakTime.setValueState("Error");

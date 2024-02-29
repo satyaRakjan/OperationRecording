@@ -164,19 +164,6 @@ sap.ui.define(
 
         var oSelectedItem = UnitSel.getSelectedItem();
 
-        // if (oSelectedItem) {
-        //   // Get the selected key
-        //   var sSelectedKey = UnitSel.getSelectedKey();
-
-        //   // Get the binding context associated with the selected item
-        //   var oBindingContext = oSelectedItem.getBindingContext("Sampling");
-
-        //   console.log("Selected Key:", sSelectedKey);
-        //   console.log("Binding Context:", oBindingContext.getObject());
-        // } else {
-        //   console.error("No item selected");
-        // }
-        // Define the data to be posted
         var postData = {
           Order: this._POModel.ProductionOrder,
           SamplingQty: QtyVal,
