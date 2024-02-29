@@ -72,13 +72,16 @@
                                 </headerToolbar>
                                 <infoToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar3">
-
+                                        <Button id="ToleranceBtn" text="Tolerance"
+                                            press="_onTolerance"
+                                            icon="sap-icon://check-availability" />
                                         <ToolbarSpacer id="_IDGenToolbarSpacer3" />
-                                        <ndc:BarcodeScannerButton id="sampleBarcodeScannerButton"
+                                        <!-- <ndc:BarcodeScannerButton
+                                        id="sampleBarcodeScannerButton"
                                             scanSuccess="onScanSuccess"
                                             scanFail="onScanError"
                                             inputLiveUpdate="onScanLiveupdate"
-                                            dialogTitle="QR CODE Scanner" tooltip="Scan" />
+                                            dialogTitle="QR CODE Scanner" tooltip="Scan" /> -->
                                         <Button id="clearBtn"
                                             visible="{= ${GI>/messageNoti}.length > 0 }"
                                             text="Clear Message" press="_onClearMsg" />

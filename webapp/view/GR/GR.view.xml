@@ -83,6 +83,9 @@
                                 </headerToolbar>
                                 <infoToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar3">
+                                        <Button id="ToleranceBtn" text="Tolerance"
+                                            press="_onTolerance"
+                                            icon="sap-icon://check-availability" />
                                         <ToolbarSpacer id="_IDGenToolbarSpacer3" />
                                         <Button id="clearBtn"
                                             visible="{= ${GR>/messageNoti}.length > 0 }"

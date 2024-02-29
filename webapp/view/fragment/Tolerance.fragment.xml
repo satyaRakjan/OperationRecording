@@ -1,0 +1,78 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:f="sap.ui.layout.form" xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core">
+	<!-- search="_onFilterSearch($event ,'BatchMCH1')"
+		confirm="_onFilterConfirm($event ,'BatchMCH1')"
+		cancel="_onFilterConfirm($event ,'BatchMCH1')" -->
+	<TableSelectDialog
+		id="ToleranceDialog"
+		noDataText="No Data Available"
+		search="_onSearchTolerance"
+		cancel="_onCancelTolerance"
+		title="Tolerance"
+		items="{path: 'dialog>/ToleranceList'}">
+		<ColumnListItem id="_IDGenColumnListItemTolerance" vAlign="Middle">
+			<cells>
+				<ObjectIdentifier id="_IDGenText1"
+					title="{path: 'dialog>ProductCode', formatter: '.FormatCostCenter'}" />
+				<ObjectStatus id="_IDGenText2"
+					state="{parts:[{path: 'dialog>/Tolerance/Under'},{path: 'dialog>/Tolerance/Over'},{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'}], formatter: '.statusTolerance'}"
+					text="{parts:[{path: 'dialog>/Tolerance/Under'},{path: 'dialog>/Tolerance/Over'},{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'}], formatter: '.TextTolerance'}" />
+				<Text id="_IDGenText3"
+					text="{parts:[{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'}], formatter: '.calulateDifff'}" />
+
+				<ObjectNumber id="_IDGenText4"
+					number="{path :'dialog>RequirementQty', type: 'sap.ui.model.type.Float'}"
+					unit="{dialog>Unit}" />
+
+				<ObjectNumber id="_IDGenText5"
+					number="{path :'dialog>WithdrawalQty', type: 'sap.ui.model.type.Float'}"
+					unit="{dialog>Unit}" />
+				<!-- <ObjectNumber id="_IDGenText6" number="" /> -->
+			</cells>
+		</ColumnListItem>
+		<columns>
+			<Column id="_IDGenColumnTolerance">
+				<header>
+					<Text id="_IDGenTextMCH3" text="Item No" />
+				</header>
+			</Column>
+			<Column id="_IDGenColumnTolerance1" hAlign="End">
+				<header>
+					<Text id="_IDGenTextTolerance" text="Status" />
+				</header>
+			</Column>
+			<Column id="_IDGenColumnTolerance2" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
+				<header>
+					<Text id="_IDGenTextTolerance2" text="Percent(Diff)" />
+				</header>
+			</Column>
+			<Column id="_IDGenColumnTolerance3" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
+				<header>
+					<Text id="_IDGenTextTolerance3" text="Requirement Qty" />
+				</header>
+			</Column>
+			<Column id="_IDGenColumnTolerance4" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
+				<header>
+					<Text id="_IDGenTextTolerance4" text="Withdrawal Qty" />
+				</header>
+			</Column>
+			<!-- <Column id="_IDGenColumnTolerance5" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
+				<header>
+					<Text id="_IDGenTextTolerance5" text="Convert Qty" />
+				</header>
+			</Column> -->
+
+			<!-- <Column id="_IDGenColumnTolerance2" hAlign="End">
+				<header>
+					<Text id="_IDGenTextTolerance1" text="Unit" />
+				</header>
+			</Column> -->
+
+
+		</columns>
+	</TableSelectDialog>
+</core:FragmentDefinition>

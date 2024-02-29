@@ -35,6 +35,8 @@ sap.ui.define(
           ComponentList: [],
           ComponentTemp: [],
           ProductCodeList: [],
+          ToleranceList: [],
+          Tolerance: "",
           messageNoti: [],
         });
         this.getView().setModel(oModel, "GR");
@@ -56,6 +58,15 @@ sap.ui.define(
         this._MessageNoti = Fragment.load({
           id: this.createId("MessageNoti"),
           name: "zppe0021.view.fragment.MessageNoti",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._ToleranceDialog = Fragment.load({
+          id: this.createId("Tolerance"),
+          name: "zppe0021.view.fragment.Tolerance",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -85,36 +96,105 @@ sap.ui.define(
         var oFilter = [
           new Filter("ProductionOrder", "EQ", this._POId),
           new Filter("TransType", "EQ", "02"),
-          // new Filter("TransType", "NotContains", "02"),
         ];
 
         var getOdata = this.fetchOdata("ComponentListGRSet", oFilter);
+        var ToleranceSet = this.fetchOdata("ToleranceSet", [
+          new Filter("Division", "EQ", this._PassDB.Division),
+          new Filter("OrderType", "EQ", this._PassDB.OrderType)
+        ]);
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
         ]);
 
         getOdata
           .then(
-            function (data) {
+            async function (data) {
               var oDataCopie = [...data.Data.results];
               console.log(oDataCopie);
               var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode));
+              var setObjetArray = ""
               if (filteredArray.length > 0) {
                 var setFormatCompont = this.formatComponent(filteredArray);
                 var merageArr = oDataCopie.concat(setFormatCompont);
-                oModel.setProperty("/ComponentList", merageArr);
+                setObjetArray = merageArr;
+                // oModel.setProperty("/ComponentList", merageArr);
               } else {
-                oModel.setProperty("/ComponentList", oDataCopie);
+                setObjetArray = oDataCopie;
+                // oModel.setProperty("/ComponentList", oDataCopie);
               }
-              // let filteredArray = oDataCopie.filter(
-              //   (obj) => obj.TransType === "02"
-              // );
+              var bom = setObjetArray.filter(val => parseFloat(val.RequirementQty) > 0);
+              var notBom = setObjetArray.filter(val => parseFloat(val.RequirementQty) === 0);
+              var sortbom = bom.sort((a, b) => parseInt(a.OrderItem) - parseInt(b.OrderItem));
+              notBom.forEach(obj2 => {
+                const prefix = obj2.ProductCode.substring(0, 7);
+                console.log(prefix)
+                const found = sortbom.findIndex(obj1 => obj1.ProductCode.substring(0, 7) === prefix);
+                if (found > -1) {
+                  sortbom.splice(found + 1, 0, obj2);
+                }
+              });
+              var copieSort = [...sortbom];
+              const sumWithdrawalQty = copieSort.reduce(async (accumulator, currentValue) => {
+                const awaitaccumulator = await accumulator;
+                var copieCurrent = { ...currentValue }
+                const codePrefix = copieCurrent.ProductCode.substring(0, 7); // Get the first 7 characters
+                const existingItemIndex = awaitaccumulator.findIndex(item => item.ProductCode.startsWith(codePrefix));
+                if (existingItemIndex > -1) {
+                  var getObecjt = awaitaccumulator[existingItemIndex];
+                  if (getObecjt) {
+                    if (getObecjt.Unit !== copieCurrent.Unit) {
+                      console.log(getObecjt)
+                      console.log(copieCurrent)
+                      var conVertUnit = await that.convertUom(
+                        copieCurrent.ProductCode,
+                        that._PassDB.Plant,
+                        copieCurrent.Batch,
+                        copieCurrent.Unit,
+                        getObecjt.Unit,
+                        parseFloat(copieCurrent.WithdrawalQty),
+                        0,
+                        0,
+                      );
+                      getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(conVertUnit);
+                      copieCurrent.Unit = "";
+                      copieCurrent.RequirementQty = "";
+                      copieCurrent.WithdrawalQty = "";
+                    } else {
+                      getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(copieCurrent.WithdrawalQty);
+                      copieCurrent.Unit = "";
+                      copieCurrent.RequirementQty = "";
+                      copieCurrent.WithdrawalQty = "";
+                    }
+                  }
+                  copieCurrent["secondary"] = true;
+                  awaitaccumulator.push(copieCurrent)
+                } else {
+                  copieCurrent["secondary"] = false;
+                  awaitaccumulator.push(copieCurrent)
+                }
+
+                return awaitaccumulator;
+              }, Promise.resolve([]));
+              oModel.setProperty("/ToleranceList", await sumWithdrawalQty);
+              oModel.setProperty("/ComponentList", sortbom);
 
               this.getTable.setBusy(false);
             }.bind(this)
           )
           .catch(function (oError) {
             MessageBox.error(oError);
+            console.error(oError);
+          });
+
+        ToleranceSet.then(
+          function (data) {
+            if (data.Data.results.length > 0) {
+              oModel.setProperty("/Tolerance", data.Data.results[0]);
+            }
+          }.bind(this)
+        )
+          .catch(function (oError) {
             console.error(oError);
           });
 
@@ -250,6 +330,142 @@ sap.ui.define(
             );
           }.bind(this)
         );
+      },
+      convertUom: async function (
+        sPoCode,
+        sPlant,
+        sBatch,
+        sUnitIn,
+        sUnitOut,
+        sQty,
+        sTemp,
+        sDen
+      ) {
+        console.log(sQty)
+        if (parseFloat(sQty) > 0) {
+          var encodedsQty = encodeURIComponent(sQty + "m");
+          var TempDegree = encodeURIComponent(sTemp + "m");
+          var Den = encodeURIComponent(sDen + "m");
+
+          console.log(sDen)
+          var getConvertQty = new Promise((resolve, reject) => {
+            var setPath =
+              "/ConvertUoMSet(ProductCode='" +
+              sPoCode +
+              "',Plant='" +
+              sPlant +
+              "',Batch='" +
+              sBatch +
+              "',UoMIn='" +
+              sUnitIn +
+              "',UoMOut='" +
+              sUnitOut +
+              "',QuantityIn=" +
+              encodedsQty +
+              ",TempDegree=" +
+              TempDegree +
+              ",Density=" +
+              Den +
+              ")";
+            console.log(setPath)
+            this._oModel.read(setPath, {
+              method: "GET",
+              success: (oData) => {
+                console.log(oData);
+                resolve(oData.QuantityOut);
+              },
+              error: (oError) => {
+                console.log(oError);
+                reject(0);
+              },
+            });
+          });
+          var result = await getConvertQty;
+          return result;
+        } else {
+          return 0;
+        }
+      },
+      _onTolerance: function (oEvent) {
+        var oModel = this.getView().getModel("GR");
+        var Tolerance = oModel.getProperty("/Tolerance");
+        var ToleranceList = oModel.getProperty("/ToleranceList");
+        // var oView = this.getView();
+        var that = this;
+        this._ToleranceDialog.then(function (oDialog) {
+          that._ToleranceTable = oDialog;
+          var oDialogModel = new JSONModel({
+            Tolerance: Tolerance,
+            ToleranceList: ToleranceList,
+          });
+          oDialog.setModel(oDialogModel, "dialog");
+          // oView.addDependent(oDialog);
+          oDialog.open();
+        });
+      },
+      _onCancelTolerance: function (event) {
+        this._ToleranceTable.getModel("dialog").setProperty("/Tolerance", "");
+        this._ToleranceTable.getModel("dialog").setProperty("/ToleranceList", "");
+        // this._ToleranceTable.close();
+      },
+      statusTolerance: function (sUnder, sOver, sSecond, sReq, sWitdraw) {
+        var getText = this.TextTolerance(sUnder, sOver, sSecond, sReq, sWitdraw);
+        console.log(getText)
+
+        if (getText === "Over") {
+          return sap.ui.core.MessageType.Error
+        } else if (getText === "Under") {
+          return sap.ui.core.MessageType.Warning
+        } else if (getText === "Done") {
+          return sap.ui.core.MessageType.Success
+        } else {
+          return sap.ui.core.MessageType.None
+
+        }
+      },
+      TextTolerance: function (sUnder, sOver, sSecond, sReq, sWitdraw) {
+        var calDiff = this.middleCalDiff(sSecond, sReq, sWitdraw);
+        if (typeof calDiff === "string") {
+          return ""
+        } else {
+          if (calDiff > sOver) {
+            return "Over"
+          } else if (calDiff < sUnder) {
+            return "Under"
+          } else {
+            return "Done"
+          }
+        }
+
+      },
+      calulateDifff: function (sSecond, sReq, sWitdraw) {
+        var result = this.middleCalDiff(sSecond, sReq, sWitdraw);
+        if (typeof result === "string") {
+        } else {
+          result = customFormat.FormatCurrency(result);
+        }
+        return result;
+      },
+      middleCalDiff: function (sSecond, sReq, sWitdraw) {
+        if (sSecond === true) {
+          return ""
+        } else {
+
+          var PercentDiff = ((parseFloat(sWitdraw) - parseFloat(sReq)) / parseFloat(sReq)) * 100;
+          var resutl = Math.round(PercentDiff * 100) / 100;
+          return resutl;
+        }
+      },
+      _onSearchTolerance: function (oEvent) {
+        var sValue = oEvent.getParameter("value");
+        var MaterialFilter = [];
+        var oFilter = [];
+        oFilter.push(new Filter("ProductCode", FilterOperator.Contains, sValue))
+        // oFilter.push(new Filter("Status", FilterOperator.Contains, sValue));
+        MaterialFilter.push(new sap.ui.model.Filter(oFilter, false));
+        var oBinding = oEvent.getParameter("itemsBinding");
+        oBinding.filter(oFilter, true);
+
       },
       _onClearMsg: function (event) {
         var oModel = this.getView().getModel("GR");
