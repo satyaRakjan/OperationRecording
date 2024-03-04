@@ -349,7 +349,7 @@ sap.ui.define(
         if (parseFloat(sQty) > 0) {
           var encodedsQty = encodeURIComponent(sQty + "m");
           var TempDegree = encodeURIComponent(sTemp + "m");
-          var Den = encodeURIComponent(sDen + "m");
+          var Den = encodeURIComponent(0 + "m");
 
           console.log(sDen)
           var getConvertQty = new Promise((resolve, reject) => {
@@ -419,14 +419,12 @@ sap.ui.define(
             ToleranceList: ToleranceList,
           });
           oDialog.setModel(oDialogModel, "dialog");
-          // oView.addDependent(oDialog);
           oDialog.open();
         });
       },
       _onCancelTolerance: function (event) {
         this._ToleranceTable.getModel("dialog").setProperty("/Tolerance", "");
         this._ToleranceTable.getModel("dialog").setProperty("/ToleranceList", "");
-        // this._ToleranceTable.close();
       },
       statusTolerance: function (sUnder, sOver, sSecond, sReq, sWitdraw) {
         var getText = this.TextTolerance(sUnder, sOver, sSecond, sReq, sWitdraw);
@@ -448,9 +446,9 @@ sap.ui.define(
         if (typeof calDiff === "string") {
           return ""
         } else {
-          if (calDiff > sOver) {
+          if (calDiff > parseFloat(sOver)) {
             return "Over"
-          } else if (calDiff < sUnder) {
+          } else if (calDiff < parseFloat(sUnder)) {
             return "Under"
           } else {
             return "Done"

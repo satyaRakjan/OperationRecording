@@ -1537,7 +1537,7 @@ sap.ui.define(
           console.log(sSelected)
           this.upDateModel(sSetType, sSetPath, "Batch", sSelected.Batch);
           if (sSetType === "EditPath") {
-            this.upDateModel(sSetType, sSetPath, "Material", sSelected.ProductCode);
+            // this.upDateModel(sSetType, sSetPath, "Material", sSelected.ProductCode);
             // this.upDateModel(sSetType, sSetPath, "Location", sSelected.StorageLocation);
           }
           // this.upDateModel(sSetType, sSetPath, "Unit", sSelected.UoM);

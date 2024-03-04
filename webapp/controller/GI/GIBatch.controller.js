@@ -322,6 +322,7 @@ sap.ui.define(
 
             ///getData
             var oDataDB = results[4].results;
+            console.log(oDataDB)
             that.getTable.setBusy(false);
             if (that.haveReqQty === true && that._PassDB.Batch !== "") {
               var getBatch = [...oDataDB].filter(function (obj) {
@@ -370,7 +371,7 @@ sap.ui.define(
             }
           })
           .catch(function (error) {
-            MessageBox.error(error);
+            // MessageBox.error(error);
             console.error(error);
           });
 

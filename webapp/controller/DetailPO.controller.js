@@ -4,11 +4,12 @@ sap.ui.define(
     "sap/ui/model/json/JSONModel",
     "sap/ui/model/Filter",
     "sap/m/MessageBox",
+    "sap/ui/core/Fragment",
   ],
   /**
    * @param {typeof sap.ui.core.mvc.Controller} Controller
    */
-  function (Controller, JSONModel, Filter, MessageBox) {
+  function (Controller, JSONModel, Filter, MessageBox, Fragment) {
     "use strict";
 
     return Controller.extend("zppe0021.controller.DetailPO", {
@@ -17,6 +18,7 @@ sap.ui.define(
         this._AttachModel = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
         var oModel = new JSONModel({
           ProductionOrder: "",
+          attachList: [],
           Manufacture: "",
           Expiration: "",
         });
@@ -24,6 +26,15 @@ sap.ui.define(
         // this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
         this.oRouter.getRoute("RouteDetailPO").attachPatternMatched(this._onProductMatched, this);
+        var oView = this.getView();
+        this._attachFile = Fragment.load({
+          id: this.createId("addAttachFile"),
+          name: "zppe0021.view.fragment.attachFile",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
 
 
         // var url = "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='" + val.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + val.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocPart='" + val.DocumentInfoRecordDocPart + "',DocumentInfoRecordDocVersion='" + val.DocumentInfoRecordDocVersion + "',LogicalDocument='" + val.LogicalDocument + "',ArchiveDocumentID='" + val.ArchiveDocumentID + "',LinkedSAPObjectKey='" + val.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + val.BusinessObjectTypeName + "')/$value";
@@ -89,6 +100,7 @@ sap.ui.define(
         });
       },
       onAttachment: async function (oEvent) {
+        var oModel = this.getView().getModel("DetailPo");
         var getProductCode = this._PassDB.ProductCode;
         var urlParameter = {
           LinkedSAPObjectKey: getProductCode,
@@ -104,7 +116,7 @@ sap.ui.define(
             method: "GET",
             urlParameters: urlParameter,
             success: function (oData, response) {
-              console.log(oData.results[0])
+              console.log(oData.results)
               resolve(oData.results);
             },
             error: function (req, status, oError) {
@@ -113,17 +125,35 @@ sap.ui.define(
             }
           });
         });
-        var result = await getAttach;
-        if (result.length > 0) {
-          var pdfUrl = "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='ZM5',DocumentInfoRecordDocNumber='17000000009',DocumentInfoRecordDocVersion='00',DocumentInfoRecordDocPart='000',LogicalDocument='351FCAEE17761EEEB1C6D2A88D58888A',ArchiveDocumentID='351FCAEE17761EEEB1C6D2A88D58C88A',LinkedSAPObjectKey='" + getProductCode + "',BusinessObjectTypeName='MARA')/$value";
-          sap.m.URLHelper.redirect(pdfUrl, true);
-          // var pdfUrl = "https://fiorids4.sap.psp.co.th/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='ZM5',DocumentInfoRecordDocNumber='17000000009',DocumentInfoRecordDocVersion='00',DocumentInfoRecordDocPart='000',LogicalDocument='351FCAEE17761EEEB1C6D2A88D58888A',ArchiveDocumentID='351FCAEE17761EEEB1C6D2A88D58C88A',LinkedSAPObjectKey='ID00833-00000',BusinessObjectTypeName='MARA')/$value"; console.log(pdfUrl)
-          // window.open(pdfUrl, "_blank");
-        } else {
-          MessageBox.information("not Found");
-        }
-      },
 
+        // oModel.setProperty("/attachList", await getAttach);
+
+        this._attachFile.then(async function (oDialog) {
+          that._attachFileDialgo = oDialog;
+          var oDialogModel = new JSONModel({
+            attachList: await getAttach,
+          });
+          oDialog.setModel(oDialogModel, "dialog");
+          oDialog.open();
+        });
+        // var result = await getAttach;
+        // if (result.length > 0) {
+        //   var pdfUrl = "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='ZM5',DocumentInfoRecordDocNumber='17000000009',DocumentInfoRecordDocVersion='00',DocumentInfoRecordDocPart='000',LogicalDocument='351FCAEE17761EEEB1C6D2A88D58888A',ArchiveDocumentID='351FCAEE17761EEEB1C6D2A88D58C88A',LinkedSAPObjectKey='" + getProductCode + "',BusinessObjectTypeName='MARA')/$value";
+        //   sap.m.URLHelper.redirect(pdfUrl, true);
+
+        // } else {
+        //   MessageBox.information("not Found");
+        // }
+      },
+      FormatLink: function (sObj) {
+        var pdfUrl = "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='" + sObj.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + sObj.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocVersion='" + sObj.DocumentInfoRecordDocVersion + "',DocumentInfoRecordDocPart='" + sObj.DocumentInfoRecordDocPart + "',LogicalDocument='" + sObj.LogicalDocument + "',ArchiveDocumentID='" + sObj.ArchiveDocumentID + "',LinkedSAPObjectKey='" + sObj.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + sObj.BusinessObjectTypeName + "')/$value";
+
+        return pdfUrl;
+      },
+      _onCloselAttach: function (sObj) {
+        //   sap.m.URLHelper.redirect(pdfUrl, true);
+        this._attachFileDialgo.close()
+      },
       onListPress: function (oEvent) {
         const label = oEvent.getSource().getLabel();
         var getID = oEvent.getSource().getId();

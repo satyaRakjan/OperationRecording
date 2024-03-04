@@ -435,9 +435,9 @@ sap.ui.define(
         if (typeof calDiff === "string") {
           return ""
         } else {
-          if (calDiff > sOver) {
+          if (calDiff > parseFloat(sOver)) {
             return "Over"
-          } else if (calDiff < sUnder) {
+          } else if (calDiff < parseFloat(sUnder)) {
             return "Under"
           } else {
             return "Done"

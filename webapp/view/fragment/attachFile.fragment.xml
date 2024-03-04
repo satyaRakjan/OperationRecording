@@ -1,0 +1,80 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:f="sap.ui.layout.form"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:upload="sap.m.upload"
+	xmlns:core="sap.ui.core">
+	<Dialog
+		title="DowloadFile"
+		id="addAttachFile">
+		<content>
+			<upload:UploadSet
+				id="UploadSet"
+				instantUpload="false"
+				showIcons="true"
+				uploadEnabled="false"
+				terminationEnabled="true"
+				uploadButtonInvisible="true"
+				fileTypes="txt,doc,png"
+				maxFileNameLength="30"
+				maxFileSize="200"
+				mediaTypes="text/plain,application/msword,image/png"
+				uploadUrl=""
+				items="{ path: 'dialog>/attachList', templateShareable: false}"
+				mode="None"
+				selectionChanged="onSelectionChange">
+				<upload:toolbar>
+					<OverflowToolbar id="_IDGenOverflowToolbar1">
+						<ToolbarSpacer id="_IDGenToolbarSpacer1" />
+						<!-- <Button
+							id="uploadSelectedButton"
+							text="Upload selected"
+							press="onUploadSelectedButton" />
+						<Button
+							id="downloadSelectedButton"
+							text="Download selected"
+							press="onDownloadSelectedButton" />
+						<Button
+							id="versionButton"
+							enabled="false"
+							text="Upload a new version"
+							press="onVersionUpload" /> -->
+						<!-- <upload:UploadSetToolbarPlaceholder
+						id="_IDGenUploadSetToolbarPlaceholder1" /> -->
+						<!-- , formatter: '.statusTolerance' -->
+						<!--
+						https://fiorids4.sap.psp.co.th/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='ZM5',DocumentInfoRecordDocNumber='17000000009',DocumentInfoRecordDocVersion='00',DocumentInfoRecordDocPart='000',LogicalDocument='351FCAEE17761EEEB1C6D2A88D58888A',ArchiveDocumentID='351FCAEE17761EEEB1C6D2A88D58C88A',LinkedSAPObjectKey='ID00833-00000',BusinessObjectTypeName='MARA')/$value -->
+					</OverflowToolbar>
+				</upload:toolbar>
+				<upload:items>
+					<upload:UploadSetItem id="_IDGenUploadSetItem1"
+						visibleEdit="false"
+						visibleRemove="false"
+						fileName="{dialog>FileName}"
+						mediaType="{dialog>mediaType}"
+						url="{path: 'dialog>', formatter: '.FormatLink'}"
+						thumbnailUrl="{dialog>thumbnailUrl}">
+						<!-- <upload:markers>
+							<ObjectMarker id="_IDGenObjectMarker1"
+								type="{type}"
+								visibility="{visibility}" />
+						</upload:markers> -->
+						<upload:statuses>
+							<ObjectStatus id="_IDGenObjectStatus1"
+								title="Uploaded By"
+								text="{dialog>CreatedByUser}"
+								state="Information"
+								icon=""
+								active="true" />
+						</upload:statuses>
+					</upload:UploadSetItem>
+				</upload:items>
+			</upload:UploadSet>
+		</content>
+		<buttons>
+
+			<Button id="_addPoIDGenButtonCancel" text="Close" press="_onCloselAttach"
+				ariaHasPopup="Dialog" />
+		</buttons>
+	</Dialog>
+</core:FragmentDefinition>
