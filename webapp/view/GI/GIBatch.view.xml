@@ -35,7 +35,11 @@
                     text="Order Components" />
 
                 <FlexBox id="_IDGenFlexBox2" alignItems="Start">
-                    <Text id="text2" class="sapThemeFontSize HeadetTextSize"
+                    <ObjectAttribute id="_IDGenObjectAttribute1" active="true"
+                        class="sapThemeFontSize HeadetTextSize"
+                        title="{path: 'GIBatch>/GI/ProductCode', formatter: '.FormatCostCenter'}"
+                        text="{GIBatch>/GI/ProductName}" />
+                    <!-- <Text id="text2" class="sapThemeFontSize HeadetTextSize"
                         text="{path: 'GIBatch>/GI/ProductCode', formatter: '.FormatCostCenter'}">
                         <layoutData>
                             <FlexItemData id="_IDGenFlexItemData1" growFactor="1" />
@@ -47,21 +51,54 @@
                         <layoutData>
                             <FlexItemData id="_IDGenFlexItemData2" growFactor="3" />
                         </layoutData>
-                    </Text>
+                    </Text> -->
                 </FlexBox>
                 <!-- visible="{= ${GIBatch>/GI/MRPController} === 'R01' ||
                 ${GIBatch>/GI/MRPController} === 'R02' }" -->
-                <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween">
-                    <Text id="text4" class="sapThemeFontSize HeadetTextSize" text="Requirement Qty">
-                    </Text>
-                    <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom"
-                        number="{
-						parts:[{path:'GIBatch>/GI/RequirementQty'},{path:'GIBatch>/GI/Unit'}],
-						type: 'sap.ui.model.type.Currency',
-						formatOptions: {showMeasure: false}
-					}"
-                        unit="{=${GIBatch>/GI/MRPController}==='R02' ? 'KG' : ${GIBatch>/GI/Unit}}" />
-                </FlexBox>
+                <VBox id="_IDGenVBox4">
+                    <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween">
+                        <ObjectAttribute id="text4" class="sapThemeFontSize HeadetTextSize"
+                            title="Requirement Qty">
+                        </ObjectAttribute>
+                        <ObjectNumber id="reqQtyPlan"
+                            number="{
+                            path:'GIBatch>/GI/RequirementQty',
+                            type: 'sap.ui.model.type.Float',
+                            formatOptions: {showMeasure: false}
+                        }"
+                            unit="{GIBatch>/GI/Unit}" />
+                    </FlexBox>
+
+                    <!-- <FlexBox id="_IDGenFlexBoxMeter" alignItems="Start"
+                        justifyContent="SpaceBetween">
+                        <ObjectAttribute id="textMeter" class="sapThemeFontSize HeadetTextSize"
+                            title="Meter Plan Qty">
+                        </ObjectAttribute>
+                        <ObjectNumber id="reqQtyMeter"
+                            number="{
+                            path:'GIBatch>/planMeter',
+                            type: 'sap.ui.model.type.Float',
+                            formatOptions: {showMeasure: false}
+                        }"
+                            unit="{GIBatch>/planMeterUnit}" />
+                    </FlexBox>
+
+                    <FlexBox id="_IDGenFlexBoxplanMassFlow" alignItems="Start"
+                        justifyContent="SpaceBetween">
+                        <ObjectAttribute id="textplanMassFlow"
+                            class="sapThemeFontSize HeadetTextSize"
+                            title="Mass Flow Plan Qty">
+                        </ObjectAttribute>
+                        <ObjectNumber id="reqplanMassFlow"
+                            number="{
+                        path:'GIBatch>/planMassFlow',
+                        type: 'sap.ui.model.type.Float',
+                        formatOptions: {showMeasure: false}
+                    }"
+                            unit="{GIBatch>/planMassFlowUnit}" />
+                    </FlexBox> -->
+                </VBox>
+
                 <!-- <Text id="text5" class="sapThemeBrand-asColor textColorBlue sapThemeFontSize
                 HeadetTextSize" text="{ItemText}" /> -->
 

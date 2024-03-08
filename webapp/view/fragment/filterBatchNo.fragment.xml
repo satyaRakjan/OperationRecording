@@ -22,6 +22,13 @@
 					formatOptions: {showMeasure: false}
 				}"
 					unit="{UoM}" />
+				<ObjectNumber id="_IDGenTextDisplay5"
+					number="{
+					parts:[{path:'URStockParallel'},{path:'UoMParallel'}],
+					type: 'sap.ui.model.type.Currency',
+					formatOptions: {showMeasure: false}
+				}"
+					unit="{UoMParallel}" />
 			</cells>
 		</ColumnListItem>
 		<columns>
@@ -30,12 +37,14 @@
 					<Text id="_IDGenText3" text="Batch No." />
 				</header>
 			</Column>
-			<Column id="_IDGenColumn">
+			<Column id="_IDGenColumn" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
 				<header>
 					<Text id="_IDGenTexta" text="Storage" />
 				</header>
 			</Column>
-			<Column id="_IDGenColumn2">
+			<Column id="_IDGenColumn2" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
 				<header>
 					<Text id="_IDGenText4" text="Description" />
 				</header>
@@ -43,6 +52,13 @@
 			<Column id="_IDGenColumnURStock" hAlign="End">
 				<header>
 					<Text id="_IDGenTextaURStock" text="Stock Qty." />
+				</header>
+			</Column>
+
+			<Column id="_IDGenColumnURStockParallel" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
+				<header>
+					<Text id="_IDGenTextaURURStockParallel" text="Parallel Qty." />
 				</header>
 			</Column>
 

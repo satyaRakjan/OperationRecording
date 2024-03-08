@@ -90,6 +90,8 @@ sap.ui.define([], function () {
                         TempDegree +
                         ",Density=" +
                         Den +
+                        ",DenDV=" +
+                        true +
                         ")";
                     console.log(setPath)
                     sModel.read(setPath, {

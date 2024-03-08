@@ -167,6 +167,12 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Manual",
+      valueID: "ManualL30",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Qty@30 Before",
       valueID: "QtyObsBefore",
       unit: true,
@@ -180,6 +186,8 @@ sap.ui.define([], function () {
       unitPath: { path: "GRBatch>Unit" },
       headerText: false,
     },
+
+
     {
       label: "Qty@30",
       valueID: "VolumeObs",
@@ -255,7 +263,7 @@ sap.ui.define([], function () {
   return {
     findFormName: function (MRP) {
       var Form = [];
-      if (MRP.includes("F") || MRP.includes("I") || MRP.includes("J")) {
+      if (MRP.startsWith("F") || MRP.startsWith("I") || MRP.startsWith("J")) {
         Form.push({
           form: GR,
         });

@@ -110,8 +110,19 @@ sap.ui.define(
 
         var ToleranceSet = this.fetchOdata("ToleranceSet", [
           new Filter("Division", "EQ", this._POModel.Division),
+          new Filter("Plant", "EQ", this._Plant),
           new Filter("OrderType", "EQ", this._POModel.OrderType)
         ]);
+
+        var CalWeightSet = this.fetchOdata("CalWeightSet", [
+          new Filter("Division", "EQ", this._POModel.Division),
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("OrderType", "EQ", this._POModel.OrderType),
+          // new Filter("Customer", "EQ", this._POModel.CustomerName)
+        ]);
+        console.log(await CalWeightSet)
+
+
         oModel.setProperty("/PO", this._POId);
         oModel.setProperty("/GI", this._POModel);
         oModel.setProperty("/ComponentTemp", this.removeDuplicateObjects(this._TempModel));
@@ -124,6 +135,9 @@ sap.ui.define(
           .then(
             async function (data) {
               var oDataCopie = [...data.Data.results];
+
+              oLocalStorage.put("ComponentGI", oDataCopie);
+              console.log(oDataCopie)
               var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode));
               var setObjetArray = ""
               if (filteredArray.length > 0) {
@@ -135,7 +149,14 @@ sap.ui.define(
               }
               var bom = setObjetArray.filter(val => parseFloat(val.RequirementQty) > 0);
               var notBom = setObjetArray.filter(val => parseFloat(val.RequirementQty) === 0);
-              var sortbom = bom.sort((a, b) => parseInt(a.OrderItem) - parseInt(b.OrderItem));
+              // var sortbom = bom.sort((a, b) => parseInt(a.OrderItem) - parseInt(b.OrderItem) && a.SortString - b.SortString);
+
+              // var sortbom = bom.sort((a, b) => b.SortString - a.SortString);
+              var sortbom = bom.sort((a, b) => {
+
+
+                return b.SortString.localeCompare(a.SortString);;
+              });
               notBom.forEach(obj2 => {
                 const prefix = obj2.ProductCode.substring(0, 7);
                 console.log(prefix)
@@ -154,8 +175,6 @@ sap.ui.define(
                   var getObecjt = awaitaccumulator[existingItemIndex];
                   if (getObecjt) {
                     if (getObecjt.Unit !== copieCurrent.Unit) {
-                      console.log(getObecjt)
-                      console.log(copieCurrent)
                       var conVertUnit = await that.convertUom(
                         copieCurrent.ProductCode,
                         that._PassDB.Plant,
@@ -194,13 +213,14 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            MessageBox.error(oError);
+            // MessageBox.error(oError);
             console.error(oError);
           });
 
 
         ToleranceSet.then(
           function (data) {
+            console.log(data.Data.results)
             if (data.Data.results.length > 0) {
               console.log(data.Data.results[0])
               oModel.setProperty("/Tolerance", data.Data.results[0]);
@@ -370,6 +390,8 @@ sap.ui.define(
               TempDegree +
               ",Density=" +
               Den +
+              ",DenDV=" +
+              false +
               ")";
             console.log(setPath)
             this._oModel.read(setPath, {
@@ -932,9 +954,7 @@ sap.ui.define(
           setPO = this._POId;
         }
 
-        jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .put("ObjModel", oCell.getObject());
+        oLocalStorage.put("ObjModel", oCell.getObject());
 
         this.oRouter.navTo("RouteGIBatch", {
           Plant: this._Plant,

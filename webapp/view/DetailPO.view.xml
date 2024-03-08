@@ -104,8 +104,8 @@
                     text="{DetailPo>/ProductionOrder/Family}" />
                 <ObjectStatus id="_IDGenObjectStatus6" title="Sales Order"
                     text="{DetailPo>/ProductionOrder/SalesOrder}" />
-                <ObjectStatus id="_IDGenObjectStatus7" title="Customer Name"
-                    text="{DetailPo>/ProductionOrder/CustomerName}" />
+                <ObjectStatus id="_IDGenObjectStatus7" title="Customer"
+                    text="{DetailPo>/ProductionOrder/Customer} {DetailPo>/ProductionOrder/CustomerName}" />
                 <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
                     title="Date of Manufacture"
                     text="{DetailPo>/Manufacture}" />

@@ -17,6 +17,8 @@
 				<ObjectStatus id="_IDGenText2"
 					state="{parts:[{path: 'dialog>/Tolerance/Under'},{path: 'dialog>/Tolerance/Over'},{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'}], formatter: '.statusTolerance'}"
 					text="{parts:[{path: 'dialog>/Tolerance/Under'},{path: 'dialog>/Tolerance/Over'},{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'}], formatter: '.TextTolerance'}" />
+				<!-- <Text id="_IDGenTextUnder"
+					text="{}" /> -->
 				<Text id="_IDGenText3"
 					text="{parts:[{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'}], formatter: '.calulateDifff'}" />
 
@@ -41,6 +43,13 @@
 					<Text id="_IDGenTextTolerance" text="Status" />
 				</header>
 			</Column>
+			<!-- <Column id="_IDGenColumnToleranceUnder" popinDisplay="Inline"
+			minScreenWidth="Tablet"
+			demandPopin="true">
+			<header>
+				<Text id="_IDGenTextToleranceUnder" text="Percent(Diff)" />
+			</header>
+		</Column> -->
 			<Column id="_IDGenColumnTolerance2" popinDisplay="Inline" minScreenWidth="Tablet"
 				demandPopin="true">
 				<header>

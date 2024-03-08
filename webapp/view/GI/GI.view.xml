@@ -145,20 +145,29 @@
                                                 text="{path: 'GI>OrderItem'}" /> -->
                                             <ObjectIdentifier id="_IDGenTextDisplay1"
                                                 title="{path: 'GI>ProductCode', formatter: '.FormatCostCenter'}" />
-                                            <ObjectStatus id="_IDGenObjectStatus1"
+
+                                            <!-- <ObjectIdentifier
+                                                id="_IDGenTextDisplaytest"
+                                                title="{path: 'GI>OrderItem'}" />   -->
+
+                                            <ObjectStatus
+                                                id="_IDGenObjectStatus1"
                                                 text="{parts:[{path: 'GI>GI'},{path: 'GI>temp'}], formatter: '.statusFormatter'}"
                                                 state="{parts:[{path: 'GI>GI'},{path: 'GI>temp'}], formatter: '.highlightFormatter'}" />
-                                            <Text id="_IDGenTextDisplay2"
+                                            <Text
+                                                id="_IDGenTextDisplay2"
                                                 class="sapThemeBrand-asColor textColorBlue"
                                                 text="{GI>ProductName}" />
-                                            <ObjectNumber id="_IDGenTextDisplay4"
+                                            <ObjectNumber
+                                                id="_IDGenTextDisplay4"
                                                 number="{
                                     parts:[{path:'GI>RequirementQty'},{path:'GI>RequirementQty'}],
                                     type: 'sap.ui.model.type.Currency',
                                     formatOptions: {showMeasure: false}
                                 }"
                                                 unit="{GI>Unit}" />
-                                            <ObjectNumber id="_IDGenTextDisplay5"
+                                            <ObjectNumber
+                                                id="_IDGenTextDisplay5"
                                                 number="{
                                     parts:[{path:'GI>WithdrawalQty'},{path:'GI>WithdrawalQty'}],
                                     type: 'sap.ui.model.type.Currency',
@@ -168,9 +177,11 @@
                                             <Text id="_IDGenTextDisplay6"
                                                 text="{path: 'GI>RequirementDate',type: 'sap.ui.model.odata.type.Date',
                   constraints: { displayFormat: 'Date' }}" />
-                                            <Text id="_IDGenTextDisplaySort"
+                                            <Text
+                                                id="_IDGenTextDisplaySort"
                                                 text="{path: 'GI>SortString'}" />
-                                            <Text id="_IDGenTextDisplay7" text="{path: 'GI>Batch'}" />
+                                            <Text
+                                                id="_IDGenTextDisplay7" text="{path: 'GI>Batch'}" />
                                         </cells>
                                     </ColumnListItem>
                                 </items>

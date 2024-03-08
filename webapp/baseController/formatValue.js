@@ -1,5 +1,7 @@
 sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat"], function (NumberFormat, DateFormat) {
     var oFormat = NumberFormat.getFloatInstance({
+        "maxFractionDigits": 3,
+        "minFractionDigits": 3,
         "groupingEnabled": true,  // grouping is enabled
         "groupingSeparator": ',', // grouping separator is '.'
         "groupingSize": 3,        // the amount of digits to be grouped (here: thousand)
@@ -16,6 +18,12 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
         groupingSeparator: ",",
         decimalSeparator: "."
     };
+    var formatComma2Digit = {
+        groupingEnabled: true, minIntegerDigits: 1, maxIntegerDigits: 99,
+        minFractionDigits: 0, maxFractionDigits: 2,
+        groupingSeparator: ",",
+        decimalSeparator: "."
+    };
     var formatComma2 = {
         groupingEnabled: true, minIntegerDigits: 1, maxIntegerDigits: 99,
         minFractionDigits: 0, maxFractionDigits: 0,
@@ -28,6 +36,9 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
         },
         formatComma: function () {
             return formatComma;
+        },
+        formatComma2Digit: function () {
+            return formatComma2Digit;
         },
         formatCommaWithOutDecimal: function () {
             return formatComma2;

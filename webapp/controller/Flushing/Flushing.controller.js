@@ -2765,6 +2765,8 @@ sap.ui.define(
               TempDegree +
               ",Density=" +
               Den +
+              ",DenDV=" +
+              true +
               ")";
             console.log(setPath);
             this._oModel.read(setPath, {

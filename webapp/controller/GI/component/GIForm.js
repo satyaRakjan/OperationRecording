@@ -169,7 +169,14 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
-      label: "Plan Qty Observe",
+      label: "Use Qty",
+      valueID: "UseQty",
+      unit: true,
+      headerText: false,
+      visibleTable: true,
+    },
+    {
+      label: "Plan Qty ",
       valueID: "VolumeObs",
       unit: true,
       headerText: false,
@@ -210,6 +217,15 @@ sap.ui.define([], function () {
       headerText: "Gross Weight",
       visibleTable: true,
     },
+    {
+      label: "เต็มถัง",
+      valueID: "FullTank",
+      unit: false,
+      headerText: "Gross Weight",
+      visibleTable: true,
+    },
+
+
     // {
     //   label: "Qty in Parallel",
     //   valueID: "ParallelQty",
@@ -243,6 +259,7 @@ sap.ui.define([], function () {
       headerText: "Net Weight",
       visibleTable: true,
     },
+
     {
       label: "CreateBy",
       valueID: "CreateBy",
@@ -447,7 +464,7 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
-      label: "Plan Qty Observe",
+      label: "Plan Qty",
       valueID: "VolumeObs",
       unit: true,
       headerText: false,
@@ -591,7 +608,7 @@ sap.ui.define([], function () {
             default: "04",
           });
           break;
-        case MRP.includes("F"):
+        case MRP.startsWith("F"):
           Form.push({
             form: Packaging,
             default: "04",
