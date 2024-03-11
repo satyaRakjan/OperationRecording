@@ -175,7 +175,12 @@ sap.ui.define(
 
         this._TempModel = oLocalStorage.get("TempModel").GI;
 
-        this._checkDA = this._PassDB.MRPController.startsWith("I") ? true : false;
+
+        if (this._PassDB.MRPController.startsWith("I") === true && this._ListPO.OrderType === "FL01") {
+          this._checkDA = false;
+        } else {
+          this._checkDA = true;
+        }
         this.haveReqQty = parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
         this._onClearMsg();
         this._refreshView("Init");
@@ -793,6 +798,7 @@ sap.ui.define(
           SelectUnit: this._PassDB.BaseUnit,
           UseQty: "0.000",
           PlanQty: "0.000",
+          RefItem: "",
           temp: true,
         };
         return newBatch;
@@ -849,6 +855,8 @@ sap.ui.define(
       _onAddMany: function (oEvent) {
         var getMat = this.oBatchDialog.getModel().getProperty("/Material");
         var getObj = this.oBatchDialog.getModel().getProperty("/");
+        getObj["RefItem"] = getObj.ItemNo + "|" + getObj.Material;
+        // callFunction.upDateModel(this.oBatchDialog, "addNew", 0, "RefItem", getObj.ItemNo + "|" + getObj.Material)
         var setlistItem = [];
         setlistItem.push(getObj);
         this.oBatchDialog.close();
@@ -858,15 +866,17 @@ sap.ui.define(
 
         });
         this._addManyBatchDialog.then(
-          function (oDialog) {
+          async function (oDialog) {
             this.oBatchDialog = oDialog;
             oDialog.setModel(oDialogModel, "dialog");
             oDialog.open();
             var getDialogModel = oDialog.getModel("dialog");
             var batchModel = getDialogModel.getContext("/listItem").getObject();
+            var newBatch = this._getNewStructure(batchModel, getMat);
+
             this._UpdateTable(
               getDialogModel.getProperty("/listItem").length - 1,
-              this._getNewStructure(batchModel, getMat)
+              await newBatch
             );
           }.bind(this)
         );
@@ -890,7 +900,7 @@ sap.ui.define(
               newBatch.MatGrp = parentObj.MatGrp;
               newBatch.Unit = parentObj.Unit;
               newBatch.SelectUnit = parentObj.SelectUnit;
-
+              newBatch.RefItem = parentObj.RefItem;
               newBatch.UseQty = 1;
               var setSize = await this.findSize(newBatch.Material);
               newBatch.Size = setSize
@@ -982,17 +992,17 @@ sap.ui.define(
 
         var getArray = batchList.getModel("dialog").getProperty("/listItem")
         var that = this;
-        Object.entries(getArray).forEach(([key, val], index) => {
-          var getContent = batchList.getItems()[index].getContent()[0].getContent()[0];
-          console.log(getContent)
-          var empty = that._FormElement(getContent, 2, 2, 0);
-          console.log(empty)
-          if (index + 1 === getArray.length) {
-            empty.setEnabled(true);
-          } else {
-            empty.setEnabled(false);
-          }
-        })
+        // Object.entries(getArray).forEach(([key, val], index) => {
+        //   var getContent = batchList.getItems()[index].getContent()[0].getContent()[0];
+        //   console.log(getContent)
+        //   var empty = that._FormElement(getContent, 2, 2, 0);
+        //   console.log(empty)
+        //   if (index + 1 === getArray.length) {
+        //     empty.setEnabled(true);
+        //   } else {
+        //     empty.setEnabled(false);
+        //   }
+        // })
 
 
 
@@ -2059,13 +2069,14 @@ sap.ui.define(
         }
         if (sEmty == true) {
           result = "0.000";
-        } else {
-          if (sType === "addMany") {
-            if (parseFloat(ActualUsed) > NetQty) {
-              result = "0.000";
-            }
-          }
         }
+        // else {
+        //   // if (sType === "addMany") {
+        //   //   if (parseFloat(ActualUsed) > NetQty) {
+        //   //     result = "0.000";
+        //   //   }
+        //   // }
+        // }
         if (typeof this.oBatchDialog !== "undefined") {
           // var batchDialogModel = this.oBatchDialog.getModel();
           callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "PartFull", result);
@@ -2106,16 +2117,17 @@ sap.ui.define(
           result = 0;
         }
         if (sEmty == false) {
-          if (sType === "addMany") {
-            if (parseFloat(ActualUsed) > NetQty) {
-              result = result;
-            } else {
-              result = "0.000";
-            }
+          // if (sType === "addMany") {
+          //   if (parseFloat(ActualUsed) > NetQty) {
+          //     result = result;
+          //   } else {
+          //     result = "0.000";
+          //   }
 
-          } else {
-            result = "0.000";
-          }
+          // } else {
+          //   result = "0.000";
+          // }
+          result = "0.000";
         }
         if (typeof this.oBatchDialog !== "undefined") {
           callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "GainLoss", result);
@@ -2237,15 +2249,22 @@ sap.ui.define(
         sTemp,
         sScreenType,
         sSelectUnit,
+        sRefItem,
         sIndex,
         sType
       ) {
         var setQty, setUnitIn, setUnitOut;
-
         if (sScreenType === "03") {
+          console.log(sRefItem)
+          var setValQty;
+          if (sRefItem) {
+            setValQty = sUse;
+          } else {
+            setValQty = sOnHand;
+          }
 
           if (sTank === true) {
-            setQty = sOnHand;
+            setQty = setValQty;
             setUnitIn = sUnitBase;
             setUnitOut = sUnitBase
 
@@ -2257,7 +2276,6 @@ sap.ui.define(
               setQty = sConvertQty;
               setUnitIn = sConvertUnit
             }
-
             setUnitOut = sUnitBase
           }
         } else if (sScreenType === "04") {
@@ -2324,13 +2342,14 @@ sap.ui.define(
         console.log(conVertUnit)
         if (typeof this.oBatchDialog !== "undefined" && typeof conVertUnit !== "undefined") {
           if (sScreenType === "03") {
-            if (sType === "addMany" && sFull === true) {
-              callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", sUse);
+            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", conVertUnit);
 
-            } else {
-              callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", conVertUnit);
+            // if (sType === "addMany" && sFull === true) {
+            //   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", sUse);
 
-            }
+            // } else {
+
+            // }
 
             this.oBatchDialog.getModel().refresh(true)
             // this.upDateModel(sType, sIndex, "Actual", conVertUnit);
@@ -3518,8 +3537,7 @@ sap.ui.define(
 
 
                   if (sType === "addMany") {
-                    // var listItem = this.oBatchDialog.getModel("dialog").getProperty("/listItem").length;
-                    // console.log(listItem)
+
                     return true
 
                   } else {
@@ -4411,6 +4429,7 @@ sap.ui.define(
 
       },
       _PassValueToCalConvert: function (sGetObj, sIndex, sType) {
+        console.log(sGetObj)
         this.calculateConvert(sGetObj.ConvertUnit,
           sGetObj.ParallelUoM,
           sGetObj.Qty,
@@ -4431,6 +4450,7 @@ sap.ui.define(
           sGetObj.Temperature,
           sGetObj.ScreenType,
           sGetObj.SelectUnit,
+          sGetObj.RefItem,
           sIndex,
           sType)
       },

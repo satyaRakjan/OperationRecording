@@ -1,0 +1,23 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <Popover
+        id="myPopover"
+        title="Message"
+        placement="Bottom"
+        initialFocus="Message">
+        <ExpandableText id="_IDGenExpandableText1"
+            text="{DetailPo>/ProductionOrder/BOMText}"
+            overflowMode="InPlace" />
+        <!-- <footer>
+			<OverflowToolbar id="_IDGenOverflowToolbar1">
+				<ToolbarSpacer id="_IDGenToolbarSpacer1"/>
+				<Button
+					id="email"
+					text="Email"
+					press="handleEmailPress" />
+			</OverflowToolbar>
+		</footer>
+		<Image id="_IDGenImage1" src="{ProductPicUrl}" width="15em" densityAware="false" /> -->
+    </Popover>
+</core:FragmentDefinition>

@@ -29,11 +29,13 @@
 
                     <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
                         title="Date of Manufacture"
-                        text="{DamageP>/Manufacture}" />
+                        text="{path: 'DamageP>/Manufacture',type: 'sap.ui.model.odata.type.Date',
+                        constraints: { displayFormat: 'Date' }}" />
 
                     <ObjectAttribute id="_IDGenObjectAttribute-" active="true"
                         title="Shelf Life Expiration"
-                        text="{DamageP>/Expiration}">
+                        text="{path: 'DamageP>/Expiration',type: 'sap.ui.model.odata.type.Date',
+                        constraints: { displayFormat: 'Date' }}">
                     </ObjectAttribute>
 
 

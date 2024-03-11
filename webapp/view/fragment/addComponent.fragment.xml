@@ -3,25 +3,31 @@
 	<Dialog id="mainDialog" title="Add Components">
 		<content>
 			<VBox class="sapUiSmallMargin" id="addPoformContainer">
-				<f:SimpleForm id="SimpleFormChange354" editable="true" layout="ResponsiveGridLayout" labelSpanXL="3"
-					labelSpanL="3" labelSpanM="3" labelSpanS="12" adjustLabelSpan="false" emptySpanXL="4" emptySpanL="4"
+				<f:SimpleForm id="SimpleFormChange354" editable="true" layout="ResponsiveGridLayout"
+					labelSpanXL="3"
+					labelSpanL="3" labelSpanM="3" labelSpanS="12" adjustLabelSpan="false"
+					emptySpanXL="4" emptySpanL="4"
 					emptySpanM="4" emptySpanS="0" columnsXL="1" columnsL="1" columnsM="1"
 					singleContainerFullSize="false">
 					<f:content>
-						<Label id="_IDGenLabel1" required="true"  text="Product Code" />
-						<Input id="ProductCodeIuput"  valueStateText="โปรดระบุ Product Code" showSuggestion="false" valueHelpRequest="_onHelpRequest($event ,'Code')"
-							showValueHelp="true" valueHelpOnly="true" suggestionItemSelected="_onInputSelectItem" suggestionItems="{path: 'GI>/ProductCodeList'}" >
-						<suggestionItems>
-							<core:Item id="_IDGenListItemWC" text="{GI>ProductCode}" />
-						</suggestionItems>
+						<Label id="_IDGenLabel1" required="true" text="Product Code" />
+						<Input id="ProductCodeIuput" valueStateText="โปรดระบุ Product Code"
+							showSuggestion="false" valueHelpRequest="_onHelpRequest($event ,'Code')"
+							showValueHelp="true" valueHelpOnly="true"
+							suggestionItemSelected="_onInputSelectItem"
+							suggestionItems="{path: 'GI>/ProductCodeList'}">
+							<suggestionItems>
+								<core:Item id="_IDGenListItemWC" text="{GI>ProductCode}" />
+							</suggestionItems>
 						</Input>
-						<VBox id="BoxForm" visible="false" >
-						<Label id="_IDGenLabel3" text="Product Description" />
-						<Input id="ProductDes" value="" editable="false" />
-						<!-- <Label id="_IDGenLabel4" text="Requirement Date" /> -->
-						<!-- <DatePicker id="ReqDate" value="" editable="false" /> -->
-						<!-- <Label id="_IDGenLabel7" required="true" text="Storage Location" />
-						<Input id="StorageIuput"  valueStateText="โปรดระบุ Storage Location"   showSuggestion="true" valueHelpRequest="_onHelpRequest($event ,'Stroage')"
+						<VBox id="BoxForm" visible="false">
+							<Label id="_IDGenLabel3" text="Product Description" />
+							<Input id="ProductDes" value="" editable="false" />
+							<!-- <Label id="_IDGenLabel4" text="Requirement Date" /> -->
+							<!-- <DatePicker id="ReqDate" value="" editable="false" /> -->
+							<!-- <Label id="_IDGenLabel7" required="true" text="Storage Location" />
+						<Input id="StorageIuput"  valueStateText="โปรดระบุ Storage Location"   showSuggestion="true"
+							valueHelpRequest="_onHelpRequest($event ,'Stroage')"
 							showValueHelp="true" suggestionItems="{path: '/SlocHelpSet'}">
 						<suggestionItems>
 							<core:Item id="_IDGenListItemStorage" text="{StorageLocation}" />
@@ -30,14 +36,16 @@
 						<Label id="_IDGenLabel5"   required="true" text="Entry Qty" />
 						<Input id="EntryQty" valueStateText="โปรดระบุ Entry Qty"  value="" /> -->
 						</VBox>
-				
+
 
 					</f:content>
 				</f:SimpleForm>
 
-				<!-- <Label id="_addPoIIDGenLabel1" labelFor="_IDGenSearchField1" text="Product Code" />
+				<!-- <Label id="_addPoIIDGenLabel1" labelFor="_IDGenSearchField1" text="Product
+				Code" />
 				<SearchField id="_IDGenSearchField1" liveChange="_onSearchTable" width="100%" />
-				<Table id="_addPotable" inset="false" mode="SingleSelect" items="{path: '/ProductListSet',filters :[ { path : 'Plant', operator : 'EQ', value1 : '2001'}]}">
+				<Table id="_addPotable" inset="false" mode="SingleSelect" items="{path: '/ProductListSet',filters
+				:[ { path : 'Plant', operator : 'EQ', value1 : '2001'}]}">
 					<columns>
 						<Column id="_addPoIDGenColumn1" demandPopin="true">
 							<Text id="_addPoIDGenText1" text="Product Code" />
@@ -61,9 +69,11 @@
 
 		</content>
 		<buttons>
-			<Button id="_addPoIDGenButtonSave" type="Emphasized" text="Save" press="_onSaveButtonPress"
+			<Button id="_addPoIDGenButtonSave" type="Emphasized" text="Save"
+				press="_onSaveButtonPress"
 				ariaHasPopup="Dialog" />
-			<Button id="_addPoIDGenButtonCancel" text="Cancel" press="_onCancelButtonPress" ariaHasPopup="Dialog" />
+			<Button id="_addPoIDGenButtonCancel" text="Cancel" press="_onCancelButtonPress"
+				ariaHasPopup="Dialog" />
 		</buttons>
 	</Dialog>
 

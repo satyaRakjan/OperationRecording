@@ -105,15 +105,53 @@
                 <ObjectStatus id="_IDGenObjectStatus6" title="Sales Order"
                     text="{DetailPo>/ProductionOrder/SalesOrder}" />
                 <ObjectStatus id="_IDGenObjectStatus7" title="Customer"
-                    text="{DetailPo>/ProductionOrder/Customer} {DetailPo>/ProductionOrder/CustomerName}" />
+                    text="{path: 'DetailPo>/ProductionOrder/Customer',formatter: '.removeLeadingZerost'}   {DetailPo>/ProductionOrder/CustomerName}" />
                 <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
                     title="Date of Manufacture"
-                    text="{DetailPo>/Manufacture}" />
-                <ObjectAttribute id="_IDGenObjectAttribute-" active="true"
+                    text="{path: 'DetailPo>/ProductionOrder/Manufacture',type: 'sap.ui.model.odata.type.Date',
+                    constraints: { displayFormat: 'Date' }}" />
+                <ObjectAttribute id="_IDGenObjectAttribute" active="true"
                     title="Shelf Life Expiration"
-                    text="{DetailPo>/Expiration}">
+                    text="{path: 'DetailPo>/ProductionOrder/Expiration',type: 'sap.ui.model.odata.type.Date',
+                    constraints: { displayFormat: 'Date' }}">
+                </ObjectAttribute>
+                <!-- <ExpandableText id="_IDGenExpandableText1"
+                    text="{DetailPo>/ProductionOrder/BOMText}"
+                    overflowMode="InPlace" /> -->
+                <ObjectAttribute id="_IDGenObjectweightPerUnit" active="true"
+                    title="น้ำหนักต่อหน่วย"
+                    text=" {
+                        path:'DetailPo>/ProductionOrder/weightPerUnit',
+                        type: 'sap.ui.model.type.Float',
+                        formatOptions: {showMeasure: false}
+                    } KG">
+                </ObjectAttribute>
+                <ObjectAttribute id="_IDGenObjectweightLower" active="true"
+                    title="น้ำหนักต่ำสุด (Kgs.)"
+                    text="{
+                        path:'DetailPo>/ProductionOrder/weightLower',
+                        type: 'sap.ui.model.type.Float',
+                        formatOptions: {showMeasure: false}
+                    }  KG">
+                </ObjectAttribute>
+                <ObjectAttribute id="_IDGenObjectweightHigher" active="true"
+                    title="น้ำหนักสูงสุด (Kgs.)"
+                    text="{
+                        path:'DetailPo>/ProductionOrder/weightHigher',
+                        type: 'sap.ui.model.type.Float',
+                        formatOptions: {showMeasure: false}
+                    } KG">
                 </ObjectAttribute>
 
+                <Button
+                    id="BomTextQuickView"
+                    text="Message"
+                    ariaHasPopup="Dialog"
+                    press=".handleQuickViewPress"
+                />
+
+                <!-- {path: 'ListPO>ScheduledDate',type: 'sap.ui.model.odata.type.Date',
+                constraints: { displayFormat: 'Date' }} -->
             </layout:VerticalLayout>
         </uxap:headerContent>
         <uxap:sections>

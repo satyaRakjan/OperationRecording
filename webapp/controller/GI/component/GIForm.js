@@ -217,13 +217,13 @@ sap.ui.define([], function () {
       headerText: "Gross Weight",
       visibleTable: true,
     },
-    {
-      label: "เต็มถัง",
-      valueID: "FullTank",
-      unit: false,
-      headerText: "Gross Weight",
-      visibleTable: true,
-    },
+    // {
+    //   label: "เต็มถัง",
+    //   valueID: "FullTank",
+    //   unit: false,
+    //   headerText: "Gross Weight",
+    //   visibleTable: true,
+    // },
 
 
     // {

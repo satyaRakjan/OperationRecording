@@ -129,7 +129,7 @@ sap.ui.define(
         this._PassDB = oLocalStorage.get("ObjModel");
 
         this._POModel = oLocalStorage.get("ListPOModel");
-
+        console.log(this._POModel)
         this._TempModel = oLocalStorage.get("TempModel").GR;
 
         this.haveReqQty =
@@ -2126,7 +2126,7 @@ sap.ui.define(
                   value: {
                     parts: [
                       {
-                        path: "/Location",
+                        path: "/Order",
                       },
                       {
                         path: "/DensityLast",
@@ -2614,8 +2614,24 @@ sap.ui.define(
         return customFormat.FormatCurrency(result);
       },
 
-      convertEstimate: async function (sLocation, sDensity, sTemp, sReq) {
-        var result = await this.convertObs(sLocation, sDensity, sTemp, sReq);
+      convertEstimate: async function (sPOOrder, sDensity, sTemp, sReq) {
+        var result = await new Promise((resolve, reject) => {
+          var setPath =
+            "/Estimate30Set(ProductionOrder='" +
+            sPOOrder +
+            "')";
+          console.log(setPath)
+          this._oModel.read(setPath, {
+            method: "GET",
+            success: (oData) => {
+              console.log(oData)
+              resolve(oData.QtyL30);
+            },
+            error: (oError) => {
+              reject(0);
+            },
+          });
+        });
         if (typeof this.oBatchDialog !== "undefined") {
           var batchDialogModel = this.oBatchDialog.getModel();
 

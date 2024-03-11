@@ -14,13 +14,14 @@
 			<cells>
 				<ObjectIdentifier id="_IDGenText1"
 					title="{path: 'dialog>ProductCode', formatter: '.FormatCostCenter'}" />
-				<ObjectStatus id="_IDGenText2"
-					state="{parts:[{path: 'dialog>/Tolerance/Under'},{path: 'dialog>/Tolerance/Over'},{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'}], formatter: '.statusTolerance'}"
-					text="{parts:[{path: 'dialog>/Tolerance/Under'},{path: 'dialog>/Tolerance/Over'},{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'}], formatter: '.TextTolerance'}" />
+
 				<!-- <Text id="_IDGenTextUnder"
 					text="{}" /> -->
 				<Text id="_IDGenText3"
 					text="{parts:[{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'}], formatter: '.calulateDifff'}" />
+
+				<Text id="_IDGenTextUnOv"
+					text="{dialog>Under} / {dialog>Over}" />
 
 				<ObjectNumber id="_IDGenText4"
 					number="{path :'dialog>RequirementQty', type: 'sap.ui.model.type.Float'}"
@@ -29,6 +30,11 @@
 				<ObjectNumber id="_IDGenText5"
 					number="{path :'dialog>WithdrawalQty', type: 'sap.ui.model.type.Float'}"
 					unit="{dialog>Unit}" />
+				<Text id="_IDGenTextSort"
+					text="{dialog>SortString}" />
+				<ObjectStatus id="_IDGenText2"
+					state="{parts:[{path: 'dialog>Under'},{path: 'dialog>Over'},{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'}], formatter: '.statusTolerance'}"
+					text="{parts:[{path: 'dialog>Under'},{path: 'dialog>Over'},{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'}], formatter: '.TextTolerance'}" />
 				<!-- <ObjectNumber id="_IDGenText6" number="" /> -->
 			</cells>
 		</ColumnListItem>
@@ -38,11 +44,7 @@
 					<Text id="_IDGenTextMCH3" text="Item No" />
 				</header>
 			</Column>
-			<Column id="_IDGenColumnTolerance1" hAlign="End">
-				<header>
-					<Text id="_IDGenTextTolerance" text="Status" />
-				</header>
-			</Column>
+
 			<!-- <Column id="_IDGenColumnToleranceUnder" popinDisplay="Inline"
 			minScreenWidth="Tablet"
 			demandPopin="true">
@@ -50,10 +52,15 @@
 				<Text id="_IDGenTextToleranceUnder" text="Percent(Diff)" />
 			</header>
 		</Column> -->
-			<Column id="_IDGenColumnTolerance2" popinDisplay="Inline" minScreenWidth="Tablet"
-				demandPopin="true">
+			<Column id="_IDGenColumnTolerance2" popinDisplay="Inline">
 				<header>
 					<Text id="_IDGenTextTolerance2" text="Percent(Diff)" />
+				</header>
+			</Column>
+			<Column id="_IDGenColumnToleranceUnOv" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
+				<header>
+					<Text id="_IDGenTextToleranceUnOv" text="Under/Over" />
 				</header>
 			</Column>
 			<Column id="_IDGenColumnTolerance3" popinDisplay="Inline" minScreenWidth="Tablet"
@@ -68,6 +75,18 @@
 					<Text id="_IDGenTextTolerance4" text="Withdrawal Qty" />
 				</header>
 			</Column>
+			<Column id="_IDGenColumnToleranceSort" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
+				<header>
+					<Text id="_IDGenTextToleranceSort" text="Sort String" />
+				</header>
+			</Column>
+			<Column id="_IDGenColumnTolerance1" hAlign="End">
+				<header>
+					<Text id="_IDGenTextTolerance" text="Status" />
+				</header>
+			</Column>
+
 			<!-- <Column id="_IDGenColumnTolerance5" popinDisplay="Inline" minScreenWidth="Tablet"
 				demandPopin="true">
 				<header>

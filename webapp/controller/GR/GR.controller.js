@@ -99,10 +99,10 @@ sap.ui.define(
         ];
 
         var getOdata = this.fetchOdata("ComponentListGRSet", oFilter);
-        var ToleranceSet = this.fetchOdata("ToleranceSet", [
-          new Filter("Division", "EQ", this._PassDB.Division),
-          new Filter("OrderType", "EQ", this._PassDB.OrderType)
-        ]);
+        // var ToleranceSet = this.fetchOdata("ToleranceSet", [
+        //   new Filter("Division", "EQ", this._PassDB.Division),
+        //   new Filter("OrderType", "EQ", this._PassDB.OrderType)
+        // ]);
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
         ]);
@@ -135,48 +135,48 @@ sap.ui.define(
                 }
               });
               var copieSort = [...sortbom];
-              const sumWithdrawalQty = copieSort.reduce(async (accumulator, currentValue) => {
-                const awaitaccumulator = await accumulator;
-                var copieCurrent = { ...currentValue }
-                const codePrefix = copieCurrent.ProductCode.substring(0, 7); // Get the first 7 characters
-                const existingItemIndex = awaitaccumulator.findIndex(item => item.ProductCode.startsWith(codePrefix));
-                if (existingItemIndex > -1) {
-                  var getObecjt = awaitaccumulator[existingItemIndex];
-                  if (getObecjt) {
-                    if (getObecjt.Unit !== copieCurrent.Unit) {
-                      console.log(getObecjt)
-                      console.log(copieCurrent)
-                      var conVertUnit = await that.convertUom(
-                        copieCurrent.ProductCode,
-                        that._PassDB.Plant,
-                        copieCurrent.Batch,
-                        copieCurrent.Unit,
-                        getObecjt.Unit,
-                        parseFloat(copieCurrent.WithdrawalQty),
-                        0,
-                        0,
-                      );
-                      getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(conVertUnit);
-                      copieCurrent.Unit = "";
-                      copieCurrent.RequirementQty = "";
-                      copieCurrent.WithdrawalQty = "";
-                    } else {
-                      getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(copieCurrent.WithdrawalQty);
-                      copieCurrent.Unit = "";
-                      copieCurrent.RequirementQty = "";
-                      copieCurrent.WithdrawalQty = "";
-                    }
-                  }
-                  copieCurrent["secondary"] = true;
-                  awaitaccumulator.push(copieCurrent)
-                } else {
-                  copieCurrent["secondary"] = false;
-                  awaitaccumulator.push(copieCurrent)
-                }
+              // const sumWithdrawalQty = copieSort.reduce(async (accumulator, currentValue) => {
+              //   const awaitaccumulator = await accumulator;
+              //   var copieCurrent = { ...currentValue }
+              //   const codePrefix = copieCurrent.ProductCode.substring(0, 7); // Get the first 7 characters
+              //   const existingItemIndex = awaitaccumulator.findIndex(item => item.ProductCode.startsWith(codePrefix));
+              //   if (existingItemIndex > -1) {
+              //     var getObecjt = awaitaccumulator[existingItemIndex];
+              //     if (getObecjt) {
+              //       if (getObecjt.Unit !== copieCurrent.Unit) {
+              //         console.log(getObecjt)
+              //         console.log(copieCurrent)
+              //         var conVertUnit = await that.convertUom(
+              //           copieCurrent.ProductCode,
+              //           that._PassDB.Plant,
+              //           copieCurrent.Batch,
+              //           copieCurrent.Unit,
+              //           getObecjt.Unit,
+              //           parseFloat(copieCurrent.WithdrawalQty),
+              //           0,
+              //           0,
+              //         );
+              //         getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(conVertUnit);
+              //         copieCurrent.Unit = "";
+              //         copieCurrent.RequirementQty = "";
+              //         copieCurrent.WithdrawalQty = "";
+              //       } else {
+              //         getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(copieCurrent.WithdrawalQty);
+              //         copieCurrent.Unit = "";
+              //         copieCurrent.RequirementQty = "";
+              //         copieCurrent.WithdrawalQty = "";
+              //       }
+              //     }
+              //     copieCurrent["secondary"] = true;
+              //     awaitaccumulator.push(copieCurrent)
+              //   } else {
+              //     copieCurrent["secondary"] = false;
+              //     awaitaccumulator.push(copieCurrent)
+              //   }
 
-                return awaitaccumulator;
-              }, Promise.resolve([]));
-              oModel.setProperty("/ToleranceList", await sumWithdrawalQty);
+              //   return awaitaccumulator;
+              // }, Promise.resolve([]));
+              // oModel.setProperty("/ToleranceList", await sumWithdrawalQty);
               oModel.setProperty("/ComponentList", sortbom);
 
               this.getTable.setBusy(false);
@@ -187,23 +187,23 @@ sap.ui.define(
             console.error(oError);
           });
 
-        ToleranceSet.then(
-          function (data) {
-            if (data.Data.results.length > 0) {
-              oModel.setProperty("/Tolerance", data.Data.results[0]);
-            } else {
-              var setObject = {
-                Over: "0.5",
-                Under: "0.5",
-              };
-              oModel.setProperty("/Tolerance", setObject);
+        // ToleranceSet.then(
+        //   function (data) {
+        //     if (data.Data.results.length > 0) {
+        //       oModel.setProperty("/Tolerance", data.Data.results[0]);
+        //     } else {
+        //       var setObject = {
+        //         Over: "0.5",
+        //         Under: "0.5",
+        //       };
+        //       oModel.setProperty("/Tolerance", setObject);
 
-            }
-          }.bind(this)
-        )
-          .catch(function (oError) {
-            console.error(oError);
-          });
+        //     }
+        //   }.bind(this)
+        // )
+        //   .catch(function (oError) {
+        //     console.error(oError);
+        //   });
 
         getProductList
           .then(
