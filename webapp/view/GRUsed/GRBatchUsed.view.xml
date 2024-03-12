@@ -40,7 +40,11 @@
                     text="Order Components" />
 
                 <FlexBox id="_IDGenFlexBox2" alignItems="Start">
-                    <Text id="text2" class="sapThemeFontSize HeadetTextSize"
+                    <ObjectAttribute id="_IDGenObjectAttribute1" active="true"
+                        class="sapThemeFontSize HeadetTextSize"
+                        title="{path: 'GRBatchUsed>/GRUsed/ProductCode', formatter: '.FormatCostCenter'}"
+                        text="{GRBatchUsed>/GRUsed/ProductName}" />
+                    <!-- <Text id="text2" class="sapThemeFontSize HeadetTextSize"
                         text="{path: 'GRBatchUsed>/GRUsed/ProductCode', formatter: '.FormatCostCenter'}">
                         <layoutData>
                             <FlexItemData id="_IDGenFlexItemData1" growFactor="1" />
@@ -52,9 +56,9 @@
                         <layoutData>
                             <FlexItemData id="_IDGenFlexItemData2" growFactor="3" />
                         </layoutData>
-                    </Text>
+                    </Text> -->
                 </FlexBox>
-                <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween">
+                <!-- <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween">
                     <Text id="text4" class="sapThemeFontSize HeadetTextSize"
                         text="Receipt Qty (Plan)">
                     </Text>
@@ -65,7 +69,7 @@
 						formatOptions: {showMeasure: false}
 					}"
                         unit="{GRBatchUsed>/GRUsed/Unit}" />
-                </FlexBox>
+                </FlexBox> -->
             </VBox>
         </uxap:headerContent>
         <uxap:sections>

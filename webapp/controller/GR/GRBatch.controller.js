@@ -288,7 +288,7 @@ sap.ui.define(
 
 
               } else {
-                var defaultBatch = that._BlankBatch("default", oModel);
+                var defaultBatch = await that._BlankBatch("default", oModel);
                 defaultBatch["Batch"] = that._POModel.BatchNo;
                 defaultBatch["Location"] = that._POModel.Location;
                 console.log(that._POModel.Location)
@@ -361,18 +361,18 @@ sap.ui.define(
           var filteredProducts = productCodeList.find((product) => product.ProductCode === filterBatchHelps.ProductCode);
           if (filteredProducts) {
 
-            sObj.SelectUnit = sObj.Unit;
-            if (sObj.CWM === true && sObj.Unit === "KG") {
-              sObj.ParallelUoM = filterBatchHelps.UoMParallel;
-              sObj.ConvertUnit = "";
-            } else {
-              sObj.ParallelUoM = "";
-              if (filteredProducts.Unit === filterBatchHelps.UoMParallel) {
-                sObj.ConvertUnit = "";
-              } else {
-                sObj.ConvertUnit = filterBatchHelps.UoMParallel;
-              }
-            }
+            // sObj.SelectUnit = sObj.Unit;
+            // if (sObj.CWM === true && sObj.Unit === "KG") {
+            //   sObj.ParallelUoM = filterBatchHelps.UoMParallel;
+            //   sObj.ConvertUnit = "";
+            // } else {
+            //   sObj.ParallelUoM = "";
+            //   if (filteredProducts.Unit === filterBatchHelps.UoMParallel) {
+            //     sObj.ConvertUnit = "";
+            //   } else {
+            //     sObj.ConvertUnit = filterBatchHelps.UoMParallel;
+            //   }
+            // }
           }
           if (sObj.ScreenType === "02") {
             var getLastBatch = await this.findLastBatch(sObj.Material, sObj.Plant, sObj.Location);
@@ -581,16 +581,17 @@ sap.ui.define(
         var setConvertUnit = "";
         var setParallelUom = "";
         var getConvertList = getUnitUom.find((obj) => obj.UoM !== this._PassDB.Unit);
+        console.log(this._PassDB.CWM)
         if (this._PassDB.CWM === true) {
           setParallelUom = "KG";
         } else {
           if (getConvertList) {
             setConvertUnit = getConvertList.UoM;
           }
-          console.log(getConvertList)
 
           // setConvertUnit = getConvertList.UoM;
         }
+        console.log(setParallelUom)
         // unitList
 
         //screenType this._detectScreenType()
@@ -654,8 +655,8 @@ sap.ui.define(
           ManualL30: false,
           temp: true,
         };
-
-        return { ...defaultBatch }
+        console.log(defaultBatch)
+        return defaultBatch
       },
       _onAddBatch: async function () {
         var oModel = this.getView().getModel("GRBatch");

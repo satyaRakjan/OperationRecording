@@ -433,9 +433,20 @@ sap.ui.define(
           parseFloat(0),
           parseFloat(0),
         );
+        console.log(PlanMeter)
 
+        // PlanMeter = await this.convertUom(
+        //   this._PCId,
+        //   this._PlantId,
+        //   "",
+        //   "L30",
+        //   "LOB",
+        //   parseFloat(PlanMeter),
+        //   parseFloat(0),
+        //   parseFloat(0),
+        // );
+        // console.log(PlanMeter)
         sModel.setProperty("/planMeter", PlanMeter);
-        sModel.setProperty("/planMeterUnit", "L30");
 
 
         var WithDrawMeter = await this.convertUom(
@@ -718,7 +729,9 @@ sap.ui.define(
           setMatGrp = "";
           setProdnSup = "";
         }
-
+        if (this._detectScreenType() === "01") {
+          setDL = "D/L"
+        }
 
         var getConvertList = UnitList.find((obj) => obj.UoM !== this._PassDB.BaseUnit);
         var setParallelUoM = "";
@@ -2018,7 +2031,7 @@ sap.ui.define(
         var result = this.ReturnActual(Before, After, sScreenType);
         // console.log(result.toFixed(2))
         if (typeof this.oBatchDialog !== "undefined") {
-
+          result = parseFloat(result).toFixed(2);
           if (sScreenType === "02") {
             if (sCWM === true && sParallelUoM === "KG") {
               callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", result);
@@ -2078,6 +2091,7 @@ sap.ui.define(
         //   // }
         // }
         if (typeof this.oBatchDialog !== "undefined") {
+          result = parseFloat(result).toFixed(2)
           // var batchDialogModel = this.oBatchDialog.getModel();
           callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "PartFull", result);
           // batchDialogModel.setProperty("/PartFull", result);
@@ -2130,6 +2144,7 @@ sap.ui.define(
           result = "0.000";
         }
         if (typeof this.oBatchDialog !== "undefined") {
+          result = parseFloat(result).toFixed(2)
           callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "GainLoss", result);
           // var batchDialogModel = this.oBatchDialog.getModel();
           // batchDialogModel.setProperty("/GainLoss", result);
@@ -2215,13 +2230,17 @@ sap.ui.define(
         //     },
         //   });
         // });
-        var L30 = await getQtyL30;
+        var L30 = getQtyL30;
+        console.log(sDL)
         if (sDL === "D/L") {
+
           L30 = parseFloat(L30) * 10;
+          console.log(L30)
         }
         if (typeof this.oBatchDialog !== "undefined") {
           var batchDialogModel = this.oBatchDialog.getModel();
           var getObj = batchDialogModel.getObject("/")
+          L30.toFixed(3)
           callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", L30);
           // batchDialogModel.setProperty("/Qty", L30);
           this._PassValueToCalConvert(getObj, sIndex, sType)
@@ -3317,8 +3336,8 @@ sap.ui.define(
                   // planMeterUnit: "",
                   value: {
                     parts: [{ path: "GIBatch>/GI/RequirementQty" }, { path: "GIBatch>/GI/WithdrawalQty" }, { path: callFunction.formatPath("01", sType, "Unit") }, { path: callFunction.formatPath("01", sType, "Qty") }, { path: callFunction.formatPath("01", sType, "Actual") }, { value: sType }, { path: callFunction.formatPath("01", sType, "ScreenType") }, { path: callFunction.formatPath("01", sType, "BOM") }, { path: "GIBatch>/ComponentBom/RequirementQty" }, { path: "GIBatch>/planMeter" }, { path: "GIBatch>/withDrawMeter" }, { path: "GIBatch>/planMassFlow" }, { path: callFunction.formatPath("01", sType, "Location") }, { path: callFunction.formatPath("01", sType, "Material") }, { path: callFunction.formatPath("01", sType, "Batch") }
-                      , { path: callFunction.formatPath("01", sType, "Density") }, { path: callFunction.formatPath("01", sType, "Temperature") }],
-                    formatter: async function (sReq, sWitdraw, sUnit, sQty, sActual, sType, sScreenType, sBom, sComponet, sMeterPlan, sMeterWithDraw, sMassFlow, sLocation, sMaterial, sBatch, sDensity, sTemp) {
+                      , { path: callFunction.formatPath("01", sType, "Density") }, { path: callFunction.formatPath("01", sType, "Temperature") }, { path: callFunction.formatPath("01", sType, "temp") }],
+                    formatter: async function (sReq, sWitdraw, sUnit, sQty, sActual, sType, sScreenType, sBom, sComponet, sMeterPlan, sMeterWithDraw, sMassFlow, sLocation, sMaterial, sBatch, sDensity, sTemp, sNew) {
 
                       var result = "";
                       var conVertUnit = "";
@@ -3371,19 +3390,21 @@ sap.ui.define(
 
 
                       } else if (sScreenType === "01") {
-                        setReq = parseFloat(sMeterPlan);
-                        console.log(setReq)
-                        var test = await this.convertUom(
+                        console.log("แปลง L03: " + sMeterPlan)
+                        // setReq = parseFloat(sMeterPlan);
+                        setReq = await this.convertUom(
                           sMaterial,
                           this._PlantId,
                           sBatch,
                           "L30",
                           "LOB",
-                          parseFloat(setReq),
+                          parseFloat(sMeterPlan),
                           parseFloat(sTemp),
                           parseFloat(0),
                         );
-                        console.log(test)
+
+                        console.log("แปลง L0B: " + setReq)
+
 
                         setWitdraw = await this.convertUom(
                           sMaterial,
@@ -3424,37 +3445,14 @@ sap.ui.define(
                       //   console.log(setReq)
                       //   console.log(setWitdraw)
                       // if (setWitdraw > 0) {
-                      if (sType === "addNew") {
+                      result = parseFloat(setReq) - parseFloat(setWitdraw);
 
-                        // result = parseFloat(setReq);
-
-                        result = parseFloat(setReq) - parseFloat(setWitdraw);
-
+                      if (sNew === true) {
                         result = parseFloat(result) - parseFloat(setQty);
 
-
-
-
-
-
-                        return customFormat.FormatCurrency(result);
-
-                      } else {
-                        result = parseFloat(setReq) - parseFloat(setWitdraw);
-                        return customFormat.FormatCurrency(result);
-
                       }
+                      return customFormat.FormatCurrency(result);
 
-                      // } else {
-                      //   result = parseFloat(setReq) - parseFloat(setQty);
-                      //   return customFormat.FormatCurrency(result);
-
-                      // }
-                      // }
-                      // else {
-                      //   console.log(true)
-                      //   return ""
-                      // }
                     }.bind(this),
                   },
 
@@ -4118,7 +4116,7 @@ sap.ui.define(
         return result;
       },
       visibleConvert: function (sType, sQty, sActual, sConvertQty, sParallelQty, sCWM, sUnit, sBaseUnit, sConvertUnit, sParallelUoM, sScreenType) {
-        var result = "";
+        var result = "0.000";
         if (sScreenType === "04" || sScreenType === "01") {
           if (sType === "ConvertQty") {
             result = sConvertQty
@@ -4137,7 +4135,7 @@ sap.ui.define(
           }
 
         }
-        return result;
+        return customFormat.FormatCurrency(result);
       },
       selectReasonMovent: function (sReason) {
         if (sReason) {

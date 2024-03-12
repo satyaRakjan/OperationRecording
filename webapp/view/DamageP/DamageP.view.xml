@@ -6,14 +6,14 @@
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
-                        <Title id="_IDGenexpandedTitle" text="{DamageP>/PO}"></Title>
+                        <Title id="_IDGenexpandedTitle" text="{DamageP>/PO/ProductionOrder}"></Title>
                         <Text id="_IDGenTextDisplay" text="Production Order" />
                     </VBox>
                 </uxap:expandedHeading>
 
                 <uxap:snappedHeading>
                     <VBox id="_IDGenVBoxsnappedHeading">
-                        <Title id="_IDGensnappedTitle" text="{DamageP>/PO}"></Title>
+                        <Title id="_IDGensnappedTitle" text="{DamageP>/PO/ProductionOrder}"></Title>
                         <Text id="_IDGenTextDisplaysnappedHeading" text="Production Order" />
                     </VBox>
                 </uxap:snappedHeading>
@@ -29,12 +29,12 @@
 
                     <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
                         title="Date of Manufacture"
-                        text="{path: 'DamageP>/Manufacture',type: 'sap.ui.model.odata.type.Date',
+                        text="{path: 'DamageP>/PO/Manufacture',type: 'sap.ui.model.odata.type.Date',
                         constraints: { displayFormat: 'Date' }}" />
 
                     <ObjectAttribute id="_IDGenObjectAttribute-" active="true"
                         title="Shelf Life Expiration"
-                        text="{path: 'DamageP>/Expiration',type: 'sap.ui.model.odata.type.Date',
+                        text="{path: 'DamageP>/PO/Expiration',type: 'sap.ui.model.odata.type.Date',
                         constraints: { displayFormat: 'Date' }}">
                     </ObjectAttribute>
 

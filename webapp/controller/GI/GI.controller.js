@@ -189,47 +189,74 @@ sap.ui.define(
                 copieCurrent["Over"] = 0.5;
                 copieCurrent["Under"] = -0.5;
               }
-              // && parseFloat(item.RequirementQty) === 0
-              // if(this._POModel.OrderType === "BI01")
-              var existingItemIndex;
-              console.log(that.ChekSortString)
-              if (that.ChekSortString === true) {
-                existingItemIndex = awaitaccumulator.findIndex(item => item.ProductCode.startsWith(codePrefix) && parseFloat(item.RequirementQty) === 0);
-              } else {
-                existingItemIndex = awaitaccumulator.findIndex(item => item.ProductCode.startsWith(codePrefix));
-              }
 
-              if (existingItemIndex > -1) {
-                var getObecjt = awaitaccumulator[existingItemIndex];
-                if (getObecjt) {
-                  if (getObecjt.Unit !== copieCurrent.Unit) {
-                    var conVertUnit = await that.convertUom(
-                      copieCurrent.ProductCode,
-                      that._PassDB.Plant,
-                      copieCurrent.Batch,
-                      copieCurrent.Unit,
-                      getObecjt.Unit,
-                      parseFloat(copieCurrent.WithdrawalQty),
-                      0,
-                      0,
-                    );
-                    getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(conVertUnit);
-                    copieCurrent.Unit = "";
-                    copieCurrent.RequirementQty = "";
-                    copieCurrent.WithdrawalQty = "";
-                  } else {
-                    getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(copieCurrent.WithdrawalQty);
-                    copieCurrent.Unit = "";
-                    copieCurrent.RequirementQty = "";
-                    copieCurrent.WithdrawalQty = "";
-                  }
-                }
-                copieCurrent["secondary"] = true;
-                awaitaccumulator.push(copieCurrent)
-              } else {
+              var checkBom = copieCurrent.RequirementQty > 0;
+
+              if (checkBom === true) {
                 copieCurrent["secondary"] = false;
                 awaitaccumulator.push(copieCurrent)
+              } else {
+                var existingItemIndex = awaitaccumulator.findIndex(item => item.ProductCode.startsWith(codePrefix));
+                if (existingItemIndex > -1) {
+                  var getObecjt = awaitaccumulator[existingItemIndex];
+                  if (getObecjt) {
+                    if (getObecjt.Unit !== copieCurrent.Unit) {
+                      var conVertUnit = await that.convertUom(
+                        copieCurrent.ProductCode,
+                        that._PassDB.Plant,
+                        copieCurrent.Batch,
+                        copieCurrent.Unit,
+                        getObecjt.Unit,
+                        parseFloat(copieCurrent.WithdrawalQty),
+                        0,
+                        0,
+                      );
+                      getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(conVertUnit);
+                      copieCurrent.Unit = "";
+                      copieCurrent.RequirementQty = "";
+                      copieCurrent.WithdrawalQty = "";
+                    } else {
+                      getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(copieCurrent.WithdrawalQty);
+                      copieCurrent.Unit = "";
+                      copieCurrent.RequirementQty = "";
+                      copieCurrent.WithdrawalQty = "";
+                    }
+                  }
+                  copieCurrent["secondary"] = true;
+                  awaitaccumulator.push(copieCurrent)
+                }
               }
+              // if (existingItemIndex > -1) {
+              //   var getObecjt = awaitaccumulator[existingItemIndex];
+              //   if (getObecjt) {
+              //     if (getObecjt.Unit !== copieCurrent.Unit) {
+              //       var conVertUnit = await that.convertUom(
+              //         copieCurrent.ProductCode,
+              //         that._PassDB.Plant,
+              //         copieCurrent.Batch,
+              //         copieCurrent.Unit,
+              //         getObecjt.Unit,
+              //         parseFloat(copieCurrent.WithdrawalQty),
+              //         0,
+              //         0,
+              //       );
+              //       getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(conVertUnit);
+              //       copieCurrent.Unit = "";
+              //       copieCurrent.RequirementQty = "";
+              //       copieCurrent.WithdrawalQty = "";
+              //     } else {
+              //       getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(copieCurrent.WithdrawalQty);
+              //       copieCurrent.Unit = "";
+              //       copieCurrent.RequirementQty = "";
+              //       copieCurrent.WithdrawalQty = "";
+              //     }
+              //   }
+              //   copieCurrent["secondary"] = true;
+              //   awaitaccumulator.push(copieCurrent)
+              // } else {
+              //   copieCurrent["secondary"] = false;
+              //   awaitaccumulator.push(copieCurrent)
+              // }
 
               return awaitaccumulator;
             }, Promise.resolve([]));
@@ -237,7 +264,7 @@ sap.ui.define(
             oModel.setProperty("/ToleranceList", await sumWithdrawalQty);
             oModel.setProperty("/ComponentList", sortbom);
             that.getTable.setBusy(false);
-
+            console.log(sortbom)
             that.refreshTable(oModel);
           })
           .catch(function (error) {

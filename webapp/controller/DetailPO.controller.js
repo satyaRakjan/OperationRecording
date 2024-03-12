@@ -87,14 +87,16 @@ sap.ui.define(
         });
         this._PassDB["Manufacture"] = geBatchChar.Manufacture;
         this._PassDB["Expiration"] = geBatchChar.Expiration;
+        jQuery.sap.storage(jQuery.sap.storage.Type.local).put("ListPOModel", this._PassDB);
         oModel.setProperty("/Manufacture", geBatchChar.Manufacture);
         oModel.setProperty("/Expiration", geBatchChar.Expiration);
         oModel.setProperty("/ProductionOrder", this._PassDB);
         oModel.refresh(true)
 
         if (this._PassDB.OrderType === "FL01") {
-          this._CalWeight(oModel);
-
+          await this._CalWeight(oModel);
+          console.log(this._PassDB)
+          jQuery.sap.storage(jQuery.sap.storage.Type.local).put("ListPOModel", this._PassDB);
 
         } else {
           this._HeaderPage.setBusy(false)
@@ -158,40 +160,6 @@ sap.ui.define(
         });
         if (matCodeBom) {
 
-          var test = await new Promise((resolve, reject) => {
-            var setPath =
-              "/ConvertUoMSet(ProductCode='" +
-              String(matCodeBom.ProductCode) +
-              "',Plant='" +
-              String(matCodeBom.Plant) +
-              "',Batch='" +
-              String(matCodeBom.Batch) +
-              "',UoMIn='" +
-              String(matCodeBom.BaseUnit) +
-              "',UoMOut='" +
-              String("KG") +
-              "',QuantityIn=" +
-              encodeURIComponent(1 + "m") +
-              ",TempDegree=" +
-              encodeURIComponent(0 + "m") +
-              ",Density=" +
-              encodeURIComponent(0 + "m") +
-              ",DenDV=" +
-              false +
-              ")";
-            console.log(setPath);
-            this._oModel.read(setPath, {
-              method: "GET",
-              success: (oData) => {
-                console.log(oData);
-                resolve(oData.QuantityOut);
-              },
-              error: (oError) => {
-                console.log(oError);
-                reject(0);
-              },
-            });
-          });
 
           getDen = await new Promise((resolve, reject) => {
             var setPath =
@@ -222,7 +190,7 @@ sap.ui.define(
                 method: "GET",
                 success: (oData) => {
                   console.log(oData);
-                  resolve(oData.Density);
+                  resolve(oData.Density30);
                 },
                 error: (oError) => {
                   console.log(oError);
@@ -272,11 +240,14 @@ sap.ui.define(
         console.log("ต่ำสุด: " + weightLower);
         console.log("สูงสุด: " + weightHigher);
         this._PassDB["weightPerUnit"] = weightPerUnit;
-        this._PassDB["weightLower"] = weightLower.toFixed(2);
-        this._PassDB["weightHigher"] = weightHigher.toFixed(2);
+        this._PassDB["weightLower"] = weightLower.toFixed(3);
+        this._PassDB["weightHigher"] = weightHigher.toFixed(3);
+        // jQuery.sap.storage(jQuery.sap.storage.Type.local).put("ListPOModel", this._PassDB);
+
         sModel.setProperty("/ProductionOrder", this._PassDB);
         sModel.refresh(true);
         this._HeaderPage.setBusy(false)
+
         // var getSize = await new Promise((resolve, reject) => {
         //   var setPath = "/GetSizeSet(Material='" + this._PassDB.ProductCode + "')";
         //   this._oModel.read(setPath, {

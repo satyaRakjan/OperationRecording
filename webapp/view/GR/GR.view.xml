@@ -48,6 +48,30 @@
                     text="{GR>/GR/BatchNo}" />
                 <ObjectAttribute id="_IDGenObjectAttribute5" active="true" title="Customer Name"
                     text="{GR>/GR/CustomerName}" />
+                <ObjectAttribute id="_IDGenObjectweightPerUnit" active="true"
+                    title="น้ำหนักต่อหน่วย"
+                    text=" {
+                        path:'GR>/GR/weightPerUnit',
+                        type: 'sap.ui.model.type.Float',
+                        formatOptions: {showMeasure: false}
+                    } KG">
+                </ObjectAttribute>
+                <ObjectAttribute id="_IDGenObjectweightLower" active="true"
+                    title="น้ำหนักต่ำสุด (Kgs.)"
+                    text="{
+                        path:'GR>/GR/weightLower',
+                        type: 'sap.ui.model.type.Float',
+                        formatOptions: {showMeasure: false}
+                    }  KG">
+                </ObjectAttribute>
+                <ObjectAttribute id="_IDGenObjectweightHigher" active="true"
+                    title="น้ำหนักสูงสุด (Kgs.)"
+                    text="{
+                        path:'GR>/GR/weightHigher',
+                        type: 'sap.ui.model.type.Float',
+                        formatOptions: {showMeasure: false}
+                    } KG">
+                </ObjectAttribute>
 
 
                 <Title id="text"

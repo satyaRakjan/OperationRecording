@@ -195,6 +195,13 @@ sap.ui.define([], function () {
       unitPath: { value: "L30" },
       headerText: false,
     },
+    {
+      label: "Qty in Parallel",
+      valueID: "ParallelQty",
+      unitPath: { path: "GRBatch>ParallelUoM" },
+      unit: true,
+      headerText: false,
+    },
     // {
     //   label: "LOB Before, LOB After",
     //   valueID: "ConvertLOB",

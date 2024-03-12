@@ -124,7 +124,7 @@ sap.ui.define(
                 setObjetArray = oDataCopie;
               }
               this.getTable.setBusy(false);
-              oModel.setProperty("/PO", this._POId);
+              oModel.setProperty("/PO", this._PassDB);
               oModel.setProperty("/ComponentList", setObjetArray);
               oModel.refresh(true);
             }.bind(this)
@@ -158,28 +158,28 @@ sap.ui.define(
 
 
 
-        var geBatchChar = new Promise((resolve, reject) => {
-          var setPath =
-            "/BatchCharSet(ProductCode='" +
-            this._PassDB.ProductCode +
-            "',Batch='" +
-            this._PassDB.BatchNo +
-            "')";
-          console.log(setPath);
-          this._oModel.read(setPath, {
-            method: "GET",
-            success: (oData) => {
-              console.log(oData);
-              resolve(oData);
-            },
-            error: (oError) => {
-              console.log(oError);
-              reject("");
-            },
-          });
-        });
+        // var geBatchChar = new Promise((resolve, reject) => {
+        //   var setPath =
+        //     "/BatchCharSet(ProductCode='" +
+        //     this._PassDB.ProductCode +
+        //     "',Batch='" +
+        //     this._PassDB.BatchNo +
+        //     "')";
+        //   console.log(setPath);
+        //   this._oModel.read(setPath, {
+        //     method: "GET",
+        //     success: (oData) => {
+        //       console.log(oData);
+        //       resolve(oData);
+        //     },
+        //     error: (oError) => {
+        //       console.log(oError);
+        //       reject("");
+        //     },
+        //   });
+        // });
         console.log(this._PassDB.BatchNo);
-        var getDensity = new Promise((resolve, reject) => {
+        var getDensity = await new Promise((resolve, reject) => {
           var setPath =
             "/GetDensitySet(Material='" +
             this._PassDB.ProductCode +
@@ -202,34 +202,49 @@ sap.ui.define(
           });
         });
 
-        var Density = await getDensity;
-        var ShelfLife = await geBatchChar;
+        // var ShelfLife = await geBatchChar;
 
-        var getDenStandard = new Promise((resolve, reject) => {
-          var setPath =
-            "/GetStdDensitySet(Material='" + this._PassDB.ProductCode + "')";
-          console.log(setPath);
-          this._oModel.read(setPath, {
-            method: "GET",
-            success: (oData) => {
-              console.log(oData);
-              resolve(oData.Density);
-            },
-            error: (oError) => {
-              console.log(oError);
-              reject(0);
-            },
-          });
-        });
+        // var getDenStandard = new Promise((resolve, reject) => {
+        //   var setPath =
+        //     "/GetStdDensitySet(Material='" + this._PassDB.ProductCode + "')";
+        //   console.log(setPath);
+        //   this._oModel.read(setPath, {
+        //     method: "GET",
+        //     success: (oData) => {
+        //       console.log(oData);
+        //       resolve(oData.Density);
+        //     },
+        //     error: (oError) => {
+        //       console.log(oError);
+        //       reject(0);
+        //     },
+        //   });
+        // });
         // console.log(await getDenStandard);
-        if (parseFloat(Density) > 0) {
-          oModel.setProperty("/Density", Density);
+        if (parseFloat(getDensity) === 0) {
+          getDensity = await new Promise((resolve, reject) => {
+            var setPath =
+              "/GetStdDensitySet(Material='" + this._PassDB.ProductCode + "')";
+            console.log(setPath);
+            this._oModel.read(setPath, {
+              method: "GET",
+              success: (oData) => {
+                console.log(oData);
+                resolve(oData.Density);
+              },
+              error: (oError) => {
+                console.log(oError);
+                reject(0);
+              },
+            });
+          });
+          oModel.setProperty("/Density", getDensity);
         } else {
-          oModel.setProperty("/Density", await getDenStandard);
+          oModel.setProperty("/Density", getDensity);
         }
 
-        oModel.setProperty("/Manufacture", ShelfLife.Manufacture);
-        oModel.setProperty("/Expiration", ShelfLife.Expiration);
+        // oModel.setProperty("/Manufacture", ShelfLife.Manufacture);
+        // oModel.setProperty("/Expiration", ShelfLife.Expiration);
       },
       removeDuplicateObjects: function (arr) {
         return arr.filter((obj, index, self) => {

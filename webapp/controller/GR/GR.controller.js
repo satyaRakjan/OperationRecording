@@ -79,6 +79,7 @@ sap.ui.define(
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
         this._PassDB = oLocalStorage.get("ListPOModel");
+        console.log(this._PassDB)
         this._TempModel = oLocalStorage.get("TempModel").GR.filter(obj => obj.Order === this._POId);
         this._onClearMsg();
         this._refreshView();
@@ -178,7 +179,7 @@ sap.ui.define(
               // }, Promise.resolve([]));
               // oModel.setProperty("/ToleranceList", await sumWithdrawalQty);
               oModel.setProperty("/ComponentList", sortbom);
-
+              oModel.refresh(true)
               this.getTable.setBusy(false);
             }.bind(this)
           )
