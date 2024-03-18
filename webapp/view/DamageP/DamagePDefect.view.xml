@@ -7,21 +7,21 @@
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
-                        <Title id="_IDGenexpandedTitle" text="{Defect>/PO}"></Title>
+                        <Title id="_IDGenexpandedTitle" text="{Defect>/PO/ProductionOrder}"></Title>
                         <Text id="_IDGenTextDisplay" text="Production Order" />
                     </VBox>
                 </uxap:expandedHeading>
 
                 <uxap:snappedHeading>
                     <VBox id="_IDGenVBoxsnappedHeading">
-                        <Title id="_IDGensnappedTitle" text="{Defect>/PO}"></Title>
+                        <Title id="_IDGensnappedTitle" text="{Defect>/PO/ProductionOrder}"></Title>
                         <Text id="_IDGenTextDisplaysnappedHeading" text="Production Order" />
                     </VBox>
                 </uxap:snappedHeading>
 
                 <uxap:actions>
                     <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
-                        type="Emphasized"
+                        type="Emphasized" enabled="{= ${Defect>/PO/OrderStatus} !== 'TECO' }"
                         tooltip="Upload" press="_handlePost" />
                 </uxap:actions>
 
@@ -36,7 +36,12 @@
                     text="Components" />
 
                 <FlexBox id="_IDGenFlexBox2" alignItems="Start">
-                    <Text id="text2" class="sapThemeFontSize HeadetTextSize"
+                    <ObjectAttribute id="_IDGenObjectAttribute1" active="true"
+                        class="sapThemeFontSize HeadetTextSize"
+                        title="{path: 'Defect>/Defect/ProductCode', formatter: '.FormatCostCenter'}"
+                        text="{Defect>/Defect/ProductName}" />
+
+                    <!-- <Text id="text2" class="sapThemeFontSize HeadetTextSize"
                         text="{path: 'Defect>/Defect/ProductCode', formatter: '.FormatCostCenter'}">
                         <layoutData>
                             <FlexItemData id="_IDGenFlexItemData1" growFactor="1" />
@@ -48,10 +53,15 @@
                         <layoutData>
                             <FlexItemData id="_IDGenFlexItemData2" growFactor="3" />
                         </layoutData>
-                    </Text>
+                    </Text> -->
                 </FlexBox>
                 <FlexBox id="_IDGenFlexBox4" alignItems="Start">
-                    <Text id="text4" text="Package Type">
+                    <ObjectAttribute id="PGType" active="true"
+                        class="sapThemeFontSize HeadetTextSize"
+                        title="Package Type"
+                        text="Can" />
+
+                    <!-- <Text id="text4" text="Package Type">
                         <layoutData>
                             <FlexItemData id="_IDGenFlexItemData3" growFactor="1" />
                         </layoutData>
@@ -60,7 +70,7 @@
                         <layoutData>
                             <FlexItemData id="_IDGenFlexItemData4" growFactor="3" />
                         </layoutData>
-                    </Text>
+                    </Text> -->
                 </FlexBox>
                 <FlexBox id="_IDGenFlexBox3" alignItems="Start" justifyContent="SpaceBetween">
                     <Text id="text6"
@@ -160,6 +170,7 @@
                                                                             id="_IDGenButtonCancel"
                                                                             text="Cancel"
                                                                             type="Negative"
+                                                                            enabled="{= ${Defect>/PO/OrderStatus} !== 'TECO' }"
                                                                             visible="{ parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}],formatter: '.visibleCancel'}"
                                                                             press="_handleCancelGI" />
                                                                         <StepInput

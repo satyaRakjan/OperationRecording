@@ -49,6 +49,7 @@
                 <ObjectAttribute id="_IDGenObjectAttribute5" active="true" title="Customer Name"
                     text="{GR>/GR/CustomerName}" />
                 <ObjectAttribute id="_IDGenObjectweightPerUnit" active="true"
+                    visible="{= ${GR>/GR/OrderType} ===  'FL01'}"
                     title="น้ำหนักต่อหน่วย"
                     text=" {
                         path:'GR>/GR/weightPerUnit',
@@ -57,6 +58,7 @@
                     } KG">
                 </ObjectAttribute>
                 <ObjectAttribute id="_IDGenObjectweightLower" active="true"
+                    visible="{= ${GR>/GR/OrderType} ===  'FL01'}"
                     title="น้ำหนักต่ำสุด (Kgs.)"
                     text="{
                         path:'GR>/GR/weightLower',
@@ -65,6 +67,7 @@
                     }  KG">
                 </ObjectAttribute>
                 <ObjectAttribute id="_IDGenObjectweightHigher" active="true"
+                    visible="{= ${GR>/GR/OrderType} ===  'FL01'}"
                     title="น้ำหนักสูงสุด (Kgs.)"
                     text="{
                         path:'GR>/GR/weightHigher',
@@ -99,8 +102,10 @@
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
                                         <Button ariaHasPopup="Dialog" type="Default"
                                             id="_IDGenButton1" text="Add"
+                                            enabled="{= ${GR>/GR/OrderStatus} !== 'TECO' }"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
                                         <Button ariaHasPopup="Dialog" id="_IDGenButton"
+                                            enabled="{= ${GR>/GR/OrderStatus} !== 'TECO' }"
                                             tooltip="edit" text="Edit"
                                             icon="sap-icon://user-edit" press="_handleEdit" />
                                     </OverflowToolbar>

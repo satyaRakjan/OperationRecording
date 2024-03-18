@@ -85,6 +85,7 @@ sap.ui.define(
         this._PCId = oEvent.getParameter("arguments").PC;
         this._PassDB = oLocalStorage.get("ObjModel");
         this._TempModel = oLocalStorage.get("TempModel").Damage;
+        this._POModel = oLocalStorage.get("ListPOModel");
         this._checkBom = parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
         this._refreshView();
       },
@@ -93,7 +94,7 @@ sap.ui.define(
         this.getTable = this.getView().byId("listId");
         this.getTable.setBusy(true);
         var oModel = this.getView().getModel("Defect");
-        oModel.setProperty("/PO", this._POId);
+        oModel.setProperty("/PO", this._POModel);
         oModel.setProperty("/Defect", this._PassDB);
 
         oModel.setProperty("/ComponentTemp", this._TempModel.filter(obj => obj.Order === this._POId && obj.Material === this._PCId));

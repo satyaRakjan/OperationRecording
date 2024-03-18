@@ -63,9 +63,11 @@
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
 
                                         <Button ariaHasPopup="Dialog" type="Default"
+                                            enabled="{= ${GI>/GI/OrderStatus} !== 'TECO' }"
                                             id="_IDGenButton1" text="Add"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
                                         <Button ariaHasPopup="Dialog" id="_IDGenButton"
+                                            enabled="{= ${GI>/GI/OrderStatus} !== 'TECO' }"
                                             tooltip="edit" text="Edit"
                                             icon="sap-icon://user-edit" press="_handleEdit" />
                                     </OverflowToolbar>

@@ -27,13 +27,16 @@
                     <ObjectAttribute id="_IDGenObjectAttribute1" active="true" title="Density"
                         text="{DamageP>/Density}" />
 
+                    <ObjectAttribute id="_IDGenObjectStatusSL" title="Shelf Life" active="true"
+                        text="{DamageP>/PO/ShelfLife} ({DamageP>/PO/PeriodShelfLife})" />
+
                     <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
-                        title="Date of Manufacture"
+                        title="วันผลิต"
                         text="{path: 'DamageP>/PO/Manufacture',type: 'sap.ui.model.odata.type.Date',
                         constraints: { displayFormat: 'Date' }}" />
 
                     <ObjectAttribute id="_IDGenObjectAttribute-" active="true"
-                        title="Shelf Life Expiration"
+                        title="ควรใช้ก่อน"
                         text="{path: 'DamageP>/PO/Expiration',type: 'sap.ui.model.odata.type.Date',
                         constraints: { displayFormat: 'Date' }}">
                     </ObjectAttribute>
@@ -96,9 +99,11 @@
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
                                         <Button ariaHasPopup="Dialog" type="Default"
                                             id="_IDGenButton1" text="Add"
+                                            enabled="{= ${DamageP>/PO/OrderStatus} !== 'TECO' }"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
                                         <Button ariaHasPopup="Dialog" id="_IDGenButton"
                                             tooltip="edit" text="Edit"
+                                            enabled="{= ${DamageP>/PO/OrderStatus} !== 'TECO' }"
                                             icon="sap-icon://user-edit" press="_handleEdit" />
                                         <!-- <Button id="_IDGenButton5" ariaHasPopup="Dialog"
                                         icon="sap-icon://alert"

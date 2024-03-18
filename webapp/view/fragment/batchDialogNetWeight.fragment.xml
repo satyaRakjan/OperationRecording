@@ -8,7 +8,7 @@
 		title="ชั่งหลายถัง"
 		id="addManyBatchDialog">
 		<content>
-			<List id="ListDialog" sticky="HeaderToolbar,InfoToolbar" mode="Delete"
+			<List id="ListDialog" mode="Delete"
 				delete="DeleteDialog" items="{path: 'dialog>/listItem'}">
 				<headerToolbar>
 					<OverflowToolbar id="_IDGenOverflowToolbar1">

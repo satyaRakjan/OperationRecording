@@ -230,7 +230,7 @@ sap.ui.define(
                 );
               });
             var addTempToDataCopie = [...oDataDB].concat([...filterTemp]);
-            oModel.setProperty("/PO", that._POId);
+            oModel.setProperty("/PO", that._POModel);
             oModel.setProperty("/GRUsed", that._PassDB);
             oModel.setProperty("/ComponentList", addTempToDataCopie);
             console.log(oDataDB);
@@ -866,6 +866,17 @@ sap.ui.define(
             text: "Cancel",
             type: "Negative",
             press: this._handleCancelGI.bind(this),
+            enabled: {
+              path: "GRBatchUsed>/PO/OrderStatus",
+              formatter: function (value) {
+                if (value === "TECO") {
+                  return value === true;
+
+                } else {
+                  return value === false;
+                }
+              }
+            },
             visible: {
               parts: [
                 { path: "GRBatchUsed>GI" },

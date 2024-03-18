@@ -71,7 +71,7 @@
                 </uxap:snappedTitleOnMobile> -->
 				<uxap:actions>
 					<Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
-						type="Emphasized"
+						type="Emphasized" enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
 						tooltip="Upload" press="_handlePost" />
 				</uxap:actions>
 			</uxap:ObjectPageDynamicHeaderTitle>
@@ -147,13 +147,16 @@
 
 										<Button ariaHasPopup="Dialog" type="Default"
 											id="_IDGenButton1" text="Add"
+											enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
 											tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
 										<Button ariaHasPopup="Dialog" id="EditBtn"
 											tooltip="edit"
+											enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
 											icon="sap-icon://upload" text="Send"
 											press="_handleEdit" visible="false" />
 										<Button ariaHasPopup="Dialog" id="DeleteBtn"
 											tooltip="Delete"
+											enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
 											icon="sap-icon://delete" text="Delete"
 											press="_handleDelete" type="Reject" visible="true" />
 										<!-- <Button ariaHasPopup="Dialog" id="_IDGenEditBtn"
@@ -311,6 +314,7 @@
 												constraints: { displayFormat: 'Date' }}" />
 											<Button id="_IDGenBtnCancel" text="Cancel"
 												type="Negative"
+												enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
 												visible="{ parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>Cancelled'},{path: 'TimeConPO>CancelConfirm'}],formatter: '.visibleCancel'}"
 												press="_handleCancelGI" />
 

@@ -169,8 +169,10 @@ sap.ui.define(
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getTable = this.getView().byId("tableFlushing");
+
+
         // var DefaultBtn = this.getView().byId("DefaultBatch");
-        // this.getTable.setBusy(true);
+        this.getTable.setBusy(true);
         var oModel = this.getView().getModel("Flushing");
         oModel.setProperty("/ComponentList", []);
         oModel.setProperty("/ComponentTemp", this._TempModel);
@@ -250,13 +252,13 @@ sap.ui.define(
               // DefaultBtn.setVisible(false)
             }
 
-            oModel.setProperty("/PO", that._POId);
+            oModel.setProperty("/PO", that._PassDB);
             var addTempToDataCopie = oDataDB.concat([...ComponentTemp]);
 
             oModel.setProperty("/ComponentList", addTempToDataCopie);
             that.refreshTable(oModel);
 
-            // that.getTable.setBusy(false);
+            that.getTable.setBusy(false);
           })
           .catch(function (error) {
             console.log(error)

@@ -176,92 +176,64 @@ sap.ui.define(
               }
             });
             var copieSort = [...sortbom];
-            const sumWithdrawalQty = copieSort.reduce(async (accumulator, currentValue) => {
-              const awaitaccumulator = await accumulator;
-              var copieCurrent = { ...currentValue }
-              const codePrefix = copieCurrent.ProductCode.substring(0, 7); // Get the first 7 characters
-              var keyID = copieCurrent.MRPController + copieCurrent.SortString
-              var foundTolerance = ToleranceDB.find(item => item.MRPController + item.SortString === keyID);
-              if (foundTolerance) {
-                copieCurrent["Over"] = foundTolerance.Over;
-                copieCurrent["Under"] = foundTolerance.Under;
-              } else {
-                copieCurrent["Over"] = 0.5;
-                copieCurrent["Under"] = -0.5;
-              }
-
-              var checkBom = copieCurrent.RequirementQty > 0;
-
-              if (checkBom === true) {
-                copieCurrent["secondary"] = false;
-                awaitaccumulator.push(copieCurrent)
-              } else {
-                var existingItemIndex = awaitaccumulator.findIndex(item => item.ProductCode.startsWith(codePrefix));
-                if (existingItemIndex > -1) {
-                  var getObecjt = awaitaccumulator[existingItemIndex];
-                  if (getObecjt) {
-                    if (getObecjt.Unit !== copieCurrent.Unit) {
-                      var conVertUnit = await that.convertUom(
-                        copieCurrent.ProductCode,
-                        that._PassDB.Plant,
-                        copieCurrent.Batch,
-                        copieCurrent.Unit,
-                        getObecjt.Unit,
-                        parseFloat(copieCurrent.WithdrawalQty),
-                        0,
-                        0,
-                      );
-                      getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(conVertUnit);
-                      copieCurrent.Unit = "";
-                      copieCurrent.RequirementQty = "";
-                      copieCurrent.WithdrawalQty = "";
-                    } else {
-                      getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(copieCurrent.WithdrawalQty);
-                      copieCurrent.Unit = "";
-                      copieCurrent.RequirementQty = "";
-                      copieCurrent.WithdrawalQty = "";
-                    }
-                  }
-                  copieCurrent["secondary"] = true;
-                  awaitaccumulator.push(copieCurrent)
+            if (ToleranceDB.length > 0) {
+              const sumWithdrawalQty = copieSort.reduce(async (accumulator, currentValue) => {
+                const awaitaccumulator = await accumulator;
+                var copieCurrent = { ...currentValue }
+                const codePrefix = copieCurrent.ProductCode.substring(0, 7); // Get the first 7 characters
+                var keyID = copieCurrent.MRPController + copieCurrent.SortString
+                var foundTolerance = ToleranceDB.find(item => item.MRPController + item.SortString === keyID);
+                if (foundTolerance) {
+                  copieCurrent["Over"] = foundTolerance.Over;
+                  copieCurrent["Under"] = foundTolerance.Under;
+                } else {
+                  copieCurrent["Over"] = 0.5;
+                  copieCurrent["Under"] = -0.5;
                 }
-              }
-              // if (existingItemIndex > -1) {
-              //   var getObecjt = awaitaccumulator[existingItemIndex];
-              //   if (getObecjt) {
-              //     if (getObecjt.Unit !== copieCurrent.Unit) {
-              //       var conVertUnit = await that.convertUom(
-              //         copieCurrent.ProductCode,
-              //         that._PassDB.Plant,
-              //         copieCurrent.Batch,
-              //         copieCurrent.Unit,
-              //         getObecjt.Unit,
-              //         parseFloat(copieCurrent.WithdrawalQty),
-              //         0,
-              //         0,
-              //       );
-              //       getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(conVertUnit);
-              //       copieCurrent.Unit = "";
-              //       copieCurrent.RequirementQty = "";
-              //       copieCurrent.WithdrawalQty = "";
-              //     } else {
-              //       getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(copieCurrent.WithdrawalQty);
-              //       copieCurrent.Unit = "";
-              //       copieCurrent.RequirementQty = "";
-              //       copieCurrent.WithdrawalQty = "";
-              //     }
-              //   }
-              //   copieCurrent["secondary"] = true;
-              //   awaitaccumulator.push(copieCurrent)
-              // } else {
-              //   copieCurrent["secondary"] = false;
-              //   awaitaccumulator.push(copieCurrent)
-              // }
 
-              return awaitaccumulator;
-            }, Promise.resolve([]));
-            console.log(await sumWithdrawalQty)
-            oModel.setProperty("/ToleranceList", await sumWithdrawalQty);
+                var checkBom = copieCurrent.RequirementQty > 0;
+
+                if (checkBom === true) {
+                  copieCurrent["secondary"] = false;
+                  awaitaccumulator.push(copieCurrent)
+                } else {
+                  var existingItemIndex = awaitaccumulator.findIndex(item => item.ProductCode.startsWith(codePrefix));
+                  if (existingItemIndex > -1) {
+                    var getObecjt = awaitaccumulator[existingItemIndex];
+                    if (getObecjt) {
+                      if (getObecjt.Unit !== copieCurrent.Unit) {
+                        var conVertUnit = await that.convertUom(
+                          copieCurrent.ProductCode,
+                          that._PassDB.Plant,
+                          copieCurrent.Batch,
+                          copieCurrent.Unit,
+                          getObecjt.Unit,
+                          parseFloat(copieCurrent.WithdrawalQty),
+                          0,
+                          0,
+                        );
+                        getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(conVertUnit);
+                        copieCurrent.Unit = "";
+                        copieCurrent.RequirementQty = "";
+                        copieCurrent.WithdrawalQty = "";
+                      } else {
+                        getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(copieCurrent.WithdrawalQty);
+                        copieCurrent.Unit = "";
+                        copieCurrent.RequirementQty = "";
+                        copieCurrent.WithdrawalQty = "";
+                      }
+                    }
+                    copieCurrent["secondary"] = true;
+                    awaitaccumulator.push(copieCurrent)
+                  }
+                }
+
+                return awaitaccumulator;
+              }, Promise.resolve([]));
+              oModel.setProperty("/ToleranceList", await sumWithdrawalQty);
+            }
+
+
             oModel.setProperty("/ComponentList", sortbom);
             that.getTable.setBusy(false);
             console.log(sortbom)

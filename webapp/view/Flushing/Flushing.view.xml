@@ -6,20 +6,20 @@
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
-                        <Title id="_IDGenexpandedTitle" text="{Flushing>/PO}"></Title>
+                        <Title id="_IDGenexpandedTitle" text="{Flushing>/PO/ProductionOrder}"></Title>
                         <Text id="_IDGenTextDisplay" text="Production Order" />
                     </VBox>
                 </uxap:expandedHeading>
 
                 <uxap:snappedHeading>
                     <VBox id="_IDGenVBoxsnappedHeading">
-                        <Title id="_IDGensnappedTitle" text="{Flushing>/PO}"></Title>
+                        <Title id="_IDGensnappedTitle" text="{Flushing>/PO/ProductionOrder}"></Title>
                         <Text id="_IDGenTextDisplaysnappedHeading" text="Production Order" />
                     </VBox>
                 </uxap:snappedHeading>
                 <uxap:actions>
                     <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
-                        type="Emphasized"
+                        type="Emphasized" enabled="{= ${Flushing>/PO/OrderStatus} !== 'TECO' }"
                         tooltip="Upload" press="_handlePost" />
                 </uxap:actions>
 
@@ -55,14 +55,17 @@
                                             press="_handleAdd($event ,'AddNew',true)" /> -->
                                         <Button ariaHasPopup="Dialog" type="Default"
                                             id="_IDGenButton1" text="Add"
+                                            enabled="{= ${Flushing>/PO/OrderStatus} !== 'TECO' }"
                                             tooltip="Add" icon="sap-icon://add"
                                             press="_handleAdd($event ,'AddNew',false)" />
                                         <Button ariaHasPopup="Dialog" id="EditBtn"
                                             tooltip="edit"
+                                            enabled="{= ${Flushing>/PO/OrderStatus} !== 'TECO' }"
                                             icon="sap-icon://upload" text="Send"
                                             press="_handleEdit" visible="false" />
                                         <Button ariaHasPopup="Dialog" id="DeleteBtn"
                                             tooltip="Delete"
+                                            enabled="{= ${Flushing>/PO/OrderStatus} !== 'TECO' }"
                                             icon="sap-icon://delete" text="Delete"
                                             press="_handleDelete" type="Reject" visible="true" />
                                         <!-- <Button ariaHasPopup="Dialog" id="_IDGenButton"
@@ -249,6 +252,7 @@
 												constraints: { displayFormat: 'Date' }}" />
                                             <Button id="_IDGenButtonCancel" text="Cancel"
                                                 type="Negative"
+                                                enabled="{= ${Flushing>/PO/OrderStatus} !== 'TECO' }"
                                                 visible="{ parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'}],formatter: '.visibleCancel'}"
                                                 press="_handleCancelGI" />
 

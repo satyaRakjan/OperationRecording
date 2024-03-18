@@ -159,29 +159,34 @@ sap.ui.define(
           });
         });
         if (matCodeBom) {
-
-
-          getDen = await new Promise((resolve, reject) => {
-            var setPath =
-              "/GetDensitySet(Material='" +
-              matCodeBom.ProductCode +
-              "',Plant='" +
-              matCodeBom.Plant +
-              "',Batch='" +
-              matCodeBom.Batch +
-              "')";
-            console.log(setPath);
-            this._oModel.read(setPath, {
-              method: "GET",
-              success: (oData) => {
-                console.log(oData);
-                resolve(oData.Density);
-              },
-              error: (oError) => {
-                reject(0);
-              },
+          console.log(matCodeBom)
+          if (matCodeBom.Batch) {
+            getDen = await new Promise((resolve, reject) => {
+              var setPath =
+                "/GetDensitySet(Material='" +
+                String(matCodeBom.ProductCode) +
+                "',Plant='" +
+                String(matCodeBom.Plant) +
+                "',Batch='" +
+                String(matCodeBom.Batch) +
+                "')";
+              console.log(setPath);
+              this._oModel.read(setPath, {
+                method: "GET",
+                success: (oData) => {
+                  console.log(oData);
+                  resolve(oData.Density30);
+                },
+                error: (oError) => {
+                  console.log(oError)
+                  reject(0);
+                },
+              });
             });
-          });
+          } else {
+            getDen = 0;
+          }
+
           if (parseFloat(getDen) === 0) {
             getDen = await new Promise((resolve, reject) => {
               var setPath =
@@ -190,7 +195,7 @@ sap.ui.define(
                 method: "GET",
                 success: (oData) => {
                   console.log(oData);
-                  resolve(oData.Density30);
+                  resolve(oData.Density);
                 },
                 error: (oError) => {
                   console.log(oError);
@@ -199,18 +204,31 @@ sap.ui.define(
               });
             });
           }
+          console.log(matCodeBom.BaseUnit)
+          console.log("น้ำหนัก= " + parseFloat(getConvertQty))
           if (matCodeBom.BaseUnit === "KG") {
-            weightPerUnit = parseFloat(getConvertQty).toFixed(2);
+            // weightPerUnit = parseFloat(getConvertQty) / 100;
+
+            weightPerUnit = parseFloat(getConvertQty)
           } else {
-            console.log(parseFloat(getDen) - 0.0011)
+            console.log("น้ำหนัก= " + parseFloat(getConvertQty))
+            console.log("Den= " + parseFloat(getDen))
+            console.log("Den - 0.0011= " + (parseFloat(getDen) - 0.0011))
+            // console.log(((parseFloat(getDen) - 0.0011) / 100))
             weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
-
-            weightPerUnit = weightPerUnit.toFixed(2)
-
+            console.log("น้ำหนัก * Den - 0.0011= " + weightPerUnit)
+            weightPerUnit = weightPerUnit
+            console.log("น้ำหนัก(result)= " + weightPerUnit)
             // this.calculateDecimal(weightPerUnit)
           }
           var foundCal = CalWeightSet.results.filter(sVal => sVal.Customer === this._PassDB.Customer.replace(/^0+/, ''));
           console.log(foundCal)
+
+          if (foundCal.length === 0) {
+            foundCal = CalWeightSet.results.filter(sVal => sVal.Customer === "");
+          }
+          console.log(foundCal)
+
           let weightRange = null;
 
           for (let i = 0; i < foundCal.length; i++) {
@@ -222,26 +240,36 @@ sap.ui.define(
               weightRange = range;
             }
           }
-
+          console.log(weightRange)
           if (weightRange) {
+            if (weightRange.Customer === "10000012") {
+              weightPerUnit = 1.00025 * weightPerUnit;
+              weightPerUnit = weightPerUnit
+            }
+            console.log(weightRange)
             // weightLower = parseFloat(weightPerUnit) + this.calculatePercentage(weightPerUnit, -0.1, 0.1);
             if (parseFloat(weightRange.Under) < 0) {
               // weightLower = parseFloat(weightPerUnit) + (parseFloat(weightPerUnit) * parseFloat(-0.1));
-              weightLower = parseFloat(weightPerUnit) + (parseFloat(weightPerUnit) * parseFloat(-0.1));
+
+              weightLower = parseFloat(weightPerUnit) + ((parseFloat(weightPerUnit) * parseFloat(weightRange.Under)) / 100);
             } else {
-              weightLower = parseFloat(weightPerUnit) - (parseFloat(weightPerUnit) * parseFloat(-0.1));
+              weightLower = parseFloat(weightPerUnit) - ((parseFloat(weightPerUnit) * parseFloat(weightRange.Under)) / 100);
             }
 
-            weightHigher = parseFloat(weightPerUnit) + (parseFloat(weightPerUnit) * parseFloat(0.1));
+            weightHigher = parseFloat(weightPerUnit) + ((parseFloat(weightPerUnit) * parseFloat(weightRange.Over)) / 100);
           }
         }
 
         console.log("น้ำหนักต่อหน่วย: " + weightPerUnit);
         console.log("ต่ำสุด: " + weightLower);
         console.log("สูงสุด: " + weightHigher);
-        this._PassDB["weightPerUnit"] = weightPerUnit;
-        this._PassDB["weightLower"] = weightLower.toFixed(3);
-        this._PassDB["weightHigher"] = weightHigher.toFixed(3);
+        var decimalLenght = 2;
+        if (this._PassDB.OrderType === "FL01" && this._Plant === "2003") {
+          decimalLenght = 3;
+        }
+        this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
+        this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);
+        this._PassDB["weightHigher"] = weightHigher.toFixed(decimalLenght);
         // jQuery.sap.storage(jQuery.sap.storage.Type.local).put("ListPOModel", this._PassDB);
 
         sModel.setProperty("/ProductionOrder", this._PassDB);
@@ -354,14 +382,6 @@ sap.ui.define(
       },
       handleQuickViewPress: function (oEvent) {
 
-        // this._attachFile = Fragment.load({
-        //   id: this.createId("addAttachFile"),
-        //   name: "zppe0021.view.fragment.attachFile",
-        //   controller: this,
-        // }).then(function (oDialog) {
-        //   oView.addDependent(oDialog);
-        //   return oDialog;
-        // });
         var that = this;
         var oModel = this.getView().getModel("DetailPo");
 
@@ -385,23 +405,6 @@ sap.ui.define(
           oPopover.openBy(oButton);
         });
 
-        // var oView = this.getView();
-
-        // if (!this._pQuickView) {
-        //   this._pQuickView = Fragment.load({
-        //     id: this.createId("BomText"),
-        //     name: "zppe0021.view.fragment.BomTextPopover",
-        //     controller: this
-        //   }).then(function (oQuickView) {
-        //     oView.addDependent(oQuickView);
-        //     return oQuickView;
-        //   });
-        // }
-        // this._pQuickView.then(function (oQuickView) {
-        //   oQuickView.setModel(oModel);
-        //   oQuickView.open();
-        // });
-        // this.openQuickView(oEvent, oModel);
       },
       onListPress: function (oEvent) {
         const label = oEvent.getSource().getLabel();

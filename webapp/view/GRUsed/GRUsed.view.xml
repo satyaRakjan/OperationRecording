@@ -6,13 +6,13 @@
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
-                        <Title id="_IDGenexpandedTitle" text="{GRUsed>/PO}"></Title>
+                        <Title id="_IDGenexpandedTitle" text="{GRUsed>/GR/ProductionOrder}"></Title>
                     </VBox>
                 </uxap:expandedHeading>
 
                 <uxap:snappedHeading>
                     <VBox id="_IDGenVBoxsnappedHeading">
-                        <Title id="_IDGensnappedTitle" text="{GRUsed>/PO}"></Title>
+                        <Title id="_IDGensnappedTitle" text="{GRUsed>/GR/ProductionOrder}"></Title>
                     </VBox>
                 </uxap:snappedHeading>
 
@@ -54,15 +54,18 @@
                             <Table id="tableGRUsed" inset="false" mode="MultiSelect"
                                 items="{path: 'GRUsed>/ComponentList',sorter: {
                                     path: 'GRUsed>ProductCode'
-                                }}" updateFinished="._onTableUpate">
+                                }}"
+                                updateFinished="._onTableUpate">
                                 <headerToolbar>
                                     <OverflowToolbar id="_IDGenOverflowToolbar1">
                                         <Title id="listTitle" text="Components" level="H2" />
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
                                         <Button ariaHasPopup="Dialog" type="Default"
+                                            enabled="{= ${GRUsed>/GR/OrderStatus} !== 'TECO' }"
                                             id="_IDGenButton1" text="Add"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
                                         <Button ariaHasPopup="Dialog" id="_IDGenButton"
+                                            enabled="{= ${GRUsed>/GR/OrderStatus} !== 'TECO' }"
                                             tooltip="edit" text="Edit"
                                             icon="sap-icon://user-edit" press="_handleEdit" />
                                     </OverflowToolbar>
@@ -123,7 +126,8 @@
                                         press="_onItemPress"
                                         highlight="{path: 'GRUsed>GRUsed', formatter: '.highlightFormatter'}">
                                         <cells>
-                                            <!-- <Text id="_IDGenTextItemNo" text="{path: 'GR>OrderItem'}" /> -->
+                                            <!-- <Text id="_IDGenTextItemNo" text="{path:
+                                            'GR>OrderItem'}" /> -->
                                             <ObjectIdentifier id="_IDGenTextDisplay1"
                                                 title="{path: 'GRUsed>ProductCode', formatter: '.FormatCostCenter'}" />
                                             <ObjectStatus id="_IDGenObjectStatus1"

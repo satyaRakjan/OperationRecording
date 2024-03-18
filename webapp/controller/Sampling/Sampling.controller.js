@@ -76,6 +76,7 @@ sap.ui.define(
         var getUnit = this.fetchOdata("MatAddUoMSet", [
           new Filter("Material", "EQ", this._POModel.ProductCode),
         ]);
+        oModel.setProperty("/PO", this._PassDB);
         var that = this;
         this._oModel.read(
           "/OrderAdditionalSet('" + this._POModel.ProductionOrder + "')?",

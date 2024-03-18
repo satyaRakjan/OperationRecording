@@ -7,7 +7,7 @@
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
                         <Title id="_IDGenexpandedTitle" text="Product Sampling (Blending)"></Title>
-                        <!-- <Text id="_IDGenTextDisplay" text="Production Order" /> -->
+                        <Text id="_IDGenTextDisplay" text="{Sampling>/PO/ProductionOrder}" />
                     </VBox>
                 </uxap:expandedHeading>
 
@@ -31,11 +31,11 @@
                 <!-- <uxap:snappedTitleOnMobile>
                     <Title id="_IDGenOnMobileTitle" text="{GI>/PO}"></Title>
                 </uxap:snappedTitleOnMobile> -->
-                <uxap:actions>
+                <!-- <uxap:actions>
                     <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
-                        type="Emphasized"
+                        type="Emphasized" enabled="{= ${Sampling>/PO/OrderStatus} !== 'TECO' }"
                         tooltip="Upload" press="_handlePost" />
-                </uxap:actions>
+                </uxap:actions> -->
             </uxap:ObjectPageDynamicHeaderTitle>
             <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/PO}"
             showTitleSelector="true"
@@ -85,13 +85,24 @@
                                                 text="{Sampling>UoM}" />
                                         </Select>
                                         <Label id="_IDGenLabel3" text="Status" />
-                                        
-                                        <ObjectStatus id="_IDGenTextDisplay6" text="{parts: [{path: 'Sampling>/Approve'}], formatter: '.statusFormatter'}"
-                                        state="{path: 'Sampling>/Approve', formatter: '.highlightFormatter'}" />
+
+                                        <ObjectStatus id="_IDGenTextDisplay6"
+                                            text="{parts: [{path: 'Sampling>/Approve'}], formatter: '.statusFormatter'}"
+                                            state="{path: 'Sampling>/Approve', formatter: '.highlightFormatter'}" />
                                         <!-- <Select id="_IDGenInput2"  selectedKey="">
                                         </Select> -->
                                     </f:content>
                                 </f:SimpleForm>
+                                <FlexBox id="_IDGenFlexBox1"
+                                    alignItems="Center"
+                                    justifyContent="End">
+                                    <Button id="sendBtn" icon="sap-icon://upload" text="Send"
+                                        type="Emphasized"
+                                        enabled="{= ${Sampling>/PO/OrderStatus} !== 'TECO' }"
+                                        tooltip="Upload" press="_handlePost" />
+                                </FlexBox>
+
+
                             </VBox>
                         </uxap:blocks>
                     </uxap:ObjectPageSubSection>

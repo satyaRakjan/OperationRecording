@@ -6,14 +6,14 @@
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
-                        <Title id="_IDGenexpandedTitle" text="{GRBatchUsed>/PO}"></Title>
+                        <Title id="_IDGenexpandedTitle" text="{GRBatchUsed>/PO/ProdcutionOrder}"></Title>
                         <Text id="_IDGenTextDisplay" text="Production Order" />
                     </VBox>
                 </uxap:expandedHeading>
 
                 <uxap:snappedHeading>
                     <VBox id="_IDGenVBoxsnappedHeading">
-                        <Title id="_IDGensnappedTitle" text="{GRBatchUsed>/PO}"></Title>
+                        <Title id="_IDGensnappedTitle" text="{GRBatchUsed>/PO/ProdcutionOrder}"></Title>
                         <Text id="_IDGenTextDisplaysnappedHeading" text="Production Order" />
                     </VBox>
                 </uxap:snappedHeading>
@@ -102,10 +102,12 @@
                                             <ToolbarSpacer id="_IDGenToolbarSpacer1" />
                                             <Button ariaHasPopup="Dialog" id="EditBtn"
                                                 tooltip="edit"
+                                                enabled="{= ${GRBatchUsed>/PO/OrderStatus} !== 'TECO' }"
                                                 icon="sap-icon://upload" text="Send"
                                                 press="_handleEdit" visible="false" />
                                             <Button ariaHasPopup="Dialog" id="DeleteBtn"
                                                 tooltip="Delete"
+                                                enabled="{= ${GRBatchUsed>/PO/OrderStatus} !== 'TECO' }"
                                                 icon="sap-icon://delete" text="Delete"
                                                 press="_handleDelete" type="Reject" visible="true" />
                                         </OverflowToolbar>
@@ -136,6 +138,7 @@
                                 <FlexBox id="BoxAddBatch" alignItems="Center"
                                     justifyContent="Center">
                                     <Button id="AddBatchBtn" icon="sap-icon://add" text="Add Batch"
+                                        enabled="{= ${GRBatchUsed>/PO/OrderStatus} !== 'TECO' }"
                                         press="_onAddBatch" />
                                 </FlexBox>
                             </VBox>

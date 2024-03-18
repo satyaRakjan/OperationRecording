@@ -213,7 +213,7 @@ sap.ui.define(
         var getComponent = this.fetchOdata("ComponentListGRSet", filterComponent);
         var that = this;
 
-        oModel.setProperty("/PO", that._POId);
+        oModel.setProperty("/PO", that._POModel);
         getComponent
           .then(
             function (data) {
@@ -1241,6 +1241,17 @@ sap.ui.define(
             text: "Cancel",
             type: "Negative",
             press: this._handleCancelGI.bind(this),
+            enabled: {
+              path: "GRBatch>/PO/OrderStatus",
+              formatter: function (value) {
+                if (value === "TECO") {
+                  return value === true;
+
+                } else {
+                  return value === false;
+                }
+              }
+            },
             visible: {
               parts: [
                 { path: "GRBatch>GI" },
@@ -1834,7 +1845,35 @@ sap.ui.define(
                   }.bind(this),
                   // type: "Number",
                   // valueLiveUpdate: true,
-                  enabled: false,
+                  enabled: {
+                    parts: [
+                      {
+                        value: "ConvertQty",
+                      },
+                      {
+                        value: "Enabled",
+                      },
+                      {
+                        path: callFunction.formatPath("02", sType, "ScreenType"),
+                      },
+                      {
+                        path: callFunction.formatPath("02", sType, "SelectUnit"),
+                      },
+                      {
+                        path: callFunction.formatPath("02", sType, "Unit"),
+                      },
+                      {
+                        path: callFunction.formatPath("02", sType, "ParallelUoM"),
+                      },
+                      {
+                        path: callFunction.formatPath("02", sType, "ConvertUnit"),
+                      },
+                      {
+                        path: callFunction.formatPath("02", sType, "CWM"),
+                      },
+                    ],
+                    formatter: this.visibleFieldInput.bind(this)
+                  },
                   layoutData: new GridData({
                     span: "XL1 L2 M2 S4",
                   }),

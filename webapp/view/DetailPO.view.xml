@@ -106,12 +106,14 @@
                     text="{DetailPo>/ProductionOrder/SalesOrder}" />
                 <ObjectStatus id="_IDGenObjectStatus7" title="Customer"
                     text="{path: 'DetailPo>/ProductionOrder/Customer',formatter: '.removeLeadingZerost'}   {DetailPo>/ProductionOrder/CustomerName}" />
+                <ObjectAttribute id="_IDGenObjectStatusSL" title="Shelf Life" active="true"
+                    text="{DetailPo>/ProductionOrder/ShelfLife} ({DetailPo>/ProductionOrder/PeriodShelfLife})" />
                 <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
-                    title="Date of Manufacture"
+                    title="วันผลิต"
                     text="{path: 'DetailPo>/ProductionOrder/Manufacture',type: 'sap.ui.model.odata.type.Date',
                     constraints: { displayFormat: 'Date' }}" />
                 <ObjectAttribute id="_IDGenObjectAttribute" active="true"
-                    title="Shelf Life Expiration"
+                    title="ควรใช้ก่อน"
                     text="{path: 'DetailPo>/ProductionOrder/Expiration',type: 'sap.ui.model.odata.type.Date',
                     constraints: { displayFormat: 'Date' }}">
                 </ObjectAttribute>
@@ -119,6 +121,7 @@
                     text="{DetailPo>/ProductionOrder/BOMText}"
                     overflowMode="InPlace" /> -->
                 <ObjectAttribute id="_IDGenObjectweightPerUnit" active="true"
+                    visible="{= ${DetailPo>/ProductionOrder/OrderType} ===  'FL01'}"
                     title="น้ำหนักต่อหน่วย"
                     text=" {
                         path:'DetailPo>/ProductionOrder/weightPerUnit',
@@ -127,6 +130,7 @@
                     } KG">
                 </ObjectAttribute>
                 <ObjectAttribute id="_IDGenObjectweightLower" active="true"
+                    visible="{= ${DetailPo>/ProductionOrder/OrderType} ===  'FL01'}"
                     title="น้ำหนักต่ำสุด (Kgs.)"
                     text="{
                         path:'DetailPo>/ProductionOrder/weightLower',
@@ -135,6 +139,7 @@
                     }  KG">
                 </ObjectAttribute>
                 <ObjectAttribute id="_IDGenObjectweightHigher" active="true"
+                    visible="{= ${DetailPo>/ProductionOrder/OrderType} ===  'FL01'}"
                     title="น้ำหนักสูงสุด (Kgs.)"
                     text="{
                         path:'DetailPo>/ProductionOrder/weightHigher',
