@@ -23,6 +23,17 @@
 						<VBox id="BoxForm" visible="false">
 							<Label id="_IDGenLabel3" text="Product Description" />
 							<Input id="ProductDes" value="" editable="false" />
+							<!-- <Label id="_IDGenLabelRefOrder" required="true" text="Product Code"
+							/>
+							<Input id="refOrder" valueStateText="โปรดระบุ Product Code"
+								showSuggestion="false" valueHelpRequest="_onHelpRequest($event ,'Code')"
+								showValueHelp="true" valueHelpOnly="true"
+								suggestionItemSelected="_onInputSelectItem"
+								suggestionItems="{path: 'GI>/ComponentList'}">
+								<suggestionItems>
+									<core:Item id="_IDGenListItemRefOrder" text="{GI>ProductCode}" />
+								</suggestionItems>
+							</Input> -->
 							<!-- <Label id="_IDGenLabel4" text="Requirement Date" /> -->
 							<!-- <DatePicker id="ReqDate" value="" editable="false" /> -->
 							<!-- <Label id="_IDGenLabel7" required="true" text="Storage Location" />

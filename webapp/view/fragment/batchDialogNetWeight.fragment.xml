@@ -10,13 +10,13 @@
 		<content>
 			<List id="ListDialog" mode="Delete"
 				delete="DeleteDialog" items="{path: 'dialog>/listItem'}">
-				<headerToolbar>
+				<!-- <headerToolbar>
 					<OverflowToolbar id="_IDGenOverflowToolbar1">
 						<ToolbarSpacer id="_IDGenToolbarSpacer1" />
 						<Button id="editButton" icon="sap-icon://add" text="Item" type="Transparent"
 							press="._AddMoreInOut" />
 					</OverflowToolbar>
-				</headerToolbar>
+				</headerToolbar> -->
 				<CustomListItem id="_IDGenCustomListItem1">
 					<!-- <HBox id="_IDGenHBox1">
 						<core:Icon id="_IDGenIcon1" size="2rem" src="sap-icon://attachment-photo"
@@ -28,6 +28,11 @@
 					</HBox> -->
 				</CustomListItem>
 			</List>
+			<FlexBox id="BoxAddBatch" alignItems="Center"
+				justifyContent="Center">
+				<Button id="editButton" icon="sap-icon://add" text="Item" type="Transparent"
+					press="._AddMoreInOut" />
+			</FlexBox>
 		</content>
 		<buttons>
 			<Button id="_addManyGenButtonSave" type="Emphasized" text="Add"

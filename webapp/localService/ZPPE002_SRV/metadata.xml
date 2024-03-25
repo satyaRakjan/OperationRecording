@@ -2,7 +2,6 @@
 <edmx:Edmx Version="1.0" xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:sap="http://www.sap.com/Protocols/SAPData">
     <edmx:DataServices m:DataServiceVersion="2.0">
         <Schema Namespace="ZPPE002_SRV" xml:lang="en" sap:schema-version="1" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
-            <Annotation Term="Core.SchemaVersion" String="1.0.0" xmlns="http://docs.oasis-open.org/odata/ns/edm"/>
             <EntityType Name="ProductionOrderList" sap:label="Production Order List" sap:content-version="1">
                 <Key>
                     <PropertyRef Name="ProductionOrder"/>
@@ -74,6 +73,7 @@
                 <Property Name="GI" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="GI Flag" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="BatchFlag" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="Batch Management Indicator" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="SortString" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Sort String" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="PlanQty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Plan Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="ZPPE002Log" sap:content-version="1">
                 <Key>
@@ -315,6 +315,9 @@
                 <Property Name="MRPController" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="MRP Controller" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
                 <Property Name="MRPConName" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="MRP controller Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Customer" Type="Edm.String" Nullable="false" MaxLength="50" sap:unicode="false" sap:label="Customer" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
+                <Property Name="ShelfLife" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Total shelf life" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="PeriodShelfLife" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Period Shelf Life Expiration Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="BOMText" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="BOM Longtext" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <NavigationProperty Name="GRDetail" Relationship="ZPPE002_SRV.AssoGRDetail" FromRole="FromRole_AssoGRDetail" ToRole="ToRole_AssoGRDetail"/>
                 <NavigationProperty Name="GIDetail" Relationship="ZPPE002_SRV.AssoGIDetail" FromRole="FromRole_AssoGIDetail" ToRole="ToRole_AssoGIDetail"/>
                 <NavigationProperty Name="FlushingDetail" Relationship="ZPPE002_SRV.AssoFlushingDetail" FromRole="FromRole_AssoFlushingDetail" ToRole="ToRole_AssoFlushingDetail"/>
@@ -1414,6 +1417,7 @@
                     <End EntitySet="AdditionalDetailSet" Role="ToRole_AssoAdditionalDetail"/>
                 </AssociationSet>
             </EntityContainer>
+            <Annotation Term="Core.SchemaVersion" String="1.0.0" xmlns="http://docs.oasis-open.org/odata/ns/edm"/>
             <atom:link rel="self" href="https://fiorids4.sap.psp.co.th/sap/opu/odata/sap/ZPPE002_SRV/$metadata" xmlns:atom="http://www.w3.org/2005/Atom"/>
             <atom:link rel="latest-version" href="https://fiorids4.sap.psp.co.th/sap/opu/odata/sap/ZPPE002_SRV/$metadata" xmlns:atom="http://www.w3.org/2005/Atom"/>
         </Schema>

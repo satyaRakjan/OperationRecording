@@ -113,7 +113,8 @@ sap.ui.define(
           // new Filter("Plant", "EQ", this._Plant),
           new Filter("OrderType", "EQ", this._POModel.OrderType)
         ]);
-
+        console.log(this._POModel.Division)
+        console.log(this._POModel.OrderType)
         // var CalWeightSet = this.fetchOdata("CalWeightSet", [
         //   new Filter("Division", "EQ", this._POModel.Division),
         //   new Filter("Plant", "EQ", this._Plant),

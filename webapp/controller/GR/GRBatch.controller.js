@@ -1244,11 +1244,12 @@ sap.ui.define(
             enabled: {
               path: "GRBatch>/PO/OrderStatus",
               formatter: function (value) {
+                console.log(value)
                 if (value === "TECO") {
-                  return value === true;
+                  return false;
 
                 } else {
-                  return value === false;
+                  return true;
                 }
               }
             },
@@ -1413,6 +1414,7 @@ sap.ui.define(
               "',Batch='" +
               String(Batch) +
               "')";
+            console.log(setPath)
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
@@ -1424,7 +1426,7 @@ sap.ui.define(
             });
           });
           var Density = await getDensity;
-
+          console.log(Density)
           if (typeof this.oBatchDialog !== "undefined") {
             var batchDialogModel = this.oBatchDialog.getModel();
             if (parseFloat(Density) > 0) {
@@ -2902,7 +2904,21 @@ sap.ui.define(
         }
         if (sGetObj.ScreenType === "02") {
 
-          this.findLastBatch(sGetObj.Material, sGetObj.Plant, sGetObj.Location);
+          var lastBatch = await this.findLastBatch(sGetObj.Material, sGetObj.Plant, sGetObj.Location);
+          console.log(lastBatch)
+          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "LastBatch", lastBatch);
+
+          var getLastDen = await this.findDensity(sGetObj.Material, sGetObj.Plant, sGetObj.Batch);
+          console.log(getLastDen)
+
+          if (parseFloat(getLastDen) > 0) {
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "DensityLast", getLastDen);
+
+          } else {
+            var getDenStandard = await this.findDenStd(sGetObj.Material);
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "DensityLast", getDenStandard);
+
+          }
         }
       },
       _onFilterConfirm: async function (oEvent, oDailogName) {

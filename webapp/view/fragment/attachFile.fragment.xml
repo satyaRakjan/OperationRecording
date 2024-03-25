@@ -19,7 +19,6 @@
 				maxFileNameLength="30"
 				maxFileSize="200"
 				mediaTypes="text/plain,application/msword,image/png"
-				uploadUrl=""
 				items="{ path: 'dialog>/attachList', templateShareable: false}"
 				mode="None"
 				selectionChanged="onSelectionChange">
@@ -48,6 +47,7 @@
 				</upload:toolbar>
 				<upload:items>
 					<upload:UploadSetItem id="_IDGenUploadSetItem1"
+						openPressed="fileAttachPress"
 						visibleEdit="false"
 						visibleRemove="false"
 						fileName="{dialog>FileName}"

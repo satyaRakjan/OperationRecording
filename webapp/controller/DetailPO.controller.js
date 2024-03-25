@@ -368,6 +368,83 @@ sap.ui.define(
         //   MessageBox.information("not Found");
         // }
       },
+      fileAttachPress: function (oEvent) {
+        console.log(oEvent)
+        console.log(oEvent.getParameters("object"))
+        var getObject = oEvent.getParameters("object")
+        // if (getObject["item"]) {
+        //   console.log(getObject["item"])
+        //   var oXHR = new XMLHttpRequest();
+        //   oXHR.open('GET', getObject["item"].getUrl());
+        //   oXHR.responseType = "blob";
+        //   oXHR.onload = function () {
+        //     console.log(oXHR)
+        //     // aHeaderParts = aHeaderParts[1].split("\"");
+        //     // console.log(aHeaderParts)
+
+        //     // var sFilenameFromServer = aHeaderParts[1];
+
+        //     // let lastIndex = sFilenameFromServer.lastIndexOf("\\");
+        //     // console.log(sFilenameFromServer)
+        //     // let result = sFilenameFromServer.substring(0, lastIndex+1);
+
+        //     // if (oXHR.status < 400 && oXHR.response && oXHR.response.size > 0) {
+        //     //   var sHeaderContentDisposition = decodeURIComponent(oXHR.getResponseHeader("content-disposition"));
+        //     //   var aHeaderParts = sHeaderContentDisposition.split("filename=");
+        //     //   aHeaderParts = aHeaderParts[1].split("\"");
+        //     //   var sFilenameFromServer = aHeaderParts[1];
+
+        //     //   let lastIndex = sFilenameFromServer.lastIndexOf("\\");
+        //     //   console.log(sFilenameFromServer)
+        //     //   let result = sFilenameFromServer.substring(0, lastIndex + 1)
+        //     //   console.log(aHeaderParts)
+        //     //   if (sap.ui.Device.browser.msie) {
+        //     //     window.navigator.msSaveOrOpenBlob(oXHR.response, sFilenameFromServer);
+        //     //   } else {
+        //     //     window.open(result)
+        //         // we have to use an a-element, because we have to set a filename
+        //         // other download options do not allow this
+        //         // var oA = document.createElement("a");
+        //         // oA.href = window.URL.createObjectURL(oXHR.response);
+
+        //         // oA.style.display = "none";
+
+
+        //         //if (sap.ui.Device.system.phone) {
+        //         //  for whatver reason, it's not possible to set this for mobile devices
+        //         //	oA.target = "_blank";
+        //         //}
+
+        //         // oA.download = "https://sapui5.hana.ondemand.com/sdk/#/topic/322f55d0cf1e4b459cc1911c899b7a5f.html";
+        //         // document.body.appendChild(oA);
+        //         // console.log(oA)
+        //         // oA.click();
+        //         // document.body.removeChild(oA);
+        //         // // setTimeout is needed for safari on iOS
+        //         // setTimeout(function () {
+        //         //   window.URL.revokeObjectURL(oA.href);
+        //         // }, 250);
+        //       // }
+        //     } else {
+        //       // MessageToast.show("Something went wrong!");
+        //     }
+        //   }.bind(this);
+        //   oXHR.send();
+
+
+
+        // }
+
+        // var link = document.createElement('a');
+        // link.style.display = 'none';
+        // document.body.appendChild(link);
+
+        // var showBtn = document.querySelector('.show');
+
+        // showBtn.onclick = function () {
+        //   browser.downloads.showDefaultFolder();
+        // }
+      },
       FormatLink: function (sObj) {
         var pdfUrl = "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='" + sObj.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + sObj.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocVersion='" + sObj.DocumentInfoRecordDocVersion + "',DocumentInfoRecordDocPart='" + sObj.DocumentInfoRecordDocPart + "',LogicalDocument='" + sObj.LogicalDocument + "',ArchiveDocumentID='" + sObj.ArchiveDocumentID + "',LinkedSAPObjectKey='" + sObj.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + sObj.BusinessObjectTypeName + "')/$value";
 

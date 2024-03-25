@@ -41,7 +41,7 @@ sap.ui.define([], function () {
       valueID: "Den30",
       unit: false,
       headerText: false,
-      visibleTable: true,
+      visibleTable: false,
     },
     {
       label: "Requirement Qty",
@@ -189,7 +189,7 @@ sap.ui.define([], function () {
       visibleTable: false,
     },
     {
-      label: "Plan Qty(DR) ",
+      label: "Plan Qty (DR) ",
       valueID: "VolumeObsDR",
       unit: true,
       headerText: false,
@@ -334,6 +334,13 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
+      label: "Den @30",
+      valueID: "Den30",
+      unit: false,
+      headerText: false,
+      visibleTable: false,
+    },
+    {
       label: "Density",
       valueID: "Density",
       unit: false,
@@ -381,7 +388,13 @@ sap.ui.define([], function () {
     //   unit: true,
     //   headerText: "Plan",
     // },
-
+    {
+      label: "VolumeObs",
+      valueID: "VolumeObsQty",
+      unit: true,
+      headerText: "Plan",
+      visibleTable: false,
+    },
     {
       label: "Qty L30",
       valueID: "QtyL30",
@@ -477,6 +490,13 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
+      label: "Den @30",
+      valueID: "Den30",
+      unit: false,
+      headerText: false,
+      visibleTable: false,
+    },
+    {
       label: "Plan Qty",
       valueID: "VolumeObs",
       unit: true,
@@ -559,81 +579,88 @@ sap.ui.define([], function () {
 
   return {
     findFormName: function (MRP) {
+      var setDefault;
+      if (MRP.default) {
+        setDefault = MRP.default;
+      } else {
+        setDefault = MRP;
+      }
+      console.log(MRP)
       var Form = [];
       switch (true) {
-        case MRP === "R01":
+        case setDefault === "R01":
           Form.push({
             form: BaseOil,
             default: "01",
           });
           break;
-        case MRP === "01":
+        case setDefault === "01":
           Form.push({
             form: BaseOil,
             default: "01",
           });
           break;
-        case MRP === "R02":
+        case setDefault === "R02":
           Form.push({
             form: Additive,
             default: "03",
           });
           break;
-        case MRP === "03":
+        case setDefault === "03":
           Form.push({
             form: Additive,
             default: "03",
           });
           break;
-        case MRP === "P01":
+        case setDefault === "P01":
           Form.push({
             form: Packaging,
             default: "04",
           });
           break;
-        case MRP === "04":
+        case setDefault === "04":
           Form.push({
             form: Packaging,
             default: "04",
           });
           break;
-        case MRP === "S01":
+        case setDefault === "S01":
           Form.push({
             form: Packaging,
             default: "04",
           });
           break;
-        case MRP === "I01":
+        case setDefault === "I01":
           Form.push({
             form: Packaging,
             default: "04",
           });
           break;
-        case MRP === "I02":
+        case setDefault === "I02":
           Form.push({
             form: Packaging,
             default: "04",
           });
           break;
-        case MRP === "F30":
+        // case MRP === "F30":
+        //   Form.push({
+        //     form: Packaging,
+        //     default: "04",
+        //   });
+        //   break;
+        case setDefault.startsWith("F"):
           Form.push({
             form: Packaging,
             default: "04",
           });
           break;
-        case MRP.startsWith("F"):
-          Form.push({
-            form: Packaging,
-            default: "04",
-          });
-          break;
-        case MRP === "F20":
-          Form.push({
-            form: Packaging,
-            default: "04",
-          });
-          break;
-        case MRP === "02":
+        // case MRP === "F20":
+        //   Form.push({
+        //     form: Packaging,
+        //     default: "04",
+        //   });
+        //   break;
+        case setDefault === "02":
           Form.push({
             form: Mass,
             default: "02",

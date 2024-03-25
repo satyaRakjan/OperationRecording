@@ -269,6 +269,7 @@ sap.ui.define([], function () {
 
   return {
     findFormName: function (MRP) {
+      console.log(MRP)
       var Form = [];
       if (MRP.startsWith("F") || MRP.startsWith("I") || MRP.startsWith("J")) {
         Form.push({

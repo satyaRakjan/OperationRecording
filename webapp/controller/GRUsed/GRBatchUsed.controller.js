@@ -870,10 +870,10 @@ sap.ui.define(
               path: "GRBatchUsed>/PO/OrderStatus",
               formatter: function (value) {
                 if (value === "TECO") {
-                  return value === true;
+                  return false;
 
                 } else {
-                  return value === false;
+                  return true;
                 }
               }
             },
