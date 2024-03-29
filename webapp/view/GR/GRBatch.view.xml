@@ -65,8 +65,8 @@
                     </ObjectAttribute>
                     <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom"
                         number="{
-						parts:[{path:'GRBatch>/GR/RequirementQty'},{path:'GRBatch>/GR/Unit'}],
-						type: 'sap.ui.model.type.Currency',
+                        path:'GRBatch>/GR/RequirementQty',
+						type: 'sap.ui.model.type.Float',
 						formatOptions: {showMeasure: false}
 					}"
                         unit="{GRBatch>/GR/Unit}" />

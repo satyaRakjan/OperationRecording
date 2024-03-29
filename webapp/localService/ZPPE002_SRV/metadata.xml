@@ -73,7 +73,7 @@
                 <Property Name="GI" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="GI Flag" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="BatchFlag" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="Batch Management Indicator" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="SortString" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Sort String" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="PlanQty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Plan Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="RefOrderItem" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Ref Order Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="ZPPE002Log" sap:content-version="1">
                 <Key>
@@ -129,7 +129,7 @@
                 <Property Name="EmptyTank" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="Empty Tank" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="RefItem" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Ref Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ReqQty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:unit="BaseUnit" sap:label="Requirement Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="PlanQty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:unit="BaseUnit" sap:label="Plan Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="RefOrderItem" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Ref Order Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="WithdrawQty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:unit="BaseUnit" sap:label="Withdrawal Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="DL" Type="Edm.String" Nullable="false" MaxLength="5" sap:unicode="false" sap:label="DL" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="DipBefore" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:unit="BaseUnit" sap:label="Dip Before" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>

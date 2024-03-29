@@ -66,6 +66,12 @@
 								state="Information"
 								icon=""
 								active="true" />
+							<ObjectStatus id="_IDGenObjectStatus2"
+								title="Document Version"
+								text="{dialog>DocumentInfoRecordDocVersion}"
+								state="Information"
+								icon=""
+								active="true" />
 						</upload:statuses>
 					</upload:UploadSetItem>
 				</upload:items>

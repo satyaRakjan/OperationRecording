@@ -131,9 +131,10 @@ sap.ui.define(
         this._POModel = oLocalStorage.get("ListPOModel");
         console.log(this._POModel)
         this._TempModel = oLocalStorage.get("TempModel").GR;
-
+        console.log(this._PassDB.RequirementQty)
         this.haveReqQty =
           parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
+        console.log(this.haveReqQty)
         this._onClearMsg();
         this._refreshView("Init");
       },
@@ -277,8 +278,8 @@ sap.ui.define(
             //DB
             var oDataDB = results[4].results;
 
-            console.log(oDataDB)
-            if (that.haveReqQty === true !== "" && that._POModel.BatchNo !== "") {
+            console.log(that.haveReqQty)
+            if (that.haveReqQty === true && that._POModel.BatchNo !== "") {
               var getBatch = [...oDataDB].filter(function (obj) {
                 return (
                   obj.DeleteFlag === false && obj.Batch === that._POModel.BatchNo

@@ -138,16 +138,16 @@
                                                 text="{GRUsed>ProductName}" />
                                             <ObjectNumber id="_IDGenTextDisplay4"
                                                 number="{
-                                    parts:[{path:'GRUsed>RequirementQty'},{path:'GRUsed>RequirementQty'}],
-                                    type: 'sap.ui.model.type.Currency',
-                                    formatOptions: {showMeasure: false}
+                                                path:'GRUsed>RequirementQty',
+                                                type: 'sap.ui.model.type.Float',
+                                                formatOptions: {showMeasure: false}
                                 }"
                                                 unit="{GRUsed>Unit}" />
                                             <ObjectNumber id="_IDGenTextDisplay5"
                                                 number="{
-                                    parts:[{path:'GRUsed>WithdrawalQty'},{path:'GRUsed>WithdrawalQty'}],
-                                    type: 'sap.ui.model.type.Currency',
-                                    formatOptions: {showMeasure: false}
+                                                path:'GRUsed>WithdrawalQty',
+                                                type: 'sap.ui.model.type.Float',
+                                                formatOptions: {showMeasure: false}
                                 }"
                                                 unit="{GRUsed>Unit}" />
                                             <Text id="_IDGenTextDisplay6"

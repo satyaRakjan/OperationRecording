@@ -471,8 +471,8 @@
                             <ObjectNumber
                                 id="_IDGenTextDisplay4"
                                 number="{
-                                    parts:[{path:'ListPO>Quantity'},{path:'ListPO>Quantity'}],
-                                    type: 'sap.ui.model.type.Currency',
+                                    path:'ListPO>Quantity',
+                                    type: 'sap.ui.model.type.Float',
                                     formatOptions: {showMeasure: false}
                                 }"
                                 unit="{ListPO>Unit}"
@@ -481,8 +481,8 @@
                             <ObjectNumber
                                 id="_IDGenTextDisplay5"
                                 number="{
-                                    parts:[{path:'ListPO>DeliveryQty'},{path:'ListPO>DeliveryQty'}],
-                                    type: 'sap.ui.model.type.Currency',
+                                    path:'ListPO>DeliveryQty',
+                                    type: 'sap.ui.model.type.Float',
                                     formatOptions: {showMeasure: false}
                                 }"
                                 unit="{ListPO>Unit}"

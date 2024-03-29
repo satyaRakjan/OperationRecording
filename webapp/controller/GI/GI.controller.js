@@ -312,7 +312,7 @@ sap.ui.define(
 
           var setObj = {
             BaseUnit: sItem.BaseUnit,
-            Batch: sItem.Batch,
+            Batch: "",
             BatchFlag: true,
             CWM: sItem.CWM,
             GI: false,
@@ -324,7 +324,7 @@ sap.ui.define(
             ProductionOrder: sItem.Order,
             RequirementDate: formatDate,
             RequirementQty: 0,
-            SortString: "",
+            SortString: sItem.SortString,
             Unit: sItem.Unit,
             WithdrawalQty: "",
             temp: true
@@ -719,11 +719,13 @@ sap.ui.define(
 
           var setPO;
           if (
-            this._getPoCodeObject.getProperty("ProductCode").startsWith("P")
+            this._getPoCodeObject.getProperty("MRPController").startsWith("I")
           ) {
-            setPO = this._POModel.ProductionOrder;
-          } else {
             setPO = this._POId;
+
+          } else {
+            setPO = this._POModel.ProductionOrder;
+
           }
 
           this.oRouter.navTo("RouteGIBatch", {
@@ -986,12 +988,16 @@ sap.ui.define(
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GI");
         var ProductCode = oCell.getProperty("ProductCode");
+        var MrpControl = oCell.getProperty("MRPController");
         var setPO;
-        if (ProductCode.startsWith("P")) {
-          setPO = this._POModel.ProductionOrder;
-        } else {
+        if (MrpControl.startsWith("I")) {
           setPO = this._POId;
+
+        } else {
+          setPO = this._POModel.ProductionOrder;
+
         }
+        console.log(oCell)
 
         oLocalStorage.put("ObjModel", oCell.getObject());
 

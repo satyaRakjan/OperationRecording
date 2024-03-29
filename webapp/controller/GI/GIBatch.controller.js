@@ -194,7 +194,7 @@ sap.ui.define(
         oModel.setProperty("/ComponentList", []);
         oModel.setProperty("/ComponentTemp", []);
         oModel.setProperty("/ComponentTemp", this._TempModel);
-        oModel.setProperty("/PO", this._ListPO);
+        oModel.setProperty("/PO", this._POId);
 
 
 
@@ -215,7 +215,7 @@ sap.ui.define(
             getSelectedIcontab.setSelectedKey(selectMrp.default);
           }
         }
-
+        console.log(this._PCId)
         let parts = this._PCId.split("-");
         var oFilter = [
           new Filter("Order", "EQ", this._POId),
@@ -352,6 +352,7 @@ sap.ui.define(
 
             ///getData
             var oDataDB = results[4].results;
+            console.log(oDataDB)
             that.getTable.setBusy(false);
             var defaultBatch;
             if (that.haveReqQty === true && that._PassDB.Batch !== "") {
@@ -488,22 +489,26 @@ sap.ui.define(
 
 
 
-
+        console.log(this._PassDB.MRPController)
         if (this._PassDB.MRPController === "R02" && parseFloat(this._PassDB.RequirementQty) === 0) {
           const prefix = { ...this._PassDB }.ProductCode.substring(0, 7);
           var componentGI = oLocalStorage.get("ComponentGI");
           var getWitdraw = componentGI.find(val => val.ProductCode.substring(0, 7) === prefix && parseFloat(val.RequirementQty) > 0);
-          var netWeightBom = await this.convertUom(
-            this._PCId,
-            this._PlantId,
-            "",
-            this._PassDB.Unit,
-            "KG",
-            parseFloat(getWitdraw),
-            parseFloat(0),
-            parseFloat(0),
-          );
-          sModel.setProperty("/ComponentBom", netWeightBom);
+          console.log(getWitdraw)
+          if (getWitdraw) {
+            sModel.setProperty("/ComponentBom", getWitdraw);
+
+          }
+          // var netWeightBom = await this.convertUom(
+          //   this._PCId,
+          //   this._PlantId,
+          //   "",
+          //   this._PassDB.Unit,
+          //   "KG",
+          //   parseFloat(getWitdraw),
+          //   parseFloat(0),
+          //   parseFloat(0),
+          // );
         }
 
 
@@ -1418,6 +1423,7 @@ sap.ui.define(
           MatGrp: filteredProducts.MatGrp,
           GI: false,
           BatchFlag: filteredProducts.BatchFlag,
+          SortString: this._PassDB.SortString,
           temp: true,
         };
 
@@ -3489,7 +3495,7 @@ sap.ui.define(
                   // planMeter: "",
                   // planMeterUnit: "",
                   value: {
-                    parts: [{ path: "GIBatch>/GI/RequirementQty" }, { path: "GIBatch>/GI/WithdrawalQty" }, { path: callFunction.formatPath("01", sType, "Unit") }, { path: callFunction.formatPath("01", sType, "Qty") }, { path: callFunction.formatPath("01", sType, "Actual") }, { value: sIndex }, { value: sType }, { path: callFunction.formatPath("01", sType, "ScreenType") }, { path: callFunction.formatPath("01", sType, "BOM") }, { path: "GIBatch>/ComponentBom/RequirementQty" }, { path: "GIBatch>/planMeter" }, { path: "GIBatch>/withDrawMeter" }, { path: "GIBatch>/planMassFlow" }, { path: callFunction.formatPath("01", sType, "Location") }, { path: callFunction.formatPath("01", sType, "Material") }, { path: callFunction.formatPath("01", sType, "Batch") }
+                    parts: [{ path: "GIBatch>/GI/RequirementQty" }, { path: "GIBatch>/GI/WithdrawalQty" }, { path: callFunction.formatPath("01", sType, "Unit") }, { path: callFunction.formatPath("01", sType, "Qty") }, { path: callFunction.formatPath("01", sType, "Actual") }, { value: sIndex }, { value: sType }, { path: callFunction.formatPath("01", sType, "ScreenType") }, { path: callFunction.formatPath("01", sType, "BOM") }, { path: "GIBatch>/ComponentBom" }, { path: "GIBatch>/planMeter" }, { path: "GIBatch>/withDrawMeter" }, { path: "GIBatch>/planMassFlow" }, { path: callFunction.formatPath("01", sType, "Location") }, { path: callFunction.formatPath("01", sType, "Material") }, { path: callFunction.formatPath("01", sType, "Batch") }
                       , { path: callFunction.formatPath("01", sType, "Density") }, { path: callFunction.formatPath("01", sType, "Temperature") }, { path: callFunction.formatPath("01", sType, "temp") }, { path: callFunction.formatPath("01", sType, "MeterAfter") }, { path: callFunction.formatPath("01", sType, "MeterBefore") }, { path: callFunction.formatPath("01", sType, "DL") },],
                     formatter: async function (sReq, sWitdraw, sUnit, sQty, sActual, sIndex, sType, sScreenType, sBom, sComponet, sMeterPlan, sMeterWithDraw, sMassFlow, sLocation, sMaterial, sBatch, sDensity, sTemp, sNew, sMeterAfter, sMeterBefore, sDL) {
 
@@ -3500,15 +3506,19 @@ sap.ui.define(
                       var setQty = parseFloat(sQty);
                       var setWitdraw = parseFloat(sWitdraw);
                       if (sScreenType === "03") {
+                        var setMaterial = "";
 
+                        console.log(sComponet)
                         setQty = parseFloat(sActual);
                         if (sBom === false) {
-                          setReq = parseFloat(sComponet);
+                          setReq = parseFloat(sComponet.RequirementQty);
+                          setMaterial = sComponet.ProductCode;
                         } else {
                           setReq = parseFloat(sMassFlow);
+                          setMaterial = sMaterial;
                         }
                         setReq = await this.convertUom(
-                          sMaterial,
+                          setMaterial,
                           this._PlantId,
                           "",
                           this._PassDB.Unit,
@@ -3517,9 +3527,7 @@ sap.ui.define(
                           parseFloat(0),
                           parseFloat(0),
                         );
-                        console.log("addMany: " + setReq)
 
-                        console.log(setReq)
 
                         setWitdraw = await this.convertUom(
                           sMaterial,
@@ -5571,17 +5579,7 @@ sap.ui.define(
                           that.doMessageboxAction("Qty", copieObject, oSelectedObject)
                         );
                       } else {
-                        // delete copieObject.temp;
-                        // delete copieObject.default;
-                        // delete copieObject.EditState;
-                        // if (oSelectedObject.temp === true) {
-                        //   const indexTemp = ComponentTemp.findIndex(
-                        //     (item) => item.ItemNo === oSelectedObject.ItemNo
-                        //   );
-                        //   ComponentTemp.splice(indexTemp, 1);
-                        //   that._UpdateTemp(ComponentTemp);
 
-                        // }
                         upDateList.push(copieObject);
 
                       }
@@ -5591,16 +5589,7 @@ sap.ui.define(
                       );
                     }
                   } else {
-                    // delete copieObject.temp;
-                    // delete copieObject.default;
-                    // delete copieObject.EditState;
-                    // if (oSelectedObject.temp === true) {
-                    //   const indexTemp = ComponentTemp.findIndex(
-                    //     (item) => item.ItemNo === oSelectedObject.ItemNo
-                    //   );
-                    //   ComponentTemp.splice(indexTemp, 1);
-                    //   that._UpdateTemp(ComponentTemp);
-                    // }
+
                     upDateList.push(copieObject);
                   }
                 } else {
@@ -5609,16 +5598,7 @@ sap.ui.define(
                       that.doMessageboxAction("Qty", copieObject, oSelectedObject)
                     );
                   } else {
-                    // delete copieObject.temp;
-                    // delete copieObject.default;
-                    // delete copieObject.EditState;
-                    // if (oSelectedObject.temp === true) {
-                    //   const indexTemp = ComponentTemp.findIndex(
-                    //     (item) => item.ItemNo === oSelectedObject.ItemNo
-                    //   );
-                    //   ComponentTemp.splice(indexTemp, 1);
-                    //   that._UpdateTemp(ComponentTemp);
-                    // }
+
                     upDateList.push(copieObject);
                   }
                 }

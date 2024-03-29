@@ -124,6 +124,7 @@ sap.ui.define(
                 setObjetArray = oDataCopie;
                 // oModel.setProperty("/ComponentList", oDataCopie);
               }
+              console.log(setObjetArray)
               var bom = setObjetArray.filter(val => parseFloat(val.RequirementQty) > 0);
               var notBom = setObjetArray.filter(val => parseFloat(val.RequirementQty) === 0);
               var sortbom = bom.sort((a, b) => parseInt(a.OrderItem) - parseInt(b.OrderItem));
@@ -135,7 +136,7 @@ sap.ui.define(
                   sortbom.splice(found + 1, 0, obj2);
                 }
               });
-              var copieSort = [...sortbom];
+              var copieSort = bom.concat(notBom);
               // const sumWithdrawalQty = copieSort.reduce(async (accumulator, currentValue) => {
               //   const awaitaccumulator = await accumulator;
               //   var copieCurrent = { ...currentValue }
@@ -178,7 +179,7 @@ sap.ui.define(
               //   return awaitaccumulator;
               // }, Promise.resolve([]));
               // oModel.setProperty("/ToleranceList", await sumWithdrawalQty);
-              oModel.setProperty("/ComponentList", sortbom);
+              oModel.setProperty("/ComponentList", copieSort);
               oModel.refresh(true)
               this.getTable.setBusy(false);
             }.bind(this)

@@ -1,4 +1,5 @@
-<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout"
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap"
+	xmlns:layout="sap.ui.layout"
 	controllerName="zppe0021.controller.TimeCon.TimeCon">
 	<uxap:ObjectPageLayout id="TimeCon" upperCaseAnchorBar="false" showFooter="false">
 		<uxap:headerTitle>
@@ -12,10 +13,13 @@
 									class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
 									text="{TimeCon>/POInfo/OrderTypeDesc}" />
 							</HBox>
-							<ObjectStatus id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize"
-								title="Product Code" text="{path: 'TimeCon>/POInfo/ProductCode', formatter: '.FormatCostCenter'}" />
-								
-							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code : {ProductCode}" /> -->
+							<ObjectStatus id="_IDGenTextDisplay10"
+								class="sapThemeFontSize HeadetTextSize"
+								title="Product Code"
+								text="{path: 'TimeCon>/POInfo/ProductCode', formatter: '.FormatCostCenter'}" />
+
+							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize
+							HeadetTextSize" text="Product Code : {ProductCode}" /> -->
 							<Text id="_IDGenText7" class="sapThemeFontSize secondHeaderSize"
 								text="{TimeCon>/POInfo/ProductName}" />
 						</VBox>
@@ -35,10 +39,14 @@
 									class="sapThemeBrand-asColor textColorBlue sapThemeFontSize HeadetTextSize"
 									text="{TimeCon>/POInfo/OrderTypeDesc}" />
 							</HBox>
-							<ObjectStatus id="_IDGenTextDisplaysnappedHeading10" class="sapThemeFontSize HeadetTextSize"
-								title="Product Code" text="{path: 'TimeCon>/POInfo/ProductCode', formatter: '.FormatCostCenter'}" />
-							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize HeadetTextSize" text="Product Code : {ProductCode}" /> -->
-							<Text id="_IDGenTextsnappedHeading2" class="sapThemeFontSize secondHeaderSize"
+							<ObjectStatus id="_IDGenTextDisplaysnappedHeading10"
+								class="sapThemeFontSize HeadetTextSize"
+								title="Product Code"
+								text="{path: 'TimeCon>/POInfo/ProductCode', formatter: '.FormatCostCenter'}" />
+							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize
+							HeadetTextSize" text="Product Code : {ProductCode}" /> -->
+							<Text id="_IDGenTextsnappedHeading2"
+								class="sapThemeFontSize secondHeaderSize"
 								text="{TimeCon>/POInfo/ProductName}" />
 						</VBox>
 					</VBox>
@@ -62,20 +70,26 @@
                     <Title id="_IDGenOnMobileTitle" text="{GI>/PO}"></Title>
                 </uxap:snappedTitleOnMobile> -->
 			</uxap:ObjectPageDynamicHeaderTitle>
-			<!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/PO}" showTitleSelector="true"
+			<!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{setName>/PO}"
+			showTitleSelector="true"
                 titleSelectorPress="handleTitleSelectorPress" objectSubtitle="Production Order"
                 titleSelectorTooltip="Custom Tooltip">
             </uxap:ObjectPageHeader> -->
 		</uxap:headerTitle>
 		<uxap:headerContent>
 			<VBox id="_IDGenVBox">
-				<Text id="_IDGenText6" class="sapThemeFontSize HeadetTextSize" text="Production Order Infomation" />
+				<Text id="_IDGenText6" class="sapThemeFontSize HeadetTextSize"
+					text="Production Order Infomation" />
 				<ObjectStatus id="_IDGenObjectStatus4" title="BOM Version"
 					text="{TimeCon>/POInfo/AlterBOM} {TimeCon>/POInfo/AlterText}" />
-				<ObjectStatus id="_IDGenObjectStatus5" title="Family" text="{TimeCon>/POInfo/Family}" />
-				<ObjectStatus id="_IDGenObjectStatus6" title="Sales Order" text="{TimeCon>/POInfo/SalesOrder}" />
-				<ObjectStatus id="_IDGenObjectStatus7" title="Customer Name" text="{TimeCon>/POInfo/CustomerName}" />
-				<!-- <Text id="text" class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
+				<ObjectStatus id="_IDGenObjectStatus5" title="Family"
+					text="{TimeCon>/POInfo/Family}" />
+				<ObjectStatus id="_IDGenObjectStatus6" title="Sales Order"
+					text="{TimeCon>/POInfo/SalesOrder}" />
+				<ObjectStatus id="_IDGenObjectStatus7" title="Customer Name"
+					text="{TimeCon>/POInfo/CustomerName}" />
+				<!-- <Text id="text" class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize
+				HeadetTextSize"
 					text="{TimeCon>/POInfo/OrderTypeDesc}" />
 				<Text id="text2" class="sapThemeFontSize HeadetTextSize" text="Product Code" />
 				<Text id="text3" text="{TimeCon>/POInfo/ProductCode} {TimeCon>/POInfo/ProductName}" /> -->
@@ -84,20 +98,25 @@
 		</uxap:headerContent>
 		<uxap:sections>
 			<!-- {= ${ComponentListReserSet}.length} -->
-			<uxap:ObjectPageSection id="ObjectPageSectionTimeCon" titleUppercase="false" showTitle="false">
+			<uxap:ObjectPageSection id="ObjectPageSectionTimeCon" titleUppercase="false"
+				showTitle="false">
 				<uxap:subSections>
-					<uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1" titleUppercase="false">
+					<uxap:ObjectPageSubSection id="_IDGenObjectPageSubSection1"
+						titleUppercase="false">
 						<uxap:blocks>
-							<Table id="tableTimeCon" inset="false" sticky="HeaderToolbar,ColumnHeaders"
+							<Table id="tableTimeCon" inset="false"
+								sticky="HeaderToolbar,ColumnHeaders"
 								mode="None" selectionChange="onSelectionChange"
 								items="{path: 'TimeCon>/ComponentList',sorter: {
                                     path: 'TimeCon>WorkCenter'
-                                }}" updateFinished="._onTableUpate">
+                                }}"
+								updateFinished="._onTableUpate">
 								<headerToolbar>
 									<OverflowToolbar id="_IDGenOverflowToolbar1">
 										<Title id="listTitle" text="Operation" level="H2" />
 										<ToolbarSpacer id="_IDGenToolbarSpacer1" />
-										<!-- <Button id="_IDGenButton5" ariaHasPopup="Dialog" icon="sap-icon://alert"
+										<!-- <Button id="_IDGenButton5" ariaHasPopup="Dialog"
+										icon="sap-icon://alert"
 											text="{= ${TimeCon>/messageNoti}.length }"
 											visible="{= ${TimeCon>/messageNoti}.length > 0 }" type="Emphasized"
 											press="_onMessagePopoverPress" />
@@ -111,43 +130,56 @@
 									<Column id="_IDGenColumn" demandPopin="true">
 										<Text id="_IDGenText" text="Work Center" />
 									</Column>
-									<Column id="_IDGenColumn2" popinDisplay="Inline" minScreenWidth="Tablet"
+									<Column id="_IDGenColumn2" popinDisplay="Inline"
+										minScreenWidth="Tablet"
 										demandPopin="true">
 										<Text id="_IDGenText2" text="Description" />
 									</Column>
-									<Column id="_IDGenColumn3" popinDisplay="Inline" minScreenWidth="Tablet"
+									<Column id="_IDGenColumn3" popinDisplay="Inline"
+										minScreenWidth="Tablet"
 										demandPopin="true">
 										<Text id="_IDGenText3" text="Operation ID" />
 									</Column>
-									<Column id="_IDGenColumn4" popinDisplay="Inline" minScreenWidth="Tablet"
+									<Column id="_IDGenColumn4" popinDisplay="Inline"
+										minScreenWidth="Tablet"
 										demandPopin="true">
 										<Text id="_IDGenText4" text="Planned for Confirmed" />
 									</Column>
-									<Column id="_IDGenColumn5" popinDisplay="Inline" minScreenWidth="Tablet"
+									<Column id="_IDGenColumn5" popinDisplay="Inline"
+										minScreenWidth="Tablet"
 										demandPopin="true">
 										<Text id="_IDGenText5" text="Actual Confirmed" />
 									</Column>
 								</columns>
 								<items>
 									<!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
-									<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle" type="Navigation"
+									<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
+										type="Navigation"
 										press="_onItemPress">
 										<cells>
-											<ObjectIdentifier id="_IDGenTextDisplay1" title="{TimeCon>WorkCenter}" />
-											<Text id="_IDGenTextDisplay2" class="sapThemeBrand-asColor textColorBlue"
+											<ObjectIdentifier id="_IDGenTextDisplay1"
+												title="{TimeCon>WorkCenter}" />
+											<Text id="_IDGenTextDisplay2"
+												class="sapThemeBrand-asColor textColorBlue"
 												text="{TimeCon>OperationText}" />
 											<Text id="_IDGenTextDisplay3" text="{TimeCon>Operation}" />
-											<ObjectNumber id="_IDGenTextDisplay5" number="{
-                                    parts:[{path:'TimeCon>PlanConfirm'}],
-                                    type: 'sap.ui.model.type.Currency',
-                                    formatOptions: {showMeasure: false}
-                                }" unit="{TimeCon>PlanConfirmUnit}" />
-											<ObjectNumber id="_IDGenTextDisplay6" number="{
-                                    parts:[{path:'TimeCon>Confirm'}],
-                                    type: 'sap.ui.model.type.Currency',
-                                    formatOptions: {showMeasure: false}
-                                }" unit="{TimeCon>PlanConfirmUnit}" />
-											<!-- <Text id="_IDGenTextDisplay6" text="{path: 'TimeCon>RequirementDate',type: 'sap.ui.model.odata.type.Date',
+											<ObjectNumber id="_IDGenTextDisplay5"
+												number="{
+												path:'TimeCon>PlanConfirm',
+												type: 'sap.ui.model.type.Float',
+												formatOptions: {showMeasure: false}
+											}"
+												unit="{TimeCon>PlanConfirmUnit}" />
+											<ObjectNumber id="_IDGenTextDisplay6"
+												number="{
+												path:'TimeCon>Confirm',
+												type: 'sap.ui.model.type.Float',
+												formatOptions: {showMeasure: false}
+											}"
+												unit="{TimeCon>PlanConfirmUnit}" />
+											<!-- <Text id="_IDGenTextDisplay6" text="{path:
+											'TimeCon>RequirementDate',type:
+											'sap.ui.model.odata.type.Date',
                   constraints: { displayFormat: 'Date' }}" /> -->
 										</cells>
 									</ColumnListItem>
@@ -163,7 +195,8 @@
 
 				<ToolbarSpacer id="_IDGenToolbarSpacer2" />
 				<Button id="_IDGenButton3" type="Critical" text="Cancel" press="_handleCancelGI" />
-				<Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete" press="_handleDelete"
+				<Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete"
+					press="_handleDelete"
 					type="Reject" />
 				<!-- <Button id="_IDGenButton3" type="Accept" text="Save" press="_onCancel"  /> -->
 				<Button id="_IDGenButton4" type="Default" text="Cancel" press="_handleCancel" />

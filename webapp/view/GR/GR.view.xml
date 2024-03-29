@@ -181,17 +181,17 @@
                                                 text="{GR>ProductName}" />
                                             <ObjectNumber id="_IDGenTextDisplay4"
                                                 number="{
-                                    parts:[{path:'GR>RequirementQty'},{path:'GR>RequirementQty'}],
-                                    type: 'sap.ui.model.type.Currency',
-                                    formatOptions: {showMeasure: false}
-                                }"
+                                                path:'GR>RequirementQty',
+                                                type: 'sap.ui.model.type.Float',
+                                                formatOptions: {showMeasure: false}
+                                                }"
                                                 unit="{GR>Unit}" />
                                             <ObjectNumber id="_IDGenTextDisplay5"
                                                 number="{
-                                    parts:[{path:'GR>WithdrawalQty'},{path:'GR>WithdrawalQty'}],
-                                    type: 'sap.ui.model.type.Currency',
-                                    formatOptions: {showMeasure: false}
-                                }"
+                                                path:'GR>WithdrawalQty',
+                                                type: 'sap.ui.model.type.Float',
+                                                formatOptions: {showMeasure: false}
+                                                }"
                                                 unit="{GR>Unit}" />
                                             <Text id="_IDGenTextDisplay6"
                                                 text="{path: 'GR>RequirementDate',type: 'sap.ui.model.odata.type.Date',
