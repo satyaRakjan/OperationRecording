@@ -1554,7 +1554,7 @@ sap.ui.define(
 
 
         }
-        this._PassValueToCalConvert(getModel, sSetPath, sSetType)
+        this._PassValueToCalConvert(getModel, sSetPath, sSetType);
 
       },
       _onFilterConfirm: async function (oEvent, oDailogName) {
@@ -1687,7 +1687,8 @@ sap.ui.define(
           this._getNewStructure("Batch", sType, sIndex, getObject, filteredBatchLists);
         } else {
           if (getInputValue) {
-            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Batch", getInputValue.toUpperCase());
+            this.upDateModel(sType, sIndex, "Batch", getInputValue.toUpperCase());
+            // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Batch", getInputValue.toUpperCase());
 
           }
         }
