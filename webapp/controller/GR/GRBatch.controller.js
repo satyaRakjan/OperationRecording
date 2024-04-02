@@ -3328,16 +3328,21 @@ sap.ui.define(
                 } else {
                   if (copieObject.CWM === true) {
                     if (copieObject.ParallelUoM && parseFloat(copieObject.ParallelQty) === 0) {
-                      oMessage = {
-                        title: "รายการ: " + copieObject.ItemNo,
-                        subtitle: "",
-                        type: MessageType.Error,
-                        message:
-                          "'No Parallel Qty' *Require for posting mat doc",
-                        description:
-                          "'No Parallel Qty' *Require for posting mat doc",
-                      };
-                      getNotis.push(oMessage);
+                      if (copieObject.Batch === "N/A") {
+                        upDateList.push(copieObject);
+                      } else {
+                        oMessage = {
+                          title: "รายการ: " + copieObject.ItemNo,
+                          subtitle: "",
+                          type: MessageType.Error,
+                          message:
+                            "'No Parallel Qty' *Require for posting mat doc",
+                          description:
+                            "'No Parallel Qty' *Require for posting mat doc",
+                        };
+                        getNotis.push(oMessage);
+                      }
+
                     } else {
                       upDateList.push(copieObject);
                     }
