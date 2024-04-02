@@ -72,45 +72,51 @@ sap.ui.define([], function () {
                 var encodedsQty = encodeURIComponent(sQty + "m");
                 var TempDegree = encodeURIComponent(0 + "m");
                 var Den = encodeURIComponent(0 + "m");
-                var getConvertQty = new Promise((resolve, reject) => {
-                    var setPath =
-                        "/ConvertUoMSet(ProductCode='" +
-                        sPoCode +
-                        "',Plant='" +
-                        sPlant +
-                        "',Batch='" +
-                        sBatch +
-                        "',UoMIn='" +
-                        sUnitIn +
-                        "',UoMOut='" +
-                        sUnitOut +
-                        "',QuantityIn=" +
-                        encodedsQty +
-                        ",TempDegree=" +
-                        TempDegree +
-                        ",Density=" +
-                        Den +
-                        ",DenDV=" +
-                        true +
-                        ")";
-                    console.log(setPath)
-                    sModel.read(setPath, {
-                        method: "GET",
-                        success: (oData) => {
-                            console.log(oData)
-                            resolve(oData.QuantityOut);
-                        },
-                        error: (oError) => {
-                            console.log(oError)
-                            reject(0);
-                        },
+                if (sBatch && sBatch.toUpperCase() === "N/A") {
+                    return 0.000;
+                } else {
+                    var getConvertQty = new Promise((resolve, reject) => {
+                        var setPath =
+                            "/ConvertUoMSet(ProductCode='" +
+                            sPoCode +
+                            "',Plant='" +
+                            sPlant +
+                            "',Batch='" +
+                            sBatch +
+                            "',UoMIn='" +
+                            sUnitIn +
+                            "',UoMOut='" +
+                            sUnitOut +
+                            "',QuantityIn=" +
+                            encodedsQty +
+                            ",TempDegree=" +
+                            TempDegree +
+                            ",Density=" +
+                            Den +
+                            ",DenDV=" +
+                            true +
+                            ")";
+                        console.log(setPath)
+                        sModel.read(setPath, {
+                            method: "GET",
+                            success: (oData) => {
+                                console.log(oData)
+                                resolve(oData.QuantityOut);
+                            },
+                            error: (oError) => {
+                                console.log(oError)
+                                reject(0.000);
+                            },
+                        });
                     });
-                });
-                var result = await getConvertQty;
+                    var result = await getConvertQty;
 
-                return result;
+                    return result;
+                }
+
+
             } catch {
-                return 0
+                return 0.000
             }
 
         },

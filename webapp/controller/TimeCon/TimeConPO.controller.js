@@ -757,6 +757,12 @@ sap.ui.define(
       },
       _handlePost: function (oEvent) {
         var tableTimeConPO = this.getView().byId("tableTimeConPO");
+        console.log(tableTimeConPO.getItems()[0])
+        var getDate = tableTimeConPO.getItems()[0].getBindingContext("TimeConPO").getObject().ExeStartDate
+
+        var parts = getDate.split("-");
+        var newDate = new Date(parts[0], parts[1] - 1, parts[2]);
+
         var getTableMode = tableTimeConPO.getMode();
         if (getTableMode == "MultiSelect") {
           this._handleUpdateOdata("Cancel");
@@ -766,7 +772,7 @@ sap.ui.define(
               Fragment.byId(
                 this.createId("PostingDateDialog"),
                 "PostingDate"
-              ).setDateValue(new Date());
+              ).setDateValue(newDate);
               this.oBatchDialog = oDialog;
               oDialog.open();
             }.bind(this)

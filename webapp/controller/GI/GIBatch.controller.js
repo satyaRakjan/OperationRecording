@@ -4755,7 +4755,7 @@ sap.ui.define(
 
           } else if (sProperty === "MeterAfter") {
             callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "MeterAfter", sNewValue);
-            this._PassValueToCalConvert(getObject, sIndex, sType)
+            this._PassValueToCalConvert(getObject, sIndex, sType);
 
           } else if (sProperty === "Qty") {
             callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", setQty);
@@ -5107,7 +5107,7 @@ sap.ui.define(
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Density", getDen);
           }
         }
-
+        this._PassValueToCalConvert(getModel, sSetPath, sSetType);
       },
 
       _onFilterConfirm: async function (oEvent, oDailogName) {
@@ -5248,7 +5248,15 @@ sap.ui.define(
         );
         if (filteredBatchLists) {
           this._getUpdateStruture("Batch", sType, sIndex, getObject, filteredBatchLists);
+        } else {
+          if (getInputValue) {
+            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Batch", getInputValue.toUpperCase());
+
+          }
+
         }
+
+        this._PassValueToCalConvert(getObject, sIndex, sType);
       },
 
       _onMessagePopoverPress: function (oEvent) {

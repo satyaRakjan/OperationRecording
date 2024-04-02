@@ -852,9 +852,15 @@ sap.ui.define(
               BatchNo.setValueState("None");
               checkValidate.push(true);
             } else {
-              BatchNo.setValueState("Error");
-              BatchNo.setValueStateText("ไม่มี Batch No. นี้ในรายการ");
-              checkValidate.push(false);
+              if (BatchObj.Batch.toUpperCase() === "N/A") {
+                BatchNo.setValueState("None");
+                checkValidate.push(true);
+              } else {
+                BatchNo.setValueState("Error");
+                BatchNo.setValueStateText("ไม่มี Batch No. นี้ในรายการ");
+                checkValidate.push(false);
+              }
+
             }
             // BatchNo.setValueState("None");
             // checkValidate.push(true);
@@ -2921,6 +2927,7 @@ sap.ui.define(
 
           }
         }
+        this._PassValueToCalConvert(getModel, sSetPath, sSetType);
       },
       _onFilterConfirm: async function (oEvent, oDailogName) {
         var oSelectedItem = oEvent.getParameter("selectedContexts");
@@ -2967,7 +2974,15 @@ sap.ui.define(
         );
         if (filteredBatchLists) {
           this._getUpdateStruture("BatchMCH1", sType, sIndex, getObject, filteredBatchLists);
+        } else {
+          if (getInputValue) {
+            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Batch", getInputValue.toUpperCase());
+
+          }
+
         }
+        this._PassValueToCalConvert(getObject, sIndex, sType);
+        //  _PassValueToCalConvert: function (sGetObj, sIndex, sType) {
       },
       _handleEdit: function (oEvent) {
         var EditBtn = this.getView().byId("EditBtn"),
