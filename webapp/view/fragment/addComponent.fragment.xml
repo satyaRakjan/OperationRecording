@@ -3,23 +3,31 @@
 	<Dialog id="mainDialog" title="Add Components">
 		<content>
 			<VBox class="sapUiSmallMargin" id="addPoformContainer">
-				<f:SimpleForm id="SimpleFormChange354" editable="true" layout="ResponsiveGridLayout"
+				<f:SimpleForm id="SimpleFormChange354" editable="true"
+					layout="ResponsiveGridLayout"
 					labelSpanXL="3"
-					labelSpanL="3" labelSpanM="3" labelSpanS="12" adjustLabelSpan="false"
-					emptySpanXL="4" emptySpanL="4"
-					emptySpanM="4" emptySpanS="0" columnsXL="1" columnsL="1" columnsM="1"
-					singleContainerFullSize="false">
+					labelSpanL="3"
+					labelSpanM="3"
+					labelSpanS="12"
+					adjustLabelSpan="false"
+					emptySpanXL="4"
+					emptySpanL="4"
+					emptySpanM="4"
+					emptySpanS="0"
+					columnsXL="1"
+					columnsL="1"
+					columnsM="1">
 					<f:content>
 						<Label id="_IDGenLabel1" required="true" text="Product Code" />
 						<Input id="ProductCodeIuput" valueStateText="โปรดระบุ Product Code"
 							showSuggestion="false" valueHelpRequest="_onHelpRequest($event ,'Code')"
-							showValueHelp="true" valueHelpOnly="true"
-							suggestionItemSelected="_onInputSelectItem"
-							suggestionItems="{path: 'GI>/ProductCodeList'}">
+							showValueHelp="true" showTableSuggestionValueHelp="true"
+							suggestionItemSelected="_onInputSelectItem">
 							<suggestionItems>
-								<core:Item id="_IDGenListItemWC" text="{GI>ProductCode}" />
+								<core:Item id="_IDGenListItemWC" text="{ProductCode}" />
 							</suggestionItems>
 						</Input>
+
 						<VBox id="BoxForm" visible="false">
 							<Label id="_IDGenLabel3" text="Product Description" />
 							<Input id="ProductDes" value="" editable="false" />
@@ -47,6 +55,14 @@
 						<Label id="_IDGenLabel5"   required="true" text="Entry Qty" />
 						<Input id="EntryQty" valueStateText="โปรดระบุ Entry Qty"  value="" /> -->
 						</VBox>
+						<Label id="SortLabel" text="Sort String" visible="false" />
+						<Select id="SortSelect"
+							visible="false"
+							forceSelection="false"
+							selectedKey=""
+							items="{path: '/SortString'}">
+							<core:Item id="_IDGenItem1" key="{SortString}" text="{SortString}" />
+						</Select>
 
 
 					</f:content>

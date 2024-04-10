@@ -571,7 +571,7 @@ sap.ui.define(
         //itemNo:
         var setScreenType = "";
         var getUnitUom = sModel.getProperty("/unitList");
-        console.log(getUnitUom)
+        var productCodeList = sModel.getProperty("/ProductCodeList");
         if (sType === "default") {
           if (this._PassDB.MRPController === "I01" && this._POModel.OrderType.includes("BL") === true) {
             setScreenType = "02";
@@ -592,6 +592,21 @@ sap.ui.define(
 
           // setConvertUnit = getConvertList.UoM;
         }
+
+        var filteredProducts = productCodeList.find(
+          (product) =>
+            product.ProductCode === this._PCId
+        );
+
+        var setMatGrp, setProdnSup;
+        if (filteredProducts) {
+          setMatGrp = filteredProducts.MatGrp
+          setProdnSup = filteredProducts.ProdnSup
+        } else {
+          setMatGrp = "";
+          setProdnSup = "";
+        }
+
         console.log(setParallelUom)
         // unitList
 
@@ -626,8 +641,8 @@ sap.ui.define(
           Unit: this._PassDB.Unit,
           BaseUnit: this._PassDB.Unit,
           OrderType: this._POModel.OrderType,
-          ProdnSup: this._PassDB.ProdnSup,
-          MatGrp: this._PassDB.MatGrp,
+          ProdnSup: setProdnSup,
+          MatGrp: setMatGrp,
           ScreenType: setScreenType,
           ReqQty: this._PassDB.RequirementQty,
           WithdrawQty: "0.000",

@@ -126,7 +126,12 @@ sap.ui.define(
                 "ProductCodeDialog"
               );
 
-              TableFilterProduct.setModel(oModel);
+              var ProductCodeModel = new JSONModel({
+                ProductCodeList: oDataCopie,
+
+              });
+
+              TableFilterProduct.setModel(ProductCodeModel);
             }.bind(this)
           )
           .catch(function (oError) {

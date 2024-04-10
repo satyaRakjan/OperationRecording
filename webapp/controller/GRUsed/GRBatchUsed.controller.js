@@ -56,7 +56,7 @@ sap.ui.define(
           ComponentTemp: [],
           ProductCodeList: [],
           StorageListGR: [],
-          BatchHelp1Set: [],
+          BatchHelpMCH1: [],
           messageNoti: [],
           unitList: [],
         });
@@ -230,7 +230,7 @@ sap.ui.define(
                 );
               });
             var addTempToDataCopie = [...oDataDB].concat([...filterTemp]);
-            oModel.setProperty("/PO", that._POModel);
+            oModel.setProperty("/PO", that._POId);
             oModel.setProperty("/GRUsed", that._PassDB);
             oModel.setProperty("/ComponentList", addTempToDataCopie);
             console.log(oDataDB);
@@ -420,6 +420,7 @@ sap.ui.define(
       _BlankBatch: function (sType, sModel) {
         //itemNo:
         var getUnitUom = sModel.getProperty("/unitList");
+        var productCodeList = sModel.getProperty("/ProductCodeList");
         var setConvertUnit = "";
         var setParallelUom = "";
         var getConvertList = getUnitUom.find((obj) => obj.UoM !== this._PassDB.Unit);
@@ -432,6 +433,20 @@ sap.ui.define(
             setConvertUnit = getConvertList.UoM;
 
           }
+        }
+
+        var filteredProducts = productCodeList.find(
+          (product) =>
+            product.ProductCode === this._PCId
+        );
+
+        var setMatGrp, setProdnSup;
+        if (filteredProducts) {
+          setMatGrp = filteredProducts.MatGrp
+          setProdnSup = filteredProducts.ProdnSup
+        } else {
+          setMatGrp = "";
+          setProdnSup = "";
         }
         //screenType this._detectScreenType()
         var defaultBatch = {
@@ -464,8 +479,8 @@ sap.ui.define(
           Unit: this._PassDB.Unit,
           BaseUnit: this._PassDB.Unit,
           OrderType: this._POModel.OrderType,
-          ProdnSup: this._PassDB.ProdnSup,
-          MatGrp: this._PassDB.MatGrp,
+          ProdnSup: setProdnSup,
+          MatGrp: setMatGrp,
           ScreenType: "",
           ReqQty: this._PassDB.RequirementQty,
           WithdrawQty: "0.000",
@@ -1285,8 +1300,12 @@ sap.ui.define(
               },
               valueLiveUpdate: true,
               showClearIcon: true,
-              suggestionItemSelected: this.onChangeSloc.bind(this),
-              liveChange: this.onChangeSloc.bind(this),
+              suggestionItemSelected: function (oEvent) {
+                this.onChangeSloc(oEvent, sType, sIndex);
+              }.bind(this),
+              liveChange: function (oEvent) {
+                this.onChangeSloc(oEvent, sType, sIndex);
+              }.bind(this),
             });
 
             result = new FormElement({
@@ -1304,7 +1323,7 @@ sap.ui.define(
               // valueHelpOnly: true,
               showSuggestion: true,
               suggestionItems: {
-                path: "GRBatchUsed>/BatchHelp1Set",
+                path: "GRBatchUsed>/BatchHelpMCH1",
                 template: new sap.ui.core.Item({
                   text: "{GRBatchUsed>Batch}",
                 }),
@@ -1315,8 +1334,12 @@ sap.ui.define(
               },
               valueLiveUpdate: true,
               showClearIcon: true,
-              suggestionItemSelected: this.onChangeBatch.bind(this),
-              liveChange: this.onChangeBatch.bind(this),
+              suggestionItemSelected: function (oEvent) {
+                this.onChangeBatch(oEvent, sType, sIndex);
+              }.bind(this),
+              liveChange: function (oEvent) {
+                this.onChangeBatch(oEvent, sType, sIndex);
+              }.bind(this),
             });
             result = new FormElement({
               label: new Label({
@@ -1974,7 +1997,7 @@ sap.ui.define(
         if (oDailogName == "Stroage") {
           oFilter.push(new Filter("Description", FilterOperator.Contains, sValue))
           oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
-        } else if (oDailogName == "Batch") {
+        } else if (oDailogName == "BatchMCH1") {
           oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
           oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
           oFilter.push(new Filter("Description", FilterOperator.Contains, sValue));
@@ -2055,7 +2078,7 @@ sap.ui.define(
         }
 
       },
-      onChangeSloc: function (oEvent) {
+      onChangeSloc: function (oEvent, sType, sIndex) {
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
           getInputValue = oEvent.getParameter("selectedItem").getText();
@@ -2064,7 +2087,7 @@ sap.ui.define(
         }
         callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Location", getInputValue);
       },
-      onChangeBatch: async function (oEvent) {
+      onChangeBatch: async function (oEvent, sType, sIndex) {
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
           getInputValue = oEvent.getParameter("selectedItem").getText();
@@ -2074,7 +2097,7 @@ sap.ui.define(
         // callFunction.getDataModel(this.oBatchDialog, setType, setPath);
         var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
         var oModel = this.getView().getModel("Flushing");
-        var BatchList = oModel.getProperty("/BatchHelp1Set");
+        var BatchList = oModel.getProperty("/BatchHelpMCH1");
         var filteredBatchLists = BatchList.find(
           (product) => product.Batch === getInputValue
         );

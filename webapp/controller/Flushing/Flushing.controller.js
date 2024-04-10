@@ -215,7 +215,20 @@ sap.ui.define(
         Promise.all(oDataPromises)
           .then(function (results) {
             var ProductCodeList = results[0].results;
-            if (that._PassDB.MRPController.startsWith("I")) {
+            console.log(ProductCodeList)
+            if (that._PassDB.OrderType === "FL01") {
+              ProductCodeList.sort((a, b) => {
+                if (a.MRPController.startsWith("I") && !b.MRPController.startsWith("I")) {
+                  return -1; // Move a with I up
+                } else if (!a.MRPController.startsWith("I") && b.MRPController.startsWith("I")) {
+                  return 1; // Move b with I up
+                } else {
+                  return 0; // Maintain order for others
+                }
+              });
+
+              console.log(ProductCodeList)
+
 
             }
             oModel.setProperty("/ProductCodeList", ProductCodeList);
@@ -243,14 +256,7 @@ sap.ui.define(
                   return component.Order === Order;
                 });
 
-            if (that._PassDB.OrderType === "BL01" && that._PassDB.MRPController === "I03") {
 
-
-
-            } else {
-              console.log(false)
-              // DefaultBtn.setVisible(false)
-            }
 
             oModel.setProperty("/PO", that._PassDB);
             var addTempToDataCopie = oDataDB.concat([...ComponentTemp]);
@@ -454,9 +460,9 @@ sap.ui.define(
 
 
           return new GroupHeaderListItem({
-            title: "RefItem: " + oGroup.key,
-            type: "Detail",
-            detailPress: function (oEvent) {
+            title: "Add RefItem: " + oGroup.key,
+            type: "Navigation",
+            press: function (oEvent) {
               // this._handleOpenType(oEvent, oGroup.key);
               this._handleAdd(oEvent, oGroup.key, false);
             }.bind(this),

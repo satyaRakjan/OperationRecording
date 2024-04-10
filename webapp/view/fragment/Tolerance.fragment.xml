@@ -15,8 +15,8 @@
 				<ObjectIdentifier id="_IDGenText1"
 					title="{path: 'dialog>ProductCode', formatter: '.FormatCostCenter'}" />
 
-				<!-- <Text id="_IDGenTextUnder"
-					text="{}" /> -->
+				<Text id="_IDGenTextDes"
+					text="{dialog>ProductName}" />
 				<Text id="_IDGenText3"
 					text="{parts:[{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'}], formatter: '.calulateDifff'}" />
 
@@ -52,11 +52,18 @@
 				<Text id="_IDGenTextToleranceUnder" text="Percent(Diff)" />
 			</header>
 		</Column> -->
+			<Column id="_IDGenColumnToleranceDes" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
+				<header>
+					<Text id="_IDGenTextToleranceDes" text="Product Name" />
+				</header>
+			</Column>
 			<Column id="_IDGenColumnTolerance2" popinDisplay="Inline">
 				<header>
 					<Text id="_IDGenTextTolerance2" text="Percent(Diff)" />
 				</header>
 			</Column>
+
 			<Column id="_IDGenColumnToleranceUnOv" popinDisplay="Inline" minScreenWidth="Tablet"
 				demandPopin="true">
 				<header>

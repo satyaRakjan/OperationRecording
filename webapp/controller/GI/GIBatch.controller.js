@@ -332,6 +332,7 @@ sap.ui.define(
             TableFilterBatch.setModel(oModel);
             //ProduCode
             var ProductCodeDB = results[2].results;
+            console.log(ProductCodeDB)
             oModel.setProperty("/ProductCodeList", [...ProductCodeDB]);
             console.log(ProductCodeDB)
             var TableFilterProduct = Fragment.byId(
@@ -826,10 +827,11 @@ sap.ui.define(
           QtyObsAfter: "0.000",
           SelectUnit: this._PassDB.BaseUnit,
           UseQty: "0.000",
-          PlanQty: "0.000",
+          // PlanQty: "0.000",
           RefItem: "",
           temp: true,
         };
+        console.log(newBatch)
         return newBatch;
       },
       _onAddBatch: async function (oEvent) {
@@ -1419,8 +1421,6 @@ sap.ui.define(
           RequirementDate: this._PassDB.RequirementDate,
           Plant: filteredProducts.Plant,
           MRPController: filteredProducts.MRPController,
-          ProdnSup: filteredProducts.ProdnSup,
-          MatGrp: filteredProducts.MatGrp,
           GI: false,
           BatchFlag: filteredProducts.BatchFlag,
           SortString: this._PassDB.SortString,
@@ -3510,6 +3510,7 @@ sap.ui.define(
 
                         console.log(sComponet)
                         setQty = parseFloat(sActual);
+                        console.log(sBom)
                         if (sBom === false) {
                           setReq = parseFloat(sComponet.RequirementQty);
                           setMaterial = sComponet.ProductCode;
@@ -3517,6 +3518,7 @@ sap.ui.define(
                           setReq = parseFloat(sMassFlow);
                           setMaterial = sMaterial;
                         }
+                        console.log(setReq)
                         setReq = await this.convertUom(
                           setMaterial,
                           this._PlantId,
@@ -3527,7 +3529,7 @@ sap.ui.define(
                           parseFloat(0),
                           parseFloat(0),
                         );
-
+                        console.log(setReq)
 
                         setWitdraw = await this.convertUom(
                           sMaterial,
@@ -3617,55 +3619,38 @@ sap.ui.define(
                           }
                         }
 
-
-
-                        // setQty = await this.convertUom(
-                        //   sMaterial,
-                        //   this._PlantId,
-                        //   sBatch,
-                        //   "L30",
-                        //   "LOB",
-                        //   parseFloat(VolumeObs),
-                        //   parseFloat(sTemp),
-                        //   parseFloat(0),
-                        // );
-
-
-                        //  setWitdraw = await this.convertUom(
-                        //   this._PCId,
-                        //   this._PlantId,
-                        //   "",
-                        //   "L30",
-                        //   "LOB",
-                        //   parseFloat(sWitdraw),
-                        //   parseFloat(0),
-                        //   parseFloat(0),
-                        // );
                       }
+                      console.log(setReq)
+
+                      console.log(setWitdraw)
                       result = parseFloat(setReq) - parseFloat(setWitdraw);
+                      console.log(result)
 
                       if (sNew && sNew === true) {
 
                         if (sType === "addMany" && sScreenType === "03") {
                           var objectArr = this.oBatchDialog.getModel("dialog").getProperty("/listItem");
-                          console.log(sIndex)
                           var objectsRange = objectArr.slice(0, sIndex + 1);
                           if (sIndex === 0) {
-
-                            result = parseFloat(result) - parseFloat(setQty);
+                            if (parseFloat(objectsRange[0].MeterBefore) === 0 || parseFloat(objectsRange[0].MeterAfter) === 0) {
+                              result = parseFloat(result);
+                            } else {
+                              result = parseFloat(result) - parseFloat(setQty);
+                            }
 
                           } else {
-                            console.log("Index :" + sIndex)
-                            console.log(sIndex)
-                            console.log(objectsRange)
-                            var sum = objectsRange.reduce((acc, obj) => acc + parseFloat(obj.Actual), 0);
-                            console.log("sum :" + sum)
+
+                            // var sum = objectsRange.reduce((acc, obj) => acc + parseFloat(obj.Actual), 0);
+                            var sum = objectsRange.reduce((acc, obj) => {
+                              if (parseFloat(obj.MeterBefore) === 0 || parseFloat(obj.MeterAfter) === 0) {
+                                return acc; // Skip this object
+                              } else {
+                                return acc + parseFloat(obj.Actual); // Add the "Actual" value to the sum
+                              }
+                            }, 0);
                             setQty = sum;
 
-                            console.log(setQty)
-                            console.log("ConvertKG :" + setQty)
                             result = parseFloat(result) - parseFloat(setQty);
-                            console.log("Result :" + result)
                           }
 
 
@@ -3673,10 +3658,14 @@ sap.ui.define(
 
                           // return customFormat.FormatCurrency(result);
                         } else {
-                          result = parseFloat(result) - parseFloat(setQty);
-                          console.log(result)
-                          return customFormat.FormatCurrency(result);
-
+                          var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
+                          console.log(getObject)
+                          if (sScreenType === "03" && parseFloat(getObject.MeterAfter) === 0 || parseFloat(getObject.MeterBefore) === 0) {
+                            return customFormat.FormatCurrency(result);
+                          } else {
+                            result = parseFloat(result) - parseFloat(setQty);
+                            return customFormat.FormatCurrency(result);
+                          }
                         }
 
                       } {
@@ -3769,14 +3758,27 @@ sap.ui.define(
                           // }
 
                           if (sIndex === 0) {
+                            if (parseFloat(objectsRange[0].MeterBefore) === 0 || parseFloat(objectsRange[0].MeterAfter) === 0) {
+                              result = parseFloat(result);
+                            } else {
+                              result = parseFloat(result) - parseFloat(setQty);
+                            }
 
-                            result = parseFloat(result) - parseFloat(setQty);
+
+                            // result = parseFloat(result) - parseFloat(setQty);
 
                           } else {
                             console.log("Index :" + sIndex)
                             console.log(sIndex)
-                            var sum = objectsRange.reduce((acc, obj) => acc + parseFloat(obj.Actual), 0);
-                            console.log("sum :" + sum)
+                            // var sum = objectsRange.reduce((acc, obj) => acc + parseFloat(obj.Actual), 0);
+                            var sum = objectsRange.reduce((acc, obj) => {
+                              if (parseFloat(obj.MeterBefore) === 0 || parseFloat(obj.MeterAfter) === 0) {
+                                return acc; // Skip this object
+                              } else {
+                                return acc + parseFloat(obj.Actual); // Add the "Actual" value to the sum
+                              }
+                            }, 0);
+
                             setQty = sum;
 
                             console.log(setQty)
@@ -3784,23 +3786,20 @@ sap.ui.define(
                             result = parseFloat(result) - parseFloat(setQty);
                             console.log("Result :" + result)
                           }
-
-
-
-
-
-
-
-                          // result = parseFloat(result) - parseFloat(setQty);
-                          // console.log(result)
                           result = result / sSize
-                          // console.log(result)
                           return customFormat.FormatCurrency(result);
                         } else {
+                          var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
+                          if (parseFloat(getObject.MeterAfter) === 0 || parseFloat(getObject.MeterBefore) === 0) {
+                            return customFormat.FormatCurrency(result / sSize);
+                          } else {
+                            result = parseFloat(result) - parseFloat(setQty);
+                            result = result / sSize
+                            return customFormat.FormatCurrency(result);
+                          }
+
                           // console.log("addMany: " + false)
-                          result = parseFloat(result) - parseFloat(setQty);
-                          result = result / sSize
-                          return customFormat.FormatCurrency(result);
+
                         }
 
                       } else {
@@ -5364,7 +5363,7 @@ sap.ui.define(
                 copieObject.OnHand = copieObject.OnHand.toString();
                 copieObject.UseQty = copieObject.UseQty.toString();
 
-                copieObject.PlanQty = copieObject.PlanQty.toString();
+                // copieObject.PlanQty = copieObject.PlanQty.toString();
                 copieObject.ParallelQty = copieObject.ParallelQty.toString();
                 copieObject.VolumeObs = copieObject.VolumeObs.toString();
                 copieObject.ReqQty = copieObject.ReqQty.toString();

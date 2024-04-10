@@ -79,6 +79,7 @@ sap.ui.define(
       },
 
       _onProductMatched: function (oEvent) {
+        console.log(oEvent.getParameter("arguments"))
         this._POId = oEvent.getParameter("arguments").PO;
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
@@ -150,7 +151,12 @@ sap.ui.define(
             oModel.setProperty("/Tolerance", ToleranceDB);
 
             var oDataCopie = [...results[1].Data.results];
+
             oLocalStorage.put("ComponentGI", oDataCopie);
+
+
+            // TableSelect.setModel(SelectModel);
+
             var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode));
             var setObjetArray = ""
             if (filteredArray.length > 0) {
@@ -288,7 +294,12 @@ sap.ui.define(
                 "ProductCodeDialog"
               );
 
-              TableFilterProduct.setModel(oModel);
+              var ProductCodeModel = new JSONModel({
+                ProductCodeList: oDataCopie,
+
+              });
+              console.log(TableFilterProduct)
+              TableFilterProduct.setModel(ProductCodeModel);
             }.bind(this)
           )
           .catch(function (oError) {
@@ -560,6 +571,34 @@ sap.ui.define(
         // oBinding.sort(oSorter);
       },
       _handleAdd: function (oEvent) {
+        var oModel = this.getView().getModel("GI");
+        console.log(oModel)
+        // oModel.setProperty("/ComponentList", sortbom);
+        var getComponstList = oModel.getProperty('/ComponentList');
+        console.log(getComponstList)
+        // var uniqueObjects = getComponstList.filter((obj, index, self) => {
+        //   return index === self.findIndex(t => (
+        //     t.SortString !== "" && t.SortString === obj.SortString
+        //   ));
+        // });
+
+        var uniqueSortedResult = getComponstList.map(item => item.SortString).filter((value, index, self) => value !== "" && self.indexOf(value) === index).sort();
+        var merageSortString = [''].concat(uniqueSortedResult);
+        var resultArray = merageSortString.map(item => {
+          return { SortString: item };
+        });
+
+
+        console.log(resultArray);
+
+
+
+
+        var SelectModel = new JSONModel({
+          SortString: resultArray,
+
+        });
+
         if (!this.oMPDialog) {
           this.oMPDialog = this.loadFragment({
             id: this.createId("addPoFragment"),
@@ -571,15 +610,23 @@ sap.ui.define(
         this.oMPDialog.then(
           function (oDialog) {
             this.oDialog = oDialog;
+            var TableSelect = Fragment.byId(this.createId("addPoFragment"), "SortSelect");
+            TableSelect.setModel(SelectModel);
             this.oDialog.open();
-            Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(
-              false
-            );
+            Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(false);
+            TableSelect.setVisible(true);
+            Fragment.byId(this.createId("addPoFragment"), "SortLabel").setVisible(true);
+
+
+
+
+            // console.log(TableSelect)
+
           }.bind(this)
         );
       },
       FormatCostCenter: function (sVal) {
-        var result = ""
+        var result = "";
         if (sVal) {
           result = sVal.replace(/^0+/, "");
         }
@@ -690,6 +737,14 @@ sap.ui.define(
         if (ProductCodeIuput.getValue() == "") {
           ProductCodeIuput.setValueState("Error");
         } else {
+
+          var TableSelect = Fragment.byId(
+            this.createId("addPoFragment"),
+            "SortSelect"
+          );
+
+          var getSort = TableSelect.getSelectedKey();
+
           ProductCodeIuput.setValueState("None");
           console.log(this._getPoCodeObject.getObject());
           var newComponent = {
@@ -705,8 +760,9 @@ sap.ui.define(
             RequirementDate: this._PassDB.ScheduledDate,
             Plant: this._getPoCodeObject.getProperty("Plant"),
             MRPController: this._getPoCodeObject.getProperty("MRPController"),
-            ProdnSup: this._getPoCodeObject.getProperty("ProdnSup"),
-            MatGrp: this._getPoCodeObject.getProperty("MatGrp"),
+            SortString: getSort,
+            // ProdnSup: this._getPoCodeObject.getProperty("ProdnSup"),
+            // MatGrp: this._getPoCodeObject.getProperty("MatGrp"),
             GI: false,
             BatchFlag: this._getPoCodeObject.getProperty("BatchFlag"),
             temp: true,
