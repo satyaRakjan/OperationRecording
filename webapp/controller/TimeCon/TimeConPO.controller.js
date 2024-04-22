@@ -396,7 +396,6 @@ sap.ui.define(
         var BreakTime = this._FormElement(sForm, 2, 2);
         var setStartDate;
         var setEndDate;
-        // console.log(BreakTime);
 
         if (BatchObj.StartDate === "") {
           StartDate.setValueState("Error");
@@ -439,59 +438,50 @@ sap.ui.define(
 
 
 
-        if (setStartDate.getTime() == setEndDate.getTime()) {
-          EndTime.setValueState("Error");
-          EndTime.setValueStateText(
-            "Start Date/Time และ Finished Date/Time ไม่ควรเท่ากัน"
-          );
-          checkValidate.push(false);
-        } else if (setEndDate.getTime() < setStartDate.getTime()) {
-          EndTime.setValueState("Error");
-          EndTime.setValueStateText(
-            "Finished Date/Time ไม่ควรน้อยกว่า Start Date/Time"
-          );
-          checkValidate.push(false);
-        } else {
-          EndTime.setValueState("None");
-          checkValidate.push(true);
-        }
-
-        var currentDateTime = new Date();
-        if (setStartDate.getTime() > currentDateTime) {
-          StartTime.setValueState("Error");
-          StartTime.setValueStateText("ห้ามระบุ Date/Time มากกว่า Date/Time ปัจจุบัน");
-          checkValidate.push(false);
-        } else {
-          StartTime.setValueState("None");
-          checkValidate.push(true);
-        }
-
-        if (setEndDate.getTime() > currentDateTime) {
-          EndTime.setValueState("Error");
-          EndTime.setValueStateText("ห้ามระบุ Date/Time มากกว่า Date/Time ปัจจุบัน");
-          checkValidate.push(false);
-        } else {
-          EndTime.setValueState("None");
-          checkValidate.push(true);
-        }
-
-        // if(setStartDate)
-
-        // else {
-
-
-
-
+        // if (setStartDate.getTime() == setEndDate.getTime()) {
+        //   EndTime.setValueState("Error");
+        //   EndTime.setValueStateText(
+        //     "Start Date/Time และ Finished Date/Time ไม่ควรเท่ากัน"
+        //   );
+        //   checkValidate.push(false);
+        // } else if (setEndDate.getTime() < setStartDate.getTime()) {
+        //   EndTime.setValueState("Error");
+        //   EndTime.setValueStateText(
+        //     "Finished Date/Time ไม่ควรน้อยกว่า Start Date/Time"
+        //   );
+        //   checkValidate.push(false);
+        // } else {
+        //   EndTime.setValueState("None");
+        //   checkValidate.push(true);
         // }
 
-        if (isNaN(BatchObj.BreakTime) || BatchObj.BreakTime < 0) {
-          BreakTime.setValueState("Error");
-          BreakTime.setValueStateText("โปรดระบุ Break Time");
-          checkValidate.push(false);
-        } else {
-          BreakTime.setValueState("None");
-          checkValidate.push(true);
-        }
+        // var currentDateTime = new Date();
+        // if (setStartDate.getTime() > currentDateTime) {
+        //   StartTime.setValueState("Error");
+        //   StartTime.setValueStateText("ห้ามระบุ Date/Time มากกว่า Date/Time ปัจจุบัน");
+        //   checkValidate.push(false);
+        // } else {
+        //   StartTime.setValueState("None");
+        //   checkValidate.push(true);
+        // }
+
+        // if (setEndDate.getTime() > currentDateTime) {
+        //   EndTime.setValueState("Error");
+        //   EndTime.setValueStateText("ห้ามระบุ Date/Time มากกว่า Date/Time ปัจจุบัน");
+        //   checkValidate.push(false);
+        // } else {
+        //   EndTime.setValueState("None");
+        //   checkValidate.push(true);
+        // }
+
+        // if (isNaN(BatchObj.BreakTime) || BatchObj.BreakTime < 0) {
+        //   BreakTime.setValueState("Error");
+        //   BreakTime.setValueStateText("โปรดระบุ Break Time");
+        //   checkValidate.push(false);
+        // } else {
+        //   BreakTime.setValueState("None");
+        //   checkValidate.push(true);
+        // }
 
         var allTrue = checkValidate.every(function (value) {
           return value === true;
@@ -757,8 +747,9 @@ sap.ui.define(
       },
       _handlePost: function (oEvent) {
         var tableTimeConPO = this.getView().byId("tableTimeConPO");
-        console.log(tableTimeConPO.getItems()[0])
-        var getDate = tableTimeConPO.getItems()[0].getBindingContext("TimeConPO").getObject().ExeStartDate
+        var getDate = tableTimeConPO.getItems()[0].getBindingContext("TimeConPO").getObject().ExeStartDate;
+
+
 
         var parts = getDate.split("-");
         var newDate = new Date(parts[0], parts[1] - 1, parts[2]);
@@ -811,9 +802,11 @@ sap.ui.define(
         var oModel = this.getView().getModel("TimeConPO");
         oModel.setProperty("/messageNoti", []);
         var getNotis = oModel.getProperty("/messageNoti");
+        var oMessage;
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var that = this;
         var postlist = [];
+        // var errorList = [];
         aSelectedItems.forEach(async function (oSelectedItem, index) {
           var oContext = oSelectedItem.getBindingContext("TimeConPO");
           var oSelectedObject = oContext.getObject();
@@ -829,7 +822,83 @@ sap.ui.define(
             ) {
               copieObject.PostingDate = formatDateInput.DateFormat2(PostDate);
             }
-            postlist.push(copieObject);
+            var setStartDate = new Date(copieObject.ExeStartDate);
+            setStartDate.setMilliseconds(copieObject.ExeStartTime.ms);
+
+            var setEndDate = new Date(copieObject.ExeEndDate);
+            setEndDate.setMilliseconds(copieObject.ExeEndTime.ms);
+            // console.log(setStartDate.getTime() === setEndDate.getTime())
+            console.log(setStartDate.getTime())
+            console.log(setEndDate.getTime())
+            if (setStartDate.getTime() == setEndDate.getTime()) {
+              oMessage = {
+                title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
+                subtitle: "",
+                type: MessageType.Warning,
+                message: "Start Date/Time และ Finished Date/Time ไม่ควรเท่ากัน",
+                description: "",
+              };
+              getNotis.push(oMessage);
+
+
+            } else if (setEndDate.getTime() < setStartDate.getTime()) {
+              console.log(true)
+              oMessage = {
+                title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
+                subtitle: "",
+                type: MessageType.Warning,
+                message: "Finished Date/Time ไม่ควรน้อยกว่า Start Date/Time",
+                description: "",
+              };
+              getNotis.push(oMessage);
+
+              // EndTime.setValueState("Error");
+              // EndTime.setValueStateText(
+              //   "Finished Date/Time ไม่ควรน้อยกว่า Start Date/Time"
+              // );
+              // checkValidate.push(false);
+            } else {
+              var currentDateTime = new Date();
+
+              if (setStartDate.getTime() > currentDateTime) {
+                oMessage = {
+                  title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
+                  subtitle: "",
+                  type: MessageType.Warning,
+                  message: "ห้ามระบุ Date/Time มากกว่า Date/Time ปัจจุบัน",
+                  description: "",
+                };
+                getNotis.push(oMessage);
+
+
+              } else if (setEndDate.getTime() > currentDateTime) {
+                oMessage = {
+                  title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
+                  subtitle: "",
+                  type: MessageType.Warning,
+                  message: "ห้ามระบุ Date/Time มากกว่า Date/Time ปัจจุบัน",
+                  description: "",
+                };
+                getNotis.push(oMessage);
+
+
+              } else {
+                if (parseInt(copieObject.BreakTime) > 0) {
+                  postlist.push(copieObject);
+                } else {
+                  oMessage = {
+                    title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
+                    subtitle: "",
+                    type: MessageType.Warning,
+                    message: "โปรดระบุ Break Time",
+                    description: "",
+                  };
+                  // BreakTime.setValueState("None");
+                  // checkValidate.push(true);
+                }
+              }
+            }
+
 
           }
           //  else if (sType === "Delete") {
@@ -877,7 +946,6 @@ sap.ui.define(
               }
             });
           }
-          // that._handleRefresh(oModel);
         }
       },
       _UpdateTemp: function (sTenp) {
