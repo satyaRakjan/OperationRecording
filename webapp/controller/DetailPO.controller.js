@@ -64,8 +64,14 @@ sap.ui.define(
         var oModel = this.getView().getModel("DetailPo");
         oModel.setProperty("/ProductionOrder", this._PassDB);
         this._HeaderPage = this.getView().byId("DetailPO");
-        this._HeaderPage.setBusy(true)
-        var geBatchChar = await new Promise((resolve, reject) => {
+        this._HeaderPage.setBusy(true);
+
+        var getProductList = this.fetchOdata("ProductListSet", [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("ProductCode", "EQ", this._PassDB.ProductCode),
+        ]);
+
+        var geBatchChar = new Promise((resolve, reject) => {
           var setPath =
             "/BatchCharSet(ProductCode='" +
             this._PassDB.ProductCode +
@@ -85,17 +91,72 @@ sap.ui.define(
             },
           });
         });
-        this._PassDB["Manufacture"] = geBatchChar.Manufacture;
-        this._PassDB["Expiration"] = geBatchChar.Expiration;
-        jQuery.sap.storage(jQuery.sap.storage.Type.local).put("ListPOModel", this._PassDB);
-        oModel.setProperty("/Manufacture", geBatchChar.Manufacture);
-        oModel.setProperty("/Expiration", geBatchChar.Expiration);
-        oModel.setProperty("/ProductionOrder", this._PassDB);
+
+        var that = this;
+        await Promise.all([getProductList, geBatchChar])
+          .then(async function (results) {
+            var getMaterial = results[0].results;
+            console.log(getMaterial)
+            if (getMaterial.length > 0) {
+              console.log(getMaterial[0].EraEXP)
+              if (getMaterial[0].EraEXP === "ค.ศ.") {
+                that._PassDB["EraEXP"] = "Gregorian";
+              } else {
+                that._PassDB["EraEXP"] = "Buddhist";
+              }
+              if (getMaterial[0].EraMFG === "ค.ศ.") {
+                that._PassDB["EraMFG"] = "Gregorian";
+              } else {
+                that._PassDB["EraMFG"] = "Buddhist";
+              }
+            } else {
+              that._PassDB["EraEXP"] = "Gregorian";
+              that._PassDB["EraMFG"] = "Gregorian";
+            }
+
+            var getExp = results[1];
+
+            that._PassDB["Manufacture"] = getExp.Manufacture;
+            that._PassDB["Expiration"] = getExp.Expiration;
+            jQuery.sap.storage(jQuery.sap.storage.Type.local).put("ListPOModel", that._PassDB);
+            oModel.setProperty("/Manufacture", getExp.Manufacture);
+            oModel.setProperty("/Expiration", getExp.Expiration);
+            oModel.setProperty("/ProductionOrder", that._PassDB);
+            console.log(that._PassDB)
+          }).catch(function (error) {
+            // MessageBox.error(error);
+            console.error(error);
+          });
+
+
+        // getProductList
+        //   .then(
+        //     function (data) {
+        //       console.log(data);
+        //       if(data.length > 0){
+        //         if( data[0].EraEXP === "ค.ศ."){
+        //           this._PassDB["EraEXP"] = "Gregorian";
+        //         }else{
+        //           this._PassDB["EraEXP"] = "Buddhist";
+        //         }
+        //         if( data[0].EraMFG === "ค.ศ."){
+        //           this._PassDB["EraMFG"] = "Gregorian";
+        //         }else{
+        //           this._PassDB["EraMFG"] = "Buddhist";
+        //         }
+        //       }
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     console.error(oError);
+        //   });
+
+
+
         oModel.refresh(true)
 
         if (this._PassDB.OrderType === "FL01") {
           await this._CalWeight(oModel);
-          console.log(this._PassDB)
           jQuery.sap.storage(jQuery.sap.storage.Type.local).put("ListPOModel", this._PassDB);
 
         } else {
@@ -296,6 +357,27 @@ sap.ui.define(
         // console.log(weightPerUnit)
 
 
+
+      },
+      formatDate: function (sDate, EraMFG) {
+        if (EraMFG) {
+          var setDateDes;
+          if (EraMFG === "Gregorian") {
+            setDateDes = "ค.ศ.";
+          } else {
+            setDateDes = "พ.ศ."
+          }
+
+          var oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({
+            format: "yMMMd",
+            calendarType: EraMFG, // Call a method to get calendarType dynamically
+            style: 'long',
+            strictParsing: true
+          });
+
+          return setDateDes + " " + oDateFormat.format(new Date(sDate));
+        }
+        // return sDate;
 
       },
       calculateDecimal: function (sValue, sDecimals) {

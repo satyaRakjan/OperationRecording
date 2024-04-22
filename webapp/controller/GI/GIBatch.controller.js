@@ -1407,6 +1407,14 @@ sap.ui.define(
         var filteredProducts = productCodeList.find(
           (product) => product.ProductCode === sObj[0].Material
         );
+        var setUnit = filteredProducts.Unit
+        if (filteredProducts.CWM === true) {
+          setUnit = "KG"
+          // var getUnit = oModel.getProperty("/unitList");
+          // console.log(getUnit)
+        } else {
+          setUnit = filteredProducts.Unit
+        }
         console.log(filteredProducts)
         var newComponent = {
           OrderItem: "0000",
@@ -1417,7 +1425,7 @@ sap.ui.define(
           RequirementQty: "0.000",
           WithdrawalQty: "0.000",
           BaseUnit: filteredProducts.Unit,
-          Unit: filteredProducts.Unit,
+          Unit: setUnit,
           RequirementDate: this._PassDB.RequirementDate,
           Plant: filteredProducts.Plant,
           MRPController: filteredProducts.MRPController,

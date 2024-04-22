@@ -30,7 +30,7 @@
                     <ObjectAttribute id="_IDGenObjectStatusSL" title="Shelf Life" active="true"
                         text="{DamageP>/PO/ShelfLife} ({DamageP>/PO/PeriodShelfLife})" />
 
-                    <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
+                    <!-- <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
                         title="วันผลิต"
                         text="{path: 'DamageP>/PO/Manufacture',type: 'sap.ui.model.odata.type.Date',
                         constraints: { displayFormat: 'Date' }}" />
@@ -39,8 +39,16 @@
                         title="ควรใช้ก่อน"
                         text="{path: 'DamageP>/PO/Expiration',type: 'sap.ui.model.odata.type.Date',
                         constraints: { displayFormat: 'Date' }}">
-                    </ObjectAttribute>
+                    </ObjectAttribute> -->
 
+                    <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
+                        title="วันผลิต"
+                        text="{parts:[{path: 'DamageP>/PO/Manufacture'},{path: 'DamageP>/PO/EraMFG'}],
+                    formatter:'.formatDate' }" />
+                    <ObjectAttribute id="_IDGenObjectAttribute" active="true"
+                        title="ควรใช้ก่อน"
+                        text="{parts:[{path: 'DamageP>/PO/Expiration'},{path: 'DamageP>/PO/EraEXP'}],
+                    formatter:'.formatDate' }" />
 
                 </VBox>
 

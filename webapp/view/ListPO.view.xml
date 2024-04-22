@@ -6,6 +6,7 @@
     xmlns:core="sap.ui.core"
     xmlns="sap.m"
     xmlns:fb="sap.ui.comp.filterbar"
+    xmlns:commons="sap.suite.ui.commons"
     xmlns:smartFilterBar="sap.ui.comp.smartfilterbar"
     xmlns:svm="sap.ui.comp.smartvariants"
 >
@@ -79,7 +80,7 @@
                                 <fb:control>
                                     <DynamicDateRange
                                         id="dynamic-range"
-                                        options="DATE,TODAY,YESTERDAY,TOMORROW,DATERANGE,THISWEEK,LASTWEEK,NEXTWEEK,THISMONTH,LASTMONTH,NEXTMONTH,THISYEAR,LASTYEAR,NEXTYEAR"
+                                        standardOptions="DATE,TODAY,YESTERDAY,TOMORROW,DATERANGE,THISWEEK,LASTWEEK,NEXTWEEK,THISMONTH,LASTMONTH,NEXTMONTH,THISYEAR,LASTYEAR,NEXTYEAR"
                                         change=".onChange"
                                     />
                                 </fb:control>
@@ -411,6 +412,18 @@
                         />
                     </Column>
 
+                    <Column
+                        id="_IDGenColumnProcessStatus"
+                        popinDisplay="Inline"
+                        minScreenWidth="Desktop"
+                        demandPopin="true"
+                    >
+                        <Text
+                            id="_IDGenProcessStatus"
+                            text="Process Status"
+                        />
+                    </Column>
+
 
                 </columns>
 
@@ -523,6 +536,106 @@
                                 id="_IDGenTextDisplayOrderPlane"
                                 text="{ListPO>PlanGrp}"
                             />
+                            <commons:MicroProcessFlow id="_IDGenMicroProcessFlow1">
+                                <commons:content>
+                                    <commons:MicroProcessFlowItem
+                                        id="_IDGenMicroProcessFlowFlushing"
+                                        showSeparator="true" title="Flushing/Drain"
+                                        icon="{path: 'ListPO>Status_Flushing', formatter: '.ProcessIcon'}"
+                                        state="{path: 'ListPO>Status_Flushing', formatter: '.ProcessStatus'}"
+                                        press="ProcessPress">
+                                        <commons:customData>
+                                            <core:CustomData key="title"
+                                                value="{ListPO>Status_Flushing}" />
+                                            <core:CustomData key="icon"
+                                                value="{path: 'ListPO>Status_Flushing', formatter: '.ProcessIcon'}" />
+                                        </commons:customData>
+                                    </commons:MicroProcessFlowItem>
+                                    <commons:MicroProcessFlowItem id="_IDGenMicroProcessFlowGI"
+                                        showSeparator="true" title="GI (Goods Issue)"
+                                        icon="{path: 'ListPO>Status_GI', formatter: '.ProcessIcon'}"
+                                        state="{path: 'ListPO>Status_GI', formatter: '.ProcessStatus'}"
+                                        press="ProcessPress">
+                                        <commons:customData>
+                                            <core:CustomData key="title" value="{ListPO>Status_GI}" />
+                                            <core:CustomData key="icon"
+                                                value="{path: 'ListPO>Status_GI', formatter: '.ProcessIcon'}" />
+                                        </commons:customData>
+                                    </commons:MicroProcessFlowItem>
+                                    <commons:MicroProcessFlowItem id="_IDGenMicroProcessFlowGR"
+                                        showSeparator="true" title="Goods Receipt"
+                                        icon="{path: 'ListPO>Status_GR', formatter: '.ProcessIcon'}"
+                                        state="{path: 'ListPO>Status_GR', formatter: '.ProcessStatus'}"
+                                        press="ProcessPress">
+                                        <commons:customData>
+                                            <core:CustomData key="title" value="{ListPO>Status_GR}" />
+                                            <core:CustomData key="icon"
+                                                value="{path: 'ListPO>Status_GR', formatter: '.ProcessIcon'}" />
+                                            <!-- <core:CustomData key="subTitle"
+                                                value="Status" /> -->
+                                            <!-- <core:CustomData key="description"
+                                                value="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin maximus congue massa, sed
+                                            euismod lectus tristique at. Praesent ornare arcu lacus,
+                                            id consectetur ligula vestibulum vel. Nunc at lorem
+                                            feugiat, malesuada nunc eu, ultrices lorem." /> -->
+                                        </commons:customData>
+                                    </commons:MicroProcessFlowItem>
+                                    <commons:MicroProcessFlowItem id="_IDGenMicroProcessFlowTimeCon"
+                                        showSeparator="true" title="Time Confirmation"
+                                        icon="{path: 'ListPO>Status_Time', formatter: '.ProcessIcon'}"
+                                        state="{path: 'ListPO>Status_Time', formatter: '.ProcessStatus'}"
+                                        press="ProcessPress">
+                                        <commons:customData>
+                                            <core:CustomData key="title"
+                                                value="{ListPO>Status_Time}" />
+                                            <core:CustomData key="icon"
+                                                value="{path: 'ListPO>Status_Time', formatter: '.ProcessIcon'}" />
+                                        </commons:customData>
+                                    </commons:MicroProcessFlowItem>
+                                    <commons:MicroProcessFlowItem
+                                        id="_IDGenMicroProcessFlowDamaageP"
+                                        showSeparator="true" title="Damaged Package"
+                                        icon="{path: 'ListPO>Status_Damage', formatter: '.ProcessIcon'}"
+                                        state="{path: 'ListPO>Status_Damage', formatter: '.ProcessStatus'}"
+                                        press="ProcessPress">
+                                        <commons:customData>
+                                            <core:CustomData key="title"
+                                                value="{ListPO>Status_Damage}" />
+                                            <core:CustomData key="icon"
+                                                value="{path: 'ListPO>Status_Damage', formatter: '.ProcessIcon'}" />
+                                        </commons:customData>
+                                    </commons:MicroProcessFlowItem>
+                                    <commons:MicroProcessFlowItem
+                                        id="_IDGenMicroProcessFlowSampling"
+                                        showSeparator="true" title="Product Sampling (Blending)"
+                                        icon="{path: 'ListPO>Status_Sampling', formatter: '.ProcessIcon'}"
+                                        state="{path: 'ListPO>Status_Sampling', formatter: '.ProcessStatus'}"
+                                        press="ProcessPress">
+                                        <commons:customData>
+                                            <core:CustomData key="title"
+                                                value="{ListPO>Status_Sampling}" />
+                                            <core:CustomData key="icon"
+                                                value="{path: 'ListPO>Status_Sampling', formatter: '.ProcessIcon'}" />
+                                        </commons:customData>
+                                    </commons:MicroProcessFlowItem>
+                                    <commons:MicroProcessFlowItem
+                                        id="_IDGenMicroProcessFlowUsed"
+                                        showSeparator="true" title="Good Receipt (Package Used)"
+                                        icon="{path: 'ListPO>Status_GRUsed', formatter: '.ProcessIcon'}"
+                                        state="{path: 'ListPO>Status_GRUsed', formatter: '.ProcessStatus'}"
+                                        press="ProcessPress">
+                                        <commons:customData>
+                                            <core:CustomData key="title"
+                                                value="{ListPO>Status_GRUsed}" />
+                                            <core:CustomData key="icon"
+                                                value="{path: 'ListPO>Status_GRUsed', formatter: '.ProcessIcon'}" />
+                                        </commons:customData>
+                                    </commons:MicroProcessFlowItem>
+                                </commons:content>
+                            </commons:MicroProcessFlow>
+                            <!-- <HBox id="_IDGenHBox1" >
+
+                            </HBox> -->
                         </cells>
                     </ColumnListItem>
                 </items>

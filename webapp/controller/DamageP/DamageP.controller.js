@@ -395,6 +395,27 @@ sap.ui.define(
         }
 
       },
+      formatDate: function (sDate, EraMFG) {
+        if (EraMFG) {
+          var setDateDes;
+          if (EraMFG === "Gregorian") {
+            setDateDes = "ค.ศ.";
+          } else {
+            setDateDes = "พ.ศ."
+          }
+
+          var oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({
+            format: "yMMMd",
+            calendarType: EraMFG, // Call a method to get calendarType dynamically
+            style: 'long',
+            strictParsing: true
+          });
+
+          return setDateDes + " " + oDateFormat.format(new Date(sDate));
+        }
+        // return sDate;
+
+      },
       _onInputSelectItem: function (oEvent) {
         console.log(oEvent);
       },

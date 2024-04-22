@@ -108,15 +108,29 @@
                     text="{path: 'DetailPo>/ProductionOrder/Customer',formatter: '.removeLeadingZerost'}   {DetailPo>/ProductionOrder/CustomerName}" />
                 <ObjectAttribute id="_IDGenObjectStatusSL" title="Shelf Life" active="true"
                     text="{DetailPo>/ProductionOrder/ShelfLife} ({DetailPo>/ProductionOrder/PeriodShelfLife})" />
-                <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
+                <!-- <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
                     title="วันผลิต"
                     text="{path: 'DetailPo>/ProductionOrder/Manufacture',type: 'sap.ui.model.odata.type.Date',
-                    constraints: { displayFormat: 'Date' }}" />
+                    formatOptions: {
+                        'calendarType': 'Buddhist',
+                        'style': 'long'
+                    }}" /> -->
+                <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
+                    title="วันผลิต"
+                    text="{parts:[{path: 'DetailPo>/ProductionOrder/Manufacture'},{path: 'DetailPo>/ProductionOrder/EraMFG'}],
+                    formatter:'.formatDate' }" />
                 <ObjectAttribute id="_IDGenObjectAttribute" active="true"
                     title="ควรใช้ก่อน"
-                    text="{path: 'DetailPo>/ProductionOrder/Expiration',type: 'sap.ui.model.odata.type.Date',
-                    constraints: { displayFormat: 'Date' }}">
-                </ObjectAttribute>
+                    text="{parts:[{path: 'DetailPo>/ProductionOrder/Expiration'},{path: 'DetailPo>/ProductionOrder/EraEXP'}],
+                    formatter:'.formatDate' }" />
+                <!-- <ObjectAttribute id="_IDGenObjectAttribute" active="true"
+                    title="ควรใช้ก่อน"
+                    text="{path: 'DetailPo>/ProductionOrder/Expiration',type:
+                'sap.ui.model.odata.type.Date',formatOptions: {
+                        'calendarType': 'Buddhist',
+                        'style': 'long'
+                    } }">
+                </ObjectAttribute> -->
                 <!-- <ExpandableText id="_IDGenExpandableText1"
                     text="{DetailPo>/ProductionOrder/BOMText}"
                     overflowMode="InPlace" /> -->

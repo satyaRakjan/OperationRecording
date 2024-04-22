@@ -7,6 +7,7 @@ sap.ui.define(
     "zppe0021/baseController/formatDateInput",
     "sap/ui/core/Fragment",
     "sap/m/MessageBox",
+    "sap/ui/core/library"
   ],
   /**
    * @param {typeof sap.ui.core.mvc.Controller} Controller
@@ -18,7 +19,8 @@ sap.ui.define(
     JSONModel,
     formatDateInput,
     Fragment,
-    MessageBox
+    MessageBox,
+    coreLibrary
   ) {
     "use strict";
 
@@ -484,6 +486,94 @@ sap.ui.define(
         //actual
         const count = event.getParameter("total");
         getlistTitle.setText("Production List (" + count + ")");
+      },
+      _getColorByState: function (oItem) {
+        switch (oItem.getState()) {
+          case "Error": return coreLibrary.IconColor.Negative;
+          case "Warning": return coreLibrary.IconColor.Critical;
+          case "Success": return coreLibrary.IconColor.Positive;
+        }
+      },
+      ProcessIcon: function (sStatus) {
+        if (sStatus) {
+          if (sStatus === "Pending") {
+            return "sap-icon://warning2";
+          } else if (sStatus === "New") {
+            return "sap-icon://add-document";
+          } else if (sStatus === "Approved") {
+            return "sap-icon://message-success";
+          }
+        } else {
+          return "sap-icon://add-document";
+        }
+      },
+      ProcessStatus: function (sStatus) {
+        if (sStatus) {
+          if (sStatus === "Pending") {
+            return "Warning";
+          } else if (sStatus === "New") {
+            return "Information";
+          } else if (sStatus === "Approved") {
+            return "Success";
+          }
+        } else {
+          return "Information";
+        }
+      },
+      ProcessPress: function (oEvent) {
+        var oItem = oEvent.getSource(),
+          aCustomData = oItem.getCustomData(),
+          sTitle = aCustomData[0].getValue(),
+          sIcon = aCustomData[1].getValue();
+        // sSubTitle = aCustomData[2].getValue();
+        // sDescription = aCustomData[3].getValue();
+        var oPopover = new sap.m.Popover({
+          title: oItem.getTitle(),
+          initialFocus: "Message",
+          placement: "Bottom",
+          content: [
+            new sap.m.HBox({
+              items: [
+                new sap.ui.core.Icon({
+                  src: sIcon,
+                  color: this._getColorByState(oItem)
+                }).addStyleClass("sapUiSmallMarginBegin sapUiSmallMarginEnd"),
+                new sap.m.FlexBox({
+                  width: "100%",
+                  renderType: "Bare",
+                  direction: "Column",
+                  items: [new sap.m.Label({
+                    text: "Status"
+                  }), new sap.m.Title({
+                    level: coreLibrary.TitleLevel.H1,
+                    text: sTitle
+                  })
+                    // , new sap.m.Text({
+                    //   text: sSubTitle
+                    // }).addStyleClass("sapUiSmallMarginBottom sapUiSmallMarginTop"),
+                    // new sap.m.Text({
+                    //   text: sDescription
+                    // })
+                  ]
+                })
+              ]
+            }).addStyleClass("sapUiTinyMargin")
+          ],
+          footer: [
+            new sap.m.Toolbar({
+              content: [
+                new sap.m.ToolbarSpacer(),
+                new sap.m.Button({
+                  text: "Close",
+                  press: function () {
+                    oPopover.close();
+                  }
+                })]
+            })
+          ]
+        });
+
+        oPopover.openBy(oEvent.getParameter("item"));
       },
       onPOPress: function (oEvent) {
         var oModel = this.getView().getModel("ListPO");

@@ -41,6 +41,13 @@
                 <Property Name="ShelfLife" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Total shelf life" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="PeriodShelfLife" Type="Edm.String" Nullable="false" MaxLength="1" sap:unicode="false" sap:label="Period Shelf Life Expiration Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="BOMText" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="BOM Longtext" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Status_GI" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Status GI" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Status_GR" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Status GR" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Status_GRUsed" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Status GRUsed" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Status_Flushing" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Status Flushing" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Status_Damage" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Status Damage" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Status_Time" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Status Time" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Status_Sampling" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Status Sampling" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="WorkCenterInit" sap:label="Work Center" sap:content-version="1">
                 <Key>
@@ -868,6 +875,10 @@
                 <Property Name="MatGrp" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Material Group" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="MatType" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Material Type" sap:creatable="false" sap:updatable="false"/>
                 <Property Name="CWM" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="CWM" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MGFDate" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Manufacturing Date Text" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="EraMFG" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Era for Manufacturing Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="EXPDate" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Expired Date Text" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="EraEXP" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Era for Expired Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="GetLiters30" sap:content-version="1">
                 <Key>
