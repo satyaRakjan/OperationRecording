@@ -56,6 +56,7 @@ sap.ui.define(
         var oModel = new JSONModel({
           PO: "",
           GI: "",
+          PoModel: "",
           planMeter: "",
           planMeterUnit: "",
           withDrawMeter: "",
@@ -195,6 +196,7 @@ sap.ui.define(
         oModel.setProperty("/ComponentTemp", []);
         oModel.setProperty("/ComponentTemp", this._TempModel);
         oModel.setProperty("/PO", this._POId);
+        oModel.setProperty("/PoModel", this._ListPO);
 
 
 
@@ -257,7 +259,6 @@ sap.ui.define(
             oModel.setProperty("/GI", that._PassDB);
             console.log(oError);
           });
-
 
 
 
@@ -1892,7 +1893,7 @@ sap.ui.define(
             type: "Negative",
             press: this._handleCancelGI.bind(this),
             enabled: {
-              path: "GIBatch>/PO/OrderStatus",
+              path: "GIBatch>/PoModel/OrderStatus",
               formatter: function (value) {
                 if (value === "TECO") {
                   return false;

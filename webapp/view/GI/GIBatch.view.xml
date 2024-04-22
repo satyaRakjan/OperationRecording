@@ -20,7 +20,7 @@
                 </uxap:snappedHeading>
                 <uxap:actions>
                     <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send "
-                        enabled="{= ${GIBatch>/PO/OrderStatus} !== 'TECO' }" type="Emphasized"
+                        enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' }" type="Emphasized"
                         tooltip="Upload" press="_handlePost" />
                 </uxap:actions>
 
@@ -103,13 +103,13 @@
                                             <ToolbarSpacer id="_IDGenToolbarSpacer1" />
                                             <Button ariaHasPopup="Dialog" id="EditBtn"
                                                 tooltip="edit"
-                                                enabled="{= ${GIBatch>/PO/OrderStatus} !== 'TECO' }"
+                                                enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' }"
                                                 icon="sap-icon://upload" text="Send"
                                                 press="_handleEdit" visible="false" />
                                             <Button ariaHasPopup="Dialog" id="DeleteBtn"
                                                 tooltip="Delete"
                                                 icon="sap-icon://delete" text="Delete"
-                                                enabled="{= ${GIBatch>/PO/OrderStatus} !== 'TECO' }"
+                                                enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' }"
                                                 press="_handleDelete" type="Reject" visible="true" />
                                         </OverflowToolbar>
                                     </headerToolbar>
@@ -137,7 +137,7 @@
                                 <FlexBox id="BoxAddBatch" alignItems="Center"
                                     justifyContent="Center">
                                     <Button id="AddBatchBtn" icon="sap-icon://add" text="Add Batch"
-                                        enabled="{= ${GIBatch>/PO/OrderStatus} !== 'TECO' }"
+                                        enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' }"
                                         press="_onAddBatch" />
                                 </FlexBox>
                             </VBox>
