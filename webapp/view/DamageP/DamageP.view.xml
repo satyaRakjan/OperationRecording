@@ -42,11 +42,13 @@
                     </ObjectAttribute> -->
 
                     <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
-                        title="วันผลิต"
+                        title="{parts:[{path: 'DamageP>/PO/OrderType'},{path: 'DamageP>/PO/MFGLabel'},{value: 'วันผลิต'}],
+                        formatter:'.formatDateLabel' }"
                         text="{parts:[{path: 'DamageP>/PO/Manufacture'},{path: 'DamageP>/PO/EraMFG'}],
                     formatter:'.formatDate' }" />
                     <ObjectAttribute id="_IDGenObjectAttribute" active="true"
-                        title="ควรใช้ก่อน"
+                        title="{parts:[{path: 'DamageP>/PO/OrderType'},{path: 'DamageP>/PO/EXPLabel'},{value: 'ควรใช้ก่อน'}],
+                        formatter:'.formatDateLabel' }"
                         text="{parts:[{path: 'DamageP>/PO/Expiration'},{path: 'DamageP>/PO/EraEXP'}],
                     formatter:'.formatDate' }" />
 

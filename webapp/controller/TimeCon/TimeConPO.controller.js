@@ -15,6 +15,9 @@ sap.ui.define(
     "sap/ui/core/message/Message",
     "sap/m/MessageBox",
     "zppe0021/baseController/formatDateInput",
+    "sap/ui/layout/GridData",
+    "sap/ui/core/date/UI5Date",
+    "sap/ui/model/odata/ODataUtils",
   ],
   function (
     BaseController,
@@ -31,7 +34,10 @@ sap.ui.define(
     library,
     Message,
     MessageBox,
-    formatDateInput
+    formatDateInput,
+    GridData,
+    UI5Date,
+    ODataUtils
   ) {
     "use strict";
 
@@ -1254,7 +1260,18 @@ sap.ui.define(
           }.bind(this)
         );
       },
+      onCurrentTime: function (oEvent, oType) {
+        var currentDate = new Date();
+        var hours = currentDate.getHours();
+        var minutes = currentDate.getMinutes();
+        var seconds = currentDate.getSeconds();
+        var milliseconds = currentDate.getMilliseconds();
+        // Calculate the total milliseconds since midnight
+        var totalMilliseconds = (hours * 60 * 60 * 1000) + (minutes * 60 * 1000) + (seconds * 1000) + milliseconds;
+        var batchDialogModel = this.oBatchDialog.getModel();
 
+        batchDialogModel.setProperty("/" + oType, { ms: totalMilliseconds, __edmType: 'Edm.Time' });
+      },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("TimeConPO");
         var batchForm = Fragment.byId(
@@ -1367,12 +1384,23 @@ sap.ui.define(
                     path: "/ExeStartTime",
                     type: "sap.ui.model.odata.type.Time",
                   },
-                  showCurrentTimeButton: true,
+                  // showCurrentTimeButton: true,
                   valueFormat: "HH:mm:ss",
                   displayFormat: "HH:mm",
                   enabled: true,
                   editable: true,
                 }),
+                new sap.m.Button({
+                  layoutData: new GridData({
+                    span: "XL1 L2 M2 S4",
+                  }),
+                  text: "Now Time",
+                  enabled: true,
+                  editable: true,
+                  press: function (oEvent) {
+                    this.onCurrentTime(oEvent, "ExeStartTime");
+                  }.bind(this)
+                })
               ],
             });
             break;
@@ -1420,12 +1448,23 @@ sap.ui.define(
                     path: "/ExeEndTime",
                     type: "sap.ui.model.odata.type.Time",
                   },
-                  showCurrentTimeButton: true,
+                  // showCurrentTimeButton: true,
                   valueFormat: "HH:mm:ss",
-                  displayFormat: "HH:mm",
+                  displayFormat: "HH:mm:ss",
                   enabled: true,
                   editable: true,
                 }),
+                new sap.m.Button({
+                  layoutData: new GridData({
+                    span: "XL1 L2 M2 S4",
+                  }),
+                  text: "Now Time",
+                  enabled: true,
+                  editable: true,
+                  press: function (oEvent) {
+                    this.onCurrentTime(oEvent, "ExeEndTime");
+                  }.bind(this)
+                })
               ],
             });
             break;

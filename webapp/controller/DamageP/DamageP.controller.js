@@ -395,23 +395,50 @@ sap.ui.define(
         }
 
       },
+      formatDateLabel: function (sOrderType, sLabel, sText) {
+        console.log(sLabel)
+        if (sOrderType === "FL01") {
+          if (sLabel) {
+            return sLabel;
+          } else {
+            return "-"
+          }
+        } else {
+          if (sLabel) {
+            return sLabel;
+          } else {
+            return sText;
+          }
+        }
+      },
       formatDate: function (sDate, EraMFG) {
+        var oDateFormat;
         if (EraMFG) {
           var setDateDes;
           if (EraMFG === "Gregorian") {
             setDateDes = "ค.ศ.";
-          } else {
+          } else if (EraMFG === "Buddhist") {
             setDateDes = "พ.ศ."
           }
 
-          var oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({
+          oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({
             format: "yMMMd",
+            pattern: "dd/MM/YYYY",
             calendarType: EraMFG, // Call a method to get calendarType dynamically
             style: 'long',
             strictParsing: true
           });
 
           return setDateDes + " " + oDateFormat.format(new Date(sDate));
+        } else {
+          oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({
+            format: "yMMMd",
+            pattern: "dd/MM/YYYY",
+            calendarType: "Gregorian", // Call a method to get calendarType dynamically
+            style: 'long',
+            strictParsing: true
+          });
+          return oDateFormat.format(new Date(sDate));
         }
         // return sDate;
 

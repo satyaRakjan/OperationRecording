@@ -100,12 +100,14 @@
                     text="Production Order Infomation" />
                 <ObjectStatus id="_IDGenObjectStatus4" title="BOM Version"
                     text="{DetailPo>/ProductionOrder/AlterBOM} {DetailPo>/ProductionOrder/AlterText}" />
+                <ObjectStatus id="_IDGenObjectComCode" title="Compatibility Code"
+                    text="{DetailPo>/ProductionOrder/CompCode} {DetailPo>/ProductionOrder/CompDesc}" />
                 <ObjectStatus id="_IDGenObjectStatus5" title="Family"
                     text="{DetailPo>/ProductionOrder/Family}" />
                 <ObjectStatus id="_IDGenObjectStatus6" title="Sales Order"
                     text="{DetailPo>/ProductionOrder/SalesOrder}" />
                 <ObjectStatus id="_IDGenObjectStatus7" title="Customer"
-                    text="{path: 'DetailPo>/ProductionOrder/Customer',formatter: '.removeLeadingZerost'}   {DetailPo>/ProductionOrder/CustomerName}" />
+                    text="{path: 'DetailPo>/ProductionOrder/OwnerShip',formatter: '.removeLeadingZerost'}   {DetailPo>/ProductionOrder/OwnerShipName}" />
                 <ObjectAttribute id="_IDGenObjectStatusSL" title="Shelf Life" active="true"
                     text="{DetailPo>/ProductionOrder/ShelfLife} ({DetailPo>/ProductionOrder/PeriodShelfLife})" />
                 <!-- <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
@@ -116,11 +118,13 @@
                         'style': 'long'
                     }}" /> -->
                 <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
-                    title="วันผลิต"
+                    title="{parts:[{path: 'DetailPo>/ProductionOrder/OrderType'},{path: 'DetailPo>/ProductionOrder/MFGLabel'},{value: 'วันผลิต'}],
+                    formatter:'.formatDateLabel' }"
                     text="{parts:[{path: 'DetailPo>/ProductionOrder/Manufacture'},{path: 'DetailPo>/ProductionOrder/EraMFG'}],
                     formatter:'.formatDate' }" />
                 <ObjectAttribute id="_IDGenObjectAttribute" active="true"
-                    title="ควรใช้ก่อน"
+                    title="{parts:[{path: 'DetailPo>/ProductionOrder/OrderType'},{path: 'DetailPo>/ProductionOrder/EXPLabel'},{value: 'ควรใช้ก่อน'}],
+                    formatter:'.formatDateLabel' }"
                     text="{parts:[{path: 'DetailPo>/ProductionOrder/Expiration'},{path: 'DetailPo>/ProductionOrder/EraEXP'}],
                     formatter:'.formatDate' }" />
                 <!-- <ObjectAttribute id="_IDGenObjectAttribute" active="true"

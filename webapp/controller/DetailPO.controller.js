@@ -18,6 +18,7 @@ sap.ui.define(
         this._AttachModel = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
         var oModel = new JSONModel({
           ProductionOrder: "",
+          ProductList: [],
           attachList: [],
           Manufacture: "",
           Expiration: "",
@@ -96,25 +97,39 @@ sap.ui.define(
         await Promise.all([getProductList, geBatchChar])
           .then(async function (results) {
             var getMaterial = results[0].results;
-            console.log(getMaterial)
+            oModel.setProperty("/ProductList", getMaterial);
+
             if (getMaterial.length > 0) {
+              console.log(getMaterial)
               console.log(getMaterial[0].EraEXP)
               if (getMaterial[0].EraEXP === "ค.ศ.") {
                 that._PassDB["EraEXP"] = "Gregorian";
-              } else {
+
+              } else if (getMaterial[0].EraEXP === "พ.ศ.") {
                 that._PassDB["EraEXP"] = "Buddhist";
+              } else {
+                that._PassDB["EraEXP"] = "";
               }
               if (getMaterial[0].EraMFG === "ค.ศ.") {
                 that._PassDB["EraMFG"] = "Gregorian";
-              } else {
+              } else if (getMaterial[0].EraMFG === "พ.ศ.") {
                 that._PassDB["EraMFG"] = "Buddhist";
+              } else {
+                that._PassDB["EraMFG"] = "";
               }
+              that._PassDB["EXPLabel"] = getMaterial[0].EXPDate;
+              that._PassDB["MFGLabel"] = getMaterial[0].MGFDate;
+
+
             } else {
-              that._PassDB["EraEXP"] = "Gregorian";
-              that._PassDB["EraMFG"] = "Gregorian";
+              that._PassDB["EXPLabel"] = "";
+              that._PassDB["MFGLabel"] = "";
+              that._PassDB["EraEXP"] = "";
+              that._PassDB["EraMFG"] = "";
             }
 
             var getExp = results[1];
+
 
             that._PassDB["Manufacture"] = getExp.Manufacture;
             that._PassDB["Expiration"] = getExp.Expiration;
@@ -169,6 +184,9 @@ sap.ui.define(
           new Filter("Plant", "EQ", this._Plant),
           new Filter("OrderType", "EQ", this._PassDB.OrderType),
         ]);
+        var oModel = this.getView().getModel("DetailPo");
+        var getProductList = oModel.getProperty("/ProductList");
+        var foundProduct = getProductList.find(sVal => sVal.ProductCode === this._PassDB.ProductCode);
         var weightPerUnit = 0.000;
         var weightLower = 0.000;
         var weightHigher = 0.000;
@@ -265,24 +283,29 @@ sap.ui.define(
               });
             });
           }
-          console.log(matCodeBom.BaseUnit)
-          console.log("น้ำหนัก= " + parseFloat(getConvertQty))
-          if (matCodeBom.BaseUnit === "KG") {
-            // weightPerUnit = parseFloat(getConvertQty) / 100;
+          console.log(this._PassDB.Unit)
+          console.log(foundProduct)
+          if (this._PassDB.Unit === "CAR" && foundProduct) {
 
-            weightPerUnit = parseFloat(getConvertQty)
+
+            weightPerUnit = parseFloat(foundProduct.L_KG);
           } else {
-            console.log("น้ำหนัก= " + parseFloat(getConvertQty))
-            console.log("Den= " + parseFloat(getDen))
-            console.log("Den - 0.0011= " + (parseFloat(getDen) - 0.0011))
-            // console.log(((parseFloat(getDen) - 0.0011) / 100))
-            weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
-            console.log("น้ำหนัก * Den - 0.0011= " + weightPerUnit)
-            weightPerUnit = weightPerUnit
-            console.log("น้ำหนัก(result)= " + weightPerUnit)
-            // this.calculateDecimal(weightPerUnit)
+            if (matCodeBom.BaseUnit === "KG") {
+
+              weightPerUnit = parseFloat(getConvertQty)
+            } else {
+              console.log("น้ำหนัก= " + parseFloat(getConvertQty))
+              console.log("Den= " + parseFloat(getDen))
+              console.log("Den - 0.0011= " + (parseFloat(getDen) - 0.0011))
+              weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
+              console.log("น้ำหนัก * Den - 0.0011= " + weightPerUnit)
+              weightPerUnit = weightPerUnit
+              console.log("น้ำหนัก(result)= " + weightPerUnit)
+            }
           }
-          var foundCal = CalWeightSet.results.filter(sVal => sVal.Customer === this._PassDB.Customer.replace(/^0+/, ''));
+
+
+          var foundCal = CalWeightSet.results.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
           console.log(foundCal)
 
           if (foundCal.length === 0) {
@@ -359,23 +382,50 @@ sap.ui.define(
 
 
       },
+      formatDateLabel: function (sOrderType, sLabel, sText) {
+        console.log(sLabel)
+        if (sOrderType === "FL01") {
+          if (sLabel) {
+            return sLabel;
+          } else {
+            return "-"
+          }
+        } else {
+          if (sLabel) {
+            return sLabel;
+          } else {
+            return sText;
+          }
+        }
+      },
       formatDate: function (sDate, EraMFG) {
+        var oDateFormat;
         if (EraMFG) {
           var setDateDes;
           if (EraMFG === "Gregorian") {
             setDateDes = "ค.ศ.";
-          } else {
+          } else if (EraMFG === "Buddhist") {
             setDateDes = "พ.ศ."
           }
 
-          var oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({
+          oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({
             format: "yMMMd",
+            pattern: "dd/MM/YYYY",
             calendarType: EraMFG, // Call a method to get calendarType dynamically
             style: 'long',
             strictParsing: true
           });
 
           return setDateDes + " " + oDateFormat.format(new Date(sDate));
+        } else {
+          oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({
+            format: "yMMMd",
+            pattern: "dd/MM/YYYY",
+            calendarType: "Gregorian", // Call a method to get calendarType dynamically
+            style: 'long',
+            strictParsing: true
+          });
+          return oDateFormat.format(new Date(sDate));
         }
         // return sDate;
 

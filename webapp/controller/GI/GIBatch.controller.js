@@ -218,7 +218,7 @@ sap.ui.define(
           }
         }
         console.log(this._PCId)
-        let parts = this._PCId.split("-");
+        this._parts = this._PCId.split("-");
         var oFilter = [
           new Filter("Order", "EQ", this._POId),
           new Filter("TransType", "EQ", "01"),
@@ -229,7 +229,7 @@ sap.ui.define(
           new Filter("Plant", "EQ", this._PlantId),
           new Filter("ProductCode", "EQ", this._PCId),
           new Filter("URStock", "NE", "0.000"),
-          new Filter("ProductCode", "StartsWith", parts[0]),
+          new Filter("ProductCode", "StartsWith", this._parts[0]),
         ];
         var filterComponent = [
           new Filter("ProductionOrder", "EQ", this._POId),
@@ -269,7 +269,7 @@ sap.ui.define(
 
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._PlantId),
-          new Filter("ProductCode", "StartsWith", parts[0]),
+          new Filter("ProductCode", "StartsWith", this._parts[0]),
         ]);
         var getStorageList = this.fetchOdata("BatchHelpSet", filterHelpBatch);
 
@@ -2762,6 +2762,8 @@ sap.ui.define(
             });
             break;
           case "Batch":
+            var enabledCheckBox = this._parts.length > 1 ? true : false;
+            console.log(enabledCheckBox);
             //oContext.getProperty("Batch");
             oInputHelp = new Input({
               enabled: this._PassDB.BatchFlag,
@@ -2787,12 +2789,22 @@ sap.ui.define(
               liveChange: function (oEvent) {
                 this.onChangeBatch(oEvent, sType, sIndex);
               }.bind(this),
+              layoutData: new GridData({
+                span: "XL1 L2 M3 S8",
+              }),
             });
             result = new FormElement({
               label: new Label({
                 text: oValForm.label,
               }),
-              fields: [oInputHelp],
+              fields: [oInputHelp, new sap.m.CheckBox({
+                // valueLiveUpdate: true,
+                enabled: enabledCheckBox,
+                editable: true,
+                layoutData: new GridData({
+                  span: "XL1 L2 M2 S3",
+                }),
+              })],
             });
 
             break;
@@ -4977,12 +4989,13 @@ sap.ui.define(
       },
       onValueHelpBatchNo: function (oEvent, sType) {
         var Location, Material;
-        if (sType === "addMany") {
-          this.HelpAddNew = oEvent
-            .getSource()
-            .getParent()
-            .getBindingContext("dialog");
 
+
+        var getCheckBatch;
+        if (sType === "addMany") {
+          this.HelpAddNew = oEvent.getSource().getParent().getBindingContext("dialog");
+
+          getCheckBatch = oEvent.getSource().getParent().getFields()[1].getSelected();
           Material = this.HelpAddNew.getProperty(
             this.HelpAddNew.sPath + "/Material"
           );
@@ -4990,10 +5003,14 @@ sap.ui.define(
             this.HelpAddNew.sPath + "/Location"
           );
         } else {
+          getCheckBatch = this._FormElement(this.oBatchDialog.getContent()[0], 0, 2, 1).getSelected();
           var batchDialogModel = this.oBatchDialog.getModel();
           Material = batchDialogModel.getProperty("/Material");
           Location = batchDialogModel.getProperty("/Location");
           this.HelpAddNew = "";
+        }
+        if (getCheckBatch === true) {
+          Material = this._parts[0] + "-" + this._parts[1];
         }
         var oFilter = [];
         if (Location) {
@@ -5012,16 +5029,30 @@ sap.ui.define(
         });
       },
       _onFilterSearch: function (oEvent, oDailogName) {
+        console.log(this.HelpAddNew)
         var sValue = oEvent.getParameter("value");
         var Material;
+        var getCheckBatch;
         if (this.HelpAddNew) {
           var helpModel = this.HelpAddNew.getModel("");
+          var getIndex = this.HelpAddNew.sPath.match(/\d+/)[0];
+          var getContentDialog = this.oBatchDialog.getContent()[0].getItems()[getIndex].getContent()[0].getContent()[0];
+          getCheckBatch = this._FormElement(getContentDialog, 0, 2, 1).getSelected();
+          // getCheckBatch = this._FormElement(getContentDialog.getContent()[0], 0, 2, 1).getSelected();
+          // getCheckBatch = this.HelpAddNew.getFields()[1].getSelected();
+          // this.oBatchDialog.getContent()[0].getItems[0].getContent()[0], 0, 2, 1).getSelected()
+          // console.log(this._FormElement())
           Material = helpModel.getProperty(this.HelpAddNew.sPath + "/Material");
         } else {
+          getCheckBatch = this._FormElement(this.oBatchDialog.getContent()[0], 0, 2, 1).getSelected();
           var batchDialogModel = this.oBatchDialog.getModel();
           Material = batchDialogModel.getProperty("/Material");
         }
 
+        if (getCheckBatch === true) {
+          Material = this._parts[0] + "-" + this._parts[1];
+        }
+        console.log(Material)
         var MaterialFilter = [];
         var oFilter = [];
         if (oDailogName == "Stroage") {
@@ -5068,7 +5099,7 @@ sap.ui.define(
         } else if (sDailogName === "Stroage") {
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Location", sSelected.StorageLocation);
         } else if (sDailogName == "Batch") {
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Material", sSelected.ProductCode);
+          // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Material", sSelected.ProductCode);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Batch", sSelected.Batch);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Location", sSelected.StorageLocation);
 
@@ -5175,7 +5206,7 @@ sap.ui.define(
         oEvent.getSource().getBinding("suggestionItems").filter(aFilters);
       },
       onSuggestBatch: function (oEvent) {
-        var getModelObj, getPath, getSloc, getMat, getInOut;
+        var getModelObj, getPath, getSloc, getMat, getInOut, getCheckBatch;
         var getObjet = oEvent
           .getSource()
           .getParent()
@@ -5186,13 +5217,17 @@ sap.ui.define(
           getSloc = getModelObj.getProperty(getPath + "/Location");
           getMat = getModelObj.getProperty(getPath + "/Material");
           getInOut = getModelObj.getProperty(getPath + "/InOut");
+          getCheckBatch = oEvent.getSource().getParent().getFields()[1].getSelected();
         } else {
           getModelObj = this.oBatchDialog.getModel();
           getSloc = getModelObj.getProperty("/Location");
           getMat = getModelObj.getProperty("/Material");
           getInOut = getModelObj.getProperty("/InOut");
+          getCheckBatch = this._FormElement(this.oBatchDialog.getContent()[0], 0, 2, 1).getSelected();
         }
-
+        if (getCheckBatch === true) {
+          getMat = this._parts[0] + "-" + this._parts[1];
+        }
         var sTerm = oEvent.getParameter("suggestValue");
 
         var aFilters = [new Filter("ProductCode", FilterOperator.EQ, getMat)];
