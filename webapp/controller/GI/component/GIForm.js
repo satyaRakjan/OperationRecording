@@ -272,6 +272,21 @@ sap.ui.define([], function () {
       headerText: "Net Weight",
       visibleTable: true,
     },
+    {
+      label: "Reason of Movement",
+      valueID: "ReasonMovent",
+      unit: false,
+      headerText: "Net Weight",
+      visibleTable: true,
+    },
+
+    {
+      label: "Remark",
+      valueID: "ItemText",
+      unit: false,
+      headerText: "Net Weight",
+      visibleTable: true,
+    },
 
     {
       label: "CreateBy",
@@ -423,6 +438,13 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
+      label: "Reason of Movement",
+      valueID: "ReasonMovent",
+      unit: false,
+      headerText: "Plan",
+      visibleTable: true,
+    },
+    {
       label: "Remark",
       valueID: "ItemText",
       unit: false,
@@ -545,6 +567,13 @@ sap.ui.define([], function () {
       unit: true,
       headerText: false,
       visibleTable: false,
+    },
+    {
+      label: "Reason of Movement",
+      valueID: "ReasonMovent",
+      unit: false,
+      headerText: false,
+      visibleTable: true,
     },
     {
       label: "Remark",

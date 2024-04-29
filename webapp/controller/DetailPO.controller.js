@@ -192,7 +192,7 @@ sap.ui.define(
         var weightHigher = 0.000;
         // var foundCal = CalWeightSet.results.find(sVal => sVal.Customer === this._PassDB.Customer.replace(/^0+/, ''));
         var getComponent = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", this._POId)]);
-        var matCodeBom = getComponent.results.find(sVal => sVal.ProductCode.startsWith("I"));
+        var matCodeBom = getComponent.results.find(sVal => sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S"));
         var getDen = "0.000";
         console.log(this._PassDB)
         var getUnit = await this.fetchOdata("MatAddUoMSet", [
@@ -289,6 +289,17 @@ sap.ui.define(
 
 
             weightPerUnit = parseFloat(foundProduct.L_KG);
+            if (matCodeBom.BaseUnit === "KG") {
+              weightPerUnit = parseFloat(foundProduct.L_KG);
+            } else {
+              console.log("น้ำหนัก= " + parseFloat(weightPerUnit))
+              console.log("Den= " + parseFloat(getDen))
+              console.log("Den - 0.0011= " + (parseFloat(getDen) - 0.0011))
+              weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
+              console.log("น้ำหนัก * Den - 0.0011= " + weightPerUnit)
+              weightPerUnit = weightPerUnit
+              console.log("น้ำหนัก(result)= " + weightPerUnit)
+            }
           } else {
             if (matCodeBom.BaseUnit === "KG") {
 

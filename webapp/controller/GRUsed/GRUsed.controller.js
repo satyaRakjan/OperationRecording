@@ -281,8 +281,11 @@ sap.ui.define(
         }
       },
       FormatCostCenter: function (sVal) {
-        var result = sVal.replace(/^0+/, "");
-        return result;
+        if (sVal) {
+          var result = sVal.replace(/^0+/, "");
+          return result;
+        }
+
       },
       _onFilterSearch: function (oEvent, oDailogName) {
         var sValue = oEvent.getParameter("value");

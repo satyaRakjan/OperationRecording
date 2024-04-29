@@ -2039,6 +2039,40 @@ sap.ui.define(
           }
         }
       },
+      _setStatusText: function (sEmty, sActual, sNetQty) {
+        var tolerancePercen = 0.1;
+        var NetQtyPlus, NetQtyMinus;
+        if (sEmty === true) {
+          NetQtyPlus = parseFloat(sNetQty) + tolerancePercen;
+          NetQtyMinus = parseFloat(sNetQty) - tolerancePercen;
+          if (parseFloat(sActual) > parseFloat(NetQtyPlus)) {
+            return "Over"
+          } else if (parseFloat(sActual) < parseFloat(NetQtyMinus)) {
+            return "Under"
+          } else {
+            return "Done"
+          }
+        } else {
+          return " "
+        }
+      },
+      _setStatusColor: function (sEmty, sActual, sNetQty) {
+        var tolerancePercen = 0.1;
+        var NetQtyPlus, NetQtyMinus;
+        if (sEmty === true) {
+          NetQtyPlus = parseFloat(sNetQty) + tolerancePercen;
+          NetQtyMinus = parseFloat(sNetQty) - tolerancePercen;
+          if (parseFloat(sActual) > parseFloat(NetQtyPlus)) {
+            return sap.ui.core.MessageType.Error;
+          } else if (parseFloat(sActual) < parseFloat(NetQtyMinus)) {
+            return sap.ui.core.MessageType.Error;
+          } else {
+            return sap.ui.core.MessageType.Success;
+          }
+        } else {
+          return sap.ui.core.MessageType.None;
+        }
+      },
 
       calculateNetQty: function (Qty, Size, sUnit, sNetQty, sIndex, sType) {
         if (sUnit === "L30") {
@@ -2790,7 +2824,7 @@ sap.ui.define(
                 this.onChangeBatch(oEvent, sType, sIndex);
               }.bind(this),
               layoutData: new GridData({
-                span: "XL1 L2 M3 S8",
+                span: "XL1 L2 M3 S7",
               }),
             });
             result = new FormElement({
@@ -2798,11 +2832,12 @@ sap.ui.define(
                 text: oValForm.label,
               }),
               fields: [oInputHelp, new sap.m.CheckBox({
+                text: "Config Cust",
                 // valueLiveUpdate: true,
                 enabled: enabledCheckBox,
                 editable: true,
                 layoutData: new GridData({
-                  span: "XL1 L2 M2 S3",
+                  span: "XL1 L2 M2 S5",
                 }),
               })],
             });
@@ -3357,7 +3392,17 @@ sap.ui.define(
                   editable: true,
                   description: setUnit,
                   fieldWidth: "60%",
+                  // layoutData: new GridData({
+                  //   span: "XL1 L2 M2 S7",
+                  // }),
                 }),
+                // new sap.m.Text({
+                //   text: "Status",
+
+                //   layoutData: new GridData({
+                //     span: "XL1 L2 M2 S3",
+                //   }),
+                // })
               ],
             });
             break;
@@ -3872,8 +3917,47 @@ sap.ui.define(
                   select: function (oEvent) {
                     this.onSelectEmptyTank(oEvent, 'EmptyTank', sType, sIndex);
                   }.bind(this),
-
+                  // fieldWidth: "60%",
+                  layoutData: new GridData({
+                    hSpacing: 0,
+                    span: "XL1 L2 M2 S7",
+                  }),
                 }),
+                new sap.m.ObjectStatus({
+                  text: {
+                    parts: [
+                      {
+                        path: callFunction.formatPath("01", sType, "EmptyTank"),
+                      },
+                      {
+                        path: callFunction.formatPath("01", sType, "Actual"),
+                      },
+                      {
+                        path: callFunction.formatPath("01", sType, "NetQty"),
+                      },
+
+                    ],
+                    formatter: this._setStatusText.bind(this),
+                  },
+                  state: {
+                    parts: [
+                      {
+                        path: callFunction.formatPath("01", sType, "EmptyTank"),
+                      },
+                      {
+                        path: callFunction.formatPath("01", sType, "Actual"),
+                      },
+                      {
+                        path: callFunction.formatPath("01", sType, "NetQty"),
+                      },
+
+                    ],
+                    formatter: this._setStatusColor.bind(this),
+                  },
+                  layoutData: new GridData({
+                    span: "XL1 L2 M2 S3",
+                  }),
+                })
               ],
             });
             break;
