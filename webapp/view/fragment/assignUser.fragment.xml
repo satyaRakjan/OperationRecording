@@ -3,7 +3,22 @@
 	<Dialog id="mainDialog" title="Assign User">
 		<content>
 			<VBox class="sapUiSmallMargin" id="addFlushingformContainer">
-				<Label id="_addPoIIDGenLabel1" labelFor="_IDGenSearchField1" text="User List" />
+
+				<!-- <Label id="_IDGenLabel2" required="false" text="Production Order" />
+				<Text id="POText" text="" /> -->
+				<Label id="_IDGenLabel1" required="false" text="User ID" />
+				<Input id="UserIuput" valueStateText="User"
+					showSuggestion="false" valueHelpRequest="_onHelpRequestUser"
+					showValueHelp="true" showTableSuggestionValueHelp="true"
+					suggestionItems="{path: 'ListPO>/UserList'}"
+					suggestionItemSelected="_onInputSelectItem">
+					<suggestionItems>
+						<core:Item id="_IDGenListItemWC" text="{ListPO>UserID}" />
+					</suggestionItems>
+				</Input>
+
+				<!-- <Label id="_addPoIIDGenLabel1" labelFor="_IDGenSearchField1" text="User List"
+				/>
 				<SearchField id="_IDGenSearchField1" liveChange="_onSearchTable" width="100%" />
 				<Table id="_Usertable" inset="false" noDataText="No Users Found" mode="SingleSelect"
 					items="{path: 'dialog>/listItem'}">
@@ -27,7 +42,7 @@
 							</cells>
 						</ColumnListItem>
 					</items>
-				</Table>
+				</Table> -->
 			</VBox>
 
 		</content>

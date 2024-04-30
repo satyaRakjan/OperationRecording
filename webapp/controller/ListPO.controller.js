@@ -35,6 +35,7 @@ sap.ui.define(
           UserID: [],
           WorkCenter: [],
           Shift: [],
+          UserList: [],
           OrderType: [],
           Soucre: ""
         });
@@ -48,6 +49,15 @@ sap.ui.define(
         this._assignUser = Fragment.load({
           id: this.createId("assignDialog"),
           name: "zppe0021.view.fragment.assignUser",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._filterUser = Fragment.load({
+          id: this.createId("filterUser"),
+          name: "zppe0021.view.fragment.filterUser",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -326,12 +336,14 @@ sap.ui.define(
         // this._oModel.removeData();
       },
       _handleAssignUser: async function (oEvent) {
+        this._UserObject = "";
         var oModel = this.getView().getModel("ListPO");
         var oCell = oEvent.getSource().getBindingContext("ListPO");
         console.log(oCell.getProperty("ProductionOrder"));
         var getUser = this.fetchOdata("GetUserSet", false, [
           new Filter("WorkCenter", "EQ", oCell.getProperty("WorkCenter")),
         ]);
+
         console.log(oCell.getProperty("ProductionOrder"));
         // var getUser = new Promise((resolve, reject) => {
         //   var setPath =
@@ -353,6 +365,9 @@ sap.ui.define(
         // var sUser = await getUser;
         // console.log(sUser);
         var setUser = await getUser;
+        oModel.setProperty("/UserList", setUser.results);
+        oModel.set
+        var oView = this.getView();
         if (setUser) {
           this._assignUser.then(
             function (oDialog) {
@@ -361,8 +376,19 @@ sap.ui.define(
                 listItem: setUser.results,
                 ProductionOrder: oCell.getProperty("ProductionOrder"),
               });
+              // oDialog.setSubHeader(oCell.getProperty("ProductionOrder"))
+              oView.addDependent(oDialog);
+
+              // var POText = Fragment.byId(
+              //   this.createId("assignDialog"),
+              //   "POText"
+              // );
+              // console.log(oSelectedItem)
+              // POText.setText(oCell.getProperty("ProductionOrder"));
+
+
               oDialog.setModel(oDialogModel, "dialog");
-              console.log(oDialog.getModel("dialog"));
+              // console.log(oDialog.getModel("dialog"));
               // // this._UpdateTable(0, newBatch);
               oDialog.open();
               oDialog.getModel("dialog").refresh(true);
@@ -370,48 +396,78 @@ sap.ui.define(
           );
         }
       },
-      _onSearchTable: function (oEvent) {
-        var sValue = oEvent.getParameters("value").newValue;
+      _onUserHelpSearch: function (oEvent) {
+        var sValue = oEvent.getParameter("value");
         var oFilter = [
           new Filter("UserID", FilterOperator.Contains, sValue),
           new Filter("UserDesc", FilterOperator.Contains, sValue),
         ];
 
-        var userTable = Fragment.byId(
+        // MaterialFilter.push(new sap.ui.model.Filter(oFilter, false));
+
+        // var userTable = Fragment.byId(
+        //   this.createId("assignDialog"),
+        //   "_Usertable"
+        // );
+        // var oBinding = userTable.getBinding("items");
+        // oFilter = new sap.ui.model.Filter(oFilter, false);
+        // oBinding.filter([oFilter]);
+        var filterSearch = [new sap.ui.model.Filter(oFilter, false)];
+        var oBinding = oEvent.getParameter("itemsBinding");
+        oBinding.filter(filterSearch, true);
+      },
+      _onValueHelpClose: function (oEvent) {
+        // var oSelectedItem = oEvent.getParameter("selectedItem");
+        var oSelectedItem = oEvent.getParameter("selectedContexts")[0].getObject();
+        this._UserObject = oSelectedItem;
+        console.log(oSelectedItem)
+        oEvent.getSource().getBinding("items").filter([]);
+
+        if (!oSelectedItem) {
+          return;
+        }
+        var userInput = Fragment.byId(
           this.createId("assignDialog"),
-          "_Usertable"
+          "UserIuput"
         );
-        var oBinding = userTable.getBinding("items");
-        oFilter = new sap.ui.model.Filter(oFilter, false);
-        oBinding.filter([oFilter]);
+        // console.log(oSelectedItem)
+        userInput.setValue(oSelectedItem.UserID);
       },
       _onSaveAssignUser: async function (oEvent) {
-        var userTable = Fragment.byId(
+        var UserIuput = Fragment.byId(
           this.createId("assignDialog"),
-          "_Usertable"
+          "UserIuput"
         );
 
         var getPoOrder = this.oAssignUser
           .getModel("dialog")
           .getProperty("/ProductionOrder");
 
-        var getSelect = userTable
-          .getSelectedItem()
-          .getBindingContext("dialog")
-          .getObject();
+        console.log(getPoOrder);
+        console.log(UserIuput);
+        // var getSelect = userTable
+        //   .getSelectedItem()
+        //   .getBindingContext("dialog")
+        //   .getObject();
 
-        var oModel = this.getView().getModel("ListPO");
-
-        getSelect.ProductionOrder = getPoOrder;
-        // console.log(getSelect);
-        var result = await this.createOdata("GetUserSet", getSelect);
+        // var oModel = this.getView().getModel("UserList");
+        // console.log(oModel)
+        this._UserObject.ProductionOrder = getPoOrder;
+        console.log(this._UserObject)
+        // var setObj = { "UserID": UserIuput.getValue(), "ProductionOrder": getPoOrder }
+        // console.log(setObj)
+        // getSelect.ProductionOrder = getPoOrder;
+        var result = await this.createOdata("GetUserSet", this._UserObject);
         if (result.severity === "success") {
           this.refreshView(this.getFilter);
           MessageBox.information(result.message);
           this.oAssignUser.close();
         } else {
+          MessageBox.error(result.message);
           this.oAssignUser.close();
         }
+
+
         // this.oAssignUser.close();
         // this.refreshView(this.getOdata);
       },
@@ -422,6 +478,21 @@ sap.ui.define(
         // );
         // inPutDialog.setValue();
         this.oAssignUser.close();
+      },
+      _onHelpRequestUser: function (oEvent) {
+        // this._PlantDialog.then(function (oDialog) {
+        //   oDialog
+        //     .getBinding("items")
+        //     .filter([
+        //       new Filter("Plant", FilterOperator.Contains, sInputValue),
+        //     ]);
+        //   oDialog.open(sInputValue);
+        // });
+        var sInputValue = oEvent.getSource().getValue();
+        this._filterUser.then(function (oDialog) {
+          oDialog.open(sInputValue);
+        });
+
       },
       onSearch: function () {
         var filterrBar = this.getView().byId("filterbar");

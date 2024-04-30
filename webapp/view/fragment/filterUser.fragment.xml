@@ -1,0 +1,15 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <SelectDialog
+        id="selectDialog"
+        title="User List"
+        items="{path:'ListPO>/UserList'}"
+        search="_onUserHelpSearch"
+        confirm="_onValueHelpClose"
+        cancel="_onValueHelpClose">
+        <StandardListItem id="_IDGenStandardListItem1"
+            iconDensityAware="true"
+            iconInset="true"
+            title="{ListPO>UserID}"
+            description="{ListPO>UserDesc}" />
+    </SelectDialog>
+</core:FragmentDefinition>
