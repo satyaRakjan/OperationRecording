@@ -1224,6 +1224,17 @@ sap.ui.define(
                 PartFull.setEnabled(false);
                 checkValidate.push(true);
               }
+
+              if(val.EmptyTank === true){
+                var checkUnder = this._setStatusText(val.EmptyTank,val.Actual,val.NetQty);
+                if(checkUnder === "Under" || checkUnder === "Over" ){
+                  checkValidate.push(false);
+                }else{
+                  checkValidate.push(true);
+                }
+              }
+
+              // _setStatusText: function (sEmty, sActual, sNetQty) {
             } else if (detectScreen === "02") {
               meTerBefore = this._FormElement(getContent, 0, 5, 0);
               meTerAfter = this._FormElement(getContent, 0, 6, 0);

@@ -87,8 +87,12 @@
                 </uxap:snappedTitleOnMobile> -->
                 <uxap:actions>
                     <OverflowToolbarButton id="_IDGenOverflowToolbarButton1"
-                        icon="sap-icon://attachment" type="Transparent" press="onAttachment"
+                        icon="sap-icon://attachment" text="Link" type="Transparent"
+                        press="onAttachment"
                         tooltip="attachment" />
+                    <OverflowToolbarButton id="_IDGenOverflowToolbarButton2"
+                        icon="sap-icon://edit" text="Edit" type="Transparent" press="onEditOrder"
+                        tooltip="Edit" />
                 </uxap:actions>
             </uxap:ObjectPageDynamicHeaderTitle>
 
@@ -117,6 +121,8 @@
                         'calendarType': 'Buddhist',
                         'style': 'long'
                     }}" /> -->
+
+
                 <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
                     title="{parts:[{path: 'DetailPo>/ProductionOrder/OrderType'},{path: 'DetailPo>/ProductionOrder/MFGLabel'},{value: 'วันผลิต'}],
                     formatter:'.formatDateLabel' }"
@@ -138,6 +144,12 @@
                 <!-- <ExpandableText id="_IDGenExpandableText1"
                     text="{DetailPo>/ProductionOrder/BOMText}"
                     overflowMode="InPlace" /> -->
+                <ObjectAttribute id="_IDGenObjectDA" active="true"
+                    visible="{path: 'DetailPo>/ProductionOrder/matCodeBom',formatter:'.visibleDA'}"
+                    title="DA"
+                    text="{DetailPo>/ProductionOrder/DA}" />
+
+
                 <ObjectAttribute id="_IDGenObjectweightPerUnit" active="true"
                     visible="{= ${DetailPo>/ProductionOrder/OrderType} ===  'FL01'}"
                     title="น้ำหนักต่อหน่วย"
@@ -165,13 +177,25 @@
                         formatOptions: {showMeasure: false}
                     } KG">
                 </ObjectAttribute>
+                <FlexBox id="_IDGenFlexBox3"
+                    height="100px"
+                    alignItems="Start"
+                    justifyContent="Start">
+                     
+                    <Button id="_IDGenSpec" text="Spec" class="sapUiSmallMarginEnd"  press=".SpecePress" />
+                    <Button
+                        id="BomTextQuickView"
+                        text="Message"
+                        ariaHasPopup="Dialog"
+                        press=".handleQuickViewPress"
+                        class="sapUiSmallMarginEnd"
+                    />
+                    <!-- <Button id="_IDGenButton1" text="1" type="Emphasized"
+                        class="sapUiSmallMarginEnd" /> -->
+                    <Button id="_IDGenButton2" text="Production Note" class="sapUiSmallMarginEnd"  press=".NotePress" />
+                    <!-- <Button id="_IDGenButton3" text="3" type="Accept" /> -->
+                </FlexBox>
 
-                <Button
-                    id="BomTextQuickView"
-                    text="Message"
-                    ariaHasPopup="Dialog"
-                    press=".handleQuickViewPress"
-                />
 
                 <!-- {path: 'ListPO>ScheduledDate',type: 'sap.ui.model.odata.type.Date',
                 constraints: { displayFormat: 'Date' }} -->

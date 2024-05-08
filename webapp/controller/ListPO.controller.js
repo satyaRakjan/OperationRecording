@@ -319,6 +319,10 @@ sap.ui.define(
         oFilterBar.fireSearch()
         // oFilterBar.clear();
       },
+      _handleEditColumn: function(){
+        this.oTable = this.getView().byId("tablePO");
+        // this.oReadOnlyTemplate = this.oTable.removeItem(0);
+      },
       _handleEdit: function () {
         var POTable = this.getView().byId("tablePO"),
           CurrentType = POTable.getItems()[0].getType(),

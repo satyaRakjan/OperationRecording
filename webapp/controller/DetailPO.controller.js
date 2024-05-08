@@ -28,6 +28,7 @@ sap.ui.define(
         this.oRouter = this.getOwnerComponent().getRouter();
         this.oRouter.getRoute("RouteDetailPO").attachPatternMatched(this._onProductMatched, this);
         var oView = this.getView();
+
         this._attachFile = Fragment.load({
           id: this.createId("addAttachFile"),
           name: "zppe0021.view.fragment.attachFile",
@@ -36,6 +37,35 @@ sap.ui.define(
           oView.addDependent(oDialog);
           return oDialog;
         });
+
+        this._editOrderDetail = Fragment.load({
+          id: this.createId("editOrder"),
+          name: "zppe0021.view.fragment.editOrderDetail",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._SpeceDetail = Fragment.load({
+          id: this.createId("SpeceDetail"),
+          name: "zppe0021.view.fragment.specDetail",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+
+        this._NoteDetail = Fragment.load({
+          id: this.createId("NoteDetail"),
+          name: "zppe0021.view.fragment.noteDetail",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
 
         this._pQuickView = Fragment.load({
           id: this.createId("BomText"),
@@ -238,6 +268,7 @@ sap.ui.define(
           });
         });
         if (matCodeBom) {
+          this._PassDB["matCodeBom"] = matCodeBom.ProductCode;
           console.log(matCodeBom)
           if (matCodeBom.Batch) {
             getDen = await new Promise((resolve, reject) => {
@@ -295,6 +326,7 @@ sap.ui.define(
               console.log("น้ำหนัก= " + parseFloat(weightPerUnit))
               console.log("Den= " + parseFloat(getDen))
               console.log("Den - 0.0011= " + (parseFloat(getDen) - 0.0011))
+             
               weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
               console.log("น้ำหนัก * Den - 0.0011= " + weightPerUnit)
               weightPerUnit = weightPerUnit
@@ -307,6 +339,8 @@ sap.ui.define(
             } else {
               console.log("น้ำหนัก= " + parseFloat(getConvertQty))
               console.log("Den= " + parseFloat(getDen))
+            
+
               console.log("Den - 0.0011= " + (parseFloat(getDen) - 0.0011))
               weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
               console.log("น้ำหนัก * Den - 0.0011= " + weightPerUnit)
@@ -314,8 +348,8 @@ sap.ui.define(
               console.log("น้ำหนัก(result)= " + weightPerUnit)
             }
           }
-
-
+        
+          this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
           var foundCal = CalWeightSet.results.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
           console.log(foundCal)
 
@@ -441,6 +475,18 @@ sap.ui.define(
         // return sDate;
 
       },
+      visibleDA:function(sPCode){
+        if(sPCode){
+          if(sPCode.startsWith('I') || sPCode.startsWith('S')){
+            console.log(true)
+            return true;
+          }else{
+            return false;
+          }
+        }else{
+          return false;
+        }
+      },
       calculateDecimal: function (sValue, sDecimals) {
         let roundedUp = Math.ceil(sValue * Math.pow(10, sDecimals)) / Math.pow(10, sDecimals);
 
@@ -464,6 +510,58 @@ sap.ui.define(
             },
           });
         });
+      },
+      SpecePress: async function (oEvent) {
+        var oModel = this.getView().getModel("DetailPo");
+        var that = this;
+        var oView = this.getView();
+        this._SpeceDetail.then(async function (oDialog) {
+          that._editOrderDialgo = oDialog;
+          oView.addDependent(oDialog);
+
+          oDialog.open();
+        });
+
+      },
+      NotePress: async function (oEvent) {
+        var oModel = this.getView().getModel("DetailPo");
+        var that = this;
+        var oView = this.getView();
+        this._NoteDetail.then(async function (oDialog) {
+          that._editOrderDialgo = oDialog;
+          oView.addDependent(oDialog);
+
+          oDialog.open();
+        });
+
+      },
+      onEditOrder: async function (oEvent) {
+        var oModel = this.getView().getModel("DetailPo");
+        var that = this;
+        var oView = this.getView();
+        this._editOrderDetail.then(async function (oDialog) {
+          that._editOrderDialgo = oDialog;
+          oView.addDependent(oDialog);
+
+          oDialog.open();
+        });
+
+      },
+      _onSaveEdit: function (sEvent) {
+        // var inPutDialog = Fragment.byId(
+        //   this.createId("addPoFragment"),
+        //   "ProductCodeIuput"
+        // );
+        // inPutDialog.setValue();
+        this._editOrderDialgo.close();
+      },
+      _onCancelButtonPress: function (sEvent) {
+        // var inPutDialog = Fragment.byId(
+        //   this.createId("addPoFragment"),
+        //   "ProductCodeIuput"
+        // );
+        // inPutDialog.setValue();
+        this._editOrderDialgo.close();
       },
       onAttachment: async function (oEvent) {
         var oModel = this.getView().getModel("DetailPo");
