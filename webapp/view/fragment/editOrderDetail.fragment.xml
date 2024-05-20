@@ -7,7 +7,7 @@
 				<!-- <Label id="_IDGenLabel2" required="false" text="Production Order" />
 				<Text id="POText" text="" /> -->
 				<Label id="_IDGenLabel1" required="false" text="Total Qty" />
-				<Input id="UserIuput" value="{DetailPo>/ProductionOrder/Quantity}" description="{DetailPo>/ProductionOrder/Unit}">
+				<Input id="totalQty" value="{Order>/Quantity}" description="{Order>/Unit}">
 				</Input>
 
 				<!-- <Label id="_addPoIIDGenLabel1" labelFor="_IDGenSearchField1" text="User List"

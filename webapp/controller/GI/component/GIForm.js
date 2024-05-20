@@ -37,6 +37,21 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
+      label: "Stock Qty",
+      valueID: "OnHand",
+      unit: true,
+      headerText: false,
+      visibleTable: true,
+    },
+    {
+      label: "Remaintain Stock",
+      valueID: "RemaiStock",
+      unit: true,
+      headerText: false,
+      visibleTable: false,
+    },
+    
+    {
       label: "Den @30",
       valueID: "Den30",
       unit: false,
@@ -160,6 +175,7 @@ sap.ui.define([], function () {
       headerText: false,
       visibleTable: true,
     },
+
     {
       label: "Size",
       valueID: "Size",
@@ -191,6 +207,14 @@ sap.ui.define([], function () {
     {
       label: "Plan Qty (DR) ",
       valueID: "VolumeObsDR",
+      unit: true,
+      headerText: false,
+      visibleTable: false,
+    },
+
+    {
+      label: "Remaintain Stock",
+      valueID: "RemaiStock",
       unit: true,
       headerText: false,
       visibleTable: false,
@@ -349,6 +373,13 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
+      label: "Stock Qty",
+      valueID: "OnHand",
+      unit: true,
+      headerText: false,
+      visibleTable: true,
+    },
+    {
       label: "Den @30",
       valueID: "Den30",
       unit: false,
@@ -375,6 +406,13 @@ sap.ui.define([], function () {
       unit: true,
       headerText: false,
       visibleTable: true,
+    },
+    {
+      label: "Remaintain Stock",
+      valueID: "RemaiStock",
+      unit: true,
+      headerText: false,
+      visibleTable: false,
     },
     {
       label: "D/L or L",
@@ -410,6 +448,13 @@ sap.ui.define([], function () {
       headerText: "Plan",
       visibleTable: false,
     },
+    // {
+    //   label: "Remaintain Stock",
+    //   valueID: "RemaiStock",
+    //   unit: true,
+    //   headerText: "Plan",
+    //   visibleTable: false,
+    // },
     {
       label: "Qty L30",
       valueID: "QtyL30",
@@ -512,6 +557,13 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
+      label: "Stock Qty",
+      valueID: "OnHand",
+      unit: true,
+      headerText: false,
+      visibleTable: true,
+    },
+    {
       label: "Den @30",
       valueID: "Den30",
       unit: false,
@@ -525,6 +577,14 @@ sap.ui.define([], function () {
       headerText: false,
       visibleTable: true,
     },
+    {
+      label: "Remaintain Stock",
+      valueID: "RemaiStock",
+      unit: true,
+      headerText: false,
+      visibleTable: false,
+    },
+    
     {
       label: "Before Used",
       valueID: "MeterBefore",

@@ -218,13 +218,19 @@ sap.ui.define(
             console.log(ProductCodeList)
             if (that._PassDB.OrderType === "FL01") {
               ProductCodeList.sort((a, b) => {
-                if (a.MRPController.startsWith("I") && !b.MRPController.startsWith("I")) {
-                  return -1; // Move a with I up
-                } else if (!a.MRPController.startsWith("I") && b.MRPController.startsWith("I")) {
-                  return 1; // Move b with I up
-                } else {
-                  return 0; // Maintain order for others
+                if (b.ProductCode === that._PassDB.matCodeBom) {
+                  console.log(true)
+                  return 1; // Move b to first
+                }else{
+                  return -1;
                 }
+                // else if (a.MRPController.startsWith("I") && !b.MRPController.startsWith("I")) {
+                //   return -1; // Move a with I up
+                // } else if (!a.MRPController.startsWith("I") && b.MRPController.startsWith("I")) {
+                //   return 1; // Move b with I up
+                // } else {
+                //   return 0; // Maintain order for others
+                // }
               });
 
               console.log(ProductCodeList)
@@ -249,6 +255,7 @@ sap.ui.define(
             TableFilterBatchMCH1.setModel(oModel);
 
             var oDataDB = results[2].results;
+            console.log(oDataDB)
             var Order = that._POId,
               ComponentTemp = oModel
                 .getProperty("/ComponentTemp")

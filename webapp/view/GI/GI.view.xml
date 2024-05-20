@@ -138,14 +138,15 @@
                                 </columns>
                                 <items>
                                     <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
-                                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
-                                        type="Navigation"
+                                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="{GI>vAlign}" 
+                                        type="{parts:[{path: 'GI>LastIndex'}], formatter: '.ColumnType'}"
                                         highlight="{parts:[{path: 'GI>GI'},{path: 'GI>temp'}], formatter: '.highlightFormatter'}"
                                         press="_onItemPress">
                                         <cells>
                                             <!-- <Text id="_IDGenTextItemNo"
                                                 text="{path: 'GI>OrderItem'}" /> -->
                                             <ObjectIdentifier id="_IDGenTextDisplay1"
+                                                titleActive="{GI>titleActive}"
                                                 title="{path: 'GI>ProductCode', formatter: '.FormatCostCenter'}" />
 
                                             <!-- <ObjectIdentifier
@@ -183,8 +184,13 @@
                                             <Text
                                                 id="_IDGenTextDisplaySort"
                                                 text="{path: 'GI>SortString'}" />
-                                            <Text
-                                                id="_IDGenTextDisplay7" text="{path: 'GI>Batch'}" />
+                                            <FlexBox id="_IDGenVBox3" alignItems="Center" justifyContent="Start">
+                                                <Text class="sapUiSmallMarginEnd"
+                                                    id="_IDGenTextDisplay7"
+                                                    text="{path: 'GI>Batch'}" />
+                                                <Button id="_IDGenButton6" type="Transparent" icon="sap-icon://edit" press="onEditBatch" />
+                                            </FlexBox>
+
                                         </cells>
                                     </ColumnListItem>
                                 </items>

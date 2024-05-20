@@ -439,14 +439,13 @@
                         <cells>
                             <ObjectIdentifier
                                 id="_IDGenTextDisplay1"
-                                title="{ListPO>ProductionOrder}"
+                                title="{ListPO>ProductionOrder} "
                             />
                             <Text
                                 id="_IDGenTextDisplay10"
                                 text="{path: 'ListPO>ScheduledDate',type: 'sap.ui.model.odata.type.Date',
                                     constraints: { displayFormat: 'Date' }}"
                             />
-
                             <Text
                                 id="_IDGenTextDisplayOrderType"
                                 text="{ListPO>OrderType}"

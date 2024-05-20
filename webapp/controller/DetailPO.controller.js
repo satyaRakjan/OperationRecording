@@ -85,18 +85,18 @@ sap.ui.define(
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
-        this._PassDB = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("ListPOModel");
-
-        this._ListPO = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("ProductionOrderList");
+        this._PassDB = jQuery.sap.storage(jQuery.sap.storage.Type.local).get("ListPOModel");
+        this._ListPO = jQuery.sap.storage(jQuery.sap.storage.Type.local).get("ProductionOrderList");
+        this._refreshView(this._PassDB);
+      },
+      _refreshView: async function(sPODetail){
+        this._PassDB = sPODetail;
         var oModel = this.getView().getModel("DetailPo");
         oModel.setProperty("/ProductionOrder", this._PassDB);
         this._HeaderPage = this.getView().byId("DetailPO");
         this._HeaderPage.setBusy(true);
 
+  
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
           new Filter("ProductCode", "EQ", this._PassDB.ProductCode),
@@ -160,7 +160,6 @@ sap.ui.define(
 
             var getExp = results[1];
 
-
             that._PassDB["Manufacture"] = getExp.Manufacture;
             that._PassDB["Expiration"] = getExp.Expiration;
             jQuery.sap.storage(jQuery.sap.storage.Type.local).put("ListPOModel", that._PassDB);
@@ -174,28 +173,7 @@ sap.ui.define(
           });
 
 
-        // getProductList
-        //   .then(
-        //     function (data) {
-        //       console.log(data);
-        //       if(data.length > 0){
-        //         if( data[0].EraEXP === "ค.ศ."){
-        //           this._PassDB["EraEXP"] = "Gregorian";
-        //         }else{
-        //           this._PassDB["EraEXP"] = "Buddhist";
-        //         }
-        //         if( data[0].EraMFG === "ค.ศ."){
-        //           this._PassDB["EraMFG"] = "Gregorian";
-        //         }else{
-        //           this._PassDB["EraMFG"] = "Buddhist";
-        //         }
-        //       }
-        //     }.bind(this)
-        //   )
-        //   .catch(function (oError) {
-        //     console.error(oError);
-        //   });
-
+   
 
 
         oModel.refresh(true)
@@ -207,6 +185,26 @@ sap.ui.define(
         } else {
           this._HeaderPage.setBusy(false)
         }
+
+      },
+      _refresOdata: function (){
+        var getOrder = this.fetchOdata("ProductionOrderListSet", [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("ProductionOrder", "EQ", this._POId),
+        ]);
+        getOrder.then(
+          function (data) {
+            var copieData = [...data.results];
+            this._refreshView(copieData[0]);
+          }.bind(this)
+        )
+        .catch(function (oError) {
+          console.log(oError);
+          // alert(oError);
+        });
+        // oModel.setProperty("/ProductionOrder", results[2].results[0]);
+
+
       },
       _CalWeight: async function (sModel) {
         var CalWeightSet = await this.fetchOdata("CalWeightSet", [
@@ -326,7 +324,7 @@ sap.ui.define(
               console.log("น้ำหนัก= " + parseFloat(weightPerUnit))
               console.log("Den= " + parseFloat(getDen))
               console.log("Den - 0.0011= " + (parseFloat(getDen) - 0.0011))
-             
+
               weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
               console.log("น้ำหนัก * Den - 0.0011= " + weightPerUnit)
               weightPerUnit = weightPerUnit
@@ -339,7 +337,7 @@ sap.ui.define(
             } else {
               console.log("น้ำหนัก= " + parseFloat(getConvertQty))
               console.log("Den= " + parseFloat(getDen))
-            
+
 
               console.log("Den - 0.0011= " + (parseFloat(getDen) - 0.0011))
               weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
@@ -348,7 +346,7 @@ sap.ui.define(
               console.log("น้ำหนัก(result)= " + weightPerUnit)
             }
           }
-        
+
           this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
           var foundCal = CalWeightSet.results.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
           console.log(foundCal)
@@ -475,15 +473,15 @@ sap.ui.define(
         // return sDate;
 
       },
-      visibleDA:function(sPCode){
-        if(sPCode){
-          if(sPCode.startsWith('I') || sPCode.startsWith('S')){
+      visibleDA: function (sPCode) {
+        if (sPCode) {
+          if (sPCode.startsWith('I') || sPCode.startsWith('S')) {
             console.log(true)
             return true;
-          }else{
+          } else {
             return false;
           }
-        }else{
+        } else {
           return false;
         }
       },
@@ -527,32 +525,142 @@ sap.ui.define(
         var oModel = this.getView().getModel("DetailPo");
         var that = this;
         var oView = this.getView();
+        var copieDb = { ...this._PassDB }
+        var oDialogModel = new JSONModel(
+          copieDb
+        );
         this._NoteDetail.then(async function (oDialog) {
           that._editOrderDialgo = oDialog;
           oView.addDependent(oDialog);
-
+          oDialog.setModel(oDialogModel, "Note");
           oDialog.open();
         });
+
+      },
+      _onSaveNote: function (oEvent) {
+        var textAreaInput = Fragment.byId(this.createId("NoteDetail"), "textAreaInput");
+
+          var object ={
+            Order:this._PassDB.ProductionOrder,
+            OrderItem:'',
+            OriginOrder:'',
+            OrderQty:null,
+            LongText:textAreaInput.getValue(),
+            Sloc:'',
+            Batch:''
+          }
+          var that = this;
+          MessageBox.confirm("คุณแน่ใจที่จะอัพเดท Prodcution Note.", {
+            actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+            emphasizedAction: MessageBox.Action.OK,
+            onClose: function (sAction) {
+              if(sAction === "OK"){
+                that._oModel.create("/OrderDataUpdateSet",object, {
+                  success: (oData,res) => {
+                    console.log(oData);
+                    console.log(res);
+                    that._onCancelNote();
+                    MessageBox.success("อัพเดทสำเร็จ");
+                    that._refresOdata();
+                  },
+                  error: (oError) => {
+                    MessageBox.error("อัพเดทไม่สำเร็จ");
+                    console.log(oError);
+                  },
+                });
+              }else{
+                // that._onCancelNote();
+              }
+            }
+          });
+
+      
+      },
+      handleLiveChange: function (oEvent) {
+        console.log(oEvent.getSource())
+        var textAreaDisplay = Fragment.byId(this.createId("NoteDetail"), "textAreaDisplay");
+        var sValue = oEvent.getParameter("value");
+        var setText;
+        console.log(sValue)
+        setText = this._PassDB.LongText+'\r\n' + sValue;
+        textAreaDisplay.setValue(setText);
+        // if(sValue !== ""){
+
+        // }else{
+        //    setText =  this._PassDB.BOMText + oEvent.getSource().getLastValue();
+        //    console.log(setText)
+        //   textAreaDisplay.setValue(setText);
+        // }
+
+      },
+      _onNewLine: function (oEvent) {
+        var textAreaDisplay = Fragment.byId(this.createId("NoteDetail"), "textAreaInput");
+        var setText = textAreaDisplay.getValue() + '\r\n';
+        textAreaDisplay.setValue(setText);
 
       },
       onEditOrder: async function (oEvent) {
         var oModel = this.getView().getModel("DetailPo");
         var that = this;
         var oView = this.getView();
+
+        var copieDb = { ...this._PassDB }
+        var oDialogModel = new JSONModel(
+          copieDb
+        );
+     
+
         this._editOrderDetail.then(async function (oDialog) {
           that._editOrderDialgo = oDialog;
           oView.addDependent(oDialog);
+          oDialog.setModel(oDialogModel, "Order");
 
           oDialog.open();
         });
 
       },
       _onSaveEdit: function (sEvent) {
-        // var inPutDialog = Fragment.byId(
-        //   this.createId("addPoFragment"),
-        //   "ProductCodeIuput"
-        // );
-        // inPutDialog.setValue();
+        var totalQty = Fragment.byId(this.createId("editOrder"), "totalQty");
+
+        var object ={
+          Order:this._PassDB.ProductionOrder,
+          OrderItem:'',
+          OriginOrder:'',
+          OrderQty: parseFloat(totalQty.getValue()).toString(),
+          LongText:'',
+          Sloc:'',
+          Batch:''
+        }
+        console.log(object)
+        var that = this;
+        MessageBox.confirm("คุณแน่ใจที่จะแก้ไข Total Qty.", {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if(sAction === "OK"){
+              that._oModel.create("/OrderDataUpdateSet",object, {
+                success: (oData,res) => {
+                  console.log(oData);
+                  console.log(res);
+                  that._onCancelButtonPress();
+                  MessageBox.success("อัพเดทสำเร็จ");
+                  that._refresOdata();
+                },
+                error: (oError) => {
+                  MessageBox.error("อัพเดทไม่สำเร็จ");
+                  console.log(oError);
+                },
+              });
+            }else{
+            }
+          }
+        });
+
+      
+      },
+      _onCancelNote: function () {
+        var textAreaInput = Fragment.byId(this.createId("NoteDetail"), "textAreaInput");
+        textAreaInput.setValue("")
         this._editOrderDialgo.close();
       },
       _onCancelButtonPress: function (sEvent) {
@@ -724,6 +832,7 @@ sap.ui.define(
         });
 
       },
+ 
       onListPress: function (oEvent) {
         const label = oEvent.getSource().getLabel();
         var getID = oEvent.getSource().getId();

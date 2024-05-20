@@ -422,20 +422,25 @@ sap.ui.define(
       },
       _onValueHelpClose: function (oEvent) {
         // var oSelectedItem = oEvent.getParameter("selectedItem");
-        var oSelectedItem = oEvent.getParameter("selectedContexts")[0].getObject();
-        this._UserObject = oSelectedItem;
-        console.log(oSelectedItem)
+
+        var oSelectedItem = oEvent.getParameter("selectedContexts");
+        var getObject ="";
+        if(oSelectedItem){
+          getObject =oSelectedItem[0].getObject()
+          var userInput = Fragment.byId(
+            this.createId("assignDialog"),
+            "UserIuput"
+          );
+          // console.log(oSelectedItem)
+          userInput.setValue(getObject.UserID);
+        }
+        // this._UserObject = oSelectedItem;
         oEvent.getSource().getBinding("items").filter([]);
 
         if (!oSelectedItem) {
           return;
         }
-        var userInput = Fragment.byId(
-          this.createId("assignDialog"),
-          "UserIuput"
-        );
-        // console.log(oSelectedItem)
-        userInput.setValue(oSelectedItem.UserID);
+
       },
       _onSaveAssignUser: async function (oEvent) {
         var UserIuput = Fragment.byId(
@@ -448,7 +453,7 @@ sap.ui.define(
           .getProperty("/ProductionOrder");
 
         console.log(getPoOrder);
-        console.log(UserIuput);
+        console.log(UserIuput.getValue());
         // var getSelect = userTable
         //   .getSelectedItem()
         //   .getBindingContext("dialog")
@@ -456,12 +461,13 @@ sap.ui.define(
 
         // var oModel = this.getView().getModel("UserList");
         // console.log(oModel)
-        this._UserObject.ProductionOrder = getPoOrder;
-        console.log(this._UserObject)
-        // var setObj = { "UserID": UserIuput.getValue(), "ProductionOrder": getPoOrder }
+        // this._UserObject.ProductionOrder = getPoOrder;
+        var setObj = { "UserID": UserIuput.getValue(), "ProductionOrder": getPoOrder }
+        console.log(setObj)
+
         // console.log(setObj)
         // getSelect.ProductionOrder = getPoOrder;
-        var result = await this.createOdata("GetUserSet", this._UserObject);
+        var result = await this.createOdata("GetUserSet", setObj);
         if (result.severity === "success") {
           this.refreshView(this.getFilter);
           MessageBox.information(result.message);

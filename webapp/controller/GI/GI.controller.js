@@ -76,6 +76,17 @@ sap.ui.define(
           oView.addDependent(oDialog);
           return oDialog;
         });
+
+        
+        this._EditBatch = Fragment.load({
+          id: this.createId("EditBatch"),
+          name: "zppe0021.view.fragment.EditBatch",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
       },
 
       _onProductMatched: function (oEvent) {
@@ -95,7 +106,7 @@ sap.ui.define(
         } else {
           this._PassDB = this._POModel;
         }
-
+        console.log(this._PassDB)
         // this._PassDB
 
         this._onClearMsg();
@@ -122,7 +133,7 @@ sap.ui.define(
         //   new Filter("OrderType", "EQ", this._POModel.OrderType),
         //   // new Filter("Customer", "EQ", this._POModel.CustomerName)
         // ]);
-        // console.log(await CalWeightSet)
+        console.log(this._POModel)
 
 
         oModel.setProperty("/PO", this._POId);
@@ -151,14 +162,14 @@ sap.ui.define(
             oModel.setProperty("/Tolerance", ToleranceDB);
 
             var oDataCopie = [...results[1].Data.results];
-
+            console.log(results[1].Data.results)
             oLocalStorage.put("ComponentGI", oDataCopie);
 
-
+              
             // TableSelect.setModel(SelectModel);
 
             var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode));
-            var setObjetArray = ""
+            var setObjetArray = "";
             if (filteredArray.length > 0) {
               var setFormatCompont = that.formatComponent(filteredArray);
               var merageArr = oDataCopie.concat(setFormatCompont);
@@ -169,18 +180,27 @@ sap.ui.define(
             var bom = setObjetArray.filter(val => parseFloat(val.RequirementQty) > 0);
             var notBom = setObjetArray.filter(val => parseFloat(val.RequirementQty) === 0);
 
-            var sortbom = bom.sort((a, b) => {
+            var sortbom = [...bom];
+            // bom.sort((a, b) => {
 
 
-              return b.SortString.localeCompare(a.SortString);;
-            });
+            //   return b.SortString.localeCompare(a.SortString);;
+            // });
+            // console.log(sortbom)
+
             notBom.forEach(obj2 => {
               const prefix = obj2.ProductCode.substring(0, 7);
               console.log(prefix)
               const found = sortbom.findIndex(obj1 => obj1.ProductCode.substring(0, 7) === prefix);
               if (found > -1) {
                 sortbom.splice(found + 1, 0, obj2);
+              }else{
+                sortbom.push(obj2);
+                // console.log(obj2)
               }
+            });
+            sortbom = sortbom.sort((a, b) => {
+              return b.SortString.localeCompare(a.SortString);;
             });
             var copieSort = [...sortbom];
             if (ToleranceDB.length > 0) {
@@ -197,7 +217,11 @@ sap.ui.define(
                   copieCurrent["Over"] = 0.5;
                   copieCurrent["Under"] = -0.5;
                 }
-
+                copieCurrent["titleActive"] = false ;
+                copieCurrent["vAlign"] = "Middle";
+                copieCurrent["selected"] = false;
+                copieCurrent["LastIndex"] = false;
+                //Bottom
                 var checkBom = copieCurrent.RequirementQty > 0;
 
                 if (checkBom === true) {
@@ -232,18 +256,50 @@ sap.ui.define(
                     }
                     copieCurrent["secondary"] = true;
                     awaitaccumulator.push(copieCurrent)
-                  }
+                  }else{
+                    copieCurrent["secondary"] = true;
+                    awaitaccumulator.push(copieCurrent)
+                  } 
                 }
 
                 return awaitaccumulator;
               }, Promise.resolve([]));
-              oModel.setProperty("/ToleranceList", await sumWithdrawalQty);
+              var ToleranceArray = await sumWithdrawalQty;
+      
+              oModel.setProperty("/ToleranceList",ToleranceArray);
             }
-
+            
+            if(that._PassDB.MRPController === "I03" && that._PassDB.OrderType === "BL01"){
+              var  totalWithdrawalQty = sortbom.reduce((sum, val) => {
+                var qty = parseFloat(val.WithdrawalQty);
+                var valudNumber = typeof qty === 'number' && !Number.isNaN(qty)
+                return valudNumber ? sum + qty : sum;
+              }, 0);
+              var  totalRequirementQty = sortbom.reduce((sum, val) => {
+                var qty = parseFloat(val.RequirementQty);
+                var valudNumber = typeof qty === 'number' && !Number.isNaN(qty)
+                return valudNumber ? sum + qty : sum;
+              }, 0);
+              console.log(totalWithdrawalQty)
+                var object = {
+                  BaseUnit:sortbom[0].BaseUnit,
+                  Unit:sortbom[0].Unit,
+                  ProductCode:"Sum",
+                  RequirementQty:totalRequirementQty.toFixed(3),
+                  WithdrawalQty:totalWithdrawalQty.toFixed(3),
+                  titleActive:true,
+                  vAlign:"Bottom",
+                  selected:true,
+                  secondary:false,
+                  LastIndex:true
+                }
+                sortbom.push(object);
+         
+            
+            }
 
             oModel.setProperty("/ComponentList", sortbom);
             that.getTable.setBusy(false);
-            console.log(sortbom)
             that.refreshTable(oModel);
           })
           .catch(function (error) {
@@ -498,34 +554,63 @@ sap.ui.define(
         this._ToleranceTable.getModel("dialog").setProperty("/Tolerance", "");
         this._ToleranceTable.getModel("dialog").setProperty("/ToleranceList", "");
       },
-      statusTolerance: function (sUnder, sOver, sSecond, sReq, sWitdraw) {
-        var getText = this.TextTolerance(sUnder, sOver, sSecond, sReq, sWitdraw);
-        console.log(getText)
-
-        if (getText === "Over") {
-          return sap.ui.core.MessageType.Error
-        } else if (getText === "Under") {
-          return sap.ui.core.MessageType.Warning
-        } else if (getText === "Done") {
-          return sap.ui.core.MessageType.Success
-        } else {
-          return sap.ui.core.MessageType.None
-
+      ColumnType:function(sLastIndex){
+        if(sLastIndex && sLastIndex === true){
+          return "Inactive";
+        }else{
+          return "Navigation";
         }
       },
-      TextTolerance: function (sUnder, sOver, sSecond, sReq, sWitdraw) {
-        var calDiff = this.middleCalDiff(sSecond, sReq, sWitdraw);
-        if (typeof calDiff === "string") {
-          return ""
-        } else {
-          if (calDiff > parseFloat(sOver)) {
-            return "Over"
-          } else if (calDiff < parseFloat(sUnder)) {
-            return "Under"
+      
+      ReqTolerance:function(sLastIndex,sUnit){
+        if(sLastIndex && sLastIndex === true){
+          return "";
+        }else{
+          return  sUnit;
+        }
+      },
+      OverUnderTolerance:function(sUnder, sOver,sLastIndex){
+        if(sLastIndex === true){
+          return "";
+        }else{
+          return  sUnder +" / "+sOver;
+        }
+      },
+      statusTolerance: function (sUnder, sOver, sSecond, sReq, sWitdraw,sLastIndex) {
+        var getText = this.TextTolerance(sUnder, sOver, sSecond, sReq, sWitdraw);
+        if(sLastIndex === true){
+          return sap.ui.core.MessageType.None
+        }else{
+          if (getText === "Over") {
+            return sap.ui.core.MessageType.Error
+          } else if (getText === "Under") {
+            return sap.ui.core.MessageType.Warning
+          } else if (getText === "Done") {
+            return sap.ui.core.MessageType.Success
           } else {
-            return "Done"
+            return sap.ui.core.MessageType.None
           }
         }
+    
+      },
+      TextTolerance: function (sUnder, sOver, sSecond, sReq, sWitdraw,sLastIndex) {
+        if(sLastIndex === true){
+          return ""
+        }else{
+          var calDiff = this.middleCalDiff(sSecond, sReq, sWitdraw);
+          if (typeof calDiff === "string") {
+            return ""
+          } else {
+            if (calDiff > parseFloat(sOver)) {
+              return "Over"
+            } else if (calDiff < parseFloat(sUnder)) {
+              return "Under"
+            } else {
+              return "Done"
+            }
+          }
+        }
+     
 
       },
       calulateDifff: function (sSecond, sReq, sWitdraw) {
@@ -624,6 +709,74 @@ sap.ui.define(
 
           }.bind(this)
         );
+      },
+      onEditBatch: function(oEvent){
+        var oButton = oEvent.getSource();
+        var oModel = this.getView().getModel("GI");
+        var oContext = oButton.getBindingContext("GI");
+        var oData = oContext.getObject();
+        console.log(oContext)
+        var that = this;
+        var oView = this.getView();
+        this._EditBatch.then(async function (oDialog) {
+          that._editDialgo = oDialog;
+          oView.addDependent(oDialog);
+
+          oDialog.open();
+        });
+
+      },
+      _onSaveEdit: function (sEvent) {
+        // var totalQty = Fragment.byId(this.createId("editOrder"), "totalQty");
+        
+        var object ={
+          Order:this._POModel.ProductionOrder,
+          OrderItem:'0010',
+          OriginOrder:'',
+          OrderQty: null,
+          LongText:'',
+          Sloc:'',
+          Batch:'C24B12003'
+        }
+        console.log(object)
+        // console.log(this._POModel)
+        var that = this;
+        MessageBox.confirm("คุณแน่ใจที่จะแก้ไข  Batch No.", {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if(sAction === "OK"){
+              that._oModel.create("/OrderDataUpdateSet",object, {
+                success: (oData,res) => {
+                  console.log(oData);
+                  console.log(res);
+                  // that._onCancelEdit();
+                  that._refreshView();
+                },
+                error: (oError) => {
+                  console.log(oError);
+                },
+              });
+            }else{
+            }
+          }
+        });
+
+
+        // var inPutDialog = Fragment.byId(
+        //   this.createId("addPoFragment"),
+        //   "ProductCodeIuput"
+        // );
+        // inPutDialog.setValue();
+        // this._editDialgo.close();
+      },
+      _onCancelEdit: function (sEvent) {
+        // var inPutDialog = Fragment.byId(
+        //   this.createId("addPoFragment"),
+        //   "ProductCodeIuput"
+        // );
+        // inPutDialog.setValue();
+        this._editDialgo.close();
       },
       FormatCostCenter: function (sVal) {
         var result = "";

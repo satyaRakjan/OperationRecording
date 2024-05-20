@@ -33,8 +33,8 @@
                         </VBox>
                         <FlexBox id="_IDGenFlexBox2" alignItems="Center"
                             justifyContent="SpaceBetween">
-                            <ObjectStatus id="_IDGenObjectStatus2" title="Total Qty" inverted="true"
-                                text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" />
+                            <ObjectStatus id="_IDGenObjectStatus2" title="Total Qty" active="true" inverted="true" icon="sap-icon://edit"
+                                text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" press="onEditOrder" />
                             <ObjectStatus id="_IDGenObjectStatus3" title="Delivery Qty"
                                 inverted="true" state="Success"
                                 text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
@@ -65,9 +65,8 @@
                         </VBox>
                         <FlexBox id="_IDGenFlexBoxsnappedHeading2" alignItems="Center"
                             justifyContent="SpaceBetween">
-                            <ObjectStatus id="_IDGenObjectStatussnappedHeading2" title="Total Qty"
-                                inverted="true"
-                                text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" />
+                            <ObjectStatus id="_IDGenObjectStatussnappedHeading2" title="Total Qty" active="true" inverted="true" icon="sap-icon://edit"
+                             text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" press="onEditOrder"/>
                             <ObjectStatus id="_IDGenObjectStatussnappedHeading3"
                                 title="Delivery Qty" inverted="true" state="Success"
                                 text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
@@ -90,9 +89,9 @@
                         icon="sap-icon://attachment" text="Link" type="Transparent"
                         press="onAttachment"
                         tooltip="attachment" />
-                    <OverflowToolbarButton id="_IDGenOverflowToolbarButton2"
+                    <!-- <OverflowToolbarButton id="_IDGenOverflowToolbarButton2"
                         icon="sap-icon://edit" text="Edit" type="Transparent" press="onEditOrder"
-                        tooltip="Edit" />
+                        tooltip="Edit" /> -->
                 </uxap:actions>
             </uxap:ObjectPageDynamicHeaderTitle>
 

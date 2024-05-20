@@ -216,6 +216,7 @@ sap.ui.define(
             delete sObj.temp;
           })
           msg = "โพสต์";
+          console.log(oVal)
           return new Promise(function (resolve, reject) {
             that._oModel.create("/" + EntityName, oVal, {
               success: (oData, respon) => {
@@ -326,7 +327,7 @@ sap.ui.define(
           MRPController: "",
           ExeStartDate: this.JSFormatDate(this._SchedDate),
           ExeStartTime: this._formatTime("00:00:00"),
-          ExeEndDate: this.JSFormatDate(this._SchedDate),
+          ExeEndDate:"",
           ExeEndTime: this._formatTime("00:00:00"),
           BreakTime: "0",
           BreakTimeUnit: "MIN",
@@ -678,6 +679,8 @@ sap.ui.define(
         sEndTime,
         BreakTime
       ) {
+        console.log(sStartDate)
+        console.log(sEndDate)
         if (sStartDate !== undefined) {
           var getStartDate = this._convertDate(sStartDate);
           var getStarTime = this._convertTime(sStartTime);
@@ -691,7 +694,8 @@ sap.ui.define(
             getStarTime.minutes,
             getStarTime.seconds
           );
-
+          console.log(getEndDate)
+          console.log(getEndDate)
           var fullEDate = new Date(
             getEndDate.year,
             getEndDate.month,
@@ -704,14 +708,16 @@ sap.ui.define(
             BreakTime = 0;
           }
           var getBreak = BreakTime * 60000;
-
+          console.log(fullSDate)
+          console.log(fullEDate)
           var timeDifferenceMs =
             new Date(fullEDate) - new Date(fullSDate) - getBreak;
           var hours = Math.floor(timeDifferenceMs / (1000 * 60 * 60));
           var minutes = Math.floor(
             (timeDifferenceMs % (1000 * 60 * 60)) / (1000 * 60)
           );
-
+          console.log(hours)
+          console.log(minutes)
           return hours + " H, " + minutes + " MIN ";
         } else {
           return 0;
@@ -828,15 +834,15 @@ sap.ui.define(
             ) {
               copieObject.PostingDate = formatDateInput.DateFormat2(PostDate);
             }
-            var setStartDate = new Date(copieObject.ExeStartDate);
-            setStartDate.setMilliseconds(copieObject.ExeStartTime.ms);
+            var setStartDate = new Date(copieObject.ExeStartDate + "T00:00:00");
+            var StartdateTime = new Date(setStartDate.getTime() + copieObject.ExeStartTime.ms);
+       
+     
 
-            var setEndDate = new Date(copieObject.ExeEndDate);
-            setEndDate.setMilliseconds(copieObject.ExeEndTime.ms);
-            // console.log(setStartDate.getTime() === setEndDate.getTime())
-            console.log(setStartDate.getTime())
-            console.log(setEndDate.getTime())
-            if (setStartDate.getTime() == setEndDate.getTime()) {
+            var setEndDate = new Date(copieObject.ExeEndDate+ "T00:00:00");
+            var EnddateTime = new Date(setEndDate.getTime() + copieObject.ExeEndTime.ms);
+  
+            if (StartdateTime.getTime() == EnddateTime.getTime()) {
               oMessage = {
                 title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
                 subtitle: "",
@@ -845,9 +851,9 @@ sap.ui.define(
                 description: "",
               };
               getNotis.push(oMessage);
+              that._handleRefresh(oModel);
 
-
-            } else if (setEndDate.getTime() < setStartDate.getTime()) {
+            } else if (EnddateTime.getTime() < StartdateTime.getTime()) {
               console.log(true)
               oMessage = {
                 title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
@@ -857,79 +863,63 @@ sap.ui.define(
                 description: "",
               };
               getNotis.push(oMessage);
-
+              that._handleRefresh(oModel);
               // EndTime.setValueState("Error");
               // EndTime.setValueStateText(
               //   "Finished Date/Time ไม่ควรน้อยกว่า Start Date/Time"
               // );
               // checkValidate.push(false);
             } else {
-              var currentDateTime = new Date();
-
-              if (setStartDate.getTime() > currentDateTime) {
+              var currentDateTime = new Date().getTime();
+           
+              if (StartdateTime.getTime() > currentDateTime) {
                 oMessage = {
                   title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
                   subtitle: "",
                   type: MessageType.Warning,
-                  message: "ห้ามระบุ Date/Time มากกว่า Date/Time ปัจจุบัน",
+                  message: "ห้ามระบุ Start Date/Time มากกว่า Date/Time ปัจจุบัน",
                   description: "",
                 };
                 getNotis.push(oMessage);
+                that._handleRefresh(oModel);
 
-
-              } else if (setEndDate.getTime() > currentDateTime) {
+              } else if (EnddateTime.getTime() > currentDateTime) {
+                console.log(true)
                 oMessage = {
                   title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
                   subtitle: "",
                   type: MessageType.Warning,
-                  message: "ห้ามระบุ Date/Time มากกว่า Date/Time ปัจจุบัน",
+                  message: "ห้ามระบุ End Date/Time มากกว่า Date/Time ปัจจุบัน",
                   description: "",
                 };
                 getNotis.push(oMessage);
-
+                that._handleRefresh(oModel);
 
               } else {
-                if (parseInt(copieObject.BreakTime) > 0) {
-                  postlist.push(copieObject);
-                } else {
-                  oMessage = {
-                    title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
-                    subtitle: "",
-                    type: MessageType.Warning,
-                    message: "โปรดระบุ Break Time",
-                    description: "",
-                  };
-                  // BreakTime.setValueState("None");
-                  // checkValidate.push(true);
-                }
+                postlist.push(copieObject);
+                // if (parseInt(copieObject.BreakTime) > 0) {
+                //   postlist.push(copieObject);
+                // } else {
+                //   console.log(true)
+                //   oMessage = {
+                //     title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
+                //     subtitle: "",
+                //     type: MessageType.Warning,
+                //     message: "โปรดระบุ Break Time",
+                //     description: "",
+                //   };
+                //   getNotis.push(oMessage);
+           
+                // }
               }
             }
 
 
           }
-          //  else if (sType === "Delete") {
-          //   if (copieObject.temp === true) {
-
-          //   } else {
-          //     postlist.push(copieObject);
-
-          //   }
-
-          // }
-          // if (copieObject.temp == true) {
-          //   const indexTemp = ComponentTemp.findIndex((obj) =>
-          //     Object.entries(copieObject).every(
-          //       ([key, value]) => obj[key] === value
-          //     )
-          //   );
-
-          //   ComponentTemp.splice(indexTemp, 1);
-          //   that._UpdateTemp(ComponentTemp);
-          //   delete copieObject.temp;
-          // }
-          // delete copieObject.EditState;
+     
         });
-
+    
+      
         if (postlist.length > 0) {
           var result = await that.createOdata(
             "ConfirmationListSet",
@@ -1423,7 +1413,7 @@ sap.ui.define(
                       // return parseFloat(sValue);
                     },
                   },
-                  maxDate: new Date(),
+                  // maxDate: new Date(),
                   type: "sap.ui.model.type.Date",
                   valueFormat: "yyyy-MM-dd",
                   formatOptions: {
@@ -1519,6 +1509,7 @@ sap.ui.define(
                     ],
                     formatter: this._formatProcessTime.bind(this),
                   },
+                  valueLiveUpdate:true,
                   enabled: false,
                 }),
               ],

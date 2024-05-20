@@ -2,15 +2,19 @@
 	xmlns:core="sap.ui.core">
 	<Dialog id="moteDialog" title="Production Note">
 		<content>
-			<VBox class="sapUiSmallMargin" id="addFlushingformContainer">
-
-			</VBox>
-
+			<MessageStrip id="_IDGenMessageStrip1"
+			showIcon="true"
+			text="Preview Text"/>
+			<Text id="textAreaRemark" text="{Note>/Remark}"   width="100%"/>
+			<TextArea id="textAreaDisplay" value="{Note>/LongText}" valueLiveUpdate="true" enabled="false" growing="true"  width="100%"/>
+			<TextArea id="textAreaInput" placeholder="Enter Text" valueLiveUpdate="true" value="" growing="true"  width="100%"  liveChange="handleLiveChange"/>
 		</content>
 		<buttons>
-			<!-- <Button id="btn_addSave" type="Emphasized" text="Save" press="_onSaveEdit"
-				ariaHasPopup="Dialog" /> -->
-			<Button id="btn_addCancel" text="Close" press="_onCancelButtonPress"
+			<Button id="btn_NewLine" type="Emphasized" text="New Line" press="_onNewLine"
+				ariaHasPopup="Dialog" />
+			<Button id="btn_addSave" type="Accept" text="Save" press="_onSaveNote"
+				ariaHasPopup="Dialog" />
+			<Button id="btn_addCancel" text="Close" press="_onCancelNote"
 				ariaHasPopup="Dialog" />
 		</buttons>
 	</Dialog>
