@@ -20,11 +20,12 @@
 					<f:content>
 						<Label id="_IDGenLabel1" required="true" text="Product Code" />
 						<Input id="ProductCodeIuput" valueStateText="โปรดระบุ Product Code"
+						    suggestionItems="{path: 'GI>/ProductCodeList'}"
 							showSuggestion="false" valueHelpRequest="_onHelpRequest($event ,'Code')"
 							showValueHelp="true" showTableSuggestionValueHelp="true"
-							suggestionItemSelected="_onInputSelectItem">
+							suggestionItemSelected="_onInputSelectItem" liveChange="_onInputSelectItem">
 							<suggestionItems>
-								<core:Item id="_IDGenListItemWC" text="{ProductCode}" />
+								<core:Item id="_IDGenListItemWC" text="{GI>ProductCode}" />
 							</suggestionItems>
 						</Input>
 

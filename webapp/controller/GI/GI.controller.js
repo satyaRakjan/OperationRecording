@@ -728,18 +728,17 @@ sap.ui.define(
       },
       _onSaveEdit: function (sEvent) {
         // var totalQty = Fragment.byId(this.createId("editOrder"), "totalQty");
-        
+        console.log(this._POModel.ProductionOrder)
         var object ={
-          Order:this._POModel.ProductionOrder,
-          OrderItem:'0010',
+          Order:this._PassDB.ProductionOrder,
+          OrderItem:'0050',
           OriginOrder:'',
           OrderQty: null,
           LongText:'',
           Sloc:'',
-          Batch:'C24B12003'
+          Batch:'D24B120001'
         }
         console.log(object)
-        // console.log(this._POModel)
         var that = this;
         MessageBox.confirm("คุณแน่ใจที่จะแก้ไข  Batch No.", {
           actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
@@ -785,7 +784,7 @@ sap.ui.define(
         }
         return result;
       },
-      _onInputSelectItem: function (oEvent) { },
+
       _handleEdit: function (oEvent) {
         var GIPage = this.getView().byId("GI"),
           footerState = GIPage.getShowFooter() ? false : true;
@@ -869,6 +868,31 @@ sap.ui.define(
             this._getPoCodeObject = oSelectedItem[0];
           }
         }
+      },
+      _onInputSelectItem: function (oEvent) { 
+        var getInputValue;
+        if (oEvent.getParameter("selectedItem")) {
+          getInputValue = oEvent.getParameter("selectedItem").getText();
+        } else if (oEvent.getParameter("value")) {
+          getInputValue = oEvent.getParameter("value");
+        }
+        console.log(getInputValue)
+        var oModel = this.getView().getModel("GI");
+        var productCodeList = oModel.getProperty("/ProductCodeList");
+        var filteredProducts = productCodeList.find(
+          (product) => product.ProductCode === getInputValue
+        );
+        console.log(filteredProducts)
+        console.log(oEvent.getSource())
+        // var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
+        // var sFormattedValue = this.FormatCostCenter(
+        //   oSelectedItem[0].getProperty("ProductCode")
+        // );
+        // ProductCodeIuput.setValue(sFormattedValue);
+
+        // var ProductDes = this._getFragMentbyID("ProductDes");
+        // ProductDes.setValue(oSelectedItem[0].getProperty("ProductDesc"));
+        // this._getPoCodeObject = oSelectedItem[0];
       },
       _onFilterCancel: function (oEvent, oDailogName) {
         // var getSlectedItem = oEvent.getSource()._table.getSelectedItem();

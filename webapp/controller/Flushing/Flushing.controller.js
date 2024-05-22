@@ -797,7 +797,7 @@ sap.ui.define(
           }
         });
       },
-      _onItemPress: function (oEvent) {
+      _onItemPress: async function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("Flushing");
         var oModel = this.getView().getModel("Flushing");
         var batchForm = Fragment.byId(
@@ -811,8 +811,7 @@ sap.ui.define(
             "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้"
           );
         } else {
-          this._setUnit(oCell.getObject().Material, "Edit");
-
+          await this._setUnit(oCell.getObject().Material, "Edit");
 
           this._BatchDialog.then(
             function (oDialog) {
@@ -1508,6 +1507,7 @@ sap.ui.define(
         var oModel = this.getView().getModel("Flushing");
         var productCodeList = oModel.getProperty("/ProductCodeList");
         var getModel = this.getDataModel(sSetType, sSetPath);
+        var getUnitConvert;
         if (sDailogName === "Code") {
           this.upDateModel(sSetType, sSetPath, "Material", sSelected.ProductCode);
           this.upDateModel(sSetType, sSetPath, "BatchFlag", sSelected.BatchFlag);
@@ -1519,7 +1519,9 @@ sap.ui.define(
           this.upDateModel(sSetType, sSetPath, "SelectUnit", sSelected.Unit);
           this.upDateModel(sSetType, sSetPath, "BaseUnit", sSelected.Unit);
           // this.upDateModel(sSetType, sSetPath, "BaseUnit", sSelected.BaseUnit);
-          this._setUnit(sSelected.ProductCode, "Add", sGetObj);
+      
+           getUnitConvert = await  this._setUnit(sSelected.ProductCode, "Add", sGetObj);
+          console.log(getUnitConvert)
           this._FetchSlocData(sSelected);
 
         } else if (sDailogName === "Stroage") {
@@ -1549,7 +1551,7 @@ sap.ui.define(
               this.upDateModel(sSetType, sSetPath, "ParallelUoM", sSelected.UoMParallel);
               this.upDateModel(sSetType, sSetPath, "ConvertUnit", "");
             } else {
-              this._setUnit(sSelected.ProductCode, "Add", sGetObj);
+              getUnitConvert =  await this._setUnit(sSelected.ProductCode, "Add", sGetObj);
             }
             this._FetchSlocData(sSelected);
 
@@ -1791,58 +1793,87 @@ sap.ui.define(
         }
         oEvent.getSource().getBinding("suggestionItems").filter(aFilters);
       },
-      _setUnit: function (sProductCode, sType, sObj) {
+      _setUnit: async function (sProductCode, sType, sObj) {
         var oModel = this.getView().getModel("Flushing");
         console.log(sProductCode);
-        var getUnit = this.fetchOdata("MatAddUoMSet", [
+        var getUnit = await this.fetchOdata("MatAddUoMSet", [
           new Filter("Material", "EQ", sProductCode),
         ]);
-
-        getUnit
-          .then(
-            function (data) {
-              var oDataCopie = [...data.results];
-              const uniqueArray = this.removeDuplicateObjects(oDataCopie);
-              // var merageArr = setDefaultUnit.concat(uniqueArray);
-              oModel.setProperty("/unitList", uniqueArray);
-              console.log(oDataCopie)
-              if (sType === "Add") {
-                sObj.ParallelUoM = "";
-                sObj.ConvertUnit = "";
-                var getUoM = uniqueArray.find((obj) => obj.UoM === "KG");
-                var getConvertList = uniqueArray.find((obj) => obj.UoM !== sObj.Unit);
-
-                // var setConvertUnit = merageArr.find(
-                //   (obj) => obj.UoM !== sObj.Unit
-                // );
-                console.log(sObj.CWM)
-                if (sObj.CWM === true) {
-                  if (getUoM) {
-                    sObj.ParallelUoM = getUoM.UoM;
-                  } else {
-                    if (getConvertList) {
-                      sObj.ConvertUnit = getConvertList.UoM;
-                    }
-                  }
-                } else {
-                  if (sObj.Unit === getConvertList.UoM) {
-
-                  } else {
-                    if (getConvertList) {
-                      sObj.ConvertUnit = getConvertList.UoM;
-                    }
-                  }
-
+        if(getUnit.results){
+          const uniqueArray = this.removeDuplicateObjects(getUnit.results);
+          oModel.setProperty("/unitList", uniqueArray);
+          if (sType === "Add") {
+            sObj.ParallelUoM = "";
+            sObj.ConvertUnit = "";
+            var getUoM = uniqueArray.find((obj) => obj.UoM === "KG");
+            var getConvertList = uniqueArray.find((obj) => obj.UoM !== sObj.Unit);
+            console.log(getConvertList)
+       
+            if (sObj.CWM === true) {
+              if (getUoM) {
+                sObj.ParallelUoM = getUoM.UoM;
+              } else {
+                if (getConvertList) {
+                  sObj.ConvertUnit = getConvertList.UoM;
                 }
-
               }
-              oModel.refresh(true);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            // MessageBox.error(oError);
-            console.log(oError);
-          });
+  
+            } else {
+              if (getConvertList) {
+                if(sObj.Unit === getConvertList.UoM){
+                }else{
+                  sObj.ConvertUnit = getConvertList.UoM;
+                }
+              }
+            }
+          }
+          oModel.refresh(true);
+          return getUnit;
+        }
+     
+        // getUnit
+        //   .then(
+        //     function (data) {
+        //       var oDataCopie = [...data.results];
+        //       const uniqueArray = this.removeDuplicateObjects(oDataCopie);
+        //       oModel.setProperty("/unitList", uniqueArray);
+        //       console.log(oDataCopie)
+              // if (sType === "Add") {
+              //   sObj.ParallelUoM = "";
+              //   sObj.ConvertUnit = "";
+              //   var getUoM = uniqueArray.find((obj) => obj.UoM === "KG");
+              //   var getConvertList = uniqueArray.find((obj) => obj.UoM !== sObj.Unit);
+
+           
+              //   if (sObj.CWM === true) {
+              //     if (getUoM) {
+              //       sObj.ParallelUoM = getUoM.UoM;
+              //     } else {
+              //       if (getConvertList) {
+              //         sObj.ConvertUnit = getConvertList.UoM;
+              //       }
+              //     }
+              //     oModel.refresh(true);
+
+              //   } else {
+              //     if (sObj.Unit === getConvertList.UoM) {
+
+              //     } else {
+              //       if (getConvertList) {
+              //         sObj.ConvertUnit = getConvertList.UoM;
+              //       }
+              //     }
+              //     oModel.refresh(true);
+
+              //   }
+
+              // }
+        //       oModel.refresh(true);
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     console.log(oError);
+        //   });
       },
       _getFragMentbyID: function (sID) {
         var result = Fragment.byId(this.createId("addPoFragment"), sID);

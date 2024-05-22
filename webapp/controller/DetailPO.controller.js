@@ -558,13 +558,17 @@ sap.ui.define(
                 that._oModel.create("/OrderDataUpdateSet",object, {
                   success: (oData,res) => {
                     console.log(oData);
-                    console.log(res);
+                    if(res.statusText === "Created"){
+                      MessageBox.success("อัพเดทสำเร็จ");
+                    }else{
+                      MessageBox.success(res.statusText);
+                    }
                     that._onCancelNote();
-                    MessageBox.success("อัพเดทสำเร็จ");
                     that._refresOdata();
                   },
                   error: (oError) => {
                     MessageBox.error("อัพเดทไม่สำเร็จ");
+                    that._onCancelNote();
                     console.log(oError);
                   },
                 });
@@ -642,12 +646,18 @@ sap.ui.define(
                 success: (oData,res) => {
                   console.log(oData);
                   console.log(res);
+                  if(res.statusText === "Created"){
+                    MessageBox.success("อัพเดทสำเร็จ");
+                  }else{
+                    MessageBox.success(res.statusText);
+                  }
                   that._onCancelButtonPress();
-                  MessageBox.success("อัพเดทสำเร็จ");
+                  // MessageBox.success("อัพเดทสำเร็จ");
                   that._refresOdata();
                 },
                 error: (oError) => {
                   MessageBox.error("อัพเดทไม่สำเร็จ");
+                  that._onCancelButtonPress();
                   console.log(oError);
                 },
               });

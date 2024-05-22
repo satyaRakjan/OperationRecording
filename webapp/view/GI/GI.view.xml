@@ -188,7 +188,7 @@
                                                 <Text class="sapUiSmallMarginEnd"
                                                     id="_IDGenTextDisplay7"
                                                     text="{path: 'GI>Batch'}" />
-                                                <Button id="_IDGenButton6" type="Transparent" icon="sap-icon://edit" press="onEditBatch" />
+                                                <!-- <Button id="_IDGenButton6" type="Transparent" icon="sap-icon://edit" press="onEditBatch" /> -->
                                             </FlexBox>
 
                                         </cells>

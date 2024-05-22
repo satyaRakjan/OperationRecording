@@ -3,7 +3,15 @@
 	<Dialog id="editBatchDialog" title="Edit Batch">
 		<content>
 			<VBox class="sapUiSmallMargin" id="addFlushingformContainer">
-
+				<Label id="_IDGenLabel1" required="true" text="Batch No" />
+				<Input id="BatchIuput" valueStateText="โปรดระบุ Batch No."
+					showSuggestion="false" valueHelpRequest="_onHelpRequest($event ,'Code')"
+					showValueHelp="true" showTableSuggestionValueHelp="true"
+					suggestionItemSelected="_onInputSelectItem1" liveChange="_onInputSelectItem1">
+					<suggestionItems>
+						<core:Item id="_IDGenListItemWC" text="{ProductCode}" />
+					</suggestionItems>
+				</Input>
 			</VBox>
 
 		</content>
