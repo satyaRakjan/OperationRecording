@@ -492,13 +492,20 @@ sap.ui.define(
 
 
         console.log(this._PassDB.MRPController)
-        if (this._PassDB.MRPController === "R02" && parseFloat(this._PassDB.RequirementQty) === 0) {
+        if (this._PassDB.MRPController === "R02") {
           const prefix = { ...this._PassDB }.ProductCode.substring(0, 7);
           var componentGI = oLocalStorage.get("ComponentGI");
-          var getWitdraw = componentGI.find(val => val.ProductCode.substring(0, 7) === prefix && parseFloat(val.RequirementQty) > 0);
+          // && parseFloat(val.RequirementQty) > 0
+          var getWitdraw = componentGI.filter(val => val.ProductCode.substring(0, 7) === prefix );
           console.log(getWitdraw)
+          var summedResult = getWitdraw.reduce((acc, item) => {
+            acc.RequirementQty += parseFloat(item.RequirementQty);
+            acc.WithdrawalQty += parseFloat(item.WithdrawalQty);
+            return acc;
+        }, { RequirementQty: 0, WithdrawalQty: 0 });
+        console.log(summedResult)
           if (getWitdraw) {
-            sModel.setProperty("/ComponentBom", getWitdraw);
+            sModel.setProperty("/ComponentBom", summedResult);
 
           }
           // var netWeightBom = await this.convertUom(
@@ -1302,7 +1309,7 @@ sap.ui.define(
             }
           } else {
 
-            Qty = this._FormElement(getContent, 0, 9, 0);
+            Qty = this._FormElement(getContent, 0, 10, 0);
             console.log(Qty)
             if (isNaN(val.Qty) || parseFloat(val.Qty) === 0) {
               Qty.setEnabled(true);
@@ -3005,6 +3012,42 @@ sap.ui.define(
               }
             });
             break;
+          case "DenAir":
+            
+          result = new FormElement({
+            label: new Label({
+              text: oValForm.label,
+            }),
+            fields: [
+              new Input({
+                // planMeter: "",
+                // planMeterUnit: "",
+                value: {
+                  parts: [{
+                    path: callFunction.formatPath("01", sType, "Material"),
+                  },
+                  {
+                    path: callFunction.formatPath("01", sType, "Plant"),
+                  },
+                  {
+                    path: callFunction.formatPath("01", sType, "Batch"),
+                  },],
+                  formatter: async function (sMat,sPlant,sBatch) {
+                    var  Density30 = await this.Density30(sMat,sPlant,sBatch);
+                    if(Density30){
+                      return parseFloat(Density30) -0.0011 ;
+                    }else{
+                      return 0
+                    }
+               
+                  }.bind(this),
+                },
+                enabled: false,
+  
+              }),
+            ],
+          });
+          break;
           case "OnHand":
             var setFeild = [];
             setFeild = [
@@ -3624,20 +3667,20 @@ sap.ui.define(
                       if (sScreenType === "03") {
                         var setMaterial = "";
 
-                        console.log(sComponet)
                         setQty = parseFloat(sActual);
-                        console.log(sBom)
+                        setReq = parseFloat(sComponet.RequirementQty);
+                        setWitdraw =   parseFloat(sComponet.WithdrawalQty);
                         if (sBom === false) {
-                          setReq = parseFloat(sComponet.RequirementQty);
-                          setWitdraw = setWitdraw + parseFloat(sComponet.WithdrawalQty);
-                          setMaterial = sComponet.ProductCode;
+                          // setReq = parseFloat(sComponet.RequirementQty);
+                          // setWitdraw =   parseFloat(sComponet.WithdrawalQty);
+                          // setWitdraw + parseFloat(sComponet.WithdrawalQty);
+                          // setMaterial = sComponet.ProductCode;
                         } else {
-                          setReq = parseFloat(sMassFlow);
-                          setMaterial = sMaterial;
+                          // setReq = parseFloat(sMassFlow);
+                          // setMaterial = sMaterial;
                         }
-                        console.log(setReq)
                         setReq = await this.convertUom(
-                          setMaterial,
+                          sMaterial,
                           this._PlantId,
                           "",
                           this._PassDB.Unit,
@@ -3646,8 +3689,7 @@ sap.ui.define(
                           parseFloat(0),
                           parseFloat(0),
                         );
-                        console.log(setReq)
-                        console.log(sWitdraw)
+                       
                         setWitdraw = await this.convertUom(
                           sMaterial,
                           this._PlantId,
@@ -3659,7 +3701,6 @@ sap.ui.define(
                           parseFloat(0),
                         );
 
-                        console.log("Witdraw: " + setWitdraw)
 
 
 
@@ -3811,15 +3852,18 @@ sap.ui.define(
                   // planMeter: "",
                   // planMeterUnit: "",
                   value: {
-                    parts: [{ path: "GIBatch>/GI/RequirementQty" }, { path: "GIBatch>/GI/WithdrawalQty" }, { path: callFunction.formatPath("01", sType, "Unit") }, { path: callFunction.formatPath("01", sType, "Qty") }, { path: callFunction.formatPath("01", sType, "Actual") }, { value: sIndex }, { value: sType }, { path: callFunction.formatPath("01", sType, "ScreenType") }, { path: callFunction.formatPath("01", sType, "BOM") }, { path: "GIBatch>/ComponentBom/RequirementQty" }, { path: "GIBatch>/planMassFlow" }, { path: callFunction.formatPath("01", sType, "Location") }, { path: callFunction.formatPath("01", sType, "Material") }, { path: callFunction.formatPath("01", sType, "Batch") }
+                    parts: [ { path: "GIBatch>/ComponentBom" },{ path: "GIBatch>/GI/RequirementQty" }, { path: "GIBatch>/GI/WithdrawalQty" }, { path: callFunction.formatPath("01", sType, "Unit") }, { path: callFunction.formatPath("01", sType, "Qty") }, { path: callFunction.formatPath("01", sType, "Actual") }, { value: sIndex }, { value: sType }, { path: callFunction.formatPath("01", sType, "ScreenType") }, { path: callFunction.formatPath("01", sType, "BOM") }, { path: "GIBatch>/ComponentBom/RequirementQty" }, { path: "GIBatch>/planMassFlow" }, { path: callFunction.formatPath("01", sType, "Location") }, { path: callFunction.formatPath("01", sType, "Material") }, { path: callFunction.formatPath("01", sType, "Batch") }
                       , { path: callFunction.formatPath("01", sType, "temp") }, { path: callFunction.formatPath("01", sType, "Size") }],
-                    formatter: async function (sReq, sWitdraw, sUnit, sQty, sActual, sIndex, sType, sScreenType, sBom, sComponet, sMassFlow, sLocation, sMaterial, sBatch, sNew, sSize) {
+                    formatter: async function (sComponent,sReq, sWitdraw, sUnit, sQty, sActual, sIndex, sType, sScreenType, sBom, sComponet, sMassFlow, sLocation, sMaterial, sBatch, sNew, sSize) {
                       var result = "";
                       var conVertUnit = "";
-                      var setReq = parseFloat(sReq);
+                      var setReq = parseFloat(sComponet.RequirementQty);
                       var setQty = parseFloat(sQty);
-                      var setWitdraw = parseFloat(sWitdraw);
-                      console.log("size: " + sSize)
+                      var setWitdraw = parseFloat(sComponet.WithdrawalQty);
+
+                      // setReq = parseFloat(sComponet.RequirementQty);
+                      // setWitdraw =   parseFloat(sComponet.WithdrawalQty);
+
                       setQty = parseFloat(sActual);
                       if (sBom === false) {
                         setReq = parseFloat(sComponet);
@@ -5176,6 +5220,7 @@ sap.ui.define(
         oFilter.push(
           new Filter("ProductCode", FilterOperator.Contains, Material)
         );
+        oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
         var sInputValue = oEvent.getSource().getValue();
         this._StroageDialog.then(function (oDialog) {
           oDialog.getBinding("items").filter(oFilter);
@@ -5216,6 +5261,8 @@ sap.ui.define(
         oFilter.push(
           new Filter("ProductCode", FilterOperator.Contains, Material)
         );
+        oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
+
         var sInputValue = oEvent.getSource().getValue();
 
         this._BatchNoDialog.then(function (oDialog) {

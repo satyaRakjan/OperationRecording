@@ -38,6 +38,18 @@ sap.ui.define([], function () {
       header: false,
     },
     {
+      label: "Density",
+      valueID: "Density",
+      unit: false,
+      header: false,
+    },
+    {
+      label: "Den @30",
+      valueID: "Den30",
+      unit: false,
+      header: false,
+    },
+    {
       label: "Entry Unit",
       valueID: "SelectUnit",
       unit: false,
@@ -106,6 +118,18 @@ sap.ui.define([], function () {
       valueID: "Batch",
       unit: false,
       headerText: false,
+    },
+    {
+      label: "Density",
+      valueID: "Density",
+      unit: false,
+      header: false,
+    },
+    {
+      label: "Den @30",
+      valueID: "Den30",
+      unit: false,
+      header: false,
     },
     {
       label: "Before Used",
@@ -187,6 +211,18 @@ sap.ui.define([], function () {
     {
       label: "Batch No",
       valueID: "Batch",
+      unit: false,
+      header: false,
+    },
+    {
+      label: "Density",
+      valueID: "Density",
+      unit: false,
+      header: false,
+    },
+    {
+      label: "Den @30",
+      valueID: "Den30",
       unit: false,
       header: false,
     },

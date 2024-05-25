@@ -59,6 +59,13 @@ sap.ui.define([], function () {
       visibleTable: false,
     },
     {
+      label: "Den@30 in Air",
+      valueID: "DenAir",
+      unit: false,
+      headerText: false,
+      visibleTable: false,
+    },
+    {
       label: "Requirement Qty",
       valueID: "RequirementQty",
       unit: true,
@@ -183,6 +190,8 @@ sap.ui.define([], function () {
       headerText: false,
       visibleTable: true,
     },
+
+
     {
       label: "Stock Qty",
       valueID: "OnHand",

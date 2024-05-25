@@ -53,6 +53,8 @@
                 <Property Name="CompDesc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Compatibility Code Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="OwnerShip" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Owner Ship" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="OwnerShipName" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Owner Ship Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="BasicFinish" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Basic Finish (Time)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="BasicStart" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Basic Start (Time)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="WorkCenterInit" sap:label="Work Center" sap:content-version="1">
                 <Key>
@@ -911,6 +913,7 @@
                     <PropertyRef Name="Order"/>
                     <PropertyRef Name="OrderItem"/>
                 </Key>
+                <Property Name="Return" Type="ZPPE002_SRV.Return" Nullable="false"/>
                 <Property Name="Order" Type="Edm.String" Nullable="false" MaxLength="12" sap:unicode="false" sap:label="Order" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
                 <Property Name="OrderItem" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Order Item" sap:creatable="false" sap:updatable="false"/>
                 <Property Name="OriginOrder" Type="Edm.String" MaxLength="12" sap:unicode="false" sap:label="Original Order" sap:sortable="false"/>

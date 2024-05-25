@@ -216,7 +216,7 @@ sap.ui.define(
           .then(function (results) {
             var ProductCodeList = results[0].results;
             console.log(ProductCodeList)
-            if (that._PassDB.OrderType === "FL01") {
+            if (that._PassDB.OrderType === "FL01"  ) {
               ProductCodeList.sort((a, b) => {
                 if (b.ProductCode === that._PassDB.matCodeBom) {
                   console.log(true)
@@ -331,15 +331,7 @@ sap.ui.define(
             console.log(oError);
           });
       },
-      customSort: function (a, n) {
-        if (a.material === "test" && b.material !== "test") {
-          return -1; // Move 'a' to a lower index (i.e., to the top)
-        } else if (a.material !== "test" && b.material === "test") {
-          return 1; // Move 'b' to a lower index (i.e., to the top)
-        } else {
-          return 0; // Keep the order unchanged
-        }
-      },
+   
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
         return new Promise(function (resolve, reject) {
@@ -967,31 +959,9 @@ sap.ui.define(
           );
 
           if (val.InOut === false && val.ScreenType === "02") {
-            if (parseFloat(val.MeterBefore) >= parseFloat(val.MeterAfter)) {
-              this._FormElement(getContent, 0, 4).setValueState("Error");
-              this._FormElement(getContent, 0, 4).setValueStateText(
-                "Before Used ต้องน้อยกว่า  After Used"
-              );
-              checkValidate.push(false);
-            } else {
-              this._FormElement(getContent, 0, 4).setValueState("None");
-              checkValidate.push(true);
-            }
-
-            if (parseFloat(val.MeterAfter) <= parseFloat(val.MeterBefore)) {
-              this._FormElement(getContent, 0, 5).setValueState("Error");
-              this._FormElement(getContent, 0, 5).setValueStateText(
-                "After Used ต้องมากกว่า Before Used "
-              );
-              checkValidate.push(false);
-            } else {
-              this._FormElement(getContent, 0, 5).setValueState("None");
-              checkValidate.push(true);
-            }
-
             checkValidate.push(
               this._returnValidate(
-                this._FormElement(getContent, 0, 4),
+                this._FormElement(getContent, 0, 6),
                 "number",
                 val.MeterBefore,
                 "Before Used"
@@ -1001,17 +971,40 @@ sap.ui.define(
 
             checkValidate.push(
               this._returnValidate(
-                this._FormElement(getContent, 0, 5),
+                this._FormElement(getContent, 0, 7),
                 "number",
                 val.MeterAfter,
                 "After Used"
               )
             );
+            if (parseFloat(val.MeterBefore) >= parseFloat(val.MeterAfter)) {
+              this._FormElement(getContent, 0, 6).setValueState("Error");
+              this._FormElement(getContent, 0, 6).setValueStateText(
+                "Before Used ต้องน้อยกว่า  After Used"
+              );
+              checkValidate.push(false);
+            } else {
+              this._FormElement(getContent, 0, 6).setValueState("None");
+              checkValidate.push(true);
+            }
+
+            if (parseFloat(val.MeterAfter) <= parseFloat(val.MeterBefore)) {
+              this._FormElement(getContent, 0, 7).setValueState("Error");
+              this._FormElement(getContent, 0, 7).setValueStateText(
+                "After Used ต้องมากกว่า Before Used "
+              );
+              checkValidate.push(false);
+            } else {
+              this._FormElement(getContent, 0, 7).setValueState("None");
+              checkValidate.push(true);
+            }
+
+        
           } else {
             checkValidate.push(
               this._returnValidate(
-                this._FormElement(getContent, 0, 5),
-                "string",
+                this._FormElement(getContent, 0, 7),
+                "number",
                 val.Qty,
                 "Withdrawal Qty"
               )
@@ -1111,7 +1104,7 @@ sap.ui.define(
       },
       _returnValidate: function (sElment, sType, sVal, sText) {
         var result;
-
+        console.log(sElment)
         if (sType === "string") {
           if (sVal) {
             sElment.setValueState("None");
@@ -1303,10 +1296,18 @@ sap.ui.define(
         }
         if (getObject.InOut === false) {
           oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
-          if (getObject.Location === "") {
-          } else {
-            oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, getObject.Location));
+          console.log(getObject.Location)
+          if(typeof getObject.Location === "undefined"){
+
+          }else{
+            if(getObject.Location.length === 0){
+
+            }else{
+              oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, getObject.Location));
+
+            }
           }
+      
           if (getObject.Material === "") {
             oFilter.push(new Filter("ProductCode", FilterOperator.Contains, "***"));
           } else {
@@ -1358,6 +1359,7 @@ sap.ui.define(
 
         if (getObject.InOut === false) {
           oFilter.push(new Filter("ProductCode", FilterOperator.Contains, getObject.Material));
+          oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
         } else {
         }
 
@@ -1507,7 +1509,7 @@ sap.ui.define(
         var oModel = this.getView().getModel("Flushing");
         var productCodeList = oModel.getProperty("/ProductCodeList");
         var getModel = this.getDataModel(sSetType, sSetPath);
-        var getUnitConvert;
+        var getUnitConvert,getDen;
         if (sDailogName === "Code") {
           this.upDateModel(sSetType, sSetPath, "Material", sSelected.ProductCode);
           this.upDateModel(sSetType, sSetPath, "BatchFlag", sSelected.BatchFlag);
@@ -1518,6 +1520,8 @@ sap.ui.define(
           this.upDateModel(sSetType, sSetPath, "Unit", sSelected.Unit);
           this.upDateModel(sSetType, sSetPath, "SelectUnit", sSelected.Unit);
           this.upDateModel(sSetType, sSetPath, "BaseUnit", sSelected.Unit);
+          //  getDen = await this.findDensity(getModel.Material,getModel.Plant,getModel.Batch);
+          //  this.upDateModel(sSetType, sSetPath, "Density", getDen);
           // this.upDateModel(sSetType, sSetPath, "BaseUnit", sSelected.BaseUnit);
       
            getUnitConvert = await  this._setUnit(sSelected.ProductCode, "Add", sGetObj);
@@ -1528,6 +1532,8 @@ sap.ui.define(
           this.upDateModel(sSetType, sSetPath, "Location", sSelected.StorageLocation);
         } else if (sDailogName == "Batch") {
           this.upDateModel(sSetType, sSetPath, "Batch", sSelected.Batch);
+          // getDen = await this.findDensity(getModel.Material,getModel.Plant,getModel.Batch);
+          // this.upDateModel(sSetType, sSetPath, "Density", getDen);
           if (sSetType === "EditPath") {
             this.upDateModel(sSetType, sSetPath, "Material", sSelected.ProductCode);
             this.upDateModel(sSetType, sSetPath, "Location", sSelected.StorageLocation);
@@ -2614,35 +2620,94 @@ sap.ui.define(
         return setLastBatch;
       },
       findDensity: async function (Material, Plant, Batch) {
+        console.log(Material)
+        
+        console.log(Batch)
+        var Density,getDensity;
         if (Material) {
+          console.log(Batch)
+          if(typeof Batch === undefined || Batch.length === 0){
+            console.log(true)
+            getDensity = await new Promise((resolve, reject) => {
+              var setPath =
+                "/GetStdDensitySet(Material='" + Material + "')";
+              this._oModel.read(setPath, {
+                method: "GET",
+                success: (oData) => {
+                  console.log(oData);
+                  resolve(oData.Density);
+                },
+                error: (oError) => {
+                  console.log(oError);
+                  reject("0.000");
+                },
+              });
+            });
+            Density = await getDensity;
+
+          
+          }else{
+            getDensity = new Promise((resolve, reject) => {
+              var setPath =
+                "/GetDensitySet(Material='" +
+                Material +
+                "',Plant='" +
+                Plant +
+                "',Batch='" +
+                Batch +
+                "')";
+              console.log(setPath);
+              this._oModel.read(setPath, {
+                method: "GET",
+                success: (oData) => {
+                  console.log(oData);
+                  resolve(oData.Density);
+                },
+                error: (oError) => {
+                  console.log(oError);
+                  reject(0);
+                },
+              });
+            });
+            Density = await getDensity;
+
+       
+
+          }
+
+
+          return Density;
+        }
+      },
+      Density30: async function (sMat, sPlant, sBatch) {
+        console.log(sBatch)
+        if (sBatch) {
           var getDensity = new Promise((resolve, reject) => {
             var setPath =
               "/GetDensitySet(Material='" +
-              Material +
+              String(sMat) +
               "',Plant='" +
-              Plant +
+              String(sPlant) +
               "',Batch='" +
-              Batch +
+              String(sBatch) +
               "')";
             console.log(setPath);
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
                 console.log(oData);
-                resolve(oData.Density);
+                resolve(oData.Density30);
               },
               error: (oError) => {
-                console.log(oError);
-                reject(0);
+                console.log(oError)
+                reject(0.000);
               },
             });
           });
           var Density = await getDensity;
-
+          // var Density = await getDensity;
           return Density;
-        }
-      },
-
+        }},
       upDateModel: function (sType, sIndex, sField, sVal) {
         var getModel;
         console.log(sType)
@@ -2755,14 +2820,14 @@ sap.ui.define(
           parseFloat(setQty),
           0
         );
-        console.log(sConvertUnit)
+        console.log(conVertUnit)
         if (typeof this.oBatchDialog !== "undefined" && typeof conVertUnit !== "undefined") {
           if (sInOut === true) {
             if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
-              if (sConvertUnit.length > 0 || sParallelUoM.length > 0) {
+              // if (sConvertUnit.length > 0 || sParallelUoM.length > 0) {
                 this.upDateModel(sType, sIndex, "Qty", conVertUnit);
                 this.upDateModel(sType, sIndex, "Unit", setUnitOut);
-              }
+              // }
 
 
             } else if (sUnit === sSelectUnit) {
@@ -3697,17 +3762,57 @@ sap.ui.define(
               label: new Label({
                 text: oValForm.label,
               }),
-              fields: [
-                new Input({
-                  enabled: false,
-                  value: {
-                    path: this.formatPath(sType, "DensityLast"),
-                  },
-                  editable: true,
-                }),
-              ],
+              fields: new Input({
+                value: {
+                  parts: [
+                    {
+                      path:this.formatPath(sType, "Material"),
+                    },
+                    {
+                      path: this.formatPath(sType, "Plant") ,
+                    },
+                    {
+                      path: this.formatPath(sType, "Batch") ,
+                    },
+
+                  ],
+                  formatter: this.findDensity.bind(this),
+                },
+                valueLiveUpdate: true,
+                enabled: false,
+                // description: { path: callFunction.formatPath("01", sType, "BaseUnit") },
+                fieldWidth: "60%",
+              }),
             });
             break;
+            case "Den30":
+              result = new FormElement({
+                label: new Label({
+                  text: oValForm.label,
+                }),
+                fields: new Input({
+                  value: {
+                    parts: [
+                      {
+                        path:this.formatPath(sType, "Material"),
+                      },
+                      {
+                        path: this.formatPath(sType, "Plant") ,
+                      },
+                      {
+                        path: this.formatPath(sType, "Batch") ,
+                      },
+  
+                    ],
+                    formatter: this.Density30.bind(this),
+                  },
+                  valueLiveUpdate: true,
+                  enabled: false,
+                  // description: { path: callFunction.formatPath("01", sType, "BaseUnit") },
+                  fieldWidth: "60%",
+                }),
+              });
+              break;
 
           case "LastBatch":
             result = new FormElement({

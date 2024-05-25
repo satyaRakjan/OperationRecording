@@ -8,7 +8,9 @@
 		search="_onFilterSearch($event ,'Batch')"
 		confirm="_onFilterConfirm($event ,'Batch')"
 		cancel="_onFilterConfirm($event ,'Batch')"
-		items="{path: '/BatchHelpList'}">
+		items="{path: '/BatchHelpList', sorter: {
+			path: 'Batch', descending: true
+		}}">
 		<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
 			<cells>
 				<Text id="_IDGenText1" text="{Batch}" />

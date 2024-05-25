@@ -63,6 +63,15 @@ sap.ui.define(
           oView.addDependent(oDialog);
           return oDialog;
         });
+
+        this.getView()
+          .byId("ProductionOrder")
+          .setFilterFunction(function (sTerm, oItem) {
+            var sItemText = oItem.getText().toLowerCase(),
+              sSearchTerm = sTerm.toLowerCase();
+
+            return sItemText.indexOf(sSearchTerm) > -1;
+          });
       },
       _onProductMatched: function (oEvent) {
         this._Plant = oEvent.getParameter("arguments").Plant;
@@ -130,6 +139,11 @@ sap.ui.define(
               var getShift = [];
               var getWorkCenter = [];
               var getOrderType = [];
+              var getUserStatus = [];
+              var getPlanGrp =[];
+              var getMRPController = [];
+              var getProductionOrder = [];
+              var getBatchNo = [];
               var conpieObj = [...data.results];
               console.log(conpieObj);
 
@@ -142,6 +156,11 @@ sap.ui.define(
                 getShift.push(value.Shift);
                 getWorkCenter.push(value.WorkCenter);
                 getOrderType.push(value.OrderType);
+                getUserStatus.push(value.UserStatus);
+                getPlanGrp.push(value.PlanGrp);
+                getMRPController.push(value.MRPController);
+                getProductionOrder.push(value.ProductionOrder);
+                getBatchNo.push(value.BatchNo);
               });
               var uniqueArray = getCombine.filter(function (item, pos) {
                 return getCombine.indexOf(item) == pos;
@@ -155,7 +174,11 @@ sap.ui.define(
               var uniqueShift = [...new Set(getShift)];
               var uniqueWorkCente = [...new Set(getWorkCenter)];
               var uniqueOrderType = [...new Set(getOrderType)];
-
+              var uniqueUserStatus = [...new Set(getUserStatus)];
+              var uniquePlanGrp = [...new Set(getPlanGrp)];
+              var uniqueMRPController = [...new Set(getMRPController)];
+              var uniqueProductionOrder = [...new Set(getProductionOrder)];
+              var uniqueBatchNo = [...new Set(getBatchNo)];
               oModel.setProperty("/TempOrderListSet", data.results);
               oModel.setProperty("/ProductionOrderListSet", filteredArray);
               oModel.setProperty("/OrderStatus", uniqueOrderStatus);
@@ -163,6 +186,11 @@ sap.ui.define(
               oModel.setProperty("/Shift", uniqueShift);
               oModel.setProperty("/WorkCenter", uniqueWorkCente);
               oModel.setProperty("/OrderType", uniqueOrderType);
+              oModel.setProperty("/UserStatus", uniqueUserStatus);
+              oModel.setProperty("/PlanGrp", uniquePlanGrp);
+              oModel.setProperty("/MRPController", uniqueMRPController);
+              oModel.setProperty("/ProductionOrder", uniqueProductionOrder);
+              oModel.setProperty("/BatchNo", uniqueBatchNo);
 
               this.getTable.setBusy(false);
               oModel.refresh(true);
@@ -171,88 +199,7 @@ sap.ui.define(
           .catch(function (oError) {
             console.log(oError);
           });
-        // // var url = "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='" + val.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + val.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocPart='" + val.DocumentInfoRecordDocPart + "',DocumentInfoRecordDocVersion='" + val.DocumentInfoRecordDocVersion + "',LogicalDocument='" + val.LogicalDocument + "',ArchiveDocumentID='" + val.ArchiveDocumentID + "',LinkedSAPObjectKey='" + val.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + val.BusinessObjectTypeName + "')/$value";
-        // // var getDoc = new Promise((resolve, reject) => {
-        // var setFilter = [new Filter("DocumentInfoRecordDocNumber", "EQ", "18000000129")]
-        // this._AttachModel = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
-        // this._AttachModel.read("/AttachmentContentSet?", {
-        //   filters: setFilter,
-        //   method: "GET",
-        //   success: (oData) => {
-        //     console.log(oData)
-        //   },
-        //   error: (oError) => {
-        //     console.log(oError)
-        //   },
-        // });
-        // // 17000000009
-        // // ZM5
-        // // "BusinessObjectType": "",
-        // // "BusinessObjectTypeName": "OB08",
-        // // "DocumentInfoRecordDocNumber": "18000000129",
-        // // "DocumentInfoRecordDocPart": "000",
-        // // "DocumentInfoRecordDocType": "ZOB",
-        // // "DocumentInfoRecordDocVersion": "00",
-        // // var urlParameter = {
-        // //   LinkedSAPObjectKey: 'ID00833-00000',
-        // //   BusinessObjectTypeName: 'MARA',
-        // //   SemanticObject: '',
-        // //   SAPObjectType: '',
-        // //   SAPObjectNodeType: ''
-        // // };
-        // var urlParameter = {
-        //   LinkedSAPObjectKey: 'ID00833-00000',
-        //   // ArchiveDocumentID: '351FCAEE17761EEEB1C6D2A88D58C88A',
-        //   BusinessObjectTypeName: 'MARA',
-        //   // LogicalDocument: '351FCAEE17761EEEB1C6D2A88D58888A',
-        //   HarmonizedDocumentType: '',
-        //   SAPObjectType: '',
-        //   SAPObjectNodeType: ''
-        // };
-        // var that = this;
-        // var getAttach = new Promise((resolve, reject) => {
-        //   that._AttachModel.callFunction("/GetAllOriginals", {
-        //     method: "GET",
-        //     urlParameters: urlParameter,
-        //     success: function (oData, response) {
-        //       console.log(oData.results)
-        //       resolve(oData.results[0].__metadata.media_src);
-        //     },
-        //     error: function (req, status, oError) {
-        //       console.log(oError)
-        //       reject(oError);
-        //     }
-        //   });
-        // });
-        // console.log(await getAttach)
-        // // var setFilter2 = [
-        // //   new Filter("LogicalDocument", "EQ", "351FCAEE17761EEEB1C6D2A88D58888A"),
-        // //   new Filter("ArchiveDocumentID", "EQ", "351FCAEE17761EEEB1C6D2A88D58C88A"),
-        // //   new Filter("LinkedSAPObjectKey", "EQ", "ID00833-00000"),
-        // //   new Filter("HarmonizedDocumentType", "EQ", "ZM5"),
-        // // ];
-        // // AttachmentHarmonizedOperationSet(LinkedSAPObjectKey='ID00833-00000',SAPObjectType='',LogicalDocument='351FCAEE17761EEEB1C6D2A88D58888A',ArchiveDocumentID='351FCAEE17761EEEB1C6D2A88D58C88A',HarmonizedDocumentType='ZM5')
-        // // this._AttachModel.read("/AttachmentContentSet(DocumentInfoRecordDocType='ZM5',DocumentInfoRecordDocNumber='17000000009',DocumentInfoRecordDocPart='000',DocumentInfoRecordDocVersion='00',LogicalDocument='351FCAEE17761EEEB1C6D2A88D58888A',ArchiveDocumentID='351FCAEE17761EEEB1C6D2A88D58C88A',LinkedSAPObjectKey='ID00833-00000',BusinessObjectTypeName='MARA')", {
-        // //   // filters: setFilter2,
-        // //   method: "GET",
-        // //   success: (oData, response) => {
-        // //     console.log(oData);
-        // //   },
-        // //   error: (oError) => {
-        // //     console.log(oError);
-        // //   },
-        // // });
-
-
-        // // AttachmentHarmonizedOperationSet
-        // // A_DocumentInfoRecordAttch(DocumentInfoRecordDocType='ZM5',DocumentInfoRecordDocNumber='17000000009',DocumentInfoRecordDocVersion='00',DocumentInfoRecordDocPart='000')/DocumentInfoRecordToAttachmentNavigation
-
-        // // var pdfUrl = "https://vhpppds4ci.sap.psp.co.th:44300/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='ZM5',DocumentInfoRecordDocNumber='17000000009',DocumentInfoRecordDocVersion='00',DocumentInfoRecordDocPart='000',LogicalDocument='351FCAEE17761EEEB1C6D2A88D58888A',ArchiveDocumentID='351FCAEE17761EEEB1C6D2A88D58C88A',LinkedSAPObjectKey='ID00833-00000',BusinessObjectTypeName='MARA')/$value";
-        // // var pdfUrl = "https://fiorids4.sap.psp.co.th/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentHarmonizedOperationSet(LinkedSAPObjectKey='ID00833-00000',SAPObjectType='',LogicalDocument='351FCAEE17761EEEB1C6D2A88D58888A',ArchiveDocumentID='351FCAEE17761EEEB1C6D2A88D58C88A',HarmonizedDocumentType='ZM5')";
-        // // window.open(pdfUrl, "_blank");
-        // // console.log(pdfUrl)
-
-
+     
 
 
       },
@@ -310,12 +257,22 @@ sap.ui.define(
         var UserID = this.getView().byId("UserID");
         var Shift = this.getView().byId("Shift");
         var OrderType = this.getView().byId("OrderType");
+        var UserStatus = this.getView().byId("UserStatus");
+        var PlanGrp = this.getView().byId("PlanGrp");
+        var MRPController = this.getView().byId("MRPController");
+        var ProductionOrder = this.getView().byId("ProductionOrder");
+        var BatchNo = this.getView().byId("BatchNo");
         OrderStatus.removeAllSelectedItems();
         DateInput.setValue(undefined);
         WorkCenter.removeAllSelectedItems();
         UserID.removeAllSelectedItems();
         Shift.removeAllSelectedItems();
         OrderType.removeAllSelectedItems();
+        UserStatus.removeAllSelectedItems();
+        PlanGrp.removeAllSelectedItems();
+        MRPController.removeAllSelectedItems();
+        ProductionOrder.removeAllSelectedItems();
+        BatchNo.removeAllSelectedItems();
         oFilterBar.fireSearch()
         // oFilterBar.clear();
       },

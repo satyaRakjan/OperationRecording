@@ -22,7 +22,7 @@
                                 class="sapThemeFontSize BigHeadetTextSize" title="Product Code"
                                 text="{DetailPo>/ProductionOrder/ProductCode}" />
                             <ObjectStatus id="_IDGenTank"
-                                class="sapThemeFontSize BigHeadetTextSize" title="Tank No"
+                                class="sapThemeFontSize BigHeadetTextSize" title="Tank/Filling Line"
                                 text="{DetailPo>/ProductionOrder/WorkCenter}" />
                             <!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize
                             HeadetTextSize" text="Product Code : {ProductCode}" /> -->
@@ -33,7 +33,8 @@
                         </VBox>
                         <FlexBox id="_IDGenFlexBox2" alignItems="Center"
                             justifyContent="SpaceBetween">
-                            <ObjectStatus id="_IDGenObjectStatus2" title="Total Qty" active="true" inverted="true" icon="sap-icon://edit"
+                            <ObjectStatus id="_IDGenObjectStatus2" title="Total Qty" inverted="true" icon="sap-icon://edit"
+                                active="{= ${{DetailPo>/ProductionOrder/OrderStatus} !== 'TECO' }"
                                 text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" press="onEditOrder" />
                             <ObjectStatus id="_IDGenObjectStatus3" title="Delivery Qty"
                                 inverted="true" state="Success"
@@ -181,7 +182,7 @@
                     alignItems="Start"
                     justifyContent="Start">
                      
-                    <Button id="_IDGenSpec" text="Spec" class="sapUiSmallMarginEnd"  press=".SpecePress" />
+                    <Button id="_IDGenSpec" text="QC Spec" class="sapUiSmallMarginEnd"  press=".SpecePress" />
                     <Button
                         id="BomTextQuickView"
                         text="Message"

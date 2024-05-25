@@ -49,6 +49,51 @@
                         afterVariantLoad=".onAfterVariantLoad"
                     >
                         <fb:filterGroupItems>
+                            <fb:FilterGroupItem 
+                                id="_IDGenFilterGroupProductionOrder"
+                                name="ProductionOrder"
+                                label="Production Order"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                            >
+                                <fb:control>
+                                    <MultiComboBox
+                                        id="ProductionOrder"
+                                        name="Production Order"
+                                        items="{path: 'ListPO>/ProductionOrder'}"
+                                    >
+                                        <core:Item
+                                            id="_IDGenItemProductionOrder"
+                                            key="{ListPO>}"
+                                            text="{ListPO>}"
+                                        />
+                                    </MultiComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+
+                            <fb:FilterGroupItem
+                                id="_IDGenFilterGroupBatchNo"
+                                name="BatchNo"
+                                label="Batch No"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                            >
+                                <fb:control>
+                                    <MultiComboBox
+                                        id="BatchNo"
+                                        name="BatchNo"
+                                        items="{path: 'ListPO>/BatchNo'}"
+                                    >
+                                        <core:Item
+                                            id="_IDGenItemBatchNo"
+                                            key="{ListPO>}"
+                                            text="{ListPO>}"
+                                        />
+                                    </MultiComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+
+
                             <fb:FilterGroupItem
                                 id="_IDGenFilterGroupItem1"
                                 name="OrderStatus"
@@ -60,6 +105,7 @@
                                     <MultiComboBox
                                         id="OrderStatus"
                                         name="Order Status"
+                                        selectedKeys="REL"
                                         items="{path: 'ListPO>/OrderStatus'}"
                                     >
                                         <core:Item
@@ -169,6 +215,71 @@
                                     </MultiComboBox>
                                 </fb:control>
                             </fb:FilterGroupItem>
+                            <fb:FilterGroupItem
+                                id="_IDGenFilterUserStatus"
+                                name="UserStatus"
+                                label="UserStatus"
+                                groupName="Group1"
+                                visibleInFilterBar="false"
+                            >
+                                <fb:control>
+                                    <MultiComboBox
+                                        id="UserStatus"
+                                        name="UserStatus"
+                                        items="{path: 'ListPO>/UserStatus'}"
+                                    >
+                                        <core:Item
+                                            id="_IDGenItemUserStatus"
+                                            key="{ListPO>}"
+                                            text="{ListPO>}"
+                                        />
+                                    </MultiComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                            <fb:FilterGroupItem
+                                id="_IDGenFilterPlanGrp"
+                                name="PlanGrp"
+                                label="PlanGrp"
+                                groupName="Group1"
+                                visibleInFilterBar="false"
+                            >
+                                <fb:control>
+                                    <MultiComboBox
+                                        id="PlanGrp"
+                                        name="PlanGrp"
+                                        items="{path: 'ListPO>/PlanGrp'}"
+                                    >
+                                        <core:Item
+                                            id="_IDGenItemPlanGrp"
+                                            key="{ListPO>}"
+                                            text="{ListPO>}"
+                                        />
+                                    </MultiComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+
+                            <fb:FilterGroupItem
+                                id="_IDGenFilterMRPController"
+                                name="MRPController"
+                                label="MRPController"
+                                groupName="Group1"
+                                visibleInFilterBar="false"
+                            >
+                                <fb:control>
+                                    <MultiComboBox
+                                        id="MRPController"
+                                        name="MRPController"
+                                        items="{path: 'ListPO>/MRPController'}"
+                                    >
+                                        <core:Item
+                                            id="_IDGenItemMRPController"
+                                            key="{ListPO>}"
+                                            text="{ListPO>}"
+                                        />
+                                    </MultiComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+
                         </fb:filterGroupItems>
 
                     </fb:FilterBar>
@@ -191,7 +302,14 @@
                 inset="false"
                 growingScrollToLoad="true"
                 items="{
-						path: 'ListPO>/ProductionOrderListSet'
+						path: 'ListPO>/ProductionOrderListSet',
+                        sorter:[{
+                            path: 'ScheduledDate'
+                        },{
+                            path: 'BasicStart'
+                        },{
+                            path: 'BasicFinish'
+                        }]
 					}"
                 sticky="HeaderToolbar,ColumnHeaders"
             >
@@ -203,7 +321,7 @@
                             level="H2"
                         />
                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
-                        
+
                         <Button
                             ariaHasPopup="Dialog"
                             id="_IDGenButton"
@@ -233,6 +351,24 @@
                         <Text
                             id="_IDGenText10"
                             text="Schedule Start"
+                        />
+                    </Column>
+                    <Column
+                        id="_IDGenColumnStartTime"
+                        minScreenWidth="Tablet"
+                    >
+                        <Text
+                            id="_IDGenTextStartTime"
+                            text="Start Time"
+                        />
+                    </Column>
+                    <Column
+                        id="_IDGenColumnFinishTime"
+                        minScreenWidth="Tablet"
+                    >
+                        <Text
+                            id="_IDGenTextFinishTime"
+                            text="Finish Time"
                         />
                     </Column>
 
@@ -445,6 +581,14 @@
                                 id="_IDGenTextDisplay10"
                                 text="{path: 'ListPO>ScheduledDate',type: 'sap.ui.model.odata.type.Date',
                                     constraints: { displayFormat: 'Date' }}"
+                            />
+                            <Text
+                                id="_IDGenTextDisplayStart"
+                                text="{path: 'ListPO>BasicStart'}"
+                            />
+                            <Text
+                                id="_IDGenTextDisplayFinish"
+                                text="{path: 'ListPO>BasicFinish'}"
                             />
                             <Text
                                 id="_IDGenTextDisplayOrderType"

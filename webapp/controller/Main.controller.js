@@ -356,7 +356,7 @@ sap.ui.define(
               WorkCenter: parts[1], // The second part is the workcenter
             };
             setPlantValue.setValue(resultObject.Plant);
-            getWCValue.setValue(resultObject.WorkCenter);
+            getWCValue.setTokens([new sap.m.Token({text:resultObject.WorkCenter,key:resultObject.WorkCenter})]);
 
             if (
               getDateValue.getValue().operator == "DATERANGE" ||
@@ -391,7 +391,7 @@ sap.ui.define(
               });
               passWorkCenter = arrayInput.join(",");
             }
-
+            console.log(passWorkCenter)
             if (getShiftValue.getTokens().length == 0) {
               passShift = "All";
             } else {

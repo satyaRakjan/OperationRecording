@@ -214,13 +214,27 @@ sap.ui.define(
         ]);
         var oModel = this.getView().getModel("DetailPo");
         var getProductList = oModel.getProperty("/ProductList");
+        var  passPO;
+        if (this._PassDB.CombinationOrder !== "") {
+            var getCombined = this._PassDB.CombinationOrder;
+            var ComponentTemp = this._ListPO.find(function (val) {
+              return val.ProductionOrder === getCombined;
+            });
+            passPO = ComponentTemp.ProductionOrder;
+       
+        
+        } else {
+          passPO = this._POId;
+        }
+
         var foundProduct = getProductList.find(sVal => sVal.ProductCode === this._PassDB.ProductCode);
         var weightPerUnit = 0.000;
         var weightLower = 0.000;
         var weightHigher = 0.000;
         // var foundCal = CalWeightSet.results.find(sVal => sVal.Customer === this._PassDB.Customer.replace(/^0+/, ''));
-        var getComponent = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", this._POId)]);
-        var matCodeBom = getComponent.results.find(sVal => sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S"));
+        console.log(passPO)
+        var getComponent = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", passPO)]);
+        var matCodeBom = getComponent.results.find(sVal => sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
         var getDen = "0.000";
         console.log(this._PassDB)
         var getUnit = await this.fetchOdata("MatAddUoMSet", [
@@ -265,6 +279,7 @@ sap.ui.define(
             },
           });
         });
+        console.log(matCodeBom)
         if (matCodeBom) {
           this._PassDB["matCodeBom"] = matCodeBom.ProductCode;
           console.log(matCodeBom)

@@ -709,8 +709,10 @@ sap.ui.define(
           }
           var getBreak = BreakTime * 60000;
           console.log(fullSDate)
-          console.log(fullEDate)
-          var timeDifferenceMs =
+          console.log(fullEDate )
+          console.log(getBreak)
+          if( this.isValidDateString(fullSDate) === true && this.isValidDateString(fullEDate) === true ){
+            var timeDifferenceMs =
             new Date(fullEDate) - new Date(fullSDate) - getBreak;
           var hours = Math.floor(timeDifferenceMs / (1000 * 60 * 60));
           var minutes = Math.floor(
@@ -719,10 +721,21 @@ sap.ui.define(
           console.log(hours)
           console.log(minutes)
           return hours + " H, " + minutes + " MIN ";
+          }else{
+            return 0;
+          }
+
         } else {
           return 0;
         }
       },
+      isValidDateString: function (dateString) {
+        // Attempt to parse the date string into a Date object
+        const date = new Date(dateString);
+    
+        // Check if the date is valid
+        return date instanceof Date && !isNaN(date);
+      }, 
       _convertDate: function (oDate) {
         const dateParts = oDate.split("-").map(Number);
         const year = dateParts[0];
@@ -1252,6 +1265,10 @@ sap.ui.define(
       },
       onCurrentTime: function (oEvent, oType) {
         var currentDate = new Date();
+        var year = currentDate.getFullYear();
+        var month = (currentDate.getMonth() + 1).toString().padStart(2, '0'); // Months are zero-based
+        var day = currentDate.getDate().toString().padStart(2, '0');
+        var fullDate = `${year}-${month}-${day}`;
         var hours = currentDate.getHours();
         var minutes = currentDate.getMinutes();
         var seconds = currentDate.getSeconds();
@@ -1261,6 +1278,12 @@ sap.ui.define(
         var batchDialogModel = this.oBatchDialog.getModel();
 
         batchDialogModel.setProperty("/" + oType, { ms: totalMilliseconds, __edmType: 'Edm.Time' });
+        if(oType ==="ExeEndTime"){
+          batchDialogModel.setProperty("/ExeEndDate", fullDate);
+        }else if(oType ==="ExeStartTime"){
+          
+          batchDialogModel.setProperty("/ExeStartDate", fullDate);
+        }
       },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("TimeConPO");

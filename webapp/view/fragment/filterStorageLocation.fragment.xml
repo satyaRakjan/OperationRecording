@@ -21,14 +21,28 @@
 		search="_onFilterSearch($event ,'Stroage')"
 		confirm="_onFilterConfirm($event ,'Stroage')"
 		cancel="_onFilterConfirm($event ,'Stroage')"
-		items="{path: '/StorageList'}">
+		items="{path: '/StorageList', sorter: {
+			path: 'Batch', descending: true
+		}}">
 		<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
 			<cells>
 				<Text id="_IDGenText0" text="{Batch}" />
 				<Text id="_IDGenText1" text="{StorageLocation}" />
 				<!-- <Text id="_IDGenText" text="{Plant}" /> -->
 				<Text id="_IDGenText2" text="{Description}" />
-				<Text id="_IDGenText5" text="{URStock}" />
+				<ObjectNumber id="_IDGenTextDisplay4"
+				number="{
+				parts:[{path:'URStock'},{path:'UoM'}],
+				type: 'sap.ui.model.type.Currency',
+				formatOptions: {showMeasure: false}
+			}"
+				unit="{UoM}" />
+				<ObjectNumber id="_IDGenTextDisplay5"
+				number="{
+				parts:[{path:'URStockParallel'},{path:'UoMParallel'}],
+				type: 'sap.ui.model.type.Currency',
+				formatOptions: {showMeasure: false}
+			}"		unit="{UoMParallel}" />
 			</cells>
 		</ColumnListItem>
 		<columns>
@@ -50,6 +64,13 @@
 			<Column id="_IDGenColumn3" hAlign="End">
 				<header>
 					<Text id="_IDGenText6" text="Stock Qty." />
+				</header>
+			</Column>
+			
+			<Column id="_IDGenColumnURStockParallel" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
+				<header>
+					<Text id="_IDGenTextaURURStockParallel" text="Parallel Qty." />
 				</header>
 			</Column>
 	
