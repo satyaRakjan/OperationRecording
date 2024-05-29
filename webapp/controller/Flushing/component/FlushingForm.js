@@ -38,16 +38,23 @@ sap.ui.define([], function () {
       header: false,
     },
     {
-      label: "Density",
+      label: "Density Std",
       valueID: "Density",
       unit: false,
       header: false,
     },
     {
-      label: "Den @30",
+      label: "Density @30",
       valueID: "Den30",
       unit: false,
       header: false,
+    },
+    {
+      label: "Remaintain Stock",
+      valueID: "RemaiStock",
+      unit: true,
+      headerText: false,
+      visibleTable: false,
     },
     {
       label: "Entry Unit",
@@ -120,16 +127,22 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Density",
+      label: "Density Std",
       valueID: "Density",
       unit: false,
       header: false,
     },
     {
-      label: "Den @30",
+      label: "Density @30",
       valueID: "Den30",
       unit: false,
       header: false,
+    },
+    {
+      label: "Remaintain Stock",
+      valueID: "RemaiStock",
+      unit: true,
+      headerText: false,
     },
     {
       label: "Before Used",
@@ -215,13 +228,13 @@ sap.ui.define([], function () {
       header: false,
     },
     {
-      label: "Density",
+      label: "Density Std",
       valueID: "Density",
       unit: false,
       header: false,
     },
     {
-      label: "Den @30",
+      label: "Density @30",
       valueID: "Den30",
       unit: false,
       header: false,

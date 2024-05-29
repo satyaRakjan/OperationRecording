@@ -146,7 +146,7 @@
                     overflowMode="InPlace" /> -->
                 <ObjectAttribute id="_IDGenObjectDA" active="true"
                     visible="{path: 'DetailPo>/ProductionOrder/matCodeBom',formatter:'.visibleDA'}"
-                    title="DA"
+                    title="Den@30 in Air"
                     text="{DetailPo>/ProductionOrder/DA}" />
 
 

@@ -91,6 +91,9 @@ sap.ui.define(
       },
       _refreshView: async function(sPODetail){
         this._PassDB = sPODetail;
+        if(this._PassDB.OrderStatus === "TECO"){
+          MessageBox.information('"Change" is not allowed (ORD'+ this._PassDB.ProductionOrder+')')
+        }
         var oModel = this.getView().getModel("DetailPo");
         oModel.setProperty("/ProductionOrder", this._PassDB);
         this._HeaderPage = this.getView().byId("DetailPO");
@@ -401,7 +404,7 @@ sap.ui.define(
             weightHigher = parseFloat(weightPerUnit) + ((parseFloat(weightPerUnit) * parseFloat(weightRange.Over)) / 100);
           }
         }
-
+    
         console.log("น้ำหนักต่อหน่วย: " + weightPerUnit);
         console.log("ต่ำสุด: " + weightLower);
         console.log("สูงสุด: " + weightHigher);
@@ -565,7 +568,7 @@ sap.ui.define(
             Batch:''
           }
           var that = this;
-          MessageBox.confirm("คุณแน่ใจที่จะอัพเดท Prodcution Note.", {
+          MessageBox.confirm("คุณแน่ใจที่จะอัพเดท Production Note.", {
             actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
             emphasizedAction: MessageBox.Action.OK,
             onClose: function (sAction) {

@@ -124,12 +124,12 @@
 										<Button ariaHasPopup="Dialog" id="EditBtn"
 											tooltip="edit"
 											enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
-											icon="sap-icon://upload" text="Send"
+											icon="sap-icon://upload" text="Send Mode"
 											press="_handleEdit" visible="false" />
 										<Button ariaHasPopup="Dialog" id="DeleteBtn"
 											tooltip="Delete"
 											enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
-											icon="sap-icon://delete" text="Delete"
+											icon="sap-icon://delete" text="Delete Mode"
 											press="_handleDelete" type="Reject" visible="true" />
 										<!-- <Button ariaHasPopup="Dialog" id="_IDGenEditBtn"
 											tooltip="edit"
@@ -240,9 +240,9 @@
 											<Text id="_IDGenTextDisplayActul"
 												text="{TimeConPO>ActWorkCenter}" />
 											<Text id="_IDGenTextDisplayPSP"
-												text="{TimeConPO>EmpPSP}" />
+												text="{path:'TimeConPO>EmpPSP',	type: 'sap.ui.model.type.Integer'}" />
 											<Text id="_IDGenTextDisplayOutSource"
-												text="{TimeConPO>EmpOut}" />
+												text="{path:'TimeConPO>EmpOut',	type: 'sap.ui.model.type.Integer'}"/>
 											<Text id="_IDGenTextDisplay2"
 												text="{path: 'TimeConPO>ExeStartDate',type: 'sap.ui.model.odata.type.Date',
                   constraints: { displayFormat: 'Date' }} {path: 'TimeConPO>ExeStartTime',type: 'sap.ui.model.odata.type.Time',

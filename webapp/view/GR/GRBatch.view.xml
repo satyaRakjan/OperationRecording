@@ -107,13 +107,13 @@
                                                 press="_handleEdit" /> -->
                                             <Button ariaHasPopup="Dialog" id="EditBtn"
                                                 tooltip="edit"
-                                                icon="sap-icon://upload" text="Send"
+                                                icon="sap-icon://upload" text="Send Mode"
                                                 enabled="{= ${GRBatch>/PO/OrderStatus} !== 'TECO' }"
                                                 press="_handleEdit" visible="false" />
                                             <Button ariaHasPopup="Dialog" id="DeleteBtn"
                                                 tooltip="Delete"
                                                 enabled="{= ${GRBatch>/PO/OrderStatus} !== 'TECO' }"
-                                                icon="sap-icon://delete" text="Delete"
+                                                icon="sap-icon://delete" text="Delete Mode"
                                                 press="_handleDelete" type="Reject" visible="true" />
                                         </OverflowToolbar>
                                     </headerToolbar>

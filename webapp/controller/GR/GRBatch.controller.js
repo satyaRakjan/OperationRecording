@@ -3337,10 +3337,9 @@ sap.ui.define(
                       "ไม่สามารถลบได้เนื่องจากมีการนำไปออกเอกสารแล้ว",
                   };
                   getNotis.push(oMessage);
-                } else if (parseFloat(copieObject.Qty) === 0) {
-                  // console.log(await that.doMessageboxAction(copieObject, oSelectedObject))
-                  upDateList.push(that.doMessageboxAction(copieObject, oSelectedObject));
                 } else {
+                  // upDateList.push(that.doMessageboxAction(copieObject, oSelectedObject));
+
                   if (copieObject.CWM === true) {
                     if (copieObject.ParallelUoM && parseFloat(copieObject.ParallelQty) === 0) {
                       if (copieObject.Batch === "N/A") {
@@ -3358,26 +3357,59 @@ sap.ui.define(
                         getNotis.push(oMessage);
                       }
 
-                    } else {
+                    } else if(parseFloat(copieObject.Qty) === 0) {
+                      if(copieObject.ScreenType === "02" ){
+                        upDateList.push(copieObject);
+                      }else{
+                        oMessage = {
+                          title: "รายการ: " + copieObject.ItemNo,
+                          subtitle: "",
+                          type: MessageType.Error,
+                          message:
+                            "โปรดระบุ Entry Qty",
+                          description:
+                            "โปรดระบุ Entry Qty",
+                        };
+                        getNotis.push(oMessage);
+                      }
+                    }else{
                       upDateList.push(copieObject);
                     }
                   } else {
-                    // delete copieObject.temp;
-                    // delete copieObject.ItemSet;
-                    // delete copieObject.EditState;
-                    // if (that.haveReqQty === true) {
-                    //   copieObject.BOM = true;
-                    // } else {
-                    //   copieObject.BOM = false;
+                    if(parseFloat(copieObject.Qty) === 0) {
+                      if(copieObject.ScreenType === "02" ){
+                        upDateList.push(copieObject);
+                      }else{
+                        oMessage = {
+                          title: "รายการ: " + copieObject.ItemNo,
+                          subtitle: "",
+                          type: MessageType.Error,
+                          message:
+                            "โปรดระบุ Entry Qty",
+                          description:
+                            "โปรดระบุ Entry Qty",
+                        };
+                        getNotis.push(oMessage);
+                      }
+                    }else{
+                      upDateList.push(copieObject);
+                    }
+
+                    // if(copieObject.ScreenType === "02" ){
+                    //   upDateList.push(copieObject);
+                    // }else{
+                    //   oMessage = {
+                    //     title: "รายการ: " + copieObject.ItemNo,
+                    //     subtitle: "",
+                    //     type: MessageType.Error,
+                    //     message:
+                    //       "โปรดระบุ Entry Qty",
+                    //     description:
+                    //       "โปรดระบุ Entry Qty",
+                    //   };
+                    //   getNotis.push(oMessage);
                     // }
-                    // if (oSelectedObject.temp === true) {
-                    //   const indexTemp = ComponentTemp.findIndex(
-                    //     (item) => item.ItemNo === oSelectedObject.ItemNo
-                    //   );
-                    //   ComponentTemp.splice(indexTemp, 1);
-                    //   that._UpdateTemp(ComponentTemp);
-                    // }
-                    upDateList.push(copieObject);
+                    // upDateList.push(copieObject);
                   }
 
                 }

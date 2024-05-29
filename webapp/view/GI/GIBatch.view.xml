@@ -104,10 +104,10 @@
                                             <Button ariaHasPopup="Dialog" id="EditBtn"
                                                 tooltip="edit"
                                                 enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' }"
-                                                icon="sap-icon://upload" text="Send"
+                                                icon="sap-icon://upload" text="Send Mode"
                                                 press="_handleEdit" visible="false" />
                                             <Button ariaHasPopup="Dialog" id="DeleteBtn"
-                                                tooltip="Delete"
+                                                tooltip="Delete Mode"
                                                 icon="sap-icon://delete" text="Delete"
                                                 enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' }"
                                                 press="_handleDelete" type="Reject" visible="true" />

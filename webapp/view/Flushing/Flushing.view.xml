@@ -61,12 +61,12 @@
                                         <Button ariaHasPopup="Dialog" id="EditBtn"
                                             tooltip="edit"
                                             enabled="{= ${Flushing>/PO/OrderStatus} !== 'TECO' }"
-                                            icon="sap-icon://upload" text="Send"
+                                            icon="sap-icon://upload" text="Send Mode"
                                             press="_handleEdit" visible="false" />
                                         <Button ariaHasPopup="Dialog" id="DeleteBtn"
                                             tooltip="Delete"
                                             enabled="{= ${Flushing>/PO/OrderStatus} !== 'TECO' }"
-                                            icon="sap-icon://delete" text="Delete"
+                                            icon="sap-icon://delete" text="Delete Mode"
                                             press="_handleDelete" type="Reject" visible="true" />
                                         <!-- <Button ariaHasPopup="Dialog" id="_IDGenButton"
                                             tooltip="edit" text="Edit"

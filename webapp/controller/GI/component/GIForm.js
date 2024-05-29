@@ -52,7 +52,7 @@ sap.ui.define([], function () {
     },
     
     {
-      label: "Den @30",
+      label: "Density @30",
       valueID: "Den30",
       unit: false,
       headerText: false,
@@ -207,14 +207,14 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
-      label: "Plan Qty ",
+      label: "Plan Qty in Parallel",
       valueID: "VolumeObs",
       unit: true,
       headerText: false,
       visibleTable: false,
     },
     {
-      label: "Plan Qty (DR) ",
+      label: "Plan Qty",
       valueID: "VolumeObsDR",
       unit: true,
       headerText: false,
@@ -389,14 +389,14 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
-      label: "Den @30",
+      label: "Density @30",
       valueID: "Den30",
       unit: false,
       headerText: false,
       visibleTable: false,
     },
     {
-      label: "Density",
+      label: "Density @15",
       valueID: "Density",
       unit: false,
       headerText: false,
@@ -573,7 +573,7 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
-      label: "Den @30",
+      label: "Density @30",
       valueID: "Den30",
       unit: false,
       headerText: false,

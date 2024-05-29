@@ -5,11 +5,12 @@
 			<VBox class="sapUiSmallMargin" id="addFlushingformContainer">
 				<Label id="_IDGenLabel1" required="true" text="Batch No" />
 				<Input id="BatchIuput" valueStateText="โปรดระบุ Batch No."
-					showSuggestion="false" valueHelpRequest="_onHelpRequest($event ,'Code')"
-					showValueHelp="true" showTableSuggestionValueHelp="true"
-					suggestionItemSelected="_onInputSelectItem1" liveChange="_onInputSelectItem1">
+					suggestionItems="{path: 'GI>/BatchHelpList'}"
+					showSuggestion="false" valueHelpRequest="_onHelpRequest($event ,'Batch')"
+					showValueHelp="true" showTableSuggestionValueHelp="true" suggest="onSuggestBatch"
+					suggestionItemSelected="onChangeBatch" liveChange="onChangeBatch">
 					<suggestionItems>
-						<core:Item id="_IDGenListItemWC" text="{ProductCode}" />
+						<core:Item id="_IDGenListItemWC" text="{GI>Batch}" />
 					</suggestionItems>
 				</Input>
 			</VBox>

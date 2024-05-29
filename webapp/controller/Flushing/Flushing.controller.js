@@ -663,7 +663,9 @@ sap.ui.define(
           ReasonMvt: "",
           SelectUnit: "",
           DeafaultType: false,
+          OnHand:"0.000",
           temp: true,
+          GI:false,
         };
 
         return newBatch;
@@ -936,10 +938,6 @@ sap.ui.define(
 
           }
 
-
-
-
-
           checkValidate.push(
             this._returnValidate(
               this._FormElement(getContent, 0, 1).getAggregation("items")[0],
@@ -961,46 +959,48 @@ sap.ui.define(
           if (val.InOut === false && val.ScreenType === "02") {
             checkValidate.push(
               this._returnValidate(
-                this._FormElement(getContent, 0, 6),
-                "number",
-                val.MeterBefore,
-                "Before Used"
-              )
-            );
-
-
-            checkValidate.push(
-              this._returnValidate(
-                this._FormElement(getContent, 0, 7),
+                this._FormElement(getContent, 0, 8),
                 "number",
                 val.MeterAfter,
                 "After Used"
               )
             );
-            if (parseFloat(val.MeterBefore) >= parseFloat(val.MeterAfter)) {
-              this._FormElement(getContent, 0, 6).setValueState("Error");
-              this._FormElement(getContent, 0, 6).setValueStateText(
-                "Before Used ต้องน้อยกว่า  After Used"
-              );
-              checkValidate.push(false);
-            } else {
-              this._FormElement(getContent, 0, 6).setValueState("None");
-              checkValidate.push(true);
-            }
-
-            if (parseFloat(val.MeterAfter) <= parseFloat(val.MeterBefore)) {
+            if (parseInt(val.MeterBefore) > 0 && parseInt(val.MeterAfter) === 0) {
+                this._FormElement(getContent, 0, 7).setValueState("None");
+                  checkValidate.push(true); 
+      
+            } else if(parseInt(val.MeterBefore) === 0) {
               this._FormElement(getContent, 0, 7).setValueState("Error");
               this._FormElement(getContent, 0, 7).setValueStateText(
-                "After Used ต้องมากกว่า Before Used "
+                "โปรดระบุ  Before Used"
               );
-              checkValidate.push(false);
-            } else {
-              this._FormElement(getContent, 0, 7).setValueState("None");
-              checkValidate.push(true);
+              checkValidate.push(false); 
+          
+            } else if(parseInt(val.MeterBefore) > 0 && parseInt(val.MeterAfter) > 0){
+              if(parseFloat(val.MeterBefore) >  parseFloat(val.MeterAfter)){
+                this._FormElement(getContent, 0, 7).setValueState("Error");
+                this._FormElement(getContent, 0, 7).setValueStateText("Before Used ต้องน้อยกว่า  After Used");
+                this._FormElement(getContent, 0, 8).setValueState("Error");
+                this._FormElement(getContent, 0, 8).setValueStateText("After Used ต้องมากกว่า Before Used ");
+                checkValidate.push(false);
+              }else{
+                this._FormElement(getContent, 0, 7).setValueState("None");
+                this._FormElement(getContent, 0, 8).setValueState("None");
+                checkValidate.push(true); 
+              }
             }
 
-        
-          } else {
+          } else if(val.InOut === false && val.ScreenType === "04") {
+      
+            checkValidate.push(
+              this._returnValidate(
+                this._FormElement(getContent, 0, 8),
+                "number",
+                val.Qty,
+                "Withdrawal Qty"
+              )
+            );
+          }else if(val.InOut === true){
             checkValidate.push(
               this._returnValidate(
                 this._FormElement(getContent, 0, 7),
@@ -1121,6 +1121,15 @@ sap.ui.define(
           ) {
             sElment.setValueState("None");
             result = true;
+            // if(parseFloat(sVal) === 0){
+            //   sElment.setValueState("Error");
+            //   sElment.setValueStateText("โปรดระบุ " + sText);
+            //   result = false;
+            // }else{
+            //   sElment.setValueState("None");
+            //   result = true;
+            // }
+            
           } else {
             sElment.setValueState("Error");
             sElment.setValueStateText("โปรดระบุ " + sText);
@@ -1463,6 +1472,7 @@ sap.ui.define(
             oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
             oFilter.push(new Filter("Description", FilterOperator.Contains, sValue));
             MaterialFilter.push(new Filter("ProductCode", FilterOperator.EQ, getObject.Material))
+            MaterialFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"))
           } else {
 
           }
@@ -1532,6 +1542,7 @@ sap.ui.define(
           this.upDateModel(sSetType, sSetPath, "Location", sSelected.StorageLocation);
         } else if (sDailogName == "Batch") {
           this.upDateModel(sSetType, sSetPath, "Batch", sSelected.Batch);
+          this.upDateModel(sSetType, sSetPath, "OnHand",sSelected.URStock);
           // getDen = await this.findDensity(getModel.Material,getModel.Plant,getModel.Batch);
           // this.upDateModel(sSetType, sSetPath, "Density", getDen);
           if (sSetType === "EditPath") {
@@ -2047,6 +2058,7 @@ sap.ui.define(
             copieObject.TempBefore = copieObject.TempBefore.toString();
             copieObject.TempAfter = copieObject.TempAfter.toString();
             copieObject.Density = copieObject.Density.toString();
+            copieObject.OnHand = copieObject.OnHand.toString();
             copieObject.DensityLast = copieObject.DensityLast.toString();
             copieObject.QtyObsBefore = copieObject.QtyObsBefore.toString();
             copieObject.QtyObsAfter = copieObject.QtyObsAfter.toString();
@@ -2063,11 +2075,7 @@ sap.ui.define(
                       "ไม่สามารถโพสต์ได้เนื่องจากมีการนำรายการไปออกเอกสารแล้ว",
                   };
                   getNotis.push(oMessage);
-                } else if (parseFloat(copieObject.Qty) === 0) {
-                  UpdateList.push(
-                    that.doMessageboxAction(copieObject, oSelectedObject)
-                  );
-                } else {
+                }  else {
                   if (copieObject.CWM === true) {
                     if (copieObject.ParallelUoM && parseFloat(copieObject.ParallelQty) === 0) {
                       if (copieObject.Batch === "N/A") {
@@ -2085,10 +2093,57 @@ sap.ui.define(
                         getNotis.push(oMessage);
                       }
 
+                    } else if (parseFloat(copieObject.Qty) === 0) {
+                      if(copieObject.ScreenType === "02" && copieObject.InOut === false){
+                        UpdateList.push(copieObject);
+                      }else{
+                        oMessage = {
+                          title: "รายการ: " + copieObject.ItemNo,
+                          subtitle: "",
+                          type: MessageType.Error,
+                          message:
+                            "โปรดระบุ Entry Qty",
+                          description:
+                            "โปรดระบุ Entry Qty",
+                        };
+                        getNotis.push(oMessage);
+                      }
                     } else {
                       UpdateList.push(copieObject);
                     }
                   } else {
+                    if (parseFloat(copieObject.Qty) === 0) {
+                      if(copieObject.ScreenType === "02" && copieObject.InOut === false){
+                        UpdateList.push(copieObject);
+                      }else{
+                        oMessage = {
+                          title: "รายการ: " + copieObject.ItemNo,
+                          subtitle: "",
+                          type: MessageType.Error,
+                          message:
+                            "โปรดระบุ Entry Qty",
+                          description:
+                            "โปรดระบุ Entry Qty",
+                        };
+                        getNotis.push(oMessage);
+                      }
+                    } else {
+                      UpdateList.push(copieObject);
+                    }
+                    // if(copieObject.ScreenType === "02" && copieObject.InOut === false){
+                    //   UpdateList.push(copieObject);
+                    // }else{
+                    //   oMessage = {
+                    //     title: "รายการ: " + copieObject.ItemNo,
+                    //     subtitle: "",
+                    //     type: MessageType.Error,
+                    //     message:
+                    //       "โปรดระบุ Entry Qty",
+                    //     description:
+                    //       "โปรดระบุ Entry Qty",
+                    //   };
+                    //   getNotis.push(oMessage);
+                    // }
                     // delete copieObject.temp;
                     // delete copieObject.CWM;
                     // delete copieObject.BatchFlag;
@@ -2100,7 +2155,7 @@ sap.ui.define(
                     //   ComponentTemp.splice(indexTemp, 1);
                     //   that._UpdateTemp(ComponentTemp);
                     // }
-                    UpdateList.push(copieObject);
+                    // UpdateList.push(copieObject);
                   }
 
                 }
@@ -3341,6 +3396,62 @@ sap.ui.define(
               ],
             });
             break;
+            case "RemaiStock":
+              var VisibleRemaiStock;
+              if (sType === "Edit") {
+                VisibleRemaiStock = false;
+              } else {
+                VisibleRemaiStock = true;
+              }
+              console.log(sType)
+              result = new FormElement({
+                visible: VisibleRemaiStock,
+                label: new Label({
+                  text: oValForm.label,
+                }),
+                fields: [
+                  new Input({
+                    // planMeter: "",
+                    // planMeterUnit: "",
+                    value: {
+                      parts: [{path: this.formatPath(sType, "InOut")} ,{path: this.formatPath(sType, "ScreenType")},{path: this.formatPath(sType, "Material")},{path:this.formatPath(sType, "Batch")} ,{path:this.formatPath(sType, "Location") } ,{path: this.formatPath(sType, "Actual") }, {path:this.formatPath(sType, "OnHand")}  ,{path:this.formatPath(sType, "Qty") }   ,
+                      { value: sIndex }, { value: sType }
+                      ],
+                      formatter: async function (sInOut,sScreenType, sMaterial,sBatch, sLocation, sActual, sOnHand, sQty,sIndex,sType) {
+                        var oModel = this.getView().getModel("Flushing");
+                        var getListItem = oModel.getProperty("/ComponentList");
+                        var sumQty, remain = 0.000;
+                        console.log(getListItem)
+                        getListItem = getListItem.filter(item => item.Material === sMaterial && item.ScreenType === sScreenType && item.InOut === sInOut && item.GI === false && item.Batch === sBatch && item.Location === sLocation );
+                        console.log(getListItem)
+                          if (getListItem) {
+                            if(sScreenType === "04"){
+                              sumQty = getListItem.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
+                            
+                              remain = parseFloat(sQty) + parseFloat(sumQty);
+                              remain = parseFloat(sOnHand) - parseFloat(remain);
+                            }else if(sScreenType === "02"){
+                              sumQty = getListItem.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
+                            
+                              remain = parseFloat(sQty) + parseFloat(sumQty);
+                              remain = parseFloat(sOnHand) - parseFloat(remain);
+                            }
+                       
+                            return remain.toFixed(3);
+                          } else {
+                            return 0.000;
+                          }
+                        
+                      }.bind(this),
+                    },
+                    // valueLiveUpdate: true,
+                    enabled: false,
+                    description:  { path: this.formatPath(sType, "Unit")  },
+                    fieldWidth: "60%",
+                  }),
+                ],
+              });
+              break;
           case "ItemText":
             result = new FormElement({
               label: new Label({

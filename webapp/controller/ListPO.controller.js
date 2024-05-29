@@ -262,7 +262,7 @@ sap.ui.define(
         var MRPController = this.getView().byId("MRPController");
         var ProductionOrder = this.getView().byId("ProductionOrder");
         var BatchNo = this.getView().byId("BatchNo");
-        OrderStatus.removeAllSelectedItems();
+        OrderStatus.setSelectedKeys("REL");
         DateInput.setValue(undefined);
         WorkCenter.removeAllSelectedItems();
         UserID.removeAllSelectedItems();

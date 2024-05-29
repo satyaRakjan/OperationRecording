@@ -103,12 +103,12 @@
                                             <Button ariaHasPopup="Dialog" id="EditBtn"
                                                 tooltip="edit"
                                                 enabled="{= ${GRBatchUsed>/GRUsed/OrderStatus} !== 'TECO' }"
-                                                icon="sap-icon://upload" text="Send"
+                                                icon="sap-icon://upload" text="Send Mode"
                                                 press="_handleEdit" visible="false" />
                                             <Button ariaHasPopup="Dialog" id="DeleteBtn"
                                                 tooltip="Delete"
                                                 enabled="{= ${GRBatchUsed>/GRUsed/OrderStatus} !== 'TECO' }"
-                                                icon="sap-icon://delete" text="Delete"
+                                                icon="sap-icon://delete" text="Delete Mode"
                                                 press="_handleDelete" type="Reject" visible="true" />
                                         </OverflowToolbar>
                                     </headerToolbar>

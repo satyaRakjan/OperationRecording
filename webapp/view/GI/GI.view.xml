@@ -34,7 +34,7 @@
                 <ObjectAttribute id="_IDGenObjectAttribute4" active="true" title="Batch"
                     text="{GI>/GI/BatchNo}" />
                 <ObjectAttribute id="_IDGenObjectAttribute5" active="true" title="Customer Name"
-                    text="{GI>/GI/CustomerName}" />
+                    text="{GI>/GI/OwnerShipName}" />
 
 
                 <Title id="text"
@@ -188,9 +188,9 @@
                                                 <Text class="sapUiSmallMarginEnd"
                                                     id="_IDGenTextDisplay7"
                                                     text="{path: 'GI>Batch'}" />
-                                                <!-- <Button id="_IDGenButton6" type="Transparent" icon="sap-icon://edit" press="onEditBatch" /> -->
+                                                <Button id="_IDGenButton6"  enabled="{parts:[{path: 'GI>/GI/OrderStatus'},{path: 'GI>/GI/OrderType'},{path: 'GI>MRPController'}], formatter: '.setEditBtn'}" type="Transparent" icon="sap-icon://edit" press="onEditBatch" />
                                             </FlexBox>
-
+                                            <!-- {= ${GI>/GI/OrderStatus} !== 'TECO' } -->
                                         </cells>
                                     </ColumnListItem>
                                 </items>

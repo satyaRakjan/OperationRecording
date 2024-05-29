@@ -47,7 +47,7 @@
                 <ObjectAttribute id="_IDGenObjectAttribute4" active="true" title="Batch"
                     text="{GR>/GR/BatchNo}" />
                 <ObjectAttribute id="_IDGenObjectAttribute5" active="true" title="Customer Name"
-                    text="{GR>/GR/CustomerName}" />
+                    text="{GR>/GR/OwnerShipName}" />
                 <ObjectAttribute id="_IDGenObjectweightPerUnit" active="true"
                     visible="{= ${GR>/GR/OrderType} ===  'FL01'}"
                     title="น้ำหนักต่อหน่วย"

@@ -327,7 +327,7 @@ sap.ui.define(
           MRPController: "",
           ExeStartDate: this.JSFormatDate(this._SchedDate),
           ExeStartTime: this._formatTime("00:00:00"),
-          ExeEndDate:"",
+          ExeEndDate:"0000-00-00",
           ExeEndTime: this._formatTime("00:00:00"),
           BreakTime: "0",
           BreakTimeUnit: "MIN",
@@ -336,6 +336,8 @@ sap.ui.define(
           ActConf: "0.000",
           Cancelled: false,
           CancelConfirm: false,
+          EmpPSP:0,
+          EmpOut:0,
           temp: true,
         };
         var batchForm = Fragment.byId(
@@ -711,19 +713,24 @@ sap.ui.define(
           console.log(fullSDate)
           console.log(fullEDate )
           console.log(getBreak)
-          if( this.isValidDateString(fullSDate) === true && this.isValidDateString(fullEDate) === true ){
-            var timeDifferenceMs =
-            new Date(fullEDate) - new Date(fullSDate) - getBreak;
-          var hours = Math.floor(timeDifferenceMs / (1000 * 60 * 60));
-          var minutes = Math.floor(
-            (timeDifferenceMs % (1000 * 60 * 60)) / (1000 * 60)
-          );
-          console.log(hours)
-          console.log(minutes)
-          return hours + " H, " + minutes + " MIN ";
+          if(sEndDate ==="0000-00-00"){
+            return "No enter End Date";
           }else{
-            return 0;
+            if( this.isValidDateString(fullSDate) === true && this.isValidDateString(fullEDate) === true ){
+              var timeDifferenceMs =
+              new Date(fullEDate) - new Date(fullSDate) - getBreak;
+            var hours = Math.floor(timeDifferenceMs / (1000 * 60 * 60));
+            var minutes = Math.floor(
+              (timeDifferenceMs % (1000 * 60 * 60)) / (1000 * 60)
+            );
+            console.log(hours)
+            console.log(minutes)
+            return hours + " H, " + minutes + " MIN ";
+            }else{
+              return 0;
+            }
           }
+     
 
         } else {
           return 0;
@@ -839,7 +846,8 @@ sap.ui.define(
             ...oSelectedObject,
           };
           copieObject.BreakTime = copieObject.BreakTime.toString();
-
+          copieObject.EmpPSP = copieObject.EmpPSP.toString();
+          copieObject.EmpOut = copieObject.EmpOut.toString();
           if (sType === "Post") {
             if (
               copieObject.Confirmation === "0000000000" ||
@@ -849,12 +857,12 @@ sap.ui.define(
             }
             var setStartDate = new Date(copieObject.ExeStartDate + "T00:00:00");
             var StartdateTime = new Date(setStartDate.getTime() + copieObject.ExeStartTime.ms);
-       
+            
      
 
             var setEndDate = new Date(copieObject.ExeEndDate+ "T00:00:00");
             var EnddateTime = new Date(setEndDate.getTime() + copieObject.ExeEndTime.ms);
-  
+            
             if (StartdateTime.getTime() == EnddateTime.getTime()) {
               oMessage = {
                 title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
@@ -864,7 +872,6 @@ sap.ui.define(
                 description: "",
               };
               getNotis.push(oMessage);
-              that._handleRefresh(oModel);
 
             } else if (EnddateTime.getTime() < StartdateTime.getTime()) {
               console.log(true)
@@ -876,7 +883,6 @@ sap.ui.define(
                 description: "",
               };
               getNotis.push(oMessage);
-              that._handleRefresh(oModel);
               // EndTime.setValueState("Error");
               // EndTime.setValueStateText(
               //   "Finished Date/Time ไม่ควรน้อยกว่า Start Date/Time"
@@ -894,10 +900,8 @@ sap.ui.define(
                   description: "",
                 };
                 getNotis.push(oMessage);
-                that._handleRefresh(oModel);
 
               } else if (EnddateTime.getTime() > currentDateTime) {
-                console.log(true)
                 oMessage = {
                   title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
                   subtitle: "",
@@ -906,10 +910,31 @@ sap.ui.define(
                   description: "",
                 };
                 getNotis.push(oMessage);
-                that._handleRefresh(oModel);
 
               } else {
-                postlist.push(copieObject);
+                console.log(copieObject.EmpOut.length)
+                if(parseInt(...copieObject.EmpOut).length > 3){
+                  oMessage = {
+                    title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
+                    subtitle: "",
+                    type: MessageType.Warning,
+                    message: "Entry is too long. Please enter only 3 digits.",
+                    description: "",
+                  };
+                  getNotis.push(oMessage);
+                }else if(parseInt(...copieObject.EmpPSP).length > 3){
+                  oMessage = {
+                    title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
+                    subtitle: "",
+                    type: MessageType.Warning,
+                    message: "Entry is too long. Please enter only 3 digits.",
+                    description: "",
+                  };
+                  getNotis.push(oMessage);
+                }else{
+                  postlist.push(copieObject);
+
+                }
                 // if (parseInt(copieObject.BreakTime) > 0) {
                 //   postlist.push(copieObject);
                 // } else {
@@ -955,6 +980,10 @@ sap.ui.define(
               }
             });
           }
+        }
+        if (getNotis.length > 0) {
+          that._handleRefresh(oModel);
+
         }
       },
       _UpdateTemp: function (sTenp) {
@@ -1573,9 +1602,30 @@ sap.ui.define(
               fields: [
                 new Input({
                   value: {
-                    path: "/EmpPSP",
+                    path: "/EmpPSP", type:'sap.ui.model.type.Integer'
                   },
                   type: "Number",
+                  liveChange: function (oEvent) {
+                    var input = oEvent.getSource();
+                    var value = input.getValue();
+                    
+                    // Ensure only integer values
+                    if (!/^\d*$/.test(value)) {
+                      value = value.replace(/[^\d]/g, ''); // Remove non-digit characters
+                    }
+                    if (value.length > 3) {
+                      input.setValueState("Warning")
+                      input.setValueStateText("Entry is too long. Please use only 3 digits.");
+                      value = value.substring(0, 3); // Keep only the first 3 digits
+                    }else if(value.length == 0){
+                      input.setValueState("None")
+                      value = 0;
+                    }else{
+                      input.setValueState("None")
+                    }
+                    input.setValue(value);
+
+                  },
                 }),
               ],
             });
@@ -1588,7 +1638,27 @@ sap.ui.define(
               fields: [
                 new Input({
                   value: {
-                    path: "/EmpOut",
+                    path: "/EmpOut", type:'sap.ui.model.type.Integer'
+                  },
+                  liveChange: function (oEvent) {
+                    var input = oEvent.getSource();
+                    var value = input.getValue();
+                    
+                    // Ensure only integer values
+                    if (!/^\d*$/.test(value)) {
+                      value = value.replace(/[^\d]/g, ''); // Remove non-digit characters
+                    }
+                    if (value.length > 3) {
+                      input.setValueState("Warning")
+                      input.setValueStateText("Entry is too long. Please use only 3 digits.");
+                      value = value.substring(0, 3); // Keep only the first 3 digits
+                    }else if(value.length == 0){
+                      input.setValueState("None")
+                      value = 0;
+                    }else{
+                      input.setValueState("None")
+                    }
+                    input.setValue(value);
                   },
                   type: "Number",
                 }),
