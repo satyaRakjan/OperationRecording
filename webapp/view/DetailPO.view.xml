@@ -1,7 +1,7 @@
 <mvc:View controllerName="zppe0021.controller.DetailPO" xmlns:mvc="sap.ui.core.mvc"
     displayBlock="true"
     xmlns:core="sap.ui.core" xmlns="sap.m" xmlns:uxap="sap.uxap" xmlns:layout="sap.ui.layout">
-    <uxap:ObjectPageLayout id="DetailPO" upperCaseAnchorBar="false">
+    <uxap:ObjectPageLayout id="DetailPO"  showTitleInHeaderContent="true" upperCaseAnchorBar="false">
         <uxap:headerTitle>
             <!-- <uxap:ObjectPageHeader id="headerForTest" objectTitle="{Product>productionOrder}"
             showTitleSelector="true"
@@ -33,8 +33,8 @@
                         </VBox>
                         <FlexBox id="_IDGenFlexBox2" alignItems="Center"
                             justifyContent="SpaceBetween">
-                            <ObjectStatus id="_IDGenObjectStatus2" title="Total Qty" inverted="true" icon="sap-icon://edit"
-                                active="{= ${{DetailPo>/ProductionOrder/OrderStatus} !== 'TECO' }"
+                            <ObjectStatus id="_IDGenObjectStatus2" title="Total Qty"  inverted="true" icon="sap-icon://edit"
+                                active="{= ${DetailPo>/ProductionOrder/OrderStatus} !== 'TECO' }"
                                 text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" press="onEditOrder" />
                             <ObjectStatus id="_IDGenObjectStatus3" title="Delivery Qty"
                                 inverted="true" state="Success"
@@ -66,8 +66,11 @@
                         </VBox>
                         <FlexBox id="_IDGenFlexBoxsnappedHeading2" alignItems="Center"
                             justifyContent="SpaceBetween">
-                            <ObjectStatus id="_IDGenObjectStatussnappedHeading2" title="Total Qty" active="true" inverted="true" icon="sap-icon://edit"
-                             text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" press="onEditOrder"/>
+                            <ObjectStatus id="_IDGenObjectStatussnappedHeading2" title="Total Qty"  inverted="true" icon="sap-icon://edit"
+                            active="{= ${DetailPo>/ProductionOrder/OrderStatus} !== 'TECO' }"
+                            text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" press="onEditOrder" />
+                            <!-- <ObjectStatus id="_IDGenObjectStatussnappedHeading2" title="Total Qty" active="true" inverted="true" icon="sap-icon://edit"
+                             text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" press="onEditOrder"/> -->
                             <ObjectStatus id="_IDGenObjectStatussnappedHeading3"
                                 title="Delivery Qty" inverted="true" state="Success"
                                 text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
@@ -85,11 +88,20 @@
                 <!-- <uxap:snappedTitleOnMobile>
                     <Title id="_IDGenOnMobileTitle" text="{ProductionOrder}"></Title>
                 </uxap:snappedTitleOnMobile> -->
+                
                 <uxap:actions>
+                    <OverflowToolbar id="otbFooter" style="Clear">
+                        <Button id="_IDGenOverflowToolbarButton0"
+                        enabled="{= ${DetailPo>/ProductionOrder/OrderStatus} !== 'TECO' }"
+                        text="Submit" type="Transparent"
+                        press="onSubmitPress"
+                        tooltip="Submit" />
                     <OverflowToolbarButton id="_IDGenOverflowToolbarButton1"
                         icon="sap-icon://attachment" text="Link" type="Transparent"
                         press="onAttachment"
                         tooltip="attachment" />
+                    </OverflowToolbar>
+                  
                     <!-- <OverflowToolbarButton id="_IDGenOverflowToolbarButton2"
                         icon="sap-icon://edit" text="Edit" type="Transparent" press="onEditOrder"
                         tooltip="Edit" /> -->

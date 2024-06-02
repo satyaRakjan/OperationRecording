@@ -1419,6 +1419,7 @@ sap.ui.define(
           MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZI"));
           MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZR"));
           MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZJ"));
+          MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZF"));
         }
 
 
@@ -1492,6 +1493,8 @@ sap.ui.define(
             MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZI"));
             MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZR"));
             MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZJ"));
+            MaterialFilter.push(new Filter("MatType", FilterOperator.StartsWith, "ZF"));
+
           }
           oFilter.push(new Filter("ProductDesc", FilterOperator.Contains, sValue));
           oFilter.push(new Filter("ProductCode", FilterOperator.Contains, sValue));
@@ -2536,7 +2539,7 @@ sap.ui.define(
             var AfterModel = parseFloat(getObject.MeterAfter);
             if (sProperty === "MeterBefore") {
 
-              this.upDateModel(sType, sIndex, "MeterBefore", sNewValue);
+              // this.upDateModel(sType, sIndex, "MeterBefore", sNewValue);
               if (parseFloat(AfterModel) >= sNewValue) {
                 this._PassValueToCalConvert(getObject, sIndex, sType)
                 inputControl.setValueState("None");
@@ -2549,7 +2552,7 @@ sap.ui.define(
 
 
             } else if (sProperty === "MeterAfter") {
-              this.upDateModel(sType, sIndex, "MeterAfter", sNewValue);
+              // this.upDateModel(sType, sIndex, "MeterAfter", sNewValue);
               if (parseFloat(BeforeModel) <= sNewValue) {
                 this._PassValueToCalConvert(getObject, sIndex, sType)
                 inputControl.setValueState("None");
@@ -3422,16 +3425,25 @@ sap.ui.define(
                         var getListItem = oModel.getProperty("/ComponentList");
                         var sumQty, remain = 0.000;
                         console.log(getListItem)
-                        getListItem = getListItem.filter(item => item.Material === sMaterial && item.ScreenType === sScreenType && item.InOut === sInOut && item.GI === false && item.Batch === sBatch && item.Location === sLocation );
-                        console.log(getListItem)
-                          if (getListItem) {
+                        getListItem = getListItem.filter(item => item.Material === sMaterial && item.ScreenType === sScreenType && item.InOut === sInOut && item.Batch === sBatch && item.Location === sLocation );
+                        var newList = [];
+                        if (getListItem) {
+                          getListItem.forEach(function(object) {
+                            if (object.GI === true && object.CancelConfirm === true) {
+                              newList.push(object);
+                            }else if(object.GI === false){
+                              newList.push(object);
+                            }
+                          });
+                        }
+                          if (newList) {
                             if(sScreenType === "04"){
-                              sumQty = getListItem.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
+                              sumQty = newList.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
                             
                               remain = parseFloat(sQty) + parseFloat(sumQty);
                               remain = parseFloat(sOnHand) - parseFloat(remain);
                             }else if(sScreenType === "02"){
-                              sumQty = getListItem.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
+                              sumQty = newList.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
                             
                               remain = parseFloat(sQty) + parseFloat(sumQty);
                               remain = parseFloat(sOnHand) - parseFloat(remain);
@@ -3767,10 +3779,12 @@ sap.ui.define(
                 new Input({
                   value: {
                     path: this.formatPath(sType, "MeterBefore"), type: 'sap.ui.model.type.Float',
-                    // formatOptions: customFormat.formatComma(),
+                    formatOptions: customFormat.formatComma2Digit(),// formatOptions: customFormat.formatComma(),
                     // constraints: customFormat.formatConstraint()
                   },
-                  valueLiveUpdate: true,
+                  change: function (oEvent) {
+                    this.onSubmit(oEvent, 'MeterBefore', sType, sIndex);
+                  }.bind(this),
                   liveChange: function (oEvent) {
                     this.onChange(oEvent, 'MeterBefore', sType, sIndex);
                   }.bind(this),
@@ -3794,12 +3808,15 @@ sap.ui.define(
                 new Input({
                   value: {
                     path: this.formatPath(sType, "MeterAfter"), type: 'sap.ui.model.type.Float',
-                    // formatOptions: customFormat.formatComma(),
+                    formatOptions: customFormat.formatComma2Digit(),// formatOptions: customFormat.formatComma(),
                     // constraints: customFormat.formatConstraint()
                   },
                   // valueLiveUpdate: true,
                   liveChange: function (oEvent) {
                     this.onChange(oEvent, 'MeterAfter', sType, sIndex);
+                  }.bind(this),
+                  change: function (oEvent) {
+                    this.onSubmit(oEvent, 'MeterAfter', sType, sIndex);
                   }.bind(this),
                   // change: function (oEvent) {
                   //   this.onSubmit(oEvent, 'MeterAfter', sType, sIndex);

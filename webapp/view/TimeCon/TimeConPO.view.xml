@@ -106,11 +106,13 @@
 						titleUppercase="false">
 						<uxap:blocks>
 
-							<Table id="tableTimeConPO" inset="false"
+							<Table id="tableTimeConPO" inset="false" 
 								sticky="HeaderToolbar,ColumnHeaders" autoPopinMode="true"
 								contextualWidth="Auto"
-								mode="None" delete="onDelete" selectionChange="onSelectionChange"
-								items="{path: 'TimeConPO>/ComponentList'}"
+								mode="MultiSelect" delete="onDelete" selectionChange="onSelectionChange"
+								items="{path: 'TimeConPO>/ComponentList', sorter: {
+									path: 'ItemNo', descending: false
+								}}"
 								updateFinished="._onTableUpate">
 								<headerToolbar>
 									<OverflowToolbar id="_IDGenOverflowToolbar1">

@@ -294,19 +294,18 @@ sap.ui.define(
                 defaultBatch["Location"] = that._POModel.Location;
                 console.log(that._POModel.Location)
                 console.log(defaultBatch)
-                var defaultBatch = await that.upDateDefaultBatch(oModel, defaultBatch);
-                console.log(defaultBatch)
+                 defaultBatch = await that.upDateDefaultBatch(oModel, defaultBatch);
 
 
-                var foundObject = ComponentTemp.find(function (obj) {
-                  return Object.keys(defaultBatch).every(function (key) {
-                    return obj[key] === defaultBatch[key];
-                  });
-                });
-                if (foundObject) {
-                } else {
-                  ComponentTemp.push(defaultBatch);
-                }
+                // var foundObject = ComponentTemp.find(function (obj) {
+                //   return Object.keys(defaultBatch).every(function (key) {
+                //     return obj[key] === defaultBatch[key];
+                //   });
+                // });
+                // if (foundObject) {
+                // } else {
+                //   ComponentTemp.push(defaultBatch);
+                // }
               }
             }
 
@@ -317,7 +316,20 @@ sap.ui.define(
                   component.Order === Order && component.Material === Material
                 );
               });
-            var addTempToDataCopie = [...oDataDB].concat([...filterTemp]);
+
+              var addTempToDataCopie = [...oDataDB].concat([...filterTemp]);
+              console.log(addTempToDataCopie)
+              if (defaultBatch) {
+                var checkBatchDefault =addTempToDataCopie.find((obj) => obj.Batch === that._POModel.BatchNo &&   obj.DeleteFlag === false )
+                console.log(checkBatchDefault)
+                if(checkBatchDefault){
+  
+                }else{
+                  addTempToDataCopie.push(defaultBatch)
+  
+                }
+              }
+
 
             oModel.setProperty("/ComponentList", addTempToDataCopie);
             var getSelectedIcontab = that.getView().byId("ScreenType");
@@ -356,7 +368,7 @@ sap.ui.define(
         var BatchHelps = oModel.getProperty("/BatchHelpMCH1");
         var productCodeList = oModel.getProperty("/ProductCodeList");
         var filterBatchHelps = BatchHelps.find((batch) => batch.Batch === sObj.Batch);
-
+        sObj.Default = true;
         if (filterBatchHelps) {
 
           var filteredProducts = productCodeList.find((product) => product.ProductCode === filterBatchHelps.ProductCode);
@@ -429,7 +441,7 @@ sap.ui.define(
         }
         console.log(oVal)
         oVal["ItemSet"].forEach(function (sObj, index) {
-          // delete sObj.default
+          delete sObj.Default
           delete sObj.EditState;
           delete sObj.temp;
         })
@@ -926,12 +938,22 @@ sap.ui.define(
           // this._PassValueToCalConvert(BatchObj, 0, sType)
 
           if (sType === "Edit") {
+
             var getPath = this.oBatchDialog.getModel("Path");
             // var oModel = this.getView().getModel("GRBatch");
             BatchObj["EditState"] = true;
 
             // BatchObj.Actual = BatchObj.Qty;
             oModel.setProperty(getPath, BatchObj);
+
+
+            if(BatchObj.Default && BatchObj.Default === true){
+              delete BatchObj.Default;
+              this._TempModel.push(BatchObj)
+              this._UpdateTemp(this._TempModel);
+            }else{
+     
+            }
 
             oModel.refresh(true);
             this.oBatchDialog.setBusy(false);

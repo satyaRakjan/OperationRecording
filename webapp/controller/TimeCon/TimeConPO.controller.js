@@ -127,12 +127,14 @@ sap.ui.define(
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getTable = this.getView().byId("tableTimeConPO");
+        this.getTable.removeSelections();
         this.getTable.setBusy(true);
 
         var oModel = this.getView().getModel("TimeConPO");
         var oFilter = [
           new Filter("Order", "EQ", this._POId),
           new Filter("Operation", "EQ", this._PassDB.Operation),
+          // new Filter("ItemNo", "EQ", "0001"),
         ];
         oModel.setProperty("/ComponentList", []);
         oModel.setProperty("/ComponentTemp", this._TempModel);
@@ -777,19 +779,34 @@ sap.ui.define(
         const count = event.getParameter("total");
         getPageTitle.setText("Processing Time(" + count + ")");
       },
+      onSelectionChange: function (oEvent) {
+        var oTable = oEvent.getSource();
+        var aSelectedItems = oTable.getSelectedItems();
+        // copieObject.Confirmation === "0000000000" ||
+        // copieObject.Confirmation.length === 0
+
+        aSelectedItems.forEach(function (oSelectedItem) {
+          var oContext = oSelectedItem.getBindingContext("TimeConPO");
+          var getApprove = oContext.getProperty("Confirmation");
+          if (getApprove === "0000000000" || getApprove.length  === 0 ) {
+          }else{
+            oSelectedItem.setSelected(false);
+
+          } 
+        });
+      },
       _handlePost: function (oEvent) {
         var tableTimeConPO = this.getView().byId("tableTimeConPO");
         var getDate = tableTimeConPO.getItems()[0].getBindingContext("TimeConPO").getObject().ExeStartDate;
 
 
-
-        var parts = getDate.split("-");
-        var newDate = new Date(parts[0], parts[1] - 1, parts[2]);
-
-        var getTableMode = tableTimeConPO.getMode();
-        if (getTableMode == "MultiSelect") {
-          this._handleUpdateOdata("Cancel");
+        if (tableTimeConPO.getSelectedItems().length === 0) {
+          MessageBox.error("กรุณาเลือกรายการก่อน Send");
         } else {
+          var parts = getDate.split("-");
+          var newDate = new Date(parts[0], parts[1] - 1, parts[2]);
+  
+          var getTableMode = tableTimeConPO.getMode();
           this._PostDateDialog.then(
             function (oDialog) {
               Fragment.byId(
@@ -801,6 +818,14 @@ sap.ui.define(
             }.bind(this)
           );
         }
+
+
+   
+        // if (getTableMode == "MultiSelect") {
+        //   this._handleUpdateOdata("Cancel");
+        // } else {
+     
+        // }
       },
       _ConfirmPostDate: function (oEvent) {
         this.oBatchDialog.close();
@@ -811,8 +836,9 @@ sap.ui.define(
       },
       _handleUpdateOdata: async function (sType) {
         var tableTimeConPO = this.getView().byId("tableTimeConPO");
-        var aSelectedItems = tableTimeConPO.getItems();
-
+        // var aSelectedItems = tableTimeConPO.getItems();
+        var aSelectedItems = tableTimeConPO.getSelectedItems();
+        console.log(sType)
         if (sType === "Cancel") {
           var getCancel = tableTimeConPO.getSelectedItems();
           getCancel.forEach(function (oSelectedItem, index) {
@@ -1009,7 +1035,7 @@ sap.ui.define(
         DeleteBtn.setVisible(DeleteState);
 
         var tableTimeConPO = this.getView().byId("tableTimeConPO");
-        tableTimeConPO.setMode("None");
+        tableTimeConPO.setMode("MultiSelect");
         // var TimeConPO = this.getView().byId("TimeConPO"),
         //   footerState = TimeConPO.getShowFooter() ? false : true;
         // TimeConPO.setShowFooter(footerState);
