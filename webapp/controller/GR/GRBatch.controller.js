@@ -129,17 +129,55 @@ sap.ui.define(
         this._PassDB = oLocalStorage.get("ObjModel");
 
         this._POModel = oLocalStorage.get("ListPOModel");
-        console.log(this._POModel)
         this._TempModel = oLocalStorage.get("TempModel").GR;
-        console.log(this._PassDB.RequirementQty)
-        this.haveReqQty =
-          parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
-        console.log(this.haveReqQty)
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+
+        this.haveReqQty = parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
         this._onClearMsg();
-        this._refreshView("Init");
+        this._reFetchOrder("Init");
+      },
+      _reFetchOrder: async function(sType){
+        var oModel = this.getView().getModel("GRBatch");
+        oModel.setProperty("/PO",this._POModel);
+        var setFilter = [
+          new Filter("Plant", "EQ", this._PlantId),
+          new Filter("ProductionOrder", "EQ", this._POId),
+        ];
+        
+
+        var getOdata = this.fetchOdata(
+          "ProductionOrderListSet",
+          setFilter
+        );
+        var that = this;
+        getOdata
+        .then(
+          function (data) {
+            console.log(data)
+            var getData = data.results;
+            if(getData.length > 0){
+              var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
+         
+              if(OriginObject){
+                oModel.setProperty("/PO",OriginObject);
+              }
+
+            }
+            that._refreshView(sType);
+
+          }.bind(this)
+        )
+        .catch(function (oError) {
+        
+          that._refreshView(sType);
+          console.log(oError);
+        });
+
+
+
+
       },
       _refreshView: function (sType) {
-        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getTable = this.getView().byId("tableGRBatch");
         this.getTable.setBusy(true);
         // this.getView().setModel(this._oModel);
@@ -214,7 +252,7 @@ sap.ui.define(
         var getComponent = this.fetchOdata("ComponentListGRSet", filterComponent);
         var that = this;
 
-        oModel.setProperty("/PO", that._POModel);
+        // oModel.setProperty("/PO", that._POModel);
         getComponent
           .then(
             function (data) {
@@ -222,6 +260,7 @@ sap.ui.define(
               console.log(oDataCopie)
               var foundObject = oDataCopie.find(obj => obj.RequirementQty === this._PassDB.RequirementQty && obj.Unit === this._PassDB.Unit);
               if (foundObject) {
+
                 oModel.setProperty("/GR", foundObject);
 
               } else {
@@ -1360,7 +1399,11 @@ sap.ui.define(
               return sap.ui.core.MessageType.Warning;
             }
           } else {
-            return sap.ui.core.MessageType.Warning;
+            if (GI_CANCEL == true && CancelConfirm == true) {
+              return  sap.ui.core.MessageType.Error;
+            } else {
+              return sap.ui.core.MessageType.Warning;
+            }
           }
         }
       },
@@ -1380,7 +1423,11 @@ sap.ui.define(
                 return "Cancel";
               }
             } else {
-              return "Pending";
+              if (GI_CANCEL == true && CancelConfirm == true) {
+                return "Reject";
+              } else {
+                return "Pending";
+              }
             }
           }
         }
@@ -3144,7 +3191,7 @@ sap.ui.define(
         );
       },
       _handleRefresh: function (oModel) {
-        this._refreshView("Refresh");
+        this._reFetchOrder("Refresh");
         oModel.refresh(true);
 
         var oMessagePopover = Fragment.byId(

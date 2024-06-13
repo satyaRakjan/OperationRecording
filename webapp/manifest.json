@@ -174,91 +174,91 @@
                 },
                 {
                     "name": "RouteDetailPO",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}",
                     "target": [
                         "TargetDetailPO"
                     ]
                 },
                 {
                     "name": "RouteGI",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/GI",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}/GI",
                     "target": [
                         "TargetGI"
                     ]
                 },
                 {
                     "name": "RouteGIBatch",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/GI/{PC}",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}/GI/{PC}",
                     "target": [
                         "TargetGIBatch"
                     ]
                 },
                 {
                     "name": "RouteGR",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/GR",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}/GR",
                     "target": [
                         "TargetGR"
                     ]
                 },
                 {
                     "name": "RouteGRBatch",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/GR/{PC}",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}/GR/{PC}",
                     "target": [
                         "TargetGRBatch"
                     ]
                 },
                 {
                     "name": "RouteFlushing",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Flushing",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}/Flushing",
                     "target": [
                         "TargetFlushing"
                     ]
                 },
                 {
                     "name": "RouteDamageP",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Damaged_Packaging",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}/Damaged_Packaging",
                     "target": [
                         "TargetDamageP"
                     ]
                 },
                 {
                     "name": "RouteDamagePDefect",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Damaged_Packaging/{PC}",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}/Damaged_Packaging/{PC}",
                     "target": [
                         "TargetDamagePDefect"
                     ]
                 },
                 {
                     "name": "RouteTimeCon",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Time_Confirmation",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}/Time_Confirmation",
                     "target": [
                         "TargetTimeCon"
                     ]
                 },
                 {
                     "name": "RouteTimeConPO",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Time_Confirmation/{PC}",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}/Time_Confirmation/{PC}",
                     "target": [
                         "TargetTimeConPO"
                     ]
                 },
                 {
                     "name": "RouteSampling",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Product_Sampling",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}/Product_Sampling",
                     "target": [
                         "TargetSampling"
                     ]
                 },
                 {
                     "name": "RouteGRUsed",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/GRUsed",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}/GRUsed",
                     "target": [
                         "TargetGRUsed"
                     ]
                 },
                 {
                     "name": "RouteGRBatchUsed",
-                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/GRUsed/{PC}",
+                    "pattern": "{Plant}/{WorkCenter}/{Date}/Production_Order/{PO}/Combine_Order/{Combine}/GRUsed/{PC}",
                     "target": [
                         "TargetGRBatchUsed"
                     ]

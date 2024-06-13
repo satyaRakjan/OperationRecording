@@ -154,6 +154,7 @@ sap.ui.define([], function () {
       headerText: false,
       visibleTable: true,
     },
+
     {
       label: "Material",
       valueID: "Material",
@@ -182,7 +183,13 @@ sap.ui.define([], function () {
       headerText: false,
       visibleTable: true,
     },
-
+    {
+      label: "ถัง",
+      valueID: "DRNo",
+      unit: false,
+      headerText: false,
+      visibleTable: true,
+    },
     {
       label: "Size",
       valueID: "Size",

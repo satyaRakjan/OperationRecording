@@ -167,15 +167,15 @@
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
                                         type="Navigation"
                                         press="_onItemPress"
-                                        highlight="{parts:[{path: 'GR>GR'},{path: 'GR>temp'}], formatter: '.highlightFormatter'}">
+                                        highlight="{parts:[{path: 'GR>Status'},{path: 'GR>temp'}], formatter: '.highlightFormatter'}">
                                         <cells>
                                             <!-- <Text id="_IDGenTextItemNo" text="{path:
                                             'GR>OrderItem'}" /> -->
                                             <ObjectIdentifier id="_IDGenTextDisplay1"
                                                 title="{path: 'GR>ProductCode', formatter: '.FormatCostCenter'}" />
                                             <ObjectStatus id="_IDGenObjectStatus1"
-                                                text="{parts:[{path: 'GR>GR'},{path: 'GR>temp'}], formatter: '.statusFormatter'}"
-                                                state="{parts:[{path: 'GR>GR'},{path: 'GR>temp'}], formatter: '.highlightFormatter'}" />
+                                                text="{parts:[{path: 'GR>Status'},{path: 'GR>temp'}], formatter: '.statusFormatter'}"
+                                                state="{parts:[{path: 'GR>Status'},{path: 'GR>temp'}], formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2"
                                                 class="sapThemeBrand-asColor textColorBlue"
                                                 text="{GR>ProductName}" />

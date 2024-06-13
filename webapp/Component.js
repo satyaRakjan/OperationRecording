@@ -32,6 +32,10 @@ sap.ui.define(
         this.setModel(this.getModel("ZPPE002_Product"));
         this.setModel(this.getModel("API_CV_ATTACHMENT_SRV1"));
 
+        
+
+
+
         var getTempModel = jQuery.sap.storage(jQuery.sap.storage.Type.local).get("TempModel");
         var setLocal = {
           GI: [],
@@ -57,11 +61,19 @@ sap.ui.define(
 
         }
         console.log(getTempModel)
+        // window.addEventListener('popstate', this.checkUrl.bind(this));
+        // window.addEventListener('hashchange',  this.checkUrl.bind(this));
+        window.addEventListener("hashchange", (event) => {
+          // console.log(event)
+          // console.log(`Hash changed from ${event.oldURL}`);
+        });
+        // setInterval( this.checkUrl.bind(this), 1000);
         // if(getTempModel){}
 
         // window.addEventListener("beforeunload", this.onBeforeUnload.bind(this));
         // window.addEventListener("unload", this.onUnload.bind(this));
       },
+
       onBeforeUnload: function (event) {
         // Your custom logic here
         var unsavedChanges = true; // Check if there are unsaved changes

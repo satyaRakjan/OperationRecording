@@ -79,13 +79,50 @@ sap.ui.define(
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
         this._PassDB = oLocalStorage.get("ListPOModel");
-        console.log(this._PassDB)
+        this._Combine = oEvent.getParameter("arguments").Combine;
         this._TempModel = oLocalStorage.get("TempModel").GR.filter(obj => obj.Order === this._POId);
-        this._onClearMsg();
-        this._refreshView();
+
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        var setFilter = [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("ProductionOrder", "EQ", this._POId),
+        ]
+
+        var getOdata = this.fetchOdata(
+          "ProductionOrderListSet",
+          setFilter
+        );
+        var that = this;
+        getOdata
+        .then(
+          function (data) {
+            console.log(data)
+            var getData = data.Data.results;
+            if(getData.length > 0){
+              var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
+       
+              if(OriginObject){
+                console.log(OriginObject)
+                that._PassDB = OriginObject
+              }
+
+            }
+            that._onClearMsg();
+            that._refreshView();
+
+          }.bind(this)
+        )
+        .catch(function (oError) {
+        
+          that._onClearMsg();
+          that._refreshView();
+          console.log(oError);
+        });
+
+
       },
       _refreshView: function () {
-        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+      
         this.getTable = this.getView().byId("tableGR");
         var oModel = this.getView().getModel("GR");
         oModel.setProperty("/PO", this._POId);
@@ -113,7 +150,7 @@ sap.ui.define(
             async function (data) {
               var oDataCopie = [...data.Data.results];
               console.log(oDataCopie);
-              var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode));
+              var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode  && obj1.OrderItem === obj2.OrderItem));
               var setObjetArray = ""
               if (filteredArray.length > 0) {
                 var setFormatCompont = this.formatComponent(filteredArray);
@@ -611,6 +648,7 @@ sap.ui.define(
             this.oRouter.navTo("RouteGRBatch", {
               Plant: this._Plant,
               PO: this._POId,
+              Combine:this._Combine,
               PC: this._getPoCodeObject.getProperty("ProductCode"),
               WorkCenter: this._WorkCenter,
               Date: this._SchedDate,
@@ -846,24 +884,28 @@ sap.ui.define(
         if (sTemp === true) {
           return sap.ui.core.MessageType.Information;
         } else {
-          if (sGI == true) {
-            return sap.ui.core.MessageType.Success;
-          } else {
+          if (sGI == "New") {
             return sap.ui.core.MessageType.None;
+          } else if(sGI == "Pending") {
+            return sap.ui.core.MessageType.Warning;
+          }else if(sGI == "Approved" ){
+            return sap.ui.core.MessageType.Success;
           }
         }
 
       },
       statusFormatter: function (sGI, sTemp) {
         if (sTemp === true) {
-          return "New";
+          return "New"
         } else {
-          if (sGI == true) {
-            return "Approved";
-          } else {
-            return "";
-          }
+          return sGI;
+          // if (sGI == true) {
+          //   return "Approved";
+          // } else {
+          //   return "";
+          // }
         }
+
 
       },
       _onItemPress: function (oEvent) {
@@ -877,6 +919,7 @@ sap.ui.define(
         this.oRouter.navTo("RouteGRBatch", {
           Plant: this._Plant,
           PO: this._POId,
+          Combine:this._Combine,
           PC: ProductCode,
           WorkCenter: this._WorkCenter,
           Date: this._SchedDate,

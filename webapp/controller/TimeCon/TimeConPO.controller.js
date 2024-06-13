@@ -116,13 +116,69 @@ sap.ui.define(
         this._Operation = oEvent.getParameter("arguments").PC;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
+        this._Combine = oEvent.getParameter("arguments").Combine;
         this._ListPO = oLocalStorage.get("ListPOModel");
         this._PassDB = oLocalStorage.get("ObjModel");
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+
+        if( this._Combine !== " "){
+          this._currentPO  = oEvent.getParameter("arguments").Combine;
+        }else{
+          this._currentPO = oEvent.getParameter("arguments").PO;
+        }
+ 
 
         this._TempModel = oLocalStorage.get("TempModel").TimeCon;
 
         this._onClearMsg();
-        this._refreshView();
+        this._reFetchOrder();
+      },
+      _reFetchOrder: async function(){
+        var oModel = this.getView().getModel("TimeConPO");
+        oModel.setProperty("/PoModel",this._ListPO);
+        var setFilter = [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("ProductionOrder", "EQ", this._POId),
+        ];
+        
+        if( this._Combine !== " "){
+          setFilter.push(new Filter("ProductionOrder", "EQ", this._Combine))
+        }
+        var getOdata = this.fetchOdata(
+          "ProductionOrderListSet",
+          setFilter
+        );
+        var that = this;
+        getOdata
+        .then(
+          function (data) {
+            console.log(data)
+            var getData = data.Data.results;
+
+            if(getData.length > 0){
+              var curentOrderObject = getData.find(item => item.ProductionOrder ===  that._currentPO);
+              var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
+              if(curentOrderObject){
+                that._ListPO = curentOrderObject;
+              }
+              if(OriginObject){
+                oModel.setProperty("/PoModel",OriginObject);
+              }
+
+            }
+            that._refreshView();
+
+          }.bind(this)
+        )
+        .catch(function (oError) {
+        
+          that._refreshView();
+          console.log(oError);
+        });
+
+
+
+
       },
       _refreshView: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
@@ -132,13 +188,13 @@ sap.ui.define(
 
         var oModel = this.getView().getModel("TimeConPO");
         var oFilter = [
-          new Filter("Order", "EQ", this._POId),
+          new Filter("Order", "EQ", this._currentPO),
           new Filter("Operation", "EQ", this._PassDB.Operation),
           // new Filter("ItemNo", "EQ", "0001"),
         ];
         oModel.setProperty("/ComponentList", []);
         oModel.setProperty("/ComponentTemp", this._TempModel);
-        oModel.setProperty("/PO", this._POId);
+        oModel.setProperty("/PO", this._currentPO);
         oModel.setProperty("/POInfo", this._ListPO);
         oModel.setProperty("/TimeCon", this._PassDB);
         var getOdata = this.fetchOdata("ConfirmationListSet", oFilter);
@@ -165,16 +221,18 @@ sap.ui.define(
             MessageBox.error(oError);
             console.error(oError);
           });
-
+          console.log( this._ListPO.Responsible)
         var getWorkCenterList = this.fetchOdata("WorkCenterInitSet", [
           new Filter("Plant", "EQ", this._Plant),
+          new Filter("Responsible", "EQ", this._ListPO.Responsible),
+          
         ]);
 
         getWorkCenterList
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-
+              console.log(oDataCopie)
               oModel.setProperty("/WorkCenterList", oDataCopie);
               var TableFilterStroage = Fragment.byId(
                 this.createId("filterWorkCenter"),
@@ -559,32 +617,26 @@ sap.ui.define(
         if (sTemp == true) {
           return sap.ui.core.MessageType.Information;
         } else {
-          if (
-            sGI !== "0000000000" &&
-            GI_CANCEL == false &&
-            CancelConfirm == false
-          ) {
-            return sap.ui.core.MessageType.Success;
-          } else if (
-            sGI !== "0000000000" &&
-            GI_CANCEL == true &&
-            CancelConfirm == false
-          ) {
-            return sap.ui.core.MessageType.Warning;
-          } else if (
-            sGI == "0000000000" &&
-            GI_CANCEL == false &&
-            CancelConfirm == false
-          ) {
-            return sap.ui.core.MessageType.Warning;
-          } else if (
-            sGI !== "0000000000" &&
-            GI_CANCEL == true &&
-            CancelConfirm == true
-          ) {
-            return sap.ui.core.MessageType.Warning;
-          }
+            if (sGI === "0000000000" || sGI.length == 0) {
+              if (GI_CANCEL == true && CancelConfirm == true) {
+                return  sap.ui.core.MessageType.Error;
+              } else {
+                return sap.ui.core.MessageType.Warning;
+              }
+            } else {
+              if (GI_CANCEL === true && CancelConfirm === false) {
+                return sap.ui.core.MessageType.Warning;
+              } else if (GI_CANCEL === true && CancelConfirm === true) {
+                return sap.ui.core.MessageType.Warning;
+              } else if (GI_CANCEL === false && CancelConfirm === false) {
+                return sap.ui.core.MessageType.Success;
+              }
+            }
+ 
+          
         }
+
+ 
       },
       visibleCancel: function (sGI, GI_CANCEL, CancelConfirm) {
         if (sGI === "0000000000" || sGI.length == 0) {
@@ -601,6 +653,7 @@ sap.ui.define(
         }
       },
       statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp, sEdit) {
+        console.log(sGI)
         if (sTemp == true) {
           return "New";
         } else {
@@ -608,7 +661,11 @@ sap.ui.define(
             return "Edited";
           } else {
             if (sGI === "0000000000" || sGI.length == 0) {
-              return "Pending";
+              if (GI_CANCEL == true && CancelConfirm == true) {
+                return "Reject";
+              } else {
+                return "Pending";
+              }
             } else {
               if (GI_CANCEL === true && CancelConfirm === false) {
                 return "Pending Cancel";
@@ -618,31 +675,7 @@ sap.ui.define(
                 return "Approved";
               }
             }
-            // if (
-            //   sGI !== "0000000000" &&
-            //   GI_CANCEL == false &&
-            //   CancelConfirm == false
-            // ) {
-            //   return "Approved";
-            // } else if (
-            //   sGI !== "0000000000" &&
-            //   GI_CANCEL == true &&
-            //   CancelConfirm == false
-            // ) {
-            //   return "Pending Cancel";
-            // } else if (
-            //   sGI == "0000000000" &&
-            //   GI_CANCEL == false &&
-            //   CancelConfirm == false
-            // ) {
-            //   return "Pending";
-            // } else if (
-            //   sGI !== "0000000000" &&
-            //   GI_CANCEL == true &&
-            //   CancelConfirm == true
-            // ) {
-            //   return "Cancel";
-            // }
+ 
           }
         }
       },
@@ -1295,7 +1328,7 @@ sap.ui.define(
       },
       _handleRefresh: function (oModel) {
         oModel.refresh(true);
-        this._refreshView();
+        this._reFetchOrder();
         var oMessagePopover = Fragment.byId(
           this.createId("MessageNoti"),
           "_Message"

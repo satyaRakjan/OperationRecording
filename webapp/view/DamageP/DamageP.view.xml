@@ -42,14 +42,14 @@
                     </ObjectAttribute> -->
 
                     <ObjectAttribute id="_IDGenObjectAttribute2" active="true"
-                        title="{parts:[{path: 'DamageP>/PO/OrderType'},{path: 'DamageP>/PO/MFGLabel'},{value: 'วันผลิต'}],
+                        title="{parts:[{path: 'DamageP>/OrderType'},{path: 'DamageP>/MFGLabel'},{value: 'วันผลิต'}],
                         formatter:'.formatDateLabel' }"
-                        text="{parts:[{path: 'DamageP>/PO/Manufacture'},{path: 'DamageP>/PO/EraMFG'}],
+                        text="{parts:[{path: 'DamageP>/Manufacture'},{path: 'DamageP>/EraMFG'}],
                     formatter:'.formatDate' }" />
                     <ObjectAttribute id="_IDGenObjectAttribute" active="true"
-                        title="{parts:[{path: 'DamageP>/PO/OrderType'},{path: 'DamageP>/PO/EXPLabel'},{value: 'ควรใช้ก่อน'}],
+                        title="{parts:[{path: 'DamageP>/PO/OrderType'},{path: 'DamageP>/EXPLabel'},{value: 'ควรใช้ก่อน'}],
                         formatter:'.formatDateLabel' }"
-                        text="{parts:[{path: 'DamageP>/PO/Expiration'},{path: 'DamageP>/PO/EraEXP'}],
+                        text="{parts:[{path: 'DamageP>/Expiration'},{path: 'DamageP>/EraEXP'}],
                     formatter:'.formatDate' }" />
 
                 </VBox>
@@ -166,7 +166,7 @@
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
                                         type="Navigation"
                                         press="_onItemPress"
-                                        highlight="{parts:[{path: 'DamageP>GI'},{path: 'DamageP>temp'}], formatter: '.highlightFormatter'}">
+                                        highlight="{parts:[{path: 'DamageP>Status'},{path: 'DamageP>temp'}], formatter: '.highlightFormatter'}">
                                         <cells>
                                             <!-- <Text id="_IDGenTextDisplayOrder"
                                             text="{DamageP>OrderItem}" /> -->
@@ -176,8 +176,8 @@
                                                 class="sapThemeBrand-asColor textColorBlue"
                                                 text="{DamageP>ProductName}" />
                                             <ObjectStatus id="_IDGenObjectStatus1"
-                                                text="{parts:[{path: 'DamageP>GI'},{path: 'DamageP>temp'}], formatter: '.statusFormatter'}"
-                                                state="{parts:[{path: 'DamageP>GI'},{path: 'DamageP>temp'}], formatter: '.highlightFormatter'}" />
+                                                text="{parts:[{path: 'DamageP>Status'},{path: 'DamageP>temp'}], formatter: '.statusFormatter'}"
+                                                state="{parts:[{path: 'DamageP>Status'},{path: 'DamageP>temp'}], formatter: '.highlightFormatter'}" />
                                             <ObjectNumber id="_IDGenTextDisplay4"
                                                 number="{
                                                 path:'DamageP>RequirementQty',

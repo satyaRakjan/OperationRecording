@@ -79,15 +79,52 @@ sap.ui.define(
       },
       _onProductMatched: function (oEvent) {
         this._POId = oEvent.getParameter("arguments").PO;
+        this._Combine = oEvent.getParameter("arguments").Combine;
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
         this._PassDB = oLocalStorage.get("ListPOModel");
         this._TempModel = oLocalStorage.get("TempModel").Damage.filter(obj => obj.Order === this._POId);
-        this._refreshView();
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        var setFilter = [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("ProductionOrder", "EQ", this._POId),
+        ]
+
+        var getOdata = this.fetchOdata(
+          "ProductionOrderListSet",
+          setFilter
+        );
+        var that = this;
+        getOdata
+        .then(
+          function (data) {
+            console.log(data)
+            var getData = data.Data.results;
+            if(getData.length > 0){
+              var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
+       
+              if(OriginObject){
+                console.log(OriginObject)
+                that._PassDB = OriginObject
+              }
+
+            }
+            that._refreshView();
+
+          }.bind(this)
+        )
+        .catch(function (oError) {
+        
+          that._refreshView();
+          console.log(oError);
+        });
+
+        // this._refreshView();
       },
       _refreshView: async function () {
-        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getTable = this.getView().byId("tableDamageP");
         this.getTable.setBusy(true);
         var oModel = this.getView().getModel("DamageP");
@@ -107,7 +144,6 @@ sap.ui.define(
           new Filter("MRPController", "StartsWith", "P"),
           new Filter("MRPController", "StartsWith", "S"),
         ]);
-        console.log(this._PassDB);
 
         getOdata
           .then(
@@ -242,9 +278,15 @@ sap.ui.define(
         } else {
           oModel.setProperty("/Density", getDensity);
         }
+        console.log( oLocalStorage.get("ListPOModel"))
+        oModel.setProperty("/EXPLabel", oLocalStorage.get("ListPOModel").EXPLabel);
+        oModel.setProperty("/MFGLabel", oLocalStorage.get("ListPOModel").MFGLabel);
+        oModel.setProperty("/EraEXP", oLocalStorage.get("ListPOModel").EraEXP);
+        oModel.setProperty("/EraMFG", oLocalStorage.get("ListPOModel").EraMFG);
+        
 
-        // oModel.setProperty("/Manufacture", ShelfLife.Manufacture);
-        // oModel.setProperty("/Expiration", ShelfLife.Expiration);
+        oModel.setProperty("/Manufacture",  oLocalStorage.get("ListPOModel").Manufacture);
+        oModel.setProperty("/Expiration",  oLocalStorage.get("ListPOModel").Expiration);
       },
       removeDuplicateObjects: function (arr) {
         return arr.filter((obj, index, self) => {
@@ -375,24 +417,28 @@ sap.ui.define(
         if (sTemp === true) {
           return sap.ui.core.MessageType.Information;
         } else {
-          if (sGI == true) {
-            return sap.ui.core.MessageType.Success;
-          } else {
+          if (sGI == "New") {
             return sap.ui.core.MessageType.None;
+          } else if(sGI == "Pending") {
+            return sap.ui.core.MessageType.Warning;
+          }else if(sGI == "Approved" ){
+            return sap.ui.core.MessageType.Success;
           }
         }
 
       },
       statusFormatter: function (sGI, sTemp) {
         if (sTemp === true) {
-          return "New";
+          return "New"
         } else {
-          if (sGI == true) {
-            return "Approved";
-          } else {
-            return "";
-          }
+          return sGI;
+          // if (sGI == true) {
+          //   return "Approved";
+          // } else {
+          //   return "";
+          // }
         }
+
 
       },
       formatDateLabel: function (sOrderType, sLabel, sText) {
@@ -561,6 +607,7 @@ sap.ui.define(
           this.oRouter.navTo("RouteDamagePDefect", {
             Plant: this._Plant,
             PO: this._POId,
+            Combine:this._Combine,
             PC: this._getPoCodeObject.getProperty("ProductCode"),
             WorkCenter: this._WorkCenter,
             Date: this._SchedDate,
@@ -748,6 +795,7 @@ sap.ui.define(
         this.oRouter.navTo("RouteDamagePDefect", {
           Plant: this._Plant,
           PO: this._POId,
+          Combine:this._Combine,
           PC: ProductCode,
           WorkCenter: this._WorkCenter,
           Date: this._SchedDate,

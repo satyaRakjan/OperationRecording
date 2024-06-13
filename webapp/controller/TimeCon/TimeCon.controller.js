@@ -31,6 +31,7 @@ sap.ui.define(
     });
 
     var MessageType = library.MessageType;
+    var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
 
     return BaseController.extend("zppe0021.controller.TimeCon.TimeCon", {
       onInit() {
@@ -70,21 +71,77 @@ sap.ui.define(
 
       _onProductMatched: function (oEvent) {
         this._POId = oEvent.getParameter("arguments").PO;
+        this._Combine = oEvent.getParameter("arguments").Combine;
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
         this._PassDB = jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .get("ListPOModel");
-        this._refreshView();
+
+          this._currentPO;
+          if( this._Combine !== " "){
+            this._currentPO  = oEvent.getParameter("arguments").Combine;
+            this._PassDB =oLocalStorage.get("ListCombineModel");
+          }else{
+            this._PassDB =oLocalStorage.get("ListPOModel");
+            this._currentPO = oEvent.getParameter("arguments").PO;
+  
+          }
+
+          this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+
+        this._reFetchOrder();
+      },
+      _reFetchOrder: async function(){
+        var setFilter = [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("ProductionOrder", "EQ", this._POId),
+        ]
+        if( this._Combine !== " "){
+          setFilter.push(new Filter("ProductionOrder", "EQ", this._Combine))
+        }
+        var getOdata = this.fetchOdata(
+          "ProductionOrderListSet",
+          setFilter
+        );
+        var that = this;
+        getOdata
+        .then(
+          function (data) {
+            console.log(data)
+            var getData = data.Data.results;
+            if(getData.length > 0){
+              var curentOrderObject = getData.find(item => item.ProductionOrder ===  that._currentPO);
+              var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
+              if(curentOrderObject){
+                console.log(curentOrderObject)
+                that._PassDB = curentOrderObject;
+              }
+              if(OriginObject){
+                console.log(OriginObject)
+                that._POModel = OriginObject
+              }
+
+            }
+            that._refreshView();
+
+          }.bind(this)
+        )
+        .catch(function (oError) {
+        
+          that._refreshView();
+          console.log(oError);
+        });
+
+
       },
       _refreshView: function () {
-        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getTable = this.getView().byId("tableTimeCon");
         this.getTable.setBusy(true);
         var oModel = this.getView().getModel("TimeCon");
-        var oFilter = [new Filter("Order", "EQ", this._POId)];
-        oModel.setProperty("/PO", this._POId);
+        var oFilter = [new Filter("Order", "EQ", this._currentPO)];
+        oModel.setProperty("/PO", this._currentPO);
         oModel.setProperty("/POInfo", this._PassDB);
         var getOdata = this.fetchOdata("OperationListSet", oFilter);
         getOdata
@@ -202,6 +259,25 @@ sap.ui.define(
         }
         return sVal;
       },
+      highlightFormatter: function (sGI) {
+      
+          if (sGI == "New") {
+            return sap.ui.core.MessageType.None;
+          } else if(sGI == "Pending") {
+            return sap.ui.core.MessageType.Warning;
+          }else if(sGI == "Approved" ){
+            return sap.ui.core.MessageType.Success;
+          }
+        
+
+      },
+      statusFormatter: function (sGI) {
+        if(sGI){
+          return sGI;
+
+        }
+
+      },
       onSelectionChange: function (oEvent) {
         // var aSelectedItems = oEvent.getParameter("listItems");
         // var bSelectionAllowed = true;
@@ -298,56 +374,7 @@ sap.ui.define(
         var result = Fragment.byId(this.createId("addPoFragment"), sID);
         return result;
       },
-      _onSaveButtonPress: function (event) {
-        var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
-        var ReqDate = this._getFragMentbyID("ReqDate");
 
-        if (ProductCodeIuput.getValue() == "") {
-          ProductCodeIuput.setValueState("Error");
-        } else {
-          ProductCodeIuput.setValueState("None");
-
-          var newComponent = {
-            ProductionOrder: this._POId,
-            ProductCode: this._getPoCodeObject.getProperty("ProductCode"),
-            ProductName: this._getPoCodeObject.getProperty("ProductDesc"),
-            RequirementQty: "0.000",
-            WithdrawalQty: "0.000",
-            Unit: this._getPoCodeObject.getProperty("Unit"),
-            RequirementDate: ReqDate.getValue(),
-            Plant: this._getPoCodeObject.getProperty("Plant"),
-            MRPController: this._getPoCodeObject.getProperty("MRPController"),
-            GI: false,
-            BatchFlag: this._getPoCodeObject.getProperty("BatchFlag"),
-            temp: true,
-          };
-          // this._refreshView();
-          ProductCodeIuput.setValue("");
-          this.oDialog.close();
-
-          jQuery.sap
-            .storage(jQuery.sap.storage.Type.local)
-            .put("ObjModel", newComponent);
-
-          this.oRouter.navTo("RouteGIBatch", {
-            Plant: this._Plant,
-            PO: this._POId,
-            PC: this._getPoCodeObject.getProperty("ProductCode"),
-          });
-          // MessageBox.confirm(
-          //   "รายการ " +
-          //     this._getPoCodeObject.getProperty("ProductCode") +
-          //     " ทำการสร้างสำเร็จต้องการเพิ่มรายการ Batch หรือไม่",
-          //   {
-          //     actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
-          //     emphasizedAction: MessageBox.Action.OK,
-          //     onClose: function (sAction) {
-
-          //     },
-          //   }
-          // );
-        }
-      },
       _handleCancelGI: function (oEvent) {
         this._handleUpdateOdata("Cancel");
       },
@@ -488,7 +515,7 @@ sap.ui.define(
         }
       },
       _handleRefresh: function (oModel) {
-        this._refreshView();
+        this._reFetchOrder();
         var oMessagePopover = Fragment.byId(
           this.createId("MessageNoti"),
           "_Message"
@@ -534,6 +561,7 @@ sap.ui.define(
         this.oRouter.navTo("RouteTimeConPO", {
           Plant: this._Plant,
           PO: this._POId,
+          Combine:this._Combine,
           PC: ProductCode,
           WorkCenter: this._WorkCenter,
           Date: this._SchedDate,

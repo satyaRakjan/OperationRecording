@@ -159,15 +159,67 @@ sap.ui.define(
 
       _onProductMatched: function (oEvent) {
         this._POId = oEvent.getParameter("arguments").PO;
+        this._Combine = oEvent.getParameter("arguments").Combine;
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._PassDB = oLocalStorage.get("ListPOModel");
+        if( this._Combine !== " "){
+          this._currentPO  = oEvent.getParameter("arguments").Combine;
+        }else{
+          this._currentPO = oEvent.getParameter("arguments").PO;
+
+        }
         this._TempModel = oLocalStorage.get("TempModel").Flushing;
-        console.log(this._PassDB)
-        this._onClearMsg();
-        this._refreshView();
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+
+        // this._onClearMsg();
+        // this._refreshView();
+
+        var setFilter = [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("ProductionOrder", "EQ", this._POId),
+        ]
+        if( this._Combine !== " "){
+          setFilter.push(new Filter("ProductionOrder", "EQ", this._Combine))
+        }
+        var getOdata = this.fetchOdata(
+          "ProductionOrderListSet",
+          setFilter
+        );
+        var that = this;
+        getOdata
+        .then(
+          function (data) {
+            console.log(data)
+            var getData = data.results;
+            if(getData.length > 0){
+              var curentOrderObject = getData.find(item => item.ProductionOrder ===  that._currentPO);
+              var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
+              if(curentOrderObject){
+                console.log(curentOrderObject)
+                that._PassDB = curentOrderObject;
+              }
+              if(OriginObject){
+                console.log(OriginObject)
+                that._POModel = OriginObject;
+              }
+
+            }
+            that._onClearMsg();
+            that._refreshView();
+
+          }.bind(this)
+        )
+        .catch(function (oError) {
+        
+          that._onClearMsg();
+          that._refreshView();
+          console.log(oError);
+        });
+
+
+
       },
       _refreshView: function () {
-        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getTable = this.getView().byId("tableFlushing");
 
 
@@ -188,7 +240,7 @@ sap.ui.define(
           // new Filter("UoM", "NotStartsWith", "*"),
         ];
         var oFilter = [
-          new Filter("Order", "EQ", this._POId),
+          new Filter("Order", "EQ", this._currentPO),
           new Filter("TransType", "EQ", "03"),
         ];
 
@@ -256,7 +308,7 @@ sap.ui.define(
 
             var oDataDB = results[2].results;
             console.log(oDataDB)
-            var Order = that._POId,
+            var Order = that._currentPO,
               ComponentTemp = oModel
                 .getProperty("/ComponentTemp")
                 .filter(function (component) {
@@ -539,7 +591,11 @@ sap.ui.define(
               return sap.ui.core.MessageType.Warning;
             }
           } else {
-            return sap.ui.core.MessageType.Warning;
+            if (GI_CANCEL == true && CancelConfirm == true) {
+              return  sap.ui.core.MessageType.Error;
+            } else {
+              return sap.ui.core.MessageType.Warning;
+            }
           }
         }
       },
@@ -578,7 +634,11 @@ sap.ui.define(
                 return "Cancel";
               }
             } else {
-              return "Pending";
+              if (GI_CANCEL == true && CancelConfirm == true) {
+                return "Reject";
+              } else {
+                return "Pending";
+              }
             }
           }
         }
@@ -627,7 +687,7 @@ sap.ui.define(
           Material: "",
           InOut: false,
           MRPController: "",
-          Order: this._POId,
+          Order: this._currentPO,
           Plant: this._Plant,
           PostingDate: "00000000",
           Qty: "0.000",
@@ -829,15 +889,7 @@ sap.ui.define(
           );
         }
 
-        // this.getOwnerComponent()
-        //   .getModel("ObjModel")
-        //   .setProperty("/component", oCell.getObject(), null, true);
-        // this.oRouter.navTo("RouteFlushingBatch", {
-        //   Plant: this._Plant,
-        //   PO: this._POId,
-        //   PC: ProductCode,
-        //   // StroLo: StorageLocation,
-        // });
+    
       },
       _onSaveBatchchange: function (event) {
         var batchForm = Fragment.byId(

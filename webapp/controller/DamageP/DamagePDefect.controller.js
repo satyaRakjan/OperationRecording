@@ -82,19 +82,64 @@ sap.ui.define(
       _onProductMatched: function (oEvent) {
         this._PlantId = oEvent.getParameter("arguments").Plant;
         this._POId = oEvent.getParameter("arguments").PO;
+        this._Combine = oEvent.getParameter("arguments").Combine;
         this._PCId = oEvent.getParameter("arguments").PC;
         this._PassDB = oLocalStorage.get("ObjModel");
         this._TempModel = oLocalStorage.get("TempModel").Damage;
         this._POModel = oLocalStorage.get("ListPOModel");
         this._checkBom = parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
-        this._refreshView();
+        // this._refreshView();
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+
+        this._reFetchOrder();
+      },
+      _reFetchOrder: async function(){
+        var oModel = this.getView().getModel("Defect");
+        oModel.setProperty("/PO",this._ListPO);
+        var setFilter = [
+          new Filter("Plant", "EQ", this._PlantId),
+          new Filter("ProductionOrder", "EQ", this._POId),
+        ];
+        
+        console.log(setFilter)
+        var getOdata = this.fetchOdata(
+          "ProductionOrderListSet",
+          setFilter
+        );
+        var that = this;
+        getOdata
+        .then(
+          function (data) {
+            console.log(data)
+            var getData = data.results;
+            if(getData.length > 0){
+              var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
+         
+              if(OriginObject){
+                console.log(OriginObject)
+                oModel.setProperty("/PO",OriginObject);
+              }
+
+            }
+            that._refreshView();
+
+          }.bind(this)
+        )
+        .catch(function (oError) {
+        
+          that._refreshView();
+          console.log(oError);
+        });
+
+
+
+
       },
       _refreshView: function () {
-        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.getTable = this.getView().byId("listId");
         this.getTable.setBusy(true);
         var oModel = this.getView().getModel("Defect");
-        oModel.setProperty("/PO", this._POModel);
+        // oModel.setProperty("/PO", this._POModel);
         oModel.setProperty("/Defect", this._PassDB);
 
         oModel.setProperty("/ComponentTemp", this._TempModel.filter(obj => obj.Order === this._POId && obj.Material === this._PCId));
@@ -468,7 +513,7 @@ sap.ui.define(
         }
       },
       _handleCancel: function (event) {
-        this._refreshView();
+        this._reFetchOrder();
       },
       _handleCancelGI: function (oEvent) {
         var oButton = oEvent.getSource();
@@ -670,7 +715,7 @@ sap.ui.define(
                 } else {
                   MessageBox.error(result[0].description);
                 }
-                that._refreshView();
+                that._reFetchOrder();
               }
             });
 
@@ -771,7 +816,11 @@ sap.ui.define(
               return sap.ui.core.MessageType.Warning;
             }
           } else {
-            return sap.ui.core.MessageType.Warning;
+            if (GI_CANCEL == true && CancelConfirm == true) {
+              return  sap.ui.core.MessageType.Error;
+            } else {
+              return sap.ui.core.MessageType.Warning;
+            }
           }
         }
 
@@ -789,7 +838,11 @@ sap.ui.define(
               return "Cancel";
             }
           } else {
-            return "Pending";
+            if (GI_CANCEL == true && CancelConfirm == true) {
+              return "Reject";
+            } else {
+              return "Pending";
+            }
           }
         }
 

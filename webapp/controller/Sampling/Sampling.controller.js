@@ -49,29 +49,89 @@ sap.ui.define(
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
-        // this._PassDB = jQuery.sap
-        //   .storage(jQuery.sap.storage.Type.local)
-        //   .get("ListPOModel");
+        this._Combine = oEvent.getParameter("arguments").Combine;
+        this._PassDB = jQuery.sap
+          .storage(jQuery.sap.storage.Type.local)
+          .get("ListPOModel");
+          this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+
         this._POModel = jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .get("ListPOModel");
-        this._Combine = jQuery.sap
-          .storage(jQuery.sap.storage.Type.local)
-          .get("ListCombineModel");
-        if (this._POModel.CombinationOrder !== "") {
-          this._PassDB = this._Combine;
-        } else {
-          this._PassDB = this._POModel;
-        }
+        // this._Combine = jQuery.sap
+        //   .storage(jQuery.sap.storage.Type.local)
+        //   .get("ListCombineModel");
+
+          if( this._Combine !== " "){
+            this._currentPO  = oEvent.getParameter("arguments").Combine;
+            // this._PassDB =oLocalStorage.get("ListCombineModel");
+          }else{
+            // this._PassDB =oLocalStorage.get("ListPOModel");
+            this._currentPO = oEvent.getParameter("arguments").PO;
+  
+          }
+
+        // if (this._POModel.CombinationOrder !== "") {
+        //   this._PassDB = this._Combine;
+        // } else {
+        //   this._PassDB = this._POModel;
+        // }
 
         // this._PassDB
 
-        this._refreshView();
+
+        
+
+        this._reFetchOrder();
         // OrderAdditionalSet
       },
+      _reFetchOrder: async function(){
+        
+        var setFilter = [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("ProductionOrder", "EQ", this._POId),
+        ]
+        // if( this._Combine !== " "){
+        //   setFilter.push(new Filter("ProductionOrder", "EQ", this._Combine))
+        // }
+        var getOdata = this.fetchOdata(
+          "ProductionOrderListSet",
+          setFilter
+        );
+        var that = this;
+        getOdata
+        .then(
+          function (data) {
+            console.log(data)
+            var getData = data.results;
+            if(getData.length > 0){
+              // var curentOrderObject = getData.find(item => item.ProductionOrder ===  that._currentPO);
+              var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
+              // if(curentOrderObject){
+              //   console.log(curentOrderObject)
+              // }
+              
+              if(OriginObject){
+                console.log(OriginObject)
+                that._PassDB = OriginObject;
+
+                that._POModel = OriginObject
+              }
+
+            }
+            that._refreshView();
+
+          }.bind(this)
+        )
+        .catch(function (oError) {
+        
+          that._refreshView();
+          console.log(oError);
+        });
+
+
+      },
       _refreshView: function () {
-        console.log(this._POModel);
-        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         var oModel = this.getView().getModel("Sampling");
         var getUnit = this.fetchOdata("MatAddUoMSet", [
           new Filter("Material", "EQ", this._POModel.ProductCode),
@@ -79,7 +139,7 @@ sap.ui.define(
         oModel.setProperty("/PO", this._PassDB);
         var that = this;
         this._oModel.read(
-          "/OrderAdditionalSet('" + this._POModel.ProductionOrder + "')?",
+          "/OrderAdditionalSet('" + this._POId + "')?",
           {
             success: function (data) {
               oModel.setProperty("/Qty", data.SamplingQty);
@@ -166,7 +226,7 @@ sap.ui.define(
         var oSelectedItem = UnitSel.getSelectedItem();
 
         var postData = {
-          Order: this._POModel.ProductionOrder,
+          Order: this._POId,
           SamplingQty: QtyVal,
           SamplingUnit: UnitVal,
           Approve: false,
@@ -176,7 +236,7 @@ sap.ui.define(
           success: function (data) {
             console.log("POST request successful", data);
             alert("POST request successful");
-            that._refreshView();
+            that._reFetchOrder();
           },
           error: function (error) {
             console.error("Error in POST request", error);

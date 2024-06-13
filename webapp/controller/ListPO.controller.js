@@ -129,7 +129,7 @@ sap.ui.define(
           false,
           sFilter
         );
-
+        
         getOdata
           .then(
             function (data) {
@@ -619,6 +619,7 @@ sap.ui.define(
         var CombinationOrder = oCell.getProperty("CombinationOrder");
         var PO = oCell.getProperty("ProductionOrder");
         var passPO = PO;
+        var setCombine ;
         // if (CombinationOrder !== "") {
         //   passPO = CombinationOrder;
         // } else {
@@ -629,6 +630,13 @@ sap.ui.define(
           .find(function (val) {
             return val.ProductionOrder === passPO;
           });
+
+          if (CombinationOrder !== "") {
+            setCombine = oCell.getProperty("CombinationOrder");
+          } else {
+            passPO = PO;
+            setCombine = " ";
+          }
 
         // this.getOwnerComponent()
         //   .getModel("ListPOModel")
@@ -642,6 +650,7 @@ sap.ui.define(
           .put("ListPOModel", ComponentTemp);
         this.oRouter.navTo("RouteDetailPO", {
           PO: passPO,
+          Combine:setCombine,
           Plant: this._Plant,
           WorkCenter: oCell.getProperty("WorkCenter"),
           Date: this._SchedDate,

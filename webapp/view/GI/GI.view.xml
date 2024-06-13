@@ -140,7 +140,7 @@
                                     <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="{GI>vAlign}" 
                                         type="{parts:[{path: 'GI>LastIndex'}], formatter: '.ColumnType'}"
-                                        highlight="{parts:[{path: 'GI>GI'},{path: 'GI>temp'}], formatter: '.highlightFormatter'}"
+                                        highlight="{parts:[{path: 'GI>Status'},{path: 'GI>temp'}], formatter: '.highlightFormatter'}"
                                         press="_onItemPress">
                                         <cells>
                                             <!-- <Text id="_IDGenTextItemNo"
@@ -155,8 +155,8 @@
 
                                             <ObjectStatus
                                                 id="_IDGenObjectStatus1"
-                                                text="{parts:[{path: 'GI>GI'},{path: 'GI>temp'}], formatter: '.statusFormatter'}"
-                                                state="{parts:[{path: 'GI>GI'},{path: 'GI>temp'}], formatter: '.highlightFormatter'}" />
+                                                text="{parts:[{path: 'GI>Status'},{path: 'GI>temp'}], formatter: '.statusFormatter'}"
+                                                state="{parts:[{path: 'GI>Status'},{path: 'GI>temp'}], formatter: '.highlightFormatter'}" />
                                             <Text
                                                 id="_IDGenTextDisplay2"
                                                 class="sapThemeBrand-asColor textColorBlue"

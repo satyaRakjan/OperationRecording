@@ -6,8 +6,8 @@
 			showIcon="true"
 			text="Preview Text"/>
 			<Text id="textAreaRemark" text="{Note>/Remark}"   width="100%"/>
-			<TextArea id="textAreaDisplay" value="{Note>/LongText}" valueLiveUpdate="true" enabled="false" growing="true"  width="100%"/>
-			<TextArea id="textAreaInput" placeholder="Enter Text" valueLiveUpdate="true" value="" growing="true"  width="100%"  liveChange="handleLiveChange"/>
+			<!-- <TextArea id="textAreaDisplay" value="{Note>/LongText}" valueLiveUpdate="true" enabled="false" growing="true"  width="100%"/> -->
+			<TextArea id="textAreaInput" placeholder="Enter Text" valueLiveUpdate="true" value="{Note>/LongText}" growing="true"  width="100%"  liveChange="handleLiveChange"/>
 		</content>
 		<buttons>
 			<Button id="btn_NewLine" type="Emphasized" text="New Line" press="_onNewLine"

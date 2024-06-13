@@ -132,12 +132,54 @@ sap.ui.define(
         this._TempModel = oLocalStorage.get("TempModel").GRUsed;
 
         this.haveReqQty = parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
-
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this._onClearMsg();
-        this._refreshView("Init");
+        this._reFetchOrder("Init");
+      },
+      _reFetchOrder: async function(sType){
+        var oModel = this.getView().getModel("GRBatchUsed");
+        oModel.setProperty("/PO",this._ListPO);
+        var setFilter = [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("ProductionOrder", "EQ", this._POId),
+        ];
+        
+
+        var getOdata = this.fetchOdata(
+          "ProductionOrderListSet",
+          setFilter
+        );
+        var that = this;
+        getOdata
+        .then(
+          function (data) {
+            console.log(data)
+            var getData = data.results;
+            if(getData.length > 0){
+              var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
+              if(OriginObject){
+                that._PassDB = OriginObject;
+
+                oModel.setProperty("/GRUsed",OriginObject);
+              }
+
+            }
+            that._refreshView(sType);
+
+          }.bind(this)
+        )
+        .catch(function (oError) {
+        
+          that._refreshView(sType);
+          console.log(oError);
+        });
+
+
+
+
       },
       _refreshView: function (sType) {
-        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+       
         this.getTable = this.getView().byId("tableGRBatchUsed");
         this.getTable.setBusy(true);
         // this.getView().setModel(this._oModel);
@@ -231,7 +273,7 @@ sap.ui.define(
               });
             var addTempToDataCopie = [...oDataDB].concat([...filterTemp]);
             oModel.setProperty("/PO", that._POId);
-            oModel.setProperty("/GRUsed", that._PassDB);
+            // oModel.setProperty("/GRUsed", that._PassDB);
             oModel.setProperty("/ComponentList", addTempToDataCopie);
             console.log(oDataDB);
             var getSelectedIcontab = that.getView().byId("ScreenType");
@@ -920,58 +962,47 @@ sap.ui.define(
         if (sTemp == true) {
           return sap.ui.core.MessageType.Information;
         } else {
-          if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {
-            return sap.ui.core.MessageType.Success;
-          } else if (
-            sGI == true &&
-            GI_CANCEL == true &&
-            CancelConfirm == false
-          ) {
-            return sap.ui.core.MessageType.Warning;
-          } else if (
-            sGI == false &&
-            GI_CANCEL == false &&
-            CancelConfirm == false
-          ) {
-            return sap.ui.core.MessageType.Warning;
-          } else if (
-            sGI == true &&
-            GI_CANCEL == true &&
-            CancelConfirm == true
-          ) {
-            return sap.ui.core.MessageType.Warning;
+          if (sGI == true) {
+            if (GI_CANCEL == false && CancelConfirm == false) {
+              return sap.ui.core.MessageType.Success;
+            } else if (GI_CANCEL == true && CancelConfirm == false) {
+              return sap.ui.core.MessageType.Warning;
+            } else if (GI_CANCEL == true && CancelConfirm == true) {
+              return sap.ui.core.MessageType.Warning;
+            }
+          } else {
+            if (GI_CANCEL == true && CancelConfirm == true) {
+              return  sap.ui.core.MessageType.Error;
+            } else {
+              return sap.ui.core.MessageType.Warning;
+            }
           }
+
         }
       },
       statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp, sEdit) {
-        console.log(sTemp);
         if (sTemp == true) {
           return "New";
         } else {
           if (sEdit || sEdit == true) {
             return "Edited";
           } else {
-            if (sGI == true && GI_CANCEL == false && CancelConfirm == false) {
-              return "Approved";
-            } else if (
-              sGI == true &&
-              GI_CANCEL == true &&
-              CancelConfirm == false
-            ) {
-              return "Pending Cancel";
-            } else if (
-              sGI == false &&
-              GI_CANCEL == false &&
-              CancelConfirm == false
-            ) {
-              return "Pending";
-            } else if (
-              sGI == false &&
-              GI_CANCEL == true &&
-              CancelConfirm == true
-            ) {
-              return "Cancel";
+            if (sGI == true) {
+              if (GI_CANCEL == false && CancelConfirm == false) {
+                return "Approve";
+              } else if (GI_CANCEL == true && CancelConfirm == false) {
+                return "Pending Cancel";
+              } else if (GI_CANCEL == true && CancelConfirm == true) {
+                return "Cancel";
+              }
+            } else {
+              if (GI_CANCEL == true && CancelConfirm == true) {
+                return "Reject";
+              } else {
+                return "Pending";
+              }
             }
+
           }
         }
       },

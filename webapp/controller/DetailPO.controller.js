@@ -83,15 +83,43 @@ sap.ui.define(
       },
       _onProductMatched: async function (oEvent) {
         this._POId = oEvent.getParameter("arguments").PO;
+        this._Combine = oEvent.getParameter("arguments").Combine;
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
         this._PassDB = jQuery.sap.storage(jQuery.sap.storage.Type.local).get("ListPOModel");
         this._ListPO = jQuery.sap.storage(jQuery.sap.storage.Type.local).get("ProductionOrderList");
-        this._refreshView(this._PassDB);
+        var setFilter = [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("ProductionOrder", "EQ", this._POId),
+        ]
+        var getOdata = this.fetchOdata(
+          "ProductionOrderListSet",
+          setFilter
+        );
+        var that = this;
+        getOdata
+        .then(
+          function (data) {
+            if(data.results.length > 0){
+              that._PassDB = data.results[0];
+
+            }
+            that._refreshView();
+
+
+          }.bind(this)
+        )
+        .catch(function (oError) {
+        
+          that._refreshView();
+          console.log(oError);
+        });
+
       },
-      _refreshView: async function (sPODetail) {
-        this._PassDB = sPODetail;
+      _refreshView: async function () {
+    
+        // this._PassDB = sPODetail;
         if (this._PassDB.OrderStatus === "TECO") {
           MessageBox.information('"Change" is not allowed (ORD' + this._PassDB.ProductionOrder + ')')
         }
@@ -196,13 +224,18 @@ sap.ui.define(
           new Filter("Plant", "EQ", this._Plant),
           new Filter("ProductionOrder", "EQ", this._POId),
         ]);
+        var that = this;
         getOrder.then(
           function (data) {
-            var copieData = [...data.results];
-            this._refreshView(copieData[0]);
+            if(data.results.length > 0){
+              that._PassDB = data.results[0];
+            }
+          
+            that._refreshView();
           }.bind(this)
         )
           .catch(function (oError) {
+            that._refreshView();
             console.log(oError);
             // alert(oError);
           });
@@ -212,7 +245,7 @@ sap.ui.define(
       },
       _CalWeight: async function (sModel) {
         var CalWeightSet = await this.fetchOdata("CalWeightSet", [
-          new Filter("Division", "EQ", this._PassDB.Division),
+          // new Filter("Division", "EQ", this._PassDB.Division),
           new Filter("Plant", "EQ", this._Plant),
           new Filter("OrderType", "EQ", this._PassDB.OrderType),
         ]);
@@ -224,7 +257,9 @@ sap.ui.define(
           var ComponentTemp = this._ListPO.find(function (val) {
             return val.ProductionOrder === getCombined;
           });
-          passPO = ComponentTemp.ProductionOrder;
+
+          console.log(ComponentTemp)
+          passPO = this._Combine;
 
 
         } else {
@@ -233,14 +268,13 @@ sap.ui.define(
 
         var foundProduct = getProductList.find(sVal => sVal.ProductCode === this._PassDB.ProductCode);
         var weightPerUnit = 0.000;
-        var weightLower = 0.000;
-        var weightHigher = 0.000;
+   
         // var foundCal = CalWeightSet.results.find(sVal => sVal.Customer === this._PassDB.Customer.replace(/^0+/, ''));
         console.log(passPO)
         var getComponent = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", passPO)]);
         var matCodeBom = getComponent.results.find(sVal => sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
         var getDen = "0.000";
-        console.log(this._PassDB)
+    
         var getUnit = await this.fetchOdata("MatAddUoMSet", [
           new Filter("Material", "EQ", this._PassDB.ProductCode),
         ]);
@@ -284,6 +318,7 @@ sap.ui.define(
           });
         });
         console.log(matCodeBom)
+        console.log(this._PassDB)
         if (matCodeBom) {
           this._PassDB["matCodeBom"] = matCodeBom.ProductCode;
           console.log(matCodeBom)
@@ -320,112 +355,181 @@ sap.ui.define(
           }
 
           //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
-
-          if (parseInt(getDen) === 0) {
-            this._PassDB["DA"] = getDen;
-              this._PassDB["weightPerUnit"] = 0;
-              this._PassDB["weightLower"] = 0;
-              this._PassDB["weightHigher"] = 0;
-            if (matCodeBom.Batch.startsWith('I') || matCodeBom.Batch.startsWith('R')) {
-
-            } else {
-              
-            }
-
-            // getDen = await new Promise((resolve, reject) => {
-            //   var setPath =
-            //     "/GetStdDensitySet(Material='" + matCodeBom.ProductCode + "')";
-            //   this._oModel.read(setPath, {
-            //     method: "GET",
-            //     success: (oData) => {
-            //       console.log(oData);
-            //       resolve(oData.Density);
-            //     },
-            //     error: (oError) => {
-            //       console.log(oError);
-            //       reject("0.000");
-            //     },
-            //   });
-            // });
-          } else {
+          console.log(getDen)
+          this._PassDB["DA"] = getDen;
+          if (parseFloat(getDen) > 0) {
             this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
-             //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
-            if (matCodeBom.Batch.startsWith('I') || matCodeBom.Batch.startsWith('R')) {
-
-              if (this._PassDB.Unit === "CAR" && foundProduct) {
-
-
-                weightPerUnit = parseFloat(foundProduct.L_KG);
-                if (matCodeBom.BaseUnit === "KG") {
-                  weightPerUnit = parseFloat(foundProduct.L_KG);
-                } else {
-                  weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
-                  weightPerUnit = weightPerUnit
-                }
-              } else {
-                if (matCodeBom.BaseUnit === "KG") {
-
-                  weightPerUnit = parseFloat(getConvertQty)
-                } else {
-                  weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
-                  weightPerUnit = weightPerUnit
-                }
-              }
-
-              var foundCal = CalWeightSet.results.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
-              console.log(foundCal)
-
-              if (foundCal.length === 0) {
-                foundCal = CalWeightSet.results.filter(sVal => sVal.Customer === "");
-              }
-              console.log(foundCal)
-
-              let weightRange = null;
-
-              for (let i = 0; i < foundCal.length; i++) {
-                let range = foundCal[i];
-                let weightFrom = parseFloat(range.WeightFrom);
-                let weightTo = parseFloat(range.WeightTo);
-
-                if (weightPerUnit >= weightFrom && weightPerUnit <= weightTo) {
-                  weightRange = range;
-                }
-              }
-              console.log(weightRange)
-              if (weightRange) {
-                if (weightRange.Customer === "10000012") {
-                  weightPerUnit = 1.00025 * weightPerUnit;
-                  weightPerUnit = weightPerUnit
-                }
-                console.log(weightRange)
-                // weightLower = parseFloat(weightPerUnit) + this.calculatePercentage(weightPerUnit, -0.1, 0.1);
-                if (parseFloat(weightRange.Under) < 0) {
-                  // weightLower = parseFloat(weightPerUnit) + (parseFloat(weightPerUnit) * parseFloat(-0.1));
-
-                  weightLower = parseFloat(weightPerUnit) + ((parseFloat(weightPerUnit) * parseFloat(weightRange.Under)) / 100);
-                } else {
-                  weightLower = parseFloat(weightPerUnit) - ((parseFloat(weightPerUnit) * parseFloat(weightRange.Under)) / 100);
-                }
-
-                weightHigher = parseFloat(weightPerUnit) + ((parseFloat(weightPerUnit) * parseFloat(weightRange.Over)) / 100);
-
-                var decimalLenght = 2;
-                if (this._PassDB.OrderType === "FL01" && this._Plant === "2003") {
-                  decimalLenght = 3;
-                }
-                this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
-                this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);
-                this._PassDB["weightHigher"] = weightHigher.toFixed(decimalLenght);
-              }
-            } else {
-              this._PassDB["DA"] = 0;
-              this._PassDB["weightPerUnit"] = 0;
-              this._PassDB["weightLower"] = 0;
-              this._PassDB["weightHigher"] = 0;
-
-            }
 
           }
+          if(this._PassDB.Unit === "CAR" && foundProduct){
+            console.log(foundProduct)
+            weightPerUnit = parseFloat(foundProduct.L_KG);
+            if (matCodeBom.BaseUnit === "KG") {
+              weightPerUnit = parseFloat(foundProduct.L_KG);
+              this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);
+            } else {
+              if (parseFloat(getDen) > 0) {
+                weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
+                weightPerUnit = weightPerUnit
+                this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);              
+              }else{
+                this._PassDB["weightPerUnit"] = 0;
+                this._PassDB["weightLower"] = 0;
+                this._PassDB["weightHigher"] = 0;
+              }
+            }
+         
+          }else if(this._PassDB.MRPController === "F60" && foundProduct){
+            console.log(true)
+            weightPerUnit = parseFloat(foundProduct.L_KG);
+            this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);          
+          }else{
+            console.log(true)
+            if (matCodeBom.BaseUnit === "KG") {
+              weightPerUnit = parseFloat(getConvertQty)
+              this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);            
+            } else {
+              if (parseFloat(getDen) > 0) {
+                weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
+                console.log(weightPerUnit)
+                this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);              
+              }else{
+             
+                this._PassDB["weightPerUnit"] = 0;
+                this._PassDB["weightLower"] = 0;
+                this._PassDB["weightHigher"] = 0;
+              }
+             
+            }
+
+         
+          }
+
+          // if (parseFloat(getDen) > 0) {
+          //   this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
+          //    //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
+          //   if (matCodeBom.MRPController.startsWith('I') || matCodeBom.MRPController.startsWith('R')) {
+
+          //     if (this._PassDB.Unit === "CAR" && foundProduct) {
+
+
+          //       weightPerUnit = parseFloat(foundProduct.L_KG);
+          //       if (matCodeBom.BaseUnit === "KG") {
+          //         weightPerUnit = parseFloat(foundProduct.L_KG);
+          //       } else {
+          //         weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
+          //         weightPerUnit = weightPerUnit
+          //       }
+          //     } else {
+          //       if(this._PassDB.MRPController === "F60" && foundProduct){
+          //         console.log(true)
+          //         weightPerUnit = parseFloat(foundProduct.L_KG);
+          //       }else{
+          //         if (matCodeBom.BaseUnit === "KG") {
+
+          //           weightPerUnit = parseFloat(getConvertQty)
+          //         } else {
+          //           weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
+          //           weightPerUnit = weightPerUnit
+          //         }
+          //       }
+         
+          //     }
+
+          //     var foundCal = [],foundCustomer,NofoundCustomer ;
+          //     if(this._PassDB.Division.length >0){
+          //       foundCal = CalWeightSet.results.filter(sVal => sVal.Division === this._PassDB.Division);
+          //       if(foundCal.length > 0){
+          //         if(this._PassDB.OwnerShip.length > 0){
+          //           foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
+          //           console.log(foundCustomer)
+          //           if(foundCustomer.length > 0){
+          //             foundCal = foundCustomer
+          //           }else{
+          //             NofoundCustomer = CalWeightSet.results.filter(sVal =>  sVal.Division === "");
+          //             if(NofoundCustomer.length > 0){
+          //               foundCal = NofoundCustomer;
+          //             }
+          //           }
+          //         }else{
+    
+          //         }
+          //       }
+         
+          //     }else{
+          //       foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "");
+          //       if(foundCal.length > 0){
+          //         if(this._PassDB.OwnerShip.length > 0){
+          //           foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
+          //           if(foundCustomer.length > 0){
+          //             foundCal = foundCustomer
+          //           }
+          //         }else{
+          //           console.log("Not Found")
+          //         }
+          //       }
+          //     }
+
+          
+          //     console.log( CalWeightSet.results)
+          //     console.log("OwnerShip Order "+this._PassDB.OwnerShip)
+          //     console.log("Division Order "+this._PassDB.Division)
+          //     console.log(foundCal)
+
+        
+             
+            
+
+          //     let weightRange = null;
+
+          //     for (let i = 0; i < foundCal.length; i++) {
+          //       let range = foundCal[i];
+          //       let weightFrom = parseFloat(range.WeightFrom);
+          //       let weightTo = parseFloat(range.WeightTo);
+
+          //       if (weightPerUnit >= weightFrom && weightPerUnit <= weightTo) {
+          //         weightRange = range;
+          //       }
+          //     }
+          //     if (weightRange) {
+          //       if (weightRange.Customer === "10000012") {
+          //         weightPerUnit = 1.00025 * weightPerUnit;
+          //         weightPerUnit = weightPerUnit
+          //       }
+          //       console.log(weightRange)
+          //       if (parseFloat(weightRange.Under) < 0) {
+
+          //         weightLower = parseFloat(weightPerUnit) + ((parseFloat(weightPerUnit) * parseFloat(weightRange.Under)) / 100);
+          //       } else {
+          //         weightLower = parseFloat(weightPerUnit) - ((parseFloat(weightPerUnit) * parseFloat(weightRange.Under)) / 100);
+          //       }
+
+          //       weightHigher = parseFloat(weightPerUnit) + ((parseFloat(weightPerUnit) * parseFloat(weightRange.Over)) / 100);
+
+          //       var decimalLenght = 2;
+          //       if (this._PassDB.OrderType === "FL01" && this._Plant === "2003") {
+          //         decimalLenght = 3;
+          //       }
+          //       this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
+          //       this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);
+          //       this._PassDB["weightHigher"] = weightHigher.toFixed(decimalLenght);
+          //     }
+          //   } else {
+          //     // this._PassDB["DA"] = 0;
+          //     this._PassDB["weightPerUnit"] = 0;
+          //     this._PassDB["weightLower"] = 0;
+          //     this._PassDB["weightHigher"] = 0;
+
+          //   }
+
+        
+          // } else {
+          //   this._PassDB["DA"] = getDen;
+          //   this._PassDB["weightPerUnit"] = 0;
+          //   this._PassDB["weightLower"] = 0;
+          //   this._PassDB["weightHigher"] = 0;
+   
+          // }
 
         }
 
@@ -436,9 +540,132 @@ sap.ui.define(
         sModel.refresh(true);
         this._HeaderPage.setBusy(false)
 
+      },
+      findWeightRange: function(sWeightPerUnit,sCalWeightSet,sMatCodeBom,sProductList){
+        var weightLower = 0.000;
+        var weightHigher = 0.000;
+        var weightPerUnit = sWeightPerUnit;
+        var CalWeightSet = sCalWeightSet;
+        var matCodeBom = sMatCodeBom;
 
+        // this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
+        //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
+        console.log(this._PassDB.Division)
 
+        console.log(CalWeightSet)
+       if (matCodeBom.MRPController.startsWith('I') || matCodeBom.MRPController.startsWith('R')) {
 
+         var foundCal = [],foundCustomer,NofoundCustomer,foundPrdType ;
+
+          console.log(this._PassDB.OwnerShip)
+         if(this._PassDB.Division.length >0){
+           foundCal = CalWeightSet.results.filter(sVal => sVal.Division === this._PassDB.Division);
+           console.log(foundCal)
+           if(foundCal.length > 0){
+             if(this._PassDB.OwnerShip.length > 0){
+               foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
+               console.log(foundCustomer)
+               if(foundCustomer.length > 0){
+                 foundCal = foundCustomer
+               }else{
+                 NofoundCustomer = foundCal.filter(sVal =>  sVal.Customer === "");
+                 if(NofoundCustomer.length > 0){
+                   foundCal = NofoundCustomer;
+                 }
+               }
+             }
+           }else{
+            foundCal = CalWeightSet.results.filter(sVal =>  sVal.Division === "");
+            console.log("no Division")
+            console.log(foundCal)
+           }
+    
+         }else{
+           foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "");
+           if(foundCal.length > 0){
+             if(this._PassDB.OwnerShip.length > 0){
+               foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
+               if(foundCustomer.length > 0){
+                 foundCal = foundCustomer
+               }
+             }else{
+               console.log("Not Found")
+             }
+           }
+         }
+
+         if(sProductList.ProdType.length >0){
+          foundPrdType = foundCal.filter(sVal =>  sVal.ProdType === sProductList.ProdType);
+          if(foundPrdType.length > 0){
+            foundCal = foundPrdType;
+          }
+          
+         }
+         console.log(weightPerUnit)
+         console.log(foundCal)
+
+         let weightRange = null;
+         console.log(foundCal.length)
+         if(foundCal.length === 1){
+          weightRange = foundCal[0];
+         }else{
+          for (let i = 0; i < foundCal.length; i++) {
+            let range = foundCal[i];
+            let weightFrom = parseFloat(range.WeightFrom);
+            let weightTo = parseFloat(range.WeightTo);
+ 
+            if (weightPerUnit >= weightFrom && weightPerUnit <= weightTo) {
+              weightRange = range;
+            }
+          }
+         }
+      
+         if (weightRange) {
+          console.log(weightRange.CalType)
+           if (parseFloat(weightRange.SpecialCon) > 0) {
+             weightPerUnit = weightRange.SpecialCon * weightPerUnit;
+            //  weightPerUnit = weightPerUnit
+           }
+           if(weightRange.CalType ==  "1"){
+            if (parseFloat(weightRange.Under) < 0) {
+
+              weightLower = parseFloat(weightPerUnit) + ((parseFloat(weightPerUnit) * parseFloat(weightRange.Under)) / 100);
+            } else {
+              weightLower = parseFloat(weightPerUnit) - ((parseFloat(weightPerUnit) * parseFloat(weightRange.Under)) / 100);
+            }
+ 
+            weightHigher = parseFloat(weightPerUnit) + ((parseFloat(weightPerUnit) * parseFloat(weightRange.Over)) / 100);
+
+           }else if(weightRange.CalType ==  "2"){
+            console.log("2")
+            // if (parseFloat(weightRange.Under) < 0) {
+
+            //   weightLower = parseFloat(weightPerUnit) + (parseFloat(weightPerUnit) * parseFloat(weightRange.Under));
+            // } else {
+            //   weightLower = parseFloat(weightPerUnit) - (parseFloat(weightPerUnit) * parseFloat(weightRange.Under));
+            // }
+            weightLower = parseFloat(weightPerUnit) - parseFloat(weightRange.Under);
+            weightHigher = parseFloat(weightPerUnit)  + parseFloat(weightRange.Over) ;
+
+           }
+        
+
+           var decimalLenght = 2;
+           if (this._PassDB.OrderType === "FL01" && this._Plant === "2003") {
+             decimalLenght = 3;
+           }
+           this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
+           this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);
+           this._PassDB["weightHigher"] = weightHigher.toFixed(decimalLenght);
+         }
+       } else {
+         this._PassDB["weightPerUnit"] = 0;
+         this._PassDB["weightLower"] = 0;
+         this._PassDB["weightHigher"] = 0;
+
+       }
+
+   
 
       },
       formatDateLabel: function (sOrderType, sLabel, sText) {
@@ -597,11 +824,20 @@ sap.ui.define(
 
       },
       onSubmitPress: function (oEvent) {
+       
+        var that = this;
+        var setOrder = this._PassDB.ProductionOrder;
+        if(this._Combine === " "){
+        }else{
+          setOrder = this._Combine;
+
+        }
+
         var object = {
-          ProductionOrder: this._PassDB.ProductionOrder,
+          ProductionOrder: setOrder,
           SUBM: true,
         }
-        var that = this;
+
         MessageBox.warning("คุณแน่ใจที่จะส่ง Submit Status หรือไม่", {
           actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
           emphasizedAction: MessageBox.Action.OK,
@@ -612,11 +848,16 @@ sap.ui.define(
                 success: (oData, res) => {
                   console.log(oData);
                   console.log(res)
-                  if (res.statusText === "Created") {
+                  if(oData.Return.Type === "S"){
                     MessageBox.success("อัพเดทสำเร็จ");
-                  } else {
-                    MessageBox.success(res.statusText);
+                  }else{
+                    MessageBox.error(oData.Return.Message);
                   }
+                  // if (res.statusText === "Created") {
+                  //   MessageBox.success("อัพเดทสำเร็จ");
+                  // } else {
+                  //   MessageBox.success(res.statusText);
+                  // }
                   that._refresOdata();
                 },
                 error: (oError) => {
@@ -768,91 +1009,13 @@ sap.ui.define(
           oDialog.setModel(oDialogModel, "dialog");
           oDialog.open();
         });
-        // var result = await getAttach;
-        // if (result.length > 0) {
-        //   var pdfUrl = "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='ZM5',DocumentInfoRecordDocNumber='17000000009',DocumentInfoRecordDocVersion='00',DocumentInfoRecordDocPart='000',LogicalDocument='351FCAEE17761EEEB1C6D2A88D58888A',ArchiveDocumentID='351FCAEE17761EEEB1C6D2A88D58C88A',LinkedSAPObjectKey='" + getProductCode + "',BusinessObjectTypeName='MARA')/$value";
-        //   sap.m.URLHelper.redirect(pdfUrl, true);
-
-        // } else {
-        //   MessageBox.information("not Found");
-        // }
+        
       },
       fileAttachPress: function (oEvent) {
         console.log(oEvent)
         console.log(oEvent.getParameters("object"))
         var getObject = oEvent.getParameters("object")
-        // if (getObject["item"]) {
-        //   console.log(getObject["item"])
-        //   var oXHR = new XMLHttpRequest();
-        //   oXHR.open('GET', getObject["item"].getUrl());
-        //   oXHR.responseType = "blob";
-        //   oXHR.onload = function () {
-        //     console.log(oXHR)
-        //     // aHeaderParts = aHeaderParts[1].split("\"");
-        //     // console.log(aHeaderParts)
-
-        //     // var sFilenameFromServer = aHeaderParts[1];
-
-        //     // let lastIndex = sFilenameFromServer.lastIndexOf("\\");
-        //     // console.log(sFilenameFromServer)
-        //     // let result = sFilenameFromServer.substring(0, lastIndex+1);
-
-        //     // if (oXHR.status < 400 && oXHR.response && oXHR.response.size > 0) {
-        //     //   var sHeaderContentDisposition = decodeURIComponent(oXHR.getResponseHeader("content-disposition"));
-        //     //   var aHeaderParts = sHeaderContentDisposition.split("filename=");
-        //     //   aHeaderParts = aHeaderParts[1].split("\"");
-        //     //   var sFilenameFromServer = aHeaderParts[1];
-
-        //     //   let lastIndex = sFilenameFromServer.lastIndexOf("\\");
-        //     //   console.log(sFilenameFromServer)
-        //     //   let result = sFilenameFromServer.substring(0, lastIndex + 1)
-        //     //   console.log(aHeaderParts)
-        //     //   if (sap.ui.Device.browser.msie) {
-        //     //     window.navigator.msSaveOrOpenBlob(oXHR.response, sFilenameFromServer);
-        //     //   } else {
-        //     //     window.open(result)
-        //         // we have to use an a-element, because we have to set a filename
-        //         // other download options do not allow this
-        //         // var oA = document.createElement("a");
-        //         // oA.href = window.URL.createObjectURL(oXHR.response);
-
-        //         // oA.style.display = "none";
-
-
-        //         //if (sap.ui.Device.system.phone) {
-        //         //  for whatver reason, it's not possible to set this for mobile devices
-        //         //	oA.target = "_blank";
-        //         //}
-
-        //         // oA.download = "https://sapui5.hana.ondemand.com/sdk/#/topic/322f55d0cf1e4b459cc1911c899b7a5f.html";
-        //         // document.body.appendChild(oA);
-        //         // console.log(oA)
-        //         // oA.click();
-        //         // document.body.removeChild(oA);
-        //         // // setTimeout is needed for safari on iOS
-        //         // setTimeout(function () {
-        //         //   window.URL.revokeObjectURL(oA.href);
-        //         // }, 250);
-        //       // }
-        //     } else {
-        //       // MessageToast.show("Something went wrong!");
-        //     }
-        //   }.bind(this);
-        //   oXHR.send();
-
-
-
-        // }
-
-        // var link = document.createElement('a');
-        // link.style.display = 'none';
-        // document.body.appendChild(link);
-
-        // var showBtn = document.querySelector('.show');
-
-        // showBtn.onclick = function () {
-        //   browser.downloads.showDefaultFolder();
-        // }
+       
       },
       FormatLink: function (sObj) {
         var pdfUrl = "/sap/opu/odata/sap/API_CV_ATTACHMENT_SRV/AttachmentContentSet(DocumentInfoRecordDocType='" + sObj.DocumentInfoRecordDocType + "',DocumentInfoRecordDocNumber='" + sObj.DocumentInfoRecordDocNumber + "',DocumentInfoRecordDocVersion='" + sObj.DocumentInfoRecordDocVersion + "',DocumentInfoRecordDocPart='" + sObj.DocumentInfoRecordDocPart + "',LogicalDocument='" + sObj.LogicalDocument + "',ArchiveDocumentID='" + sObj.ArchiveDocumentID + "',LinkedSAPObjectKey='" + sObj.LinkedSAPObjectKey + "',BusinessObjectTypeName='" + sObj.BusinessObjectTypeName + "')/$value";
@@ -896,8 +1059,7 @@ sap.ui.define(
       onListPress: function (oEvent) {
         const label = oEvent.getSource().getLabel();
         var getID = oEvent.getSource().getId();
-        console.log(oEvent);
-        console.log(getID.includes("listGI"));
+
         let route, routeName;
         switch (true) {
           case getID.includes("listGI"):
@@ -935,7 +1097,6 @@ sap.ui.define(
         // this.oRouter._oRoutes["RouteItem"]._oConfig.target = [];
         // this.oRouter._oRoutes["RouteItem"]._oConfig.target.push(tragetName);
         var passPO;
-        console.log(this._PassDB);
         if (this._PassDB.CombinationOrder !== "") {
           if (
             routeName === "RouteGI" ||
@@ -948,7 +1109,6 @@ sap.ui.define(
             });
 
             passPO = ComponentTemp.ProductionOrder;
-            // ComponentTemp.BaseUnit = ComponentTemp.Unit;
             jQuery.sap
               .storage(jQuery.sap.storage.Type.local)
               .put("ListCombineModel", ComponentTemp);
@@ -963,22 +1123,13 @@ sap.ui.define(
 
         var oRouter = this.getOwnerComponent().getRouter();
         oRouter.navTo(routeName, {
-          PO: passPO,
+          PO: this._POId,
+          Combine:this._Combine,
           Plant: this._Plant,
           WorkCenter: this._WorkCenter,
           Date: this._SchedDate,
         });
-        // this.oRouter.navTo("RouteItem", {
-        //   para: this._para,
-        //   PO: this._POId,
-        //   Item: route,
-        // });
 
-        // var oCell = oEvent.getSource().getBindingContext("Product");
-        // var PO = oCell.getProperty("productionOrder");
-        // this.oRouter.navTo("DetailPO", {
-        //   PO: PO,
-        // });
       },
     });
   }
