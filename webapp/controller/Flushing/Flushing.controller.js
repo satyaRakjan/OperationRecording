@@ -478,6 +478,13 @@ sap.ui.define(
       refreshTable: function (oModel) {
         oModel.refresh(true);
         var tableFlushing = this.getView().byId("tableFlushing");
+        tableFlushing.setMode("MultiSelect");
+
+        var EditBtn = this.getView().byId("EditBtn"),
+        DeleteBtn = this.getView().byId("DeleteBtn")
+        EditBtn.setVisible(false);
+        DeleteBtn.setVisible(true);
+
         var oBinding = tableFlushing.getBinding("items");
         var oSorter = [
           new Sorter({
@@ -3501,7 +3508,7 @@ sap.ui.define(
                               remain = parseFloat(sOnHand) - parseFloat(remain);
                             }
                        
-                            return remain.toFixed(3);
+                            return customFormat.FormatCurrency(remain.toFixed(3)) ;
                           } else {
                             return 0.000;
                           }

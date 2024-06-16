@@ -148,8 +148,54 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
+              oDataCopie.sort((a, b) => {
+                if (a.WorkCenter < b.WorkCenter) {
+                    return -1;
+                }
+                if (a.WorkCenter > b.WorkCenter) {
+                    return 1;
+                }
+                return 0;
+            });
+            oDataCopie.forEach((item) => {
+              item["titleActive"] = false;
+              item["vAlign"] = "Middle";
+              item["selected"] = false;
+              item["LastIndex"] = false;
+          });
+
               this.getTable.setBusy(false);
               console.log(oDataCopie);
+              var totalPlanConfirm = oDataCopie.reduce((sum, val) => {
+                var qty = parseFloat(val.PlanConfirm);
+                var valudNumber = typeof qty === 'number' && !Number.isNaN(qty)
+                return valudNumber ? sum + qty : sum;
+              }, 0);
+              var totalConfirm = oDataCopie.reduce((sum, val) => {
+                var qty = parseFloat(val.Confirm);
+                var valudNumber = typeof qty === 'number' && !Number.isNaN(qty)
+                return valudNumber ? sum + qty : sum;
+              }, 0);
+
+
+              if(oDataCopie.length > 0){
+                var object = {
+                  Confirm:totalConfirm.toFixed(3),
+                  Operation: "",
+                  OperationText: "",
+                  Order: oDataCopie[0].Order,
+                  PlanConfirm: totalPlanConfirm.toFixed(3),
+                  PlanConfirmUnit:oDataCopie[0].PlanConfirmUnit,
+                  WorkCenter:"Sum",
+                  titleActive: true,
+                  vAlign: "Bottom",
+                  selected: true,
+                  LastIndex: true
+                }
+                oDataCopie.push(object);
+              }
+        
+
               oModel.setProperty("/ComponentList", oDataCopie);
             }.bind(this)
           )
@@ -158,6 +204,7 @@ sap.ui.define(
             console.error(oError);
           });
       },
+
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
         return new Promise(function (resolve, reject) {
@@ -244,6 +291,14 @@ sap.ui.define(
           }.bind(this)
         );
       },
+      ColumnType: function (sLastIndex) {
+        if (sLastIndex && sLastIndex === true) {
+          return "Inactive";
+        } else {
+          return "Navigation";
+        }
+      },
+
       _onInputSelectItem: function (oEvent) {
         console.log(oEvent);
       },

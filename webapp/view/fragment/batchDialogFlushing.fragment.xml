@@ -8,7 +8,7 @@
 		title="Item Ref: {dialog>/refItem}  "
 		id="addBatchDialog">
 		<content>
-			<List id="ListDialog" sticky="HeaderToolbar,InfoToolbar" mode="Delete"
+			<List id="ListDialog" sticky="HeaderToolbar" mode="Delete"
 				delete="DeleteDialog" items="{path: 'dialog>/listItem'}">
 				<headerToolbar>
 					<OverflowToolbar id="_IDGenOverflowToolbar1">

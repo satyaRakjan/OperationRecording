@@ -134,7 +134,7 @@
 
                                     <items>
                                         <ColumnListItem id="tableColumnList" vAlign="Middle"
-                                            type="DetailAndActive"
+                                            type="{= ${GRBatch>/PO/OrderStatus} !== 'TECO' ? 'DetailAndActive' : 'Inactive' }"
                                             press="_onItemPress">
 
                                         </ColumnListItem>

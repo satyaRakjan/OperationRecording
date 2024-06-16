@@ -331,22 +331,26 @@ sap.ui.define(
 
               oModel.setProperty("/ToleranceList", ToleranceArray);
             }
-
+            var copieSort = [...sortbom];
+            copieSort = copieSort.filter(obj => 
+                !obj.MRPController.startsWith("P") && !obj.MRPController.startsWith("S")
+            );
+            console.log(copieSort)
             if (that._PassDB.MRPController === "I03" && that._PassDB.OrderType === "BL01") {
-              var totalWithdrawalQty = sortbom.reduce((sum, val) => {
+              var totalWithdrawalQty = copieSort.reduce((sum, val) => {
                 var qty = parseFloat(val.WithdrawalQty);
                 var valudNumber = typeof qty === 'number' && !Number.isNaN(qty)
                 return valudNumber ? sum + qty : sum;
               }, 0);
-              var totalRequirementQty = sortbom.reduce((sum, val) => {
+              var totalRequirementQty = copieSort.reduce((sum, val) => {
                 var qty = parseFloat(val.RequirementQty);
                 var valudNumber = typeof qty === 'number' && !Number.isNaN(qty)
                 return valudNumber ? sum + qty : sum;
               }, 0);
               console.log(totalWithdrawalQty)
               var object = {
-                BaseUnit: sortbom[0].BaseUnit,
-                Unit: sortbom[0].Unit,
+                BaseUnit: copieSort[0].BaseUnit,
+                Unit: copieSort[0].Unit,
                 ProductCode: "Sum",
                 RequirementQty: totalRequirementQty.toFixed(3),
                 WithdrawalQty: totalWithdrawalQty.toFixed(3),
@@ -1423,12 +1427,14 @@ sap.ui.define(
           return false;
         }else{
           if(sOrderType === "FL01"){
-            
-            if(sMRPController.startsWith("I") || sMRPController.startsWith("R")){
-              return true;
-            }else{
-              return false; 
+            if(sMRPController){
+              if(sMRPController.startsWith("I") || sMRPController.startsWith("R")){
+                return true;
+              }else{
+                return false; 
+              }
             }
+            
 
           }else{
             return false;

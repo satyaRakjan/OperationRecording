@@ -145,6 +145,7 @@ sap.ui.define(
               oModel.setProperty("/Qty", data.SamplingQty);
               oModel.setProperty("/Unit", data.SamplingUnit);
               oModel.setProperty("/Approve", data.Approve);
+              oModel.setProperty("/Cancelled", data.Cancelled);
 
               console.log(data);
             },
@@ -152,6 +153,7 @@ sap.ui.define(
               oModel.setProperty("/Qty", "");
               oModel.setProperty("/Unit", "");
               oModel.setProperty("/Approve", "");
+              oModel.setProperty("/Cancelled", "");
               console.log(error);
             },
           }
@@ -194,28 +196,47 @@ sap.ui.define(
           });
         });
       },
-      highlightFormatter: function (sStatus) {
-        console.log(sStatus);
-        if (sStatus.length === 0) {
-          return sap.ui.core.MessageType.None;
-        } else {
-          if (sStatus == true) {
-            return sap.ui.core.MessageType.Success;
-          } else if (sStatus == false) {
-            return sap.ui.core.MessageType.Warning;
+      highlightFormatter: function (sApprove,sCancel) {
+          if (sApprove === true) {
+            if(sCancel === true){
+              return sap.ui.core.MessageType.Warning;
+            }else{
+              return sap.ui.core.MessageType.Success;
+            }
+          } else if(sApprove === false) {
+            if(sCancel === true){
+              return sap.ui.core.MessageType.Error;
+            }else{
+              return sap.ui.core.MessageType.Warning;
+            }
+          } else{
+            return sap.ui.core.MessageType.None;
           }
-        }
+        
+     
+        
       },
-      statusFormatter: function (sStatus) {
-        if (sStatus.length === 0) {
-          return "";
-        } else {
-          if (sStatus == true) {
-            return "Approved";
-          } else if (sStatus == false) {
-            return "Pending";
+      statusFormatter: function (sApprove,sCancel) {
+        console.log(sApprove)
+        console.log(sCancel)
+          if (sApprove === true) {
+            if(sCancel === true){
+              return "Cancel";
+            }else{
+              return "Approved";
+            }
+          } else if(sApprove === false) {
+            console.log(sCancel)
+            if(sCancel === true){
+              return "Reject";
+            }else{
+              return "Pending";
+            }
+          }else if(sApprove === ""){
+            console.log(true)
+            return "New";
           }
-        }
+        
       },
       _handlePost: function (oEvent) {
         var getQty = this.getView().byId("Qty");

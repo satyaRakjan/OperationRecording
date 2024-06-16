@@ -87,11 +87,12 @@
                                         <Label id="_IDGenLabel3" text="Status" />
 
                                         <ObjectStatus id="_IDGenTextDisplay6"
-                                            text="{parts: [{path: 'Sampling>/Approve'}], formatter: '.statusFormatter'}"
-                                            state="{path: 'Sampling>/Approve', formatter: '.highlightFormatter'}" />
+                                            text="{parts: [{path: 'Sampling>/Approve'},{path: 'Sampling>/Cancelled'}], formatter: '.statusFormatter'}"
+                                            state="{parts: [{path: 'Sampling>/Approve'},{path: 'Sampling>/Cancelled'}], formatter: '.highlightFormatter'}" />
                                         <!-- <Select id="_IDGenInput2"  selectedKey="">
                                         </Select> -->
                                     </f:content>
+                                   
                                 </f:SimpleForm>
                                 <FlexBox id="_IDGenFlexBox1"
                                     alignItems="Center"

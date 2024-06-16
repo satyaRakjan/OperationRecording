@@ -103,7 +103,7 @@ sap.ui.define(
        
               if(OriginObject){
                 console.log(OriginObject)
-                that._PassDB = OriginObject
+                that._PassDB.OrderStatus = OriginObject.OrderStatus
               }
 
             }

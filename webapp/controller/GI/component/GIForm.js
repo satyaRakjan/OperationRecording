@@ -217,7 +217,7 @@ sap.ui.define([], function () {
       label: "Plan Qty in Parallel",
       valueID: "VolumeObs",
       unit: true,
-      headerText: false,
+      headerText: "Gross Weight",
       visibleTable: false,
     },
     {
@@ -297,6 +297,13 @@ sap.ui.define([], function () {
       unit: true,
       headerText: "Net Weight",
       visibleTable: true,
+    },
+    {
+      label: "Part Full @Parallel Unit",
+      valueID: "PartFullConvert",
+      unit: true,
+      headerText: "Net Weight",
+      visibleTable: false,
     },
     {
       label: "L/G",
@@ -420,7 +427,7 @@ sap.ui.define([], function () {
       label: "Plan Qty Observe",
       valueID: "VolumeObs",
       unit: true,
-      headerText: false,
+      headerText: "Plan",
       visibleTable: true,
     },
     {

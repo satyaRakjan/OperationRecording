@@ -34,6 +34,13 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "SUM(GI)",
+      valueID: "SUMGI",
+      unit: false,
+      unitPath: { path: "GRBatch>Unit" },
+      headerText: false,
+    },
+    {
       label: "Entry Unit",
       valueID: "SelectUnit",
       unit: false,

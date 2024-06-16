@@ -178,7 +178,7 @@
                                 <items>
 
                                     <ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
-                                        type="DetailAndActive"
+                                        type="{= ${Flushing>/PO/OrderStatus} !== 'TECO' ? 'DetailAndActive' : 'Inactive' }"
                                         detailPress="_onItemPress"
                                         highlight="{ parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'},{path: 'Flushing>temp'}],formatter: '.highlightFormatter'}">
                                         <cells>

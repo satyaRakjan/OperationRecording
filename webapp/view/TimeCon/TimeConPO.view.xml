@@ -222,7 +222,7 @@
 								</columns>
 								<items>
 									<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
-										type="DetailAndActive"
+										type="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' ? 'DetailAndActive' : 'Inactive' }"
 										highlight="{ parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>Cancelled'},{path: 'TimeConPO>CancelConfirm'},{path: 'TimeConPO>temp'}],formatter: '.highlightFormatter'}"
 										detailPress="_onItemPress">
 										<cells>

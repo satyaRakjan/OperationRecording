@@ -708,7 +708,19 @@ sap.ui.define(
       },
 
       _setBidingForm: function (sMRP) {
+        var oModel = this.getView().getModel("GRBatchUsed");
+        var OrderStatus = oModel.getProperty("/GRUsed/OrderStatus");
+        var setTableType = OrderStatus !== 'TECO' ? "DetailAndActive" : "Inactive";
+
+
         var oTable = this.getView().byId("tableGRBatchUsed");
+        oTable.setMode("MultiSelect");
+        
+        var EditBtn = this.getView().byId("EditBtn"),
+        DeleteBtn = this.getView().byId("DeleteBtn")
+        EditBtn.setVisible(false);
+        DeleteBtn.setVisible(true);
+
         oTable.removeAllColumns();
         var getColumns = this.createColumnTable("Column", sMRP);
         Object.entries(getColumns).forEach(([key, value]) => {
@@ -718,7 +730,7 @@ sap.ui.define(
         oTable.bindAggregation("items", {
           path: "GRBatchUsed>/ComponentList",
           template: new sap.m.ColumnListItem({
-            type: "DetailAndActive",
+            type: setTableType,
             detailPress: this._onItemPress.bind(this),
             cells: getRows,
 
@@ -989,7 +1001,7 @@ sap.ui.define(
           } else {
             if (sGI == true) {
               if (GI_CANCEL == false && CancelConfirm == false) {
-                return "Approve";
+                return "Approved";
               } else if (GI_CANCEL == true && CancelConfirm == false) {
                 return "Pending Cancel";
               } else if (GI_CANCEL == true && CancelConfirm == true) {
@@ -1971,7 +1983,8 @@ sap.ui.define(
             setUnitIn,
             setUnitOut,
             parseFloat(setQty),
-            0
+            0,
+            true
           );
         }
         console.log(conVertUnit)

@@ -186,6 +186,13 @@ sap.ui.define(
         this.getTable.removeSelections();
         this.getTable.setBusy(true);
 
+        this.getTable.setMode("MultiSelect");
+            
+        var EditBtn = this.getView().byId("EditBtn"),
+        DeleteBtn = this.getView().byId("DeleteBtn")
+        EditBtn.setVisible(false);
+        DeleteBtn.setVisible(true);
+
         var oModel = this.getView().getModel("TimeConPO");
         var oFilter = [
           new Filter("Order", "EQ", this._currentPO),
@@ -354,14 +361,7 @@ sap.ui.define(
 
 
       },
-      refreshTable: function (oModel) {
-        oModel.refresh(true);
-        var tableGI = this.getView().byId("tableGI");
-        var oBinding = tableGI.getBinding("items");
-        var oSorter = [new Sorter("Material", false)];
-        oBinding.sort(oSorter);
-      },
-
+    
       FormatCostCenter: function (sVal) {
         if (sVal !== undefined) {
           sVal = sVal.replace(/^0+/, "");

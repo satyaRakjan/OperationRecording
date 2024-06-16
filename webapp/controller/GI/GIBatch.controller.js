@@ -555,7 +555,8 @@ sap.ui.define(
       upDateDefaultBatch: async function (oModel, sObj) {
         var BatchHelps = oModel.getProperty("/BatchHelpList");
         var productCodeList = oModel.getProperty("/ProductCodeList");
-        var filterBatchHelps = BatchHelps.find((batch) => batch.Batch === sObj.Batch);
+        // that._PCId
+        var filterBatchHelps = BatchHelps.find((batch) => batch.Batch === sObj.Batch &&  batch.ProductCode === this._PCId);
         sObj.Default = true;
         if (filterBatchHelps) {
           sObj.Material = filterBatchHelps.ProductCode;
@@ -1209,8 +1210,8 @@ sap.ui.define(
             checkValidate.push(false);
           }
           if (detectScreen == "01") {
-            meTerBefore = this._FormElement(getContent, 1, 1, 0);
-            meTerAfter = this._FormElement(getContent, 1, 2, 0);
+            meTerBefore = this._FormElement(getContent, 1, 2, 0);
+            meTerAfter = this._FormElement(getContent, 1, 3, 0);
             Temperature = this._FormElement(getContent, 0, 6, 0);
             if (val.MeterAfter <= val.MeterBefore) {
               meTerBefore.setValueState("Error");
@@ -1256,8 +1257,8 @@ sap.ui.define(
             }
           } else if (detectScreen === "02" || detectScreen === "03") {
             if (detectScreen === "03") {
-              meTerBefore = this._FormElement(getContent, 1, 0, 0);
-              meTerAfter = this._FormElement(getContent, 1, 1, 0);
+              meTerBefore = this._FormElement(getContent, 1, 1, 0);
+              meTerAfter = this._FormElement(getContent, 1, 2, 0);
               Qty = this._FormElement(getContent, 0, 6, 0);
               var PartFull = this._FormElement(getContent, 2, 0, 0);
               // if (isNaN(val.Qty) || val.Qty < 0) {
@@ -1661,7 +1662,18 @@ sap.ui.define(
       },
 
       _setBidingForm: function (sMRP) {
+        var oModel = this.getView().getModel("GIBatch");
+        var OrderStatus = oModel.getProperty("/PoModel/OrderStatus");
+        var setTableType = OrderStatus !== 'TECO' ? "DetailAndActive" : "Inactive";
+        console.log(OrderStatus)
         var oTable = this.getView().byId("tableGIBatch");
+        oTable.setMode("MultiSelect");
+
+        var EditBtn = this.getView().byId("EditBtn"),
+        DeleteBtn = this.getView().byId("DeleteBtn")
+        EditBtn.setVisible(false);
+        DeleteBtn.setVisible(true);
+
         oTable.removeAllColumns();
         var getColumns = this.createColumnTable("Column", sMRP);
         Object.entries(getColumns).forEach(([key, value]) => {
@@ -1671,7 +1683,7 @@ sap.ui.define(
         oTable.bindAggregation("items", {
           path: "GIBatch>/ComponentList",
           template: new sap.m.ColumnListItem({
-            type: "DetailAndActive",
+            type: setTableType,
             detailPress: this._onItemPress.bind(this),
             cells: getRows,
             highlight: {
@@ -2181,7 +2193,7 @@ sap.ui.define(
           } else {
             if (sGI == true) {
               if (GI_CANCEL == false && CancelConfirm == false) {
-                return "Approve";
+                return "Approved";
               } else if (GI_CANCEL == true && CancelConfirm == false) {
                 return "Pending Cancel";
               } else if (GI_CANCEL == true && CancelConfirm == true) {
@@ -2353,6 +2365,23 @@ sap.ui.define(
 
         return customFormat.FormatCurrency(result);
       },
+      PartFullConvert: async function (sMaterial,sPlant,sBatch,sPartFull,sUnit,sBaseUnit){
+        var  PartFullQty = await this.convertUom(
+          sMaterial,
+          sPlant,
+          sBatch,
+          "KG",
+          sBaseUnit,
+          parseFloat(sPartFull),
+          parseFloat(0),
+          parseFloat(0),
+        );
+        console.log(PartFullQty)
+
+
+        return  customFormat.FormatCurrency(PartFullQty);
+      },
+      
       calculateLG: function (
         Qty,
         Size,
@@ -2424,7 +2453,7 @@ sap.ui.define(
         } else if (sDL === "L") {
           VolumeObs = parseFloat(VolumeObs);
         }
-        return VolumeObs
+        return customFormat.FormatCurrency(VolumeObs) ;
 
       },
       calculateQtyL30: async function (
@@ -2474,7 +2503,7 @@ sap.ui.define(
           // batchDialogModel.setProperty("/Qty", L30);
           this._PassValueToCalConvert(getObj, sIndex, sType)
         }
-        return L30;
+        return customFormat.FormatCurrency(L30) ;
       },
       calculateConvert: async function (
         sConvertUnit,
@@ -2519,8 +2548,9 @@ sap.ui.define(
             if(sUnitBase === "L30"){
               console.log(true+"L30")
               var getMaitain =  this.remaintainStock(sScreenType, sBatch, sLocation, sActual, sOnHand,sUse, sQty, sConvertQty,sTank,sIndex,sType);
-              console.log(getMaitain)
-              setQty = getMaitain;
+              setQty = getMaitain.replace(/,/g, '');
+              console.log(setQty)
+
               // remaintainStock : async function(sScreenType, sBatch, sLocation, sActual, sOnHand,sUse, sQty, sConvertQty,sIndex,sType)
               // setQty
             }
@@ -2683,7 +2713,7 @@ sap.ui.define(
                 remain = parseFloat(sOnHand) - parseFloat(sumQty);
               }
               
-              return remain.toFixed(3);
+              return customFormat.FormatCurrency(remain.toFixed(3));
             } else {
               if(objectsRange.length>0){
                 sumMany = objectsRange.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
@@ -2700,7 +2730,7 @@ sap.ui.define(
                 remain = parseFloat(sOnHand) - parseFloat(sumMany);
               }
 
-              return remain.toFixed(3);
+              return customFormat.FormatCurrency(remain.toFixed(3));
             }
           }else{
             if (newList) {
@@ -2725,7 +2755,7 @@ sap.ui.define(
                 remain = parseFloat(sQty) + parseFloat(sumQty);
                 remain = parseFloat(sOnHand) - parseFloat(remain);
               }
-              return remain.toFixed(3);
+              return customFormat.FormatCurrency(remain.toFixed(3));
             } else {
               return 0.000;
             }
@@ -3177,11 +3207,17 @@ sap.ui.define(
             });
             break;
           case "DenAir":
+            var setVisibleDenAir= false;
+            console.log(this._ListPO.MRPController)
+            if( this._ListPO.MRPController.startsWith("R") || this._ListPO.MRPController.startsWith("I") || this._ListPO.MRPController.startsWith("F") ){
+              setVisibleDenAir = true;
+            }
             
           result = new FormElement({
             label: new Label({
               text: oValForm.label,
             }),
+            visible:setVisibleDenAir,
             fields: [
               new Input({
                 // planMeter: "",
@@ -3261,6 +3297,18 @@ sap.ui.define(
               label: new Label({
                 text: oValForm.label,
               }),
+              visible: {
+                parts: [{ path: callFunction.formatPath("01", sType, "BaseUnit") }],
+                formatter: function (sBaseUnit) {
+                  if (sBaseUnit === "L30") {
+                    return false
+
+                  } else {
+                    return true
+
+                  }
+                }.bind(this),
+              },
               fields: setFeild,
             });
             break;
@@ -3365,10 +3413,17 @@ sap.ui.define(
             });
             break;
           case "Density":
+            var setVisibleDen = false;
+            console.log(this._ListPO.MRPController)
+            if( this._ListPO.MRPController.startsWith("R") || this._ListPO.MRPController.startsWith("I") || this._ListPO.MRPController.startsWith("F") ){
+              setVisibleDen = true;
+            }
+            console.log(setVisibleDen)
             result = new FormElement({
               label: new Label({
                 text: oValForm.label,
               }),
+              visible:setVisibleDen,
               fields: [
                 new Input({
                   enabled: false,
@@ -3601,6 +3656,38 @@ sap.ui.define(
               ],
             });
             break;
+            case "PartFullConvert":
+              result = new FormElement({
+                label: new Label({
+                  text: oValForm.label,
+                }),
+                fields: [
+                  new Input({
+                    value: {
+                      parts: [
+                        { path: callFunction.formatPath("01", sType, "Material") },
+                        { path: callFunction.formatPath("01", sType, "Plant") },
+                        { path: callFunction.formatPath("01", sType, "Batch") },
+                        {
+                          path: callFunction.formatPath("01", sType, "PartFull"),
+                        },
+                        {
+                          path: callFunction.formatPath("01", sType, "Unit"),
+                        },
+                        {
+                          path: callFunction.formatPath("01", sType, "BaseUnit"),
+                        },
+                      ],
+                      formatter: this.PartFullConvert.bind(this),
+                    },
+                    enabled: false,
+                    editable: true,
+                    description: {path: callFunction.formatPath("01", sType, "Unit")},
+                    fieldWidth: "60%",
+                  }),
+                ],
+              });
+              break;
           case "GainLoss":
             result = new FormElement({
               label: new Label({

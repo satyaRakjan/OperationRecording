@@ -129,7 +129,7 @@
                                     </infoToolbar>
                                     <items>
                                         <ColumnListItem id="tableColumnList" vAlign="Middle"
-                                            type="DetailAndActive"
+                                            type="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' ? 'DetailAndActive' : 'Inactive' }"
                                             press="_onItemPress">
                                         </ColumnListItem>
                                     </items>

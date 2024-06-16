@@ -321,6 +321,8 @@ sap.ui.define(
         console.log(this._PassDB)
         if (matCodeBom) {
           this._PassDB["matCodeBom"] = matCodeBom.ProductCode;
+          this._PassDB["PlantBom"] = matCodeBom.Plant;
+          this._PassDB["BatchBom"] = matCodeBom.Batch;
           console.log(matCodeBom)
           if (matCodeBom.Batch) {
             //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
@@ -355,14 +357,17 @@ sap.ui.define(
           }
 
           //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
-          console.log(getDen)
+          this._PassDB["originDen"] = getDen;
           this._PassDB["DA"] = getDen;
           if (parseFloat(getDen) > 0) {
             this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
 
           }
+          console.log(foundProduct)
+          console.log(this._PassDB.Unit)
           if(this._PassDB.Unit === "CAR" && foundProduct){
             console.log(foundProduct)
+            console.log(matCodeBom.BaseUnit )
             weightPerUnit = parseFloat(foundProduct.L_KG);
             if (matCodeBom.BaseUnit === "KG") {
               weightPerUnit = parseFloat(foundProduct.L_KG);
@@ -370,7 +375,8 @@ sap.ui.define(
             } else {
               if (parseFloat(getDen) > 0) {
                 weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
-                weightPerUnit = weightPerUnit
+                console.log(weightPerUnit)
+                weightPerUnit = weightPerUnit;
                 this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);              
               }else{
                 this._PassDB["weightPerUnit"] = 0;
@@ -383,7 +389,18 @@ sap.ui.define(
             console.log(true)
             weightPerUnit = parseFloat(foundProduct.L_KG);
             this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);          
-          }else{
+          }else if(this._PassDB.Unit === "L30" && foundProduct){
+            weightPerUnit = parseFloat(foundProduct.L_KG)
+            console.log(weightPerUnit)
+            console.log(parseFloat(getDen) - 0.0011)
+            if (parseFloat(getDen) > 0) {
+              weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
+              console.log(weightPerUnit)
+            }
+            this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);     
+          }
+
+          else{
             console.log(true)
             if (matCodeBom.BaseUnit === "KG") {
               weightPerUnit = parseFloat(getConvertQty)
@@ -404,7 +421,7 @@ sap.ui.define(
 
          
           }
-
+          console.log(weightPerUnit)
           // if (parseFloat(getDen) > 0) {
           //   this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
           //    //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
@@ -569,10 +586,15 @@ sap.ui.define(
                  foundCal = foundCustomer
                }else{
                  NofoundCustomer = foundCal.filter(sVal =>  sVal.Customer === "");
+                 console.log(foundCal)
+                 console.log(NofoundCustomer)
                  if(NofoundCustomer.length > 0){
                    foundCal = NofoundCustomer;
                  }
                }
+             }else{
+              console.log(CalWeightSet.results)
+              foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "");
              }
            }else{
             foundCal = CalWeightSet.results.filter(sVal =>  sVal.Division === "");
@@ -593,6 +615,7 @@ sap.ui.define(
              }
            }
          }
+         console.log(foundCal)
 
          if(sProductList.ProdType.length >0){
           foundPrdType = foundCal.filter(sVal =>  sVal.ProdType === sProductList.ProdType);
@@ -602,7 +625,6 @@ sap.ui.define(
           
          }
          console.log(weightPerUnit)
-         console.log(foundCal)
 
          let weightRange = null;
          console.log(foundCal.length)
@@ -622,6 +644,7 @@ sap.ui.define(
       
          if (weightRange) {
           console.log(weightRange.CalType)
+          console.log(weightRange.SpecialCon)
            if (parseFloat(weightRange.SpecialCon) > 0) {
              weightPerUnit = weightRange.SpecialCon * weightPerUnit;
             //  weightPerUnit = weightPerUnit
@@ -654,6 +677,8 @@ sap.ui.define(
            if (this._PassDB.OrderType === "FL01" && this._Plant === "2003") {
              decimalLenght = 3;
            }
+           console.log(weightPerUnit)
+           console.log( weightPerUnit.toFixed(decimalLenght))
            this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
            this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);
            this._PassDB["weightHigher"] = weightHigher.toFixed(decimalLenght);

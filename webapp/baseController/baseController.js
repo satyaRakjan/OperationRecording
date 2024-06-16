@@ -66,12 +66,14 @@ sap.ui.define([], function () {
 
             return path;
         },
-        convertUom: async function (sModel, sPoCode, sPlant, sBatch, sUnitIn, sUnitOut, sQty
+        convertUom: async function (sModel, sPoCode, sPlant, sBatch, sUnitIn, sUnitOut, sQty,sDen,sDV
         ) {
+
             try {
+                console.log(sDen)
                 var encodedsQty = encodeURIComponent(sQty + "m");
                 var TempDegree = encodeURIComponent(0 + "m");
-                var Den = encodeURIComponent(0 + "m");
+                var Den = encodeURIComponent(sDen + "m");
                 if (sBatch && sBatch.toUpperCase() === "N/A") {
                     return 0.000;
                 } else {
@@ -94,7 +96,7 @@ sap.ui.define([], function () {
                             ",Density=" +
                             Den +
                             ",DenDV=" +
-                            true +
+                            sDV +
                             ")";
                         console.log(setPath)
                         sModel.read(setPath, {
