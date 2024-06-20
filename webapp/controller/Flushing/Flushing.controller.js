@@ -731,6 +731,8 @@ sap.ui.define(
           SelectUnit: "",
           DeafaultType: false,
           OnHand:"0.000",
+          RemainStock:"0.000",
+          RemainStockParrallel:"0.000",
           temp: true,
           GI:false,
         };
@@ -1605,6 +1607,10 @@ sap.ui.define(
         } else if (sDailogName == "Batch") {
           this.upDateModel(sSetType, sSetPath, "Batch", sSelected.Batch);
           this.upDateModel(sSetType, sSetPath, "OnHand",sSelected.URStock);
+          this.upDateModel(sSetType, sSetPath, "RemainStock",sSelected.RemainStock);
+          this.upDateModel(sSetType, sSetPath, "RemainStockParrallel",sSelected.RemainStockParrallel);
+
+     
           // getDen = await this.findDensity(getModel.Material,getModel.Plant,getModel.Batch);
           // this.upDateModel(sSetType, sSetPath, "Density", getDen);
           if (sSetType === "EditPath") {
@@ -2124,6 +2130,8 @@ sap.ui.define(
             copieObject.DensityLast = copieObject.DensityLast.toString();
             copieObject.QtyObsBefore = copieObject.QtyObsBefore.toString();
             copieObject.QtyObsAfter = copieObject.QtyObsAfter.toString();
+            copieObject.RemainStock = copieObject.RemainStock.toString();
+            copieObject.RemainStockParrallel = copieObject.RemainStockParrallel.toString();
             if (copieObject.Material !== "") {
               if (copieObject.ItemNo !== "") {
                 if (copieObject.GI == true) {
@@ -3476,42 +3484,42 @@ sap.ui.define(
                     // planMeter: "",
                     // planMeterUnit: "",
                     value: {
-                      parts: [{path: this.formatPath(sType, "InOut")} ,{path: this.formatPath(sType, "ScreenType")},{path: this.formatPath(sType, "Material")},{path:this.formatPath(sType, "Batch")} ,{path:this.formatPath(sType, "Location") } ,{path: this.formatPath(sType, "Actual") }, {path:this.formatPath(sType, "OnHand")}  ,{path:this.formatPath(sType, "Qty") }   ,
-                      { value: sIndex }, { value: sType }
+                      parts: [{path: this.formatPath(sType, "InOut")} ,{path: this.formatPath(sType, "ScreenType")},{path: this.formatPath(sType, "Material")},{path:this.formatPath(sType, "Batch")} ,{path:this.formatPath(sType, "Location") } ,{path: this.formatPath(sType, "Actual") }, {path:this.formatPath(sType, "OnHand")},{path:this.formatPath(sType, "Qty") } ,
+                      {path:this.formatPath(sType, "RemainStock")},{path:this.formatPath(sType, "RemainStockParrallel") },{ value: sIndex }, { value: sType }
                       ],
-                      formatter: async function (sInOut,sScreenType, sMaterial,sBatch, sLocation, sActual, sOnHand, sQty,sIndex,sType) {
+                      formatter: async function (sInOut,sScreenType, sMaterial,sBatch, sLocation, sActual, sOnHand, sQty,sRemainStock,sRemainParrallel,sIndex,sType) {
                         var oModel = this.getView().getModel("Flushing");
                         var getListItem = oModel.getProperty("/ComponentList");
-                        var sumQty, remain = 0.000;
-                        console.log(getListItem)
-                        getListItem = getListItem.filter(item => item.Material === sMaterial && item.ScreenType === sScreenType && item.InOut === sInOut && item.Batch === sBatch && item.Location === sLocation );
-                        var newList = [];
-                        if (getListItem) {
-                          getListItem.forEach(function(object) {
-                            if (object.GI === true && object.CancelConfirm === true) {
-                              newList.push(object);
-                            }else if(object.GI === false){
-                              newList.push(object);
-                            }
-                          });
-                        }
-                          if (newList) {
+                        var sumQty = 0.000, remain = 0.000;
+                        // console.log(getListItem)
+                        // getListItem = getListItem.filter(item => item.Material === sMaterial && item.ScreenType === sScreenType && item.InOut === sInOut && item.Batch === sBatch && item.Location === sLocation );
+                        // var newList = [];
+                        // if (getListItem) {
+                        //   getListItem.forEach(function(object) {
+                        //     if (object.GI === true && object.CancelConfirm === true) {
+                        //       newList.push(object);
+                        //     }else if(object.GI === false){
+                        //       newList.push(object);
+                        //     }
+                        //   });
+                        // }
+                          // if (newList) {
                             if(sScreenType === "04"){
-                              sumQty = newList.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
+                              // sumQty = newList.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
                             
-                              remain = parseFloat(sQty) + parseFloat(sumQty);
-                              remain = parseFloat(sOnHand) - parseFloat(remain);
+                              // remain = parseFloat(sQty) + parseFloat(sumQty);
+                              remain = parseFloat(sRemainStock) - parseFloat(sQty);
                             }else if(sScreenType === "02"){
-                              sumQty = newList.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
+                              // sumQty = newList.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
                             
-                              remain = parseFloat(sQty) + parseFloat(sumQty);
-                              remain = parseFloat(sOnHand) - parseFloat(remain);
+                              // remain = parseFloat(sQty) + parseFloat(sumQty);
+                              remain = parseFloat(sRemainStock) - parseFloat(sQty);
                             }
                        
                             return customFormat.FormatCurrency(remain.toFixed(3)) ;
-                          } else {
-                            return 0.000;
-                          }
+                          // } else {
+                          //   return 0.000;
+                          // }
                         
                       }.bind(this),
                     },

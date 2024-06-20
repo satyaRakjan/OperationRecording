@@ -31,6 +31,20 @@
 					formatOptions: {showMeasure: false}
 				}"
 					unit="{UoMParallel}" />
+					<ObjectNumber id="_IDGenTextDisplayRemainStock"
+					number="{
+					parts:[{path:'RemainStock'},{path:'UoM'}],
+					type: 'sap.ui.model.type.Currency',
+					formatOptions: {showMeasure: false}
+				}"
+					unit="{UoM}" />
+					<ObjectNumber id="_IDGenTextDisplayRemainStockParrallel"
+					number="{
+					parts:[{path:'RemainStockParrallel'},{path:'UoMParallel'}],
+					type: 'sap.ui.model.type.Currency',
+					formatOptions: {showMeasure: false}
+				}"
+					unit="{UoMParallel}" />
 			</cells>
 		</ColumnListItem>
 		<columns>
@@ -61,6 +75,22 @@
 				demandPopin="true">
 				<header>
 					<Text id="_IDGenTextaURURStockParallel" text="Parallel Qty." />
+				</header>
+			</Column>
+
+			
+			<Column id="_IDGenColumnURStockRemainStock" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
+				<header>
+					<Text id="_IDGenTextaURURStockRemainStock" text="Remaintain Stock" />
+				</header>
+			</Column>
+
+			
+			<Column id="_IDGenColumnURStockRemainParallel" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
+				<header>
+					<Text id="_IDGenTextaURURStockRemainParallel" text="Remaintain Parallel" />
 				</header>
 			</Column>
 

@@ -49,7 +49,7 @@
                         afterVariantLoad=".onAfterVariantLoad"
                     >
                         <fb:filterGroupItems>
-                            <fb:FilterGroupItem 
+                            <fb:FilterGroupItem
                                 id="_IDGenFilterGroupProductionOrder"
                                 name="ProductionOrder"
                                 label="Production Order"
@@ -280,6 +280,29 @@
                                 </fb:control>
                             </fb:FilterGroupItem>
 
+
+                            <fb:FilterGroupItem
+                                id="_IDGenFilterProdSup"
+                                name="ProdSup"
+                                label="Production Supervisor"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                            >
+                                <fb:control>
+                                    <MultiComboBox
+                                        id="ProdSup"
+                                        name="ProdSup"
+                                        items="{path: 'ListPO>/ProdSup'}"
+                                    >
+                                        <core:Item
+                                            id="_IDGenItemProdSup"
+                                            key="{ListPO>}"
+                                            text="{ListPO>}"
+                                        />
+                                    </MultiComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+
                         </fb:filterGroupItems>
 
                     </fb:FilterBar>
@@ -503,6 +526,17 @@
                         <Text id="_IDGenOrderStatus" text="Order Status" />
                     </Column>
                     <Column
+                        id="_IDGenColumnProdSup"
+                        popinDisplay="Inline"
+                        minScreenWidth="Desktop"
+                        demandPopin="true"
+                    >
+                        <Text
+                            id="_IDGenTextProdSup"
+                            text="Production Supervisor"
+                        />
+                    </Column>
+                    <Column
                         id="_IDGenColumnShift"
                         popinDisplay="Inline"
                         minScreenWidth="Desktop"
@@ -660,6 +694,11 @@
                             <Text
                                 id="_IDGenTextDisplayOrderStatus"
                                 text="{ListPO>OrderStatus}"
+                            />
+                            <Text
+                                id="_IDGenTextDisplayProdSup"
+                                class="sapThemeBrand-asColor textColorBlue"
+                                text="{ListPO>ProdSup}"
                             />
                             <Text
                                 id="_IDGenTextDisplayShift"

@@ -37,6 +37,7 @@ sap.ui.define(
           Shift: [],
           UserList: [],
           OrderType: [],
+          ProdSup:[],
           Soucre: ""
         });
 
@@ -144,6 +145,7 @@ sap.ui.define(
               var getMRPController = [];
               var getProductionOrder = [];
               var getBatchNo = [];
+              var getProdSup = [];
               var conpieObj = [...data.results];
               console.log(conpieObj);
 
@@ -161,6 +163,7 @@ sap.ui.define(
                 getMRPController.push(value.MRPController);
                 getProductionOrder.push(value.ProductionOrder);
                 getBatchNo.push(value.BatchNo);
+                getProdSup.push(value.ProdSup);
               });
               var uniqueArray = getCombine.filter(function (item, pos) {
                 return getCombine.indexOf(item) == pos;
@@ -179,6 +182,7 @@ sap.ui.define(
               var uniqueMRPController = [...new Set(getMRPController)];
               var uniqueProductionOrder = [...new Set(getProductionOrder)];
               var uniqueBatchNo = [...new Set(getBatchNo)];
+              var uniqueProdSup = [...new Set(getProdSup)];
               oModel.setProperty("/TempOrderListSet", data.results);
               oModel.setProperty("/ProductionOrderListSet", filteredArray);
               oModel.setProperty("/OrderStatus", uniqueOrderStatus);
@@ -191,7 +195,9 @@ sap.ui.define(
               oModel.setProperty("/MRPController", uniqueMRPController);
               oModel.setProperty("/ProductionOrder", uniqueProductionOrder);
               oModel.setProperty("/BatchNo", uniqueBatchNo);
+              oModel.setProperty("/ProdSup", uniqueProdSup);
 
+              
               this.getTable.setBusy(false);
               oModel.refresh(true);
             }.bind(this)
@@ -262,6 +268,7 @@ sap.ui.define(
         var MRPController = this.getView().byId("MRPController");
         var ProductionOrder = this.getView().byId("ProductionOrder");
         var BatchNo = this.getView().byId("BatchNo");
+        var ProdSup = this.getView().byId("ProdSup");
         OrderStatus.setSelectedKeys("REL");
         DateInput.setValue(undefined);
         WorkCenter.removeAllSelectedItems();
@@ -273,7 +280,9 @@ sap.ui.define(
         MRPController.removeAllSelectedItems();
         ProductionOrder.removeAllSelectedItems();
         BatchNo.removeAllSelectedItems();
+        ProdSup.removeAllSelectedItems();
         oFilterBar.fireSearch()
+        
         // oFilterBar.clear();
       },
       _handleEditColumn: function(){

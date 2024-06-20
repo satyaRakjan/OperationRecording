@@ -250,6 +250,7 @@ sap.ui.define(
           Order: this._POId,
           SamplingQty: QtyVal,
           SamplingUnit: UnitVal,
+          Cancelled:false,
           Approve: false,
         };
         var that = this;

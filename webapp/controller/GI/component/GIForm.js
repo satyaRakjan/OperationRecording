@@ -56,14 +56,14 @@ sap.ui.define([], function () {
       valueID: "Den30",
       unit: false,
       headerText: false,
-      visibleTable: false,
+      visibleTable: true,
     },
     {
       label: "Den@30 in Air",
       valueID: "DenAir",
       unit: false,
       headerText: false,
-      visibleTable: false,
+      visibleTable: true,
     },
     {
       label: "Requirement Qty",
@@ -179,6 +179,13 @@ sap.ui.define([], function () {
     {
       label: "Batch No",
       valueID: "Batch",
+      unit: false,
+      headerText: false,
+      visibleTable: true,
+    },
+    {
+      label: "Density @30",
+      valueID: "Den30",
       unit: false,
       headerText: false,
       visibleTable: true,
@@ -407,7 +414,7 @@ sap.ui.define([], function () {
       valueID: "Den30",
       unit: false,
       headerText: false,
-      visibleTable: false,
+      visibleTable: true,
     },
     {
       label: "Density @15",
@@ -591,7 +598,7 @@ sap.ui.define([], function () {
       valueID: "Den30",
       unit: false,
       headerText: false,
-      visibleTable: false,
+      visibleTable: true,
     },
     {
       label: "Plan Qty",

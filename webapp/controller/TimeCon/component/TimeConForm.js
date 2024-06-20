@@ -1,6 +1,13 @@
 sap.ui.define([], function () {
   var Form = [
     {
+      label: "Operation",
+      valueID: "OperationText",
+      unit: false,
+      headerText: false,
+    },
+
+    {
       label: "Work Center",
       valueID: "ActWorkCenter",
       unit: false,

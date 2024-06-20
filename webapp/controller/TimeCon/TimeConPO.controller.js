@@ -752,14 +752,12 @@ sap.ui.define(
             return "No enter End Date";
           }else{
             if( this.isValidDateString(fullSDate) === true && this.isValidDateString(fullEDate) === true ){
-              var timeDifferenceMs =
-              new Date(fullEDate) - new Date(fullSDate) - getBreak;
+              var timeDifferenceMs = new Date(fullEDate) - new Date(fullSDate) - getBreak;
             var hours = Math.floor(timeDifferenceMs / (1000 * 60 * 60));
             var minutes = Math.floor(
               (timeDifferenceMs % (1000 * 60 * 60)) / (1000 * 60)
             );
-            console.log(hours)
-            console.log(minutes)
+            
             return hours + " H, " + minutes + " MIN ";
             }else{
               return 0;
@@ -1450,6 +1448,19 @@ sap.ui.define(
         var result;
         // var that = this;
         switch (oValForm.valueID) {
+          case "OperationText":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new sap.m.Text({
+                  text: this._PassDB.OperationText,
+                }),
+              ],
+            });
+            break;
+
           case "ExeStartDate":
             result = new FormElement({
               label: new Label({

@@ -206,6 +206,7 @@ sap.ui.define(
       },
 
       fetchOdata: function (EntityName, oFilter) {
+        console.log(oFilter)
         var that = this;
         return new Promise(function (resolve, reject) {
           that._oModel.read("/" + EntityName + "?", {
@@ -216,6 +217,7 @@ sap.ui.define(
               resolve(result);
             },
             error: (oError) => {
+              console.log(oError)
               MessageBox.error(oError);
               console.error(oError);
             },

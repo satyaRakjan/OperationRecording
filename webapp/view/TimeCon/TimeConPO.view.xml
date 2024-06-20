@@ -92,6 +92,9 @@
 					text="{TimeConPO>/TimeCon/WorkCenter}" />
 				<ObjectAttribute id="_IDGenObjectAttribute2" title="Operation"
 					text="{TimeConPO>/TimeCon/Operation}" />
+				<ObjectAttribute id="_IDGenObjectAttribute3"
+					text="{TimeConPO>/TimeCon/OperationText}" />
+
 
 
 			</VBox>
