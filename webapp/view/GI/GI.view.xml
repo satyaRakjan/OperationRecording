@@ -188,7 +188,8 @@
                                                 <Text class="sapUiSmallMarginEnd"
                                                     id="_IDGenTextDisplay7"
                                                     text="{path: 'GI>Batch'}" />
-                                                <Button id="_IDGenButton6"  enabled="{parts:[{path: 'GI>/GI/OrderStatus'},{path: 'GI>/GI/OrderType'},{path: 'GI>MRPController'}], formatter: '.setEditBtn'}" type="Transparent" icon="sap-icon://edit" press="onEditBatch" />
+                                                   
+                                                <Button id="_IDGenButton6"  enabled="{parts:[{path: 'GI>/GI/OrderStatus'},{path: 'GI>/GI/OrderType'},{path: 'GI>MRPController'},{path: 'Auth>/NoAuthNoteChg'}],formatter:'.formatter.formatActivityBatch' }" type="Transparent" icon="sap-icon://edit" press="onEditBatch" />
                                             </FlexBox>
                                             <!-- {= ${GI>/GI/OrderStatus} !== 'TECO' } -->
                                         </cells>

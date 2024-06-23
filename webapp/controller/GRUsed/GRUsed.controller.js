@@ -601,7 +601,7 @@ sap.ui.define(
             return sap.ui.core.MessageType.None;
           } else if(sGI == "Pending") {
             return sap.ui.core.MessageType.Warning;
-          }else if(sGI == "Approved" ){
+          }else if(sGI == "Approve" ){
             return sap.ui.core.MessageType.Success;
           }
         }

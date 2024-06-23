@@ -42,6 +42,7 @@ sap.ui.define(
         });
         this.getView().setModel(oModel, "Main");
         var currentDate = { operator: "DATE", values: [new Date()] };
+        console.log(currentDate)
         var datePicker = this.getView().byId("dynamic-range");
         datePicker.setValue(currentDate);
 

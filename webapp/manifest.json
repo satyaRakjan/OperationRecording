@@ -113,8 +113,8 @@
                 "type": "sap.ui.model.json.JSONModel"
             },
             "ZPPE002_Product": {
-                "preload": true,
                 "dataSource": "ZPPE002_SRV",
+                "preload": true,
                 "settings": {
                     "defaultBindingMode": "TwoWay",
                     "defaultCountMode": "Inline",
@@ -136,7 +136,10 @@
                     "refreshAfterChange": false,
                     "metadataUrlParams": {
                         "sap-value-list": "none"
-                    }
+                    },
+                    "headers": {
+                        "sap-language": "en"
+                      }
                 }
             }
         },

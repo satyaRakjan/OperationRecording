@@ -322,7 +322,7 @@ sap.ui.define(
             return sap.ui.core.MessageType.None;
           } else if(sGI == "Pending") {
             return sap.ui.core.MessageType.Warning;
-          }else if(sGI == "Approved" ){
+          }else if(sGI == "Approve" ){
             return sap.ui.core.MessageType.Success;
           }
         
@@ -333,7 +333,6 @@ sap.ui.define(
           return sGI;
 
         }
-
       },
       onSelectionChange: function (oEvent) {
         // var aSelectedItems = oEvent.getParameter("listItems");
@@ -350,6 +349,16 @@ sap.ui.define(
         //   oEvent.getSource().removeSelections(true); // Remove the selections from the table
         //   MessageBox.error("Cannot select rows with non-empty RequirementQty.");
         // }
+      },
+      _convertDate: function (decimalHours) {
+        // Extract the integer part for hours
+        const hours = Math.floor(decimalHours);
+
+        // Extract the fractional part and convert to minutes
+        const minutes = Math.round((decimalHours - hours) * 60);
+
+        // Format the output as "X H, Y MIN"
+        return `${hours} H, ${minutes} MIN`;
       },
 
       _onTableUpate: function (event) {

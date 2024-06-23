@@ -26,25 +26,28 @@ sap.ui.define(
 
     return Controller.extend("zppe0021.controller.ListPO", {
       onInit: function () {
-        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this.oRouter = this.getOwnerComponent().getRouter();
-        var oModel = new JSONModel({
-          ProductionOrderListSet: [],
-          TempOrderListSet: [],
-          OrderStatus: [],
-          UserID: [],
-          WorkCenter: [],
-          Shift: [],
-          UserList: [],
-          OrderType: [],
-          ProdSup:[],
-          Soucre: ""
-        });
-
-        this.getView().setModel(oModel, "ListPO");
         this.oRouter
           .getRoute("RouteListPO")
           .attachPatternMatched(this._onProductMatched, this);
+
+        
+          var oModel = new JSONModel({
+            ProductionOrderListSet: [],
+            TempOrderListSet: [],
+            OrderStatus: [],
+            UserID: [],
+            WorkCenter: [],
+            Shift: [],
+            UserList: [],
+            OrderType: [],
+            ProdSup:[],
+            Soucre: ""
+          });
+  
+
+
+        this.getView().setModel(oModel, "ListPO");
         var oView = this.getView();
 
         this._assignUser = Fragment.load({
@@ -75,6 +78,8 @@ sap.ui.define(
           });
       },
       _onProductMatched: function (oEvent) {
+        this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        // this.getView().setModel(this._oModel);
         this._Plant = oEvent.getParameter("arguments").Plant;
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
@@ -121,8 +126,7 @@ sap.ui.define(
         this._clearFilterBar();
         this.refreshView(this.getFilter);
       },
-      refreshView: async function (sFilter) {
-        console.log(sFilter);
+      refreshView:  function (sFilter) {
         var oModel = this.getView().getModel("ListPO");
 
         var getOdata = this.fetchOdata(
@@ -227,6 +231,7 @@ sap.ui.define(
         });
       },
       fetchOdata: function (EntityName, oExpand, oFilter) {
+        console.log(EntityName)
         var setFilter = [],
           setExpand = {
             $format: "json",

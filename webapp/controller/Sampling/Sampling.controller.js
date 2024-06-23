@@ -199,7 +199,7 @@ sap.ui.define(
       highlightFormatter: function (sApprove,sCancel) {
           if (sApprove === true) {
             if(sCancel === true){
-              return sap.ui.core.MessageType.Warning;
+              return sap.ui.core.MessageType.Error;
             }else{
               return sap.ui.core.MessageType.Success;
             }

@@ -5,15 +5,18 @@ sap.ui.define(
     "sap/ui/model/Filter",
     "sap/m/MessageBox",
     "sap/ui/core/Fragment",
-    "sap/m/MessageToast"
+    "sap/m/MessageToast",
+    "zppe0021/baseController/formatValue",
   ],
   /**
    * @param {typeof sap.ui.core.mvc.Controller} Controller
    */
-  function (Controller, JSONModel, Filter, MessageBox, Fragment, MessageToast) {
+  function (Controller, JSONModel, Filter, MessageBox, Fragment, MessageToast,formatValue) {
     "use strict";
 
     return Controller.extend("zppe0021.controller.DetailPO", {
+      formatter: formatValue,
+
       onInit: function () {
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         this._AttachModel = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
@@ -244,315 +247,195 @@ sap.ui.define(
 
       },
       _CalWeight: async function (sModel) {
-        var CalWeightSet = await this.fetchOdata("CalWeightSet", [
-          // new Filter("Division", "EQ", this._PassDB.Division),
-          new Filter("Plant", "EQ", this._Plant),
-          new Filter("OrderType", "EQ", this._PassDB.OrderType),
-        ]);
-        var oModel = this.getView().getModel("DetailPo");
-        var getProductList = oModel.getProperty("/ProductList");
-        var passPO;
-        if (this._PassDB.CombinationOrder !== "") {
-          var getCombined = this._PassDB.CombinationOrder;
-          var ComponentTemp = this._ListPO.find(function (val) {
-            return val.ProductionOrder === getCombined;
-          });
-
-          console.log(ComponentTemp)
-          passPO = this._Combine;
-
-
-        } else {
-          passPO = this._POId;
-        }
-
-        var foundProduct = getProductList.find(sVal => sVal.ProductCode === this._PassDB.ProductCode);
-        var weightPerUnit = 0.000;
-   
-        // var foundCal = CalWeightSet.results.find(sVal => sVal.Customer === this._PassDB.Customer.replace(/^0+/, ''));
-        console.log(passPO)
-        var getComponent = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", passPO)]);
-        var matCodeBom = getComponent.results.find(sVal => sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
-        var getDen = "0.000";
-    
-        var getUnit = await this.fetchOdata("MatAddUoMSet", [
-          new Filter("Material", "EQ", this._PassDB.ProductCode),
-        ]);
-        var getConvertUnit = "";
-        var FoundUnit = getUnit.results.find(sVal => sVal.UoM !== this._PassDB.Unit);
-        if (FoundUnit) {
-          getConvertUnit = FoundUnit.UoM
-        }
-        var getConvertQty = await new Promise((resolve, reject) => {
-          var setPath =
-            "/ConvertUoMSet(ProductCode='" +
-            String(this._PassDB.ProductCode) +
-            "',Plant='" +
-            String(this._Plant) +
-            "',Batch='" +
-            String("") +
-            "',UoMIn='" +
-            String(this._PassDB.Unit) +
-            "',UoMOut='" +
-            String(getConvertUnit) +
-            "',QuantityIn=" +
-            encodeURIComponent(1 + "m") +
-            ",TempDegree=" +
-            encodeURIComponent(0 + "m") +
-            ",Density=" +
-            encodeURIComponent(0 + "m") +
-            ",DenDV=" +
-            true +
-            ")";
-          console.log(setPath);
-          this._oModel.read(setPath, {
-            method: "GET",
-            success: (oData) => {
-              console.log(oData);
-              resolve(oData.QuantityOut);
-            },
-            error: (oError) => {
-              console.log(oError);
-              reject(0);
-            },
-          });
-        });
-        console.log(matCodeBom)
-        console.log(this._PassDB)
-        if (matCodeBom) {
-          this._PassDB["matCodeBom"] = matCodeBom.ProductCode;
-          this._PassDB["PlantBom"] = matCodeBom.Plant;
-          this._PassDB["BatchBom"] = matCodeBom.Batch;
-          console.log(matCodeBom)
-          if (matCodeBom.Batch) {
-            //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
-
-            getDen = await new Promise((resolve, reject) => {
-              var setPath =
-                "/GetDensitySet(Material='" +
-                String(matCodeBom.ProductCode) +
-                "',Plant='" +
-                String(matCodeBom.Plant) +
-                "',Batch='" +
-                String(matCodeBom.Batch) +
-                "')";
-              console.log(setPath);
-              this._oModel.read(setPath, {
-                method: "GET",
-                success: (oData) => {
-                  console.log(oData);
-                  resolve(oData.Density30);
-                },
-                error: (oError) => {
-                  console.log(oError)
-                  reject(0);
-                },
-              });
+        try {
+          var CalWeightSet = await this.fetchOdata("CalWeightSet", [
+            // new Filter("Division", "EQ", this._PassDB.Division),
+            new Filter("Plant", "EQ", this._Plant),
+            new Filter("OrderType", "EQ", this._PassDB.OrderType),
+          ]);
+          var oModel = this.getView().getModel("DetailPo");
+          var getProductList = oModel.getProperty("/ProductList");
+          var passPO;
+          if (this._PassDB.CombinationOrder !== "") {
+            var getCombined = this._PassDB.CombinationOrder;
+            var ComponentTemp = this._ListPO.find(function (val) {
+              return val.ProductionOrder === getCombined;
             });
-
-
-
+  
+            console.log(ComponentTemp)
+            passPO = this._Combine;
+  
+  
           } else {
-            getDen = 0;
+            passPO = this._POId;
           }
-
-          //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
-          this._PassDB["originDen"] = getDen;
-          this._PassDB["DA"] = getDen;
-          if (parseFloat(getDen) > 0) {
-            this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
-
+  
+          var foundProduct = getProductList.find(sVal => sVal.ProductCode === this._PassDB.ProductCode);
+          var weightPerUnit = 0.000;
+     
+          // var foundCal = CalWeightSet.results.find(sVal => sVal.Customer === this._PassDB.Customer.replace(/^0+/, ''));
+          console.log(passPO)
+          var getComponent = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", passPO)]);
+          var matCodeBom = getComponent.results.find(sVal => sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
+          var getDen = "0.000";
+        
+          var getUnit = await this.fetchOdata("MatAddUoMSet", [
+            new Filter("Material", "EQ", this._PassDB.ProductCode),
+          ]);
+          var getConvertUnit = "";
+          var FoundUnit = getUnit.results.find(sVal => sVal.UoM !== this._PassDB.Unit);
+          if (FoundUnit) {
+            getConvertUnit = FoundUnit.UoM
           }
-          console.log(foundProduct)
-          console.log(this._PassDB.Unit)
-          if(this._PassDB.Unit === "CAR" && foundProduct){
-            console.log(foundProduct)
-            console.log(matCodeBom.BaseUnit )
-            weightPerUnit = parseFloat(foundProduct.L_KG);
-            if (matCodeBom.BaseUnit === "KG") {
-              weightPerUnit = parseFloat(foundProduct.L_KG);
-              this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);
+          var getConvertQty = await new Promise((resolve, reject) => {
+            var setPath =
+              "/ConvertUoMSet(ProductCode='" +
+              String(this._PassDB.ProductCode) +
+              "',Plant='" +
+              String(this._Plant) +
+              "',Batch='" +
+              String("") +
+              "',UoMIn='" +
+              String(this._PassDB.Unit) +
+              "',UoMOut='" +
+              String(getConvertUnit) +
+              "',QuantityIn=" +
+              encodeURIComponent(1 + "m") +
+              ",TempDegree=" +
+              encodeURIComponent(0 + "m") +
+              ",Density=" +
+              encodeURIComponent(0 + "m") +
+              ",DenDV=" +
+              true +
+              ")";
+            console.log(setPath);
+            this._oModel.read(setPath, {
+              method: "GET",
+              success: (oData) => {
+                console.log(oData);
+                resolve(oData.QuantityOut);
+              },
+              error: (oError) => {
+                console.log(oError);
+                reject(0);
+              },
+            });
+          });
+          console.log(matCodeBom)
+          console.log(this._PassDB)
+          if (matCodeBom) {
+            this._PassDB["matCodeBom"] = matCodeBom.ProductCode;
+            this._PassDB["PlantBom"] = matCodeBom.Plant;
+            this._PassDB["BatchBom"] = matCodeBom.Batch;
+            console.log(matCodeBom)
+            if (matCodeBom.Batch) {
+              //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
+  
+              getDen = await new Promise((resolve, reject) => {
+                var setPath =
+                  "/GetDensitySet(Material='" +
+                  String(matCodeBom.ProductCode) +
+                  "',Plant='" +
+                  String(matCodeBom.Plant) +
+                  "',Batch='" +
+                  String(matCodeBom.Batch) +
+                  "')";
+                console.log(setPath);
+                this._oModel.read(setPath, {
+                  method: "GET",
+                  success: (oData) => {
+                    console.log(oData);
+                    resolve(oData.Density30);
+                  },
+                  error: (oError) => {
+                    console.log(oError)
+                    reject(0);
+                  },
+                });
+              });
+  
+  
+  
             } else {
+              getDen = 0;
+            }
+  
+            //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
+            this._PassDB["originDen"] = getDen;
+            this._PassDB["DA"] = getDen;
+            if (parseFloat(getDen) > 0) {
+              this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
+  
+            }
+            console.log(foundProduct)
+            console.log(this._PassDB.Unit)
+            if(this._PassDB.Unit === "CAR" && foundProduct){
+              console.log(foundProduct)
+              console.log(matCodeBom.BaseUnit )
+              weightPerUnit = parseFloat(foundProduct.L_KG);
+              if (matCodeBom.BaseUnit === "KG") {
+                weightPerUnit = parseFloat(foundProduct.L_KG);
+                this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);
+              } else {
+                if (parseFloat(getDen) > 0) {
+                  weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
+                  console.log(weightPerUnit)
+                  weightPerUnit = weightPerUnit;
+                  this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);              
+                }else{
+                  this._PassDB["weightPerUnit"] = 0;
+                  this._PassDB["weightLower"] = 0;
+                  this._PassDB["weightHigher"] = 0;
+                }
+              }
+           
+            }else if(this._PassDB.MRPController === "F60" && foundProduct){
+              console.log(true)
+              weightPerUnit = parseFloat(foundProduct.L_KG);
+              this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);          
+            }else if(this._PassDB.Unit === "L30" && foundProduct){
+              weightPerUnit = parseFloat(foundProduct.L_KG)
+              console.log(weightPerUnit)
+              console.log(parseFloat(getDen) - 0.0011)
               if (parseFloat(getDen) > 0) {
                 weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
                 console.log(weightPerUnit)
-                weightPerUnit = weightPerUnit;
-                this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);              
-              }else{
-                this._PassDB["weightPerUnit"] = 0;
-                this._PassDB["weightLower"] = 0;
-                this._PassDB["weightHigher"] = 0;
               }
+              this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);     
             }
-         
-          }else if(this._PassDB.MRPController === "F60" && foundProduct){
-            console.log(true)
-            weightPerUnit = parseFloat(foundProduct.L_KG);
-            this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);          
-          }else if(this._PassDB.Unit === "L30" && foundProduct){
-            weightPerUnit = parseFloat(foundProduct.L_KG)
+  
+            else{
+              console.log(true)
+              if (matCodeBom.BaseUnit === "KG") {
+                weightPerUnit = parseFloat(getConvertQty)
+                this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);            
+              } else {
+                if (parseFloat(getDen) > 0) {
+                  weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
+                  console.log(weightPerUnit)
+                  this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);              
+                }else{
+               
+                  this._PassDB["weightPerUnit"] = 0;
+                  this._PassDB["weightLower"] = 0;
+                  this._PassDB["weightHigher"] = 0;
+                }
+               
+              }
+  
+           
+            }
             console.log(weightPerUnit)
-            console.log(parseFloat(getDen) - 0.0011)
-            if (parseFloat(getDen) > 0) {
-              weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
-              console.log(weightPerUnit)
-            }
-            this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);     
+       
           }
-
-          else{
-            console.log(true)
-            if (matCodeBom.BaseUnit === "KG") {
-              weightPerUnit = parseFloat(getConvertQty)
-              this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);            
-            } else {
-              if (parseFloat(getDen) > 0) {
-                weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
-                console.log(weightPerUnit)
-                this.findWeightRange(weightPerUnit,CalWeightSet,matCodeBom,foundProduct);              
-              }else{
-             
-                this._PassDB["weightPerUnit"] = 0;
-                this._PassDB["weightLower"] = 0;
-                this._PassDB["weightHigher"] = 0;
-              }
-             
-            }
-
-         
-          }
-          console.log(weightPerUnit)
-          // if (parseFloat(getDen) > 0) {
-          //   this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
-          //    //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
-          //   if (matCodeBom.MRPController.startsWith('I') || matCodeBom.MRPController.startsWith('R')) {
-
-          //     if (this._PassDB.Unit === "CAR" && foundProduct) {
-
-
-          //       weightPerUnit = parseFloat(foundProduct.L_KG);
-          //       if (matCodeBom.BaseUnit === "KG") {
-          //         weightPerUnit = parseFloat(foundProduct.L_KG);
-          //       } else {
-          //         weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
-          //         weightPerUnit = weightPerUnit
-          //       }
-          //     } else {
-          //       if(this._PassDB.MRPController === "F60" && foundProduct){
-          //         console.log(true)
-          //         weightPerUnit = parseFloat(foundProduct.L_KG);
-          //       }else{
-          //         if (matCodeBom.BaseUnit === "KG") {
-
-          //           weightPerUnit = parseFloat(getConvertQty)
-          //         } else {
-          //           weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
-          //           weightPerUnit = weightPerUnit
-          //         }
-          //       }
-         
-          //     }
-
-          //     var foundCal = [],foundCustomer,NofoundCustomer ;
-          //     if(this._PassDB.Division.length >0){
-          //       foundCal = CalWeightSet.results.filter(sVal => sVal.Division === this._PassDB.Division);
-          //       if(foundCal.length > 0){
-          //         if(this._PassDB.OwnerShip.length > 0){
-          //           foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
-          //           console.log(foundCustomer)
-          //           if(foundCustomer.length > 0){
-          //             foundCal = foundCustomer
-          //           }else{
-          //             NofoundCustomer = CalWeightSet.results.filter(sVal =>  sVal.Division === "");
-          //             if(NofoundCustomer.length > 0){
-          //               foundCal = NofoundCustomer;
-          //             }
-          //           }
-          //         }else{
-    
-          //         }
-          //       }
-         
-          //     }else{
-          //       foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "");
-          //       if(foundCal.length > 0){
-          //         if(this._PassDB.OwnerShip.length > 0){
-          //           foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
-          //           if(foundCustomer.length > 0){
-          //             foundCal = foundCustomer
-          //           }
-          //         }else{
-          //           console.log("Not Found")
-          //         }
-          //       }
-          //     }
-
+  
+  
+  
+  
+        } catch (error) {
           
-          //     console.log( CalWeightSet.results)
-          //     console.log("OwnerShip Order "+this._PassDB.OwnerShip)
-          //     console.log("Division Order "+this._PassDB.Division)
-          //     console.log(foundCal)
-
-        
-             
-            
-
-          //     let weightRange = null;
-
-          //     for (let i = 0; i < foundCal.length; i++) {
-          //       let range = foundCal[i];
-          //       let weightFrom = parseFloat(range.WeightFrom);
-          //       let weightTo = parseFloat(range.WeightTo);
-
-          //       if (weightPerUnit >= weightFrom && weightPerUnit <= weightTo) {
-          //         weightRange = range;
-          //       }
-          //     }
-          //     if (weightRange) {
-          //       if (weightRange.Customer === "10000012") {
-          //         weightPerUnit = 1.00025 * weightPerUnit;
-          //         weightPerUnit = weightPerUnit
-          //       }
-          //       console.log(weightRange)
-          //       if (parseFloat(weightRange.Under) < 0) {
-
-          //         weightLower = parseFloat(weightPerUnit) + ((parseFloat(weightPerUnit) * parseFloat(weightRange.Under)) / 100);
-          //       } else {
-          //         weightLower = parseFloat(weightPerUnit) - ((parseFloat(weightPerUnit) * parseFloat(weightRange.Under)) / 100);
-          //       }
-
-          //       weightHigher = parseFloat(weightPerUnit) + ((parseFloat(weightPerUnit) * parseFloat(weightRange.Over)) / 100);
-
-          //       var decimalLenght = 2;
-          //       if (this._PassDB.OrderType === "FL01" && this._Plant === "2003") {
-          //         decimalLenght = 3;
-          //       }
-          //       this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
-          //       this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);
-          //       this._PassDB["weightHigher"] = weightHigher.toFixed(decimalLenght);
-          //     }
-          //   } else {
-          //     // this._PassDB["DA"] = 0;
-          //     this._PassDB["weightPerUnit"] = 0;
-          //     this._PassDB["weightLower"] = 0;
-          //     this._PassDB["weightHigher"] = 0;
-
-          //   }
-
-        
-          // } else {
-          //   this._PassDB["DA"] = getDen;
-          //   this._PassDB["weightPerUnit"] = 0;
-          //   this._PassDB["weightLower"] = 0;
-          //   this._PassDB["weightHigher"] = 0;
-   
-          // }
-
         }
-
-
-
-
+       
         sModel.setProperty("/ProductionOrder", this._PassDB);
         sModel.refresh(true);
         this._HeaderPage.setBusy(false)
@@ -693,6 +576,15 @@ sap.ui.define(
    
 
       },
+      // formatActivity:function(sTECO,sState){
+      //   if(sTECO === "TECO"){
+      //     return false
+      //   }else{
+
+      //     return sState
+      //   }
+
+      // },
       formatDateLabel: function (sOrderType, sLabel, sText) {
         console.log(sLabel)
         if (sOrderType === "FL01") {

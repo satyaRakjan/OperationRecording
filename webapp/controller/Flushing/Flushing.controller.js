@@ -595,7 +595,7 @@ sap.ui.define(
             } else if (GI_CANCEL == true && CancelConfirm == false) {
               return sap.ui.core.MessageType.Warning;
             } else if (GI_CANCEL == true && CancelConfirm == true) {
-              return sap.ui.core.MessageType.Warning;
+              return sap.ui.core.MessageType.Error;
             }
           } else {
             if (GI_CANCEL == true && CancelConfirm == true) {

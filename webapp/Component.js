@@ -8,8 +8,9 @@ sap.ui.define(
     "sap/ui/Device",
     "zppe0021/model/models",
     "sap/ui/core/routing/HashChanger",
+    "sap/ui/model/json/JSONModel",
   ],
-  function (UIComponent, Device, models, HashChanger) {
+  function (UIComponent, Device, models, HashChanger, JSONModel) {
     "use strict";
 
     return UIComponent.extend("zppe0021.Component", {
@@ -23,16 +24,29 @@ sap.ui.define(
        * @override
        */
       init: function () {
+        var oModel = new JSONModel();
+        this.setModel(oModel);
+
         // call the base component's init function
         UIComponent.prototype.init.apply(this, arguments);
-
+        var oRouter = this.getRouter();
         this.getRouter().initialize();
 
-        this.setModel(models.createDeviceModel(), "device");
+        // this.setModel(models.createDeviceModel(), "device");
         this.setModel(this.getModel("ZPPE002_Product"));
         this.setModel(this.getModel("API_CV_ATTACHMENT_SRV1"));
 
-        
+        var oModel = new JSONModel({
+          NoAuthAppv: false,
+          NoAuthQty: false,
+          NoAuthNote: false,
+          NoAuthBatch: false,
+          NoAuthQtyChg: false,
+          NoAuthNoteChg: false,
+          NoAuthBatchChg: false
+        });
+        this.setModel(oModel, "Auth");
+        oRouter.attachRouteMatched(this._onBeforeRouteMatched, this);
 
 
 
@@ -60,35 +74,52 @@ sap.ui.define(
 
 
         }
-        console.log(getTempModel)
-        // window.addEventListener('popstate', this.checkUrl.bind(this));
-        // window.addEventListener('hashchange',  this.checkUrl.bind(this));
-        window.addEventListener("hashchange", (event) => {
-          // console.log(event)
-          // console.log(`Hash changed from ${event.oldURL}`);
+       
+
+      
+      },
+      createOdata: function (EntityName, oVal) {
+        var that = this;
+        console.log(EntityName)
+        console.log(oVal)
+        return new Promise(function (resolve, reject) {
+          that.getModel("ZPPE002_Product").create("/" + EntityName, oVal, {
+            success: (oData, response) => {
+              console.log(oData)
+              resolve(oData);
+            },
+            error: (oError) => {
+              console.log(oError);
+              reject(oError);
+            },
+          });
         });
-        // setInterval( this.checkUrl.bind(this), 1000);
-        // if(getTempModel){}
+      },
+ 
+      _onBeforeRouteMatched: function (oEvent) {
+        console.log(oEvent)
+        var checkAuthen = this.createOdata("AuthAppvSet", {
+          NoAuthAppv: false,
+        });
 
-        // window.addEventListener("beforeunload", this.onBeforeUnload.bind(this));
-        // window.addEventListener("unload", this.onUnload.bind(this));
+        var that = this;
+        checkAuthen
+          .then(
+            function (data) {
+
+              var oModel = new JSONModel(data);
+              that.setModel(oModel, "Auth");
+              console.log(data)
+       
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            console.log(oError);
+          });
+
       },
 
-      onBeforeUnload: function (event) {
-        // Your custom logic here
-        var unsavedChanges = true; // Check if there are unsaved changes
-        if (unsavedChanges) {
-          event.preventDefault();
-          event.returnValue =
-            "Changes you made may not be saved. Are you sure you want to leave?"; // Modern browsers require this assignment
-        }
-      },
-      onUnload: function () {
-        // console.log(true);
-        // // Navigate to the first page
-        // var oRouter = sap.m.routing.Router.getRouter();
-        // oRouter.navTo("RouteMain"); // Replace "firstPage" with your actual route name
-      },
+
     });
   }
 );

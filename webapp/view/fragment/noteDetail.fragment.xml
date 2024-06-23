@@ -12,7 +12,8 @@
 		<buttons>
 			<Button id="btn_NewLine" type="Emphasized" text="New Line" press="_onNewLine"
 				ariaHasPopup="Dialog" />
-			<Button id="btn_addSave" type="Accept"  enabled="{= ${DetailPo>/ProductionOrder/OrderStatus} !== 'TECO' }" text="Save" press="_onSaveNote"
+			
+			<Button id="btn_addSave" type="Accept"  enabled="{parts:[{path: 'DetailPo>/ProductionOrder/OrderStatus'},{path: 'Auth>/NoAuthNoteChg'}],formatter:'.formatter.formatActivity' }" text="Save" press="_onSaveNote"
 				ariaHasPopup="Dialog" />
 			<Button id="btn_addCancel" text="Close" press="_onCancelNote"
 				ariaHasPopup="Dialog" />

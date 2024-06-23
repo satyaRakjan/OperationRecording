@@ -234,7 +234,7 @@ sap.ui.define(
 
 
 
-
+        // this._refreshView(sType);
       },
       _refreshView: async function (sType) {
         if (this._PassDB.MRPController.startsWith("I") === true && this._ListPO.OrderType === "FL01") {
@@ -2240,7 +2240,7 @@ sap.ui.define(
             } else if (GI_CANCEL == true && CancelConfirm == false) {
               return sap.ui.core.MessageType.Warning;
             } else if (GI_CANCEL == true && CancelConfirm == true) {
-              return sap.ui.core.MessageType.Warning;
+              return sap.ui.core.MessageType.Error;
             }
           } else {
             if (GI_CANCEL == true && CancelConfirm == true) {
@@ -2318,7 +2318,7 @@ sap.ui.define(
         var oModel = this.getView().getModel("GIBatch");
        
         if (sUnit === "L30") {
-  
+          
           var getRemain = this.remaintainStock(sScreenType, sBatch, sLocation, sActual, sOnHand,sUseQty, sQty, sConvertQty,sTank,sUnit,true,sRemainStock,sRemainParrallel,sIndex,sType);
           getRemain = getRemain.replace(/,/g, '');
           console.log(getRemain)
@@ -2424,9 +2424,11 @@ sap.ui.define(
       ) {
         // var getRemain = this.remaintainStock(sScreenType, sBatch, sLocation, sActual, sOnHand,sUseQty, sQty, sConvertQty,sTank,sUnit,sIndex,sType);
         //   getRemain = getRemain.replace(/,/g, '');
+        var result = 0.000;
         var NetQty = parseFloat(sNetQty);
         console.log(sNetQty)
         if(sUnit === "L30"){
+          result = NetQty;
           // NetQty = await this.convertUom(
           //   sMaterial,
           //   sPlant,
@@ -2438,15 +2440,17 @@ sap.ui.define(
           //   parseFloat(0),
           // );
 
+        }else{
+          var ActualUsed = this.ReturnActual(Before, After, sScreenType)
+          // parseFloat(Size) * parseFloat(Qty);
+  
+           result = parseFloat(NetQty) - parseFloat(ActualUsed);
+          // result = this.formatNumberWithCommas(result);
+          if (isNaN(result)) {
+            result = 0;
+          }
         }
-        var ActualUsed = this.ReturnActual(Before, After, sScreenType)
-        // parseFloat(Size) * parseFloat(Qty);
-
-        var result = parseFloat(NetQty) - parseFloat(ActualUsed);
-        // result = this.formatNumberWithCommas(result);
-        if (isNaN(result)) {
-          result = 0;
-        }
+      
         if (sEmty == true) {
           result = "0.000";
         }
@@ -2803,12 +2807,11 @@ sap.ui.define(
             if(sParallel === true){
               setOnHand = sRemainParrallel;
               setQty = sActual;
-            }else{
+            }else if(sParallel === false){
               setOnHand = sRemainStock;
               setQty  = sQty;
             }
-            console.log(sRemainStock)
-            console.log(setOnHand)
+     
             // getListItem = getListItem.filter(item => item.Batch === sBatch && item.Location === sLocation );
             // var newList = [];
             // if (getListItem) {
@@ -2825,12 +2828,13 @@ sap.ui.define(
             if (sType === "addMany") {
               var objectArr = this.oBatchDialog.getModel("dialog").getProperty("/listItem")
               var objectsRange ;
-              if(sUnit === "L30"){
-                 objectsRange = objectArr.slice(0, sIndex);
-              }else{
-                objectsRange = objectArr.slice(0, sIndex + 1);
-              }
-              console.log(objectsRange)
+              objectsRange = objectArr.slice(0, sIndex + 1);
+              // if(sUnit === "L30"){
+              //    objectsRange = objectArr.slice(0, sIndex);
+              // }else{
+           
+              // }
+              // console.log(objectsRange)
               var sumMany = 0.000;
                 objectsRange = objectsRange.filter(item =>  item.Batch === sBatch && item.Location === sLocation );
                 // sumQty = newList.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
@@ -2843,20 +2847,26 @@ sap.ui.define(
        
   
               if (sIndex === 0) {
+                console.log(sTank)
                 if(sTank === false){
-                  if(sUnit === "L30"){
-                    // remain =  parseFloat(sumQty);
-                  }else{
-                    remain = parseFloat(setQty);
-                  }
-                  remain = parseFloat(setOnHand) - parseFloat(remain) ;
+                  // remain = setQty;
+                  console.log(setQty)
+                  remain = parseFloat(setQty) ;
+                  remain = parseFloat(setOnHand) - parseFloat(remain);
+                  console.log(remain)
+                  return customFormat.FormatCurrency(remain.toFixed(3));
+
+                  // if(sUnit === "L30"){
+                  //   // remain =  parseFloat(sumQty);
+                  // }else{
+                  //   remain = parseFloat(setQty);
+                  // }
   
-                }else{
+                }else if(sTank === true){
                   remain = parseFloat(setOnHand) ;
+                  return customFormat.FormatCurrency(remain.toFixed(3));
                   // - parseFloat(sumQty);
                 }
-                
-                return customFormat.FormatCurrency(remain.toFixed(3));
               } else {
                 if(objectsRange.length>0){
                   sumMany = objectsRange.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Qty), 0);
@@ -2872,7 +2882,7 @@ sap.ui.define(
                   // sumQty =  parseFloat(sQty)  + parseFloat(sumQty);
                   sumQty = parseFloat(sumQty) + parseFloat(sumMany);
                   remain = parseFloat(setOnHand) - parseFloat(sumQty);
-                }else{
+                }else if(sTank === true){
                   console.log(true)
                   remain = parseFloat(setOnHand) - parseFloat(sumMany);
                 }
@@ -2891,12 +2901,14 @@ sap.ui.define(
                   //   sumQty = newList.reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.Actual), 0);
   
                   // }
-                  if(sUnit === "L30"){
-                    // remain =  parseFloat(sumQty);
-                  }else{
-                    remain = parseFloat(setQty) ;
+                  // if(sUnit === "L30"){
+                  //   // remain =  parseFloat(sumQty);
+                  // }else{
+                  //   remain = parseFloat(setQty) ;
   
-                  }
+                  // }
+                  console.log(setOnHand)
+                  remain = parseFloat(setQty) ;
                   remain = parseFloat(setOnHand) - parseFloat(remain);
   
              
@@ -2947,7 +2959,7 @@ sap.ui.define(
       },
       Density30: async function (sMat, sPlant, sBatch) {
         console.log(sBatch)
-        if (sBatch) {
+        if (sBatch && sPlant && sMat) {
           var getDensity = new Promise((resolve, reject) => {
             var setPath =
               "/GetDensitySet(Material='" +
@@ -3681,7 +3693,7 @@ sap.ui.define(
                         path: callFunction.formatPath("01", sType, "ConvertQty"),
                       },
                       {
-                        path: callFunction.formatPath("01", sType, "Tank"),
+                        path: callFunction.formatPath("01", sType, "EmptyTank"),
                       },
                       {
                         path: callFunction.formatPath("01", sType, "RemainStock"),
@@ -4241,7 +4253,7 @@ sap.ui.define(
                           var objectArr = this.oBatchDialog.getModel("dialog").getProperty("/listItem");
                           var objectsRange = objectArr.slice(0, sIndex + 1);
                           if (sIndex === 0) {
-                            if (parseFloat(objectsRange[0].MeterBefore) === 0 && parseFloat(objectsRange[0].MeterAfter) === 0) {
+                            if (parseFloat(objectsRange[0].MeterAfter) === 0) {
                               result = parseFloat(result);
                             } else {
                               result = parseFloat(result) - parseFloat(setQty);
@@ -4267,7 +4279,19 @@ sap.ui.define(
                         } else {
                           var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
                           console.log(getObject)
-                          if (sScreenType === "03" && parseFloat(getObject.MeterAfter) === 0 && parseFloat(getObject.MeterBefore) === 0) {
+                          if (sScreenType === "03" && parseFloat(getObject.MeterAfter) > 0) {
+                            return customFormat.FormatCurrency(result);
+                          }else if(sScreenType === "01"){
+                            console.log(sDL)
+                            var VolumeObs = parseFloat(sMeterAfter) - parseFloat(sMeterBefore);
+                            
+                            if (sDL === "D/L") {
+                    
+                              setQty = parseFloat(VolumeObs) * 10;
+                            } else if (sDL === "L") {
+                              setQty = parseFloat(VolumeObs);
+                            }
+                            result = parseFloat(result) - parseFloat(setQty);
                             return customFormat.FormatCurrency(result);
                           } else {
                             result = parseFloat(result) - parseFloat(setQty);
@@ -4386,7 +4410,7 @@ sap.ui.define(
                   
                             if(sBaseUnit ==="DR"){
                               var sum = objectsRange.reduce((acc, obj) => {
-                                if (parseFloat(obj.MeterBefore) === 0 && parseFloat(obj.MeterAfter) === 0) {
+                                if (parseFloat(obj.MeterAfter) === 0) {
                                   return acc; // Skip this object
                                 } else {
                                   return acc + parseFloat(obj.Actual); // Add the "Actual" value to the sum
@@ -4414,7 +4438,7 @@ sap.ui.define(
                           return customFormat.FormatCurrency(result);
                         } else {
                           var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
-                          if (parseFloat(getObject.MeterAfter) === 0 && parseFloat(getObject.MeterBefore) === 0) {
+                          if (parseFloat(getObject.MeterAfter) === 0) {
                             if(sBaseUnit ==="DR"){
                               result = result / parseFloat(sSize)
                             }else if(sBaseUnit ==="EA" ||sBaseUnit ==="L30"){
@@ -5592,57 +5616,61 @@ sap.ui.define(
         sTemp,
         sDen
       ) {
-        console.log(sBatch)
-        if (parseFloat(sQty) > 0) {
-          var encodedsQty = encodeURIComponent(sQty + "m");
-          console.log(encodedsQty)
-          var TempDegree = encodeURIComponent(sTemp + "m");
-          var Den = encodeURIComponent(sDen + "m");
-          console.log(sDen)
-          try {
-            var getConvertQty = new Promise((resolve, reject) => {
-              var setPath =
-                "/ConvertUoMSet(ProductCode='" +
-                String(sPoCode) +
-                "',Plant='" +
-                String(sPlant) +
-                "',Batch='" +
-                String(sBatch) +
-                "',UoMIn='" +
-                String(sUnitIn) +
-                "',UoMOut='" +
-                String(sUnitOut) +
-                "',QuantityIn=" +
-                encodedsQty +
-                ",TempDegree=" +
-                TempDegree +
-                ",Density=" +
-                Den +
-                ",DenDV=" +
-                this._checkDA +
-                ")";
-              console.log(setPath);
-              this._oModel.read(setPath, {
-                method: "GET",
-                success: (oData) => {
-                  console.log(oData);
-                  resolve(oData.QuantityOut);
-                },
-                error: (oError) => {
-                  console.log(oError);
-                  reject(0);
-                },
+
+        if(sUnitIn && sUnitOut ){
+          if (parseFloat(sQty) > 0) {
+            var encodedsQty = encodeURIComponent(sQty + "m");
+            console.log(encodedsQty)
+            var TempDegree = encodeURIComponent(sTemp + "m");
+            var Den = encodeURIComponent(sDen + "m");
+            console.log(sDen)
+            try {
+              var getConvertQty = new Promise((resolve, reject) => {
+                var setPath =
+                  "/ConvertUoMSet(ProductCode='" +
+                  String(sPoCode) +
+                  "',Plant='" +
+                  String(sPlant) +
+                  "',Batch='" +
+                  String(sBatch) +
+                  "',UoMIn='" +
+                  String(sUnitIn) +
+                  "',UoMOut='" +
+                  String(sUnitOut) +
+                  "',QuantityIn=" +
+                  encodedsQty +
+                  ",TempDegree=" +
+                  TempDegree +
+                  ",Density=" +
+                  Den +
+                  ",DenDV=" +
+                  this._checkDA +
+                  ")";
+                console.log(setPath);
+                this._oModel.read(setPath, {
+                  method: "GET",
+                  success: (oData) => {
+                    console.log(oData);
+                    resolve(oData.QuantityOut);
+                  },
+                  error: (oError) => {
+                    console.log(setPath);
+                    console.log(oError);
+                    reject(0);
+                  },
+                });
               });
-            });
-            var result = await getConvertQty;
-            return result;
-          } catch (oError) {
+              var result = await getConvertQty;
+              return result;
+            } catch (oError) {
+              return 0;
+            }
+  
+          } else {
             return 0;
           }
-
-        } else {
-          return 0;
         }
+
       },
       onValueHelpProductCode: function (oEvent) {
         var sInputValue = oEvent.getSource().getValue();

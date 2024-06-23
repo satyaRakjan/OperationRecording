@@ -177,15 +177,13 @@
 											<ObjectNumber id="_IDGenTextDisplay5"
 												number="{
 												path:'TimeCon>PlanConfirm',
-												type: 'sap.ui.model.type.Float',
-												formatOptions: {showMeasure: false}
+												formatter: '._convertDate'
 											}"
 												unit="{TimeCon>PlanConfirmUnit}" />
 											<ObjectNumber id="_IDGenTextDisplay6"
 												number="{
 												path:'TimeCon>Confirm',
-												type: 'sap.ui.model.type.Float',
-												formatOptions: {showMeasure: false}
+												formatter: '._convertDate'
 											}"
 												unit="{TimeCon>PlanConfirmUnit}" />
 											<!-- <Text id="_IDGenTextDisplay6" text="{path:

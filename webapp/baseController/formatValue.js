@@ -1,4 +1,5 @@
 sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat"], function (NumberFormat, DateFormat) {
+    "use strict";
     var oFormat = NumberFormat.getFloatInstance({
         "maxFractionDigits": 3,
         "minFractionDigits": 3,
@@ -31,6 +32,45 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
     };
 
     return {
+        formatActivity:function(sTECO,sState){
+            if(sTECO === "TECO"){
+              return false
+            }else{
+                if(sState === false){
+                    return true
+                }else if(sState === true){
+                    return false
+                }
+            }
+        },
+        formatDisplayActivity:function(sState){
+            return sState;
+        },
+
+        formatActivityBatch: function(sOrderStatus,sOrderType,sMRPController,sState){
+            if(sOrderStatus === "TECO"){
+              return false;
+            }else{
+                if(sState === false){
+                    if(sOrderType === "FL01"){
+                        if(sMRPController){
+                          if(sMRPController.startsWith("I") || sMRPController.startsWith("R")){
+                            return true;
+                          }else{
+                            return false; 
+                          }
+                        }
+                        
+            
+                      }else{
+                        return false;
+                      }
+                }else if(sState === true){
+                    return false
+                }
+            }
+          },
+
         FormatCurrency: function (sVal) {
             return oFormat.format(parseFloat(sVal));
         },

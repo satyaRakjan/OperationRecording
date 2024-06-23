@@ -22,7 +22,7 @@ sap.ui.define(
     Message,
     library,
     Sorter,
-    customFormat
+    formatValue
   ) {
     "use strict";
 
@@ -30,6 +30,7 @@ sap.ui.define(
     var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
 
     return BaseController.extend("zppe0021.controller.GI.GI", {
+      formatter: formatValue,
       onInit() {
         this.oRouter = this.getOwnerComponent().getRouter();
         // var oMessageManager = sap.ui.getCore().getMessageManager();
@@ -442,7 +443,7 @@ sap.ui.define(
           var month = sItem.DocDate.substr(4, 2);
           var day = sItem.DocDate.substr(6, 2);
           var setNewDate = new Date(year, month - 1, day);
-          var formatDate = customFormat.DateFormat2(setNewDate);
+          var formatDate = formatValue.DateFormat2(setNewDate);
 
           var setObj = {
             BaseUnit: sItem.BaseUnit,
@@ -684,7 +685,7 @@ sap.ui.define(
         var result = this.middleCalDiff(sSecond, sReq, sWitdraw);
         if (typeof result === "string") {
         } else {
-          result = customFormat.FormatCurrency(result);
+          result = formatValue.FormatCurrency(result);
         }
         return result;
       },
@@ -1398,13 +1399,20 @@ sap.ui.define(
         if (sTemp === true) {
           return sap.ui.core.MessageType.Information;
         } else {
-          if (sGI == "New") {
+          console.log(sGI)
+          if (sGI === "New") {
             return sap.ui.core.MessageType.None;
-          } else if(sGI == "Pending") {
+          } else if(sGI === "Pending") {
             return sap.ui.core.MessageType.Warning;
-          }else if(sGI == "Approved" ){
+          }else if(sGI === "Approve" ){
+            console.log(true)
             return sap.ui.core.MessageType.Success;
+          }else if(sGI === "Reject" ){
+            console.log(true)
+            return sap.ui.core.MessageType.Error;
           }
+          
+
         }
 
       },
@@ -1422,25 +1430,7 @@ sap.ui.define(
 
 
       },
-      setEditBtn: function(sOrderStatus,sOrderType,sMRPController){
-        if(sOrderStatus === "TECO"){
-          return false;
-        }else{
-          if(sOrderType === "FL01"){
-            if(sMRPController){
-              if(sMRPController.startsWith("I") || sMRPController.startsWith("R")){
-                return true;
-              }else{
-                return false; 
-              }
-            }
-            
 
-          }else{
-            return false;
-          }
-        }
-      },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GI");
         var ProductCode = oCell.getProperty("ProductCode");

@@ -121,27 +121,27 @@ sap.ui.define(
         this._PassDB = oLocalStorage.get("ObjModel");
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
 
-        if( this._Combine !== " "){
-          this._currentPO  = oEvent.getParameter("arguments").Combine;
-        }else{
+        if (this._Combine !== " ") {
+          this._currentPO = oEvent.getParameter("arguments").Combine;
+        } else {
           this._currentPO = oEvent.getParameter("arguments").PO;
         }
- 
+
 
         this._TempModel = oLocalStorage.get("TempModel").TimeCon;
 
         this._onClearMsg();
         this._reFetchOrder();
       },
-      _reFetchOrder: async function(){
+      _reFetchOrder: async function () {
         var oModel = this.getView().getModel("TimeConPO");
-        oModel.setProperty("/PoModel",this._ListPO);
+        oModel.setProperty("/PoModel", this._ListPO);
         var setFilter = [
           new Filter("Plant", "EQ", this._Plant),
           new Filter("ProductionOrder", "EQ", this._POId),
         ];
-        
-        if( this._Combine !== " "){
+
+        if (this._Combine !== " ") {
           setFilter.push(new Filter("ProductionOrder", "EQ", this._Combine))
         }
         var getOdata = this.fetchOdata(
@@ -150,31 +150,31 @@ sap.ui.define(
         );
         var that = this;
         getOdata
-        .then(
-          function (data) {
-            console.log(data)
-            var getData = data.Data.results;
+          .then(
+            function (data) {
+              console.log(data)
+              var getData = data.Data.results;
 
-            if(getData.length > 0){
-              var curentOrderObject = getData.find(item => item.ProductionOrder ===  that._currentPO);
-              var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
-              if(curentOrderObject){
-                that._ListPO = curentOrderObject;
-              }
-              if(OriginObject){
-                oModel.setProperty("/PoModel",OriginObject);
-              }
+              if (getData.length > 0) {
+                var curentOrderObject = getData.find(item => item.ProductionOrder === that._currentPO);
+                var OriginObject = getData.find(item => item.ProductionOrder === that._POId);
+                if (curentOrderObject) {
+                  that._ListPO = curentOrderObject;
+                }
+                if (OriginObject) {
+                  oModel.setProperty("/PoModel", OriginObject);
+                }
 
-            }
+              }
+              that._refreshView();
+
+            }.bind(this)
+          )
+          .catch(function (oError) {
+
             that._refreshView();
-
-          }.bind(this)
-        )
-        .catch(function (oError) {
-        
-          that._refreshView();
-          console.log(oError);
-        });
+            console.log(oError);
+          });
 
 
 
@@ -187,9 +187,9 @@ sap.ui.define(
         this.getTable.setBusy(true);
 
         this.getTable.setMode("MultiSelect");
-            
+
         var EditBtn = this.getView().byId("EditBtn"),
-        DeleteBtn = this.getView().byId("DeleteBtn")
+          DeleteBtn = this.getView().byId("DeleteBtn")
         EditBtn.setVisible(false);
         DeleteBtn.setVisible(true);
 
@@ -228,11 +228,11 @@ sap.ui.define(
             MessageBox.error(oError);
             console.error(oError);
           });
-          console.log( this._ListPO.Responsible)
+        console.log(this._ListPO.Responsible)
         var getWorkCenterList = this.fetchOdata("WorkCenterInitSet", [
           new Filter("Plant", "EQ", this._Plant),
           new Filter("Responsible", "EQ", this._ListPO.Responsible),
-          
+
         ]);
 
         getWorkCenterList
@@ -329,8 +329,7 @@ sap.ui.define(
             that._oModel.remove("/" + EntityName, {
               method: "DELETE",
               success: (oData, respon) => {
-                console.log(oData)
-                console.log(respon)
+
                 // oData.ConfirmationItem.results.forEach((item) => {
                 var message = {
                   title: "ItemNo: " + oVal.ItemNo,
@@ -361,7 +360,7 @@ sap.ui.define(
 
 
       },
-    
+
       FormatCostCenter: function (sVal) {
         if (sVal !== undefined) {
           sVal = sVal.replace(/^0+/, "");
@@ -387,7 +386,7 @@ sap.ui.define(
           MRPController: "",
           ExeStartDate: this.JSFormatDate(this._SchedDate),
           ExeStartTime: this._formatTime("00:00:00"),
-          ExeEndDate:"0000-00-00",
+          ExeEndDate: "0000-00-00",
           ExeEndTime: this._formatTime("00:00:00"),
           BreakTime: "0",
           BreakTimeUnit: "MIN",
@@ -396,8 +395,8 @@ sap.ui.define(
           ActConf: "0.000",
           Cancelled: false,
           CancelConfirm: false,
-          EmpPSP:0,
-          EmpOut:0,
+          EmpPSP: 0,
+          EmpOut: 0,
           temp: true,
         };
         var batchForm = Fragment.byId(
@@ -617,26 +616,26 @@ sap.ui.define(
         if (sTemp == true) {
           return sap.ui.core.MessageType.Information;
         } else {
-            if (sGI === "0000000000" || sGI.length == 0) {
-              if (GI_CANCEL == true && CancelConfirm == true) {
-                return  sap.ui.core.MessageType.Error;
-              } else {
-                return sap.ui.core.MessageType.Warning;
-              }
+          if (sGI === "0000000000" || sGI.length == 0) {
+            if (GI_CANCEL == true && CancelConfirm == true) {
+              return sap.ui.core.MessageType.Error;
             } else {
-              if (GI_CANCEL === true && CancelConfirm === false) {
-                return sap.ui.core.MessageType.Warning;
-              } else if (GI_CANCEL === true && CancelConfirm === true) {
-                return sap.ui.core.MessageType.Warning;
-              } else if (GI_CANCEL === false && CancelConfirm === false) {
-                return sap.ui.core.MessageType.Success;
-              }
+              return sap.ui.core.MessageType.Warning;
             }
- 
-          
+          } else {
+            if (GI_CANCEL === true && CancelConfirm === false) {
+              return sap.ui.core.MessageType.Warning;
+            } else if (GI_CANCEL === true && CancelConfirm === true) {
+              return sap.ui.core.MessageType.Error;
+            } else if (GI_CANCEL === false && CancelConfirm === false) {
+              return sap.ui.core.MessageType.Success;
+            }
+          }
+
+
         }
 
- 
+
       },
       visibleCancel: function (sGI, GI_CANCEL, CancelConfirm) {
         if (sGI === "0000000000" || sGI.length == 0) {
@@ -675,7 +674,7 @@ sap.ui.define(
                 return "Approved";
               }
             }
- 
+
           }
         }
       },
@@ -746,24 +745,24 @@ sap.ui.define(
           }
           var getBreak = BreakTime * 60000;
           console.log(fullSDate)
-          console.log(fullEDate )
+          console.log(fullEDate)
           console.log(getBreak)
-          if(sEndDate ==="0000-00-00"){
+          if (sEndDate === "0000-00-00") {
             return "No enter End Date";
-          }else{
-            if( this.isValidDateString(fullSDate) === true && this.isValidDateString(fullEDate) === true ){
+          } else {
+            if (this.isValidDateString(fullSDate) === true && this.isValidDateString(fullEDate) === true) {
               var timeDifferenceMs = new Date(fullEDate) - new Date(fullSDate) - getBreak;
-            var hours = Math.floor(timeDifferenceMs / (1000 * 60 * 60));
-            var minutes = Math.floor(
-              (timeDifferenceMs % (1000 * 60 * 60)) / (1000 * 60)
-            );
-            
-            return hours + " H, " + minutes + " MIN ";
-            }else{
+              var hours = Math.floor(timeDifferenceMs / (1000 * 60 * 60));
+              var minutes = Math.floor(
+                (timeDifferenceMs % (1000 * 60 * 60)) / (1000 * 60)
+              );
+
+              return hours + " H, " + minutes + " MIN ";
+            } else {
               return 0;
             }
           }
-     
+
 
         } else {
           return 0;
@@ -772,10 +771,10 @@ sap.ui.define(
       isValidDateString: function (dateString) {
         // Attempt to parse the date string into a Date object
         const date = new Date(dateString);
-    
+
         // Check if the date is valid
         return date instanceof Date && !isNaN(date);
-      }, 
+      },
       _convertDate: function (oDate) {
         const dateParts = oDate.split("-").map(Number);
         const year = dateParts[0];
@@ -790,6 +789,7 @@ sap.ui.define(
         const seconds = Math.floor((milliseconds % 60000) / 1000);
         return { hours: hours, minutes: minutes, seconds: seconds };
       },
+
 
 
       onChange: function (oEvent) {
@@ -819,11 +819,11 @@ sap.ui.define(
         aSelectedItems.forEach(function (oSelectedItem) {
           var oContext = oSelectedItem.getBindingContext("TimeConPO");
           var getApprove = oContext.getProperty("Confirmation");
-          if (getApprove === "0000000000" || getApprove.length  === 0 ) {
-          }else{
+          if (getApprove === "0000000000" || getApprove.length === 0) {
+          } else {
             oSelectedItem.setSelected(false);
 
-          } 
+          }
         });
       },
       _handlePost: function (oEvent) {
@@ -836,7 +836,7 @@ sap.ui.define(
         } else {
           var parts = getDate.split("-");
           var newDate = new Date(parts[0], parts[1] - 1, parts[2]);
-  
+
           var getTableMode = tableTimeConPO.getMode();
           this._PostDateDialog.then(
             function (oDialog) {
@@ -851,11 +851,11 @@ sap.ui.define(
         }
 
 
-   
+
         // if (getTableMode == "MultiSelect") {
         //   this._handleUpdateOdata("Cancel");
         // } else {
-     
+
         // }
       },
       _ConfirmPostDate: function (oEvent) {
@@ -914,12 +914,12 @@ sap.ui.define(
             }
             var setStartDate = new Date(copieObject.ExeStartDate + "T00:00:00");
             var StartdateTime = new Date(setStartDate.getTime() + copieObject.ExeStartTime.ms);
-            
-     
 
-            var setEndDate = new Date(copieObject.ExeEndDate+ "T00:00:00");
+
+
+            var setEndDate = new Date(copieObject.ExeEndDate + "T00:00:00");
             var EnddateTime = new Date(setEndDate.getTime() + copieObject.ExeEndTime.ms);
-            
+
             if (StartdateTime.getTime() == EnddateTime.getTime()) {
               oMessage = {
                 title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
@@ -947,7 +947,7 @@ sap.ui.define(
               // checkValidate.push(false);
             } else {
               var currentDateTime = new Date().getTime();
-           
+
               if (StartdateTime.getTime() > currentDateTime) {
                 oMessage = {
                   title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
@@ -970,7 +970,7 @@ sap.ui.define(
 
               } else {
                 console.log(copieObject.EmpOut.length)
-                if(parseInt(...copieObject.EmpOut).length > 3){
+                if (parseInt(...copieObject.EmpOut).length > 3) {
                   oMessage = {
                     title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
                     subtitle: "",
@@ -979,7 +979,7 @@ sap.ui.define(
                     description: "",
                   };
                   getNotis.push(oMessage);
-                }else if(parseInt(...copieObject.EmpPSP).length > 3){
+                } else if (parseInt(...copieObject.EmpPSP).length > 3) {
                   oMessage = {
                     title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
                     subtitle: "",
@@ -988,7 +988,7 @@ sap.ui.define(
                     description: "",
                   };
                   getNotis.push(oMessage);
-                }else{
+                } else {
                   postlist.push(copieObject);
 
                 }
@@ -1004,17 +1004,17 @@ sap.ui.define(
                 //     description: "",
                 //   };
                 //   getNotis.push(oMessage);
-           
+
                 // }
               }
             }
 
 
           }
-     
+
         });
-    
-      
+
+
         if (postlist.length > 0) {
           var result = await that.createOdata(
             "ConfirmationListSet",
@@ -1364,10 +1364,10 @@ sap.ui.define(
         var batchDialogModel = this.oBatchDialog.getModel();
 
         batchDialogModel.setProperty("/" + oType, { ms: totalMilliseconds, __edmType: 'Edm.Time' });
-        if(oType ==="ExeEndTime"){
+        if (oType === "ExeEndTime") {
           batchDialogModel.setProperty("/ExeEndDate", fullDate);
-        }else if(oType ==="ExeStartTime"){
-          
+        } else if (oType === "ExeStartTime") {
+
           batchDialogModel.setProperty("/ExeStartDate", fullDate);
         }
       },
@@ -1631,7 +1631,7 @@ sap.ui.define(
                     ],
                     formatter: this._formatProcessTime.bind(this),
                   },
-                  valueLiveUpdate:true,
+                  valueLiveUpdate: true,
                   enabled: false,
                 }),
               ],
@@ -1672,13 +1672,13 @@ sap.ui.define(
               fields: [
                 new Input({
                   value: {
-                    path: "/EmpPSP", type:'sap.ui.model.type.Integer'
+                    path: "/EmpPSP", type: 'sap.ui.model.type.Integer'
                   },
                   type: "Number",
                   liveChange: function (oEvent) {
                     var input = oEvent.getSource();
                     var value = input.getValue();
-                    
+
                     // Ensure only integer values
                     if (!/^\d*$/.test(value)) {
                       value = value.replace(/[^\d]/g, ''); // Remove non-digit characters
@@ -1687,10 +1687,10 @@ sap.ui.define(
                       input.setValueState("Warning")
                       input.setValueStateText("Entry is too long. Please use only 3 digits.");
                       value = value.substring(0, 3); // Keep only the first 3 digits
-                    }else if(value.length == 0){
+                    } else if (value.length == 0) {
                       input.setValueState("None")
                       value = 0;
-                    }else{
+                    } else {
                       input.setValueState("None")
                     }
                     input.setValue(value);
@@ -1708,12 +1708,12 @@ sap.ui.define(
               fields: [
                 new Input({
                   value: {
-                    path: "/EmpOut", type:'sap.ui.model.type.Integer'
+                    path: "/EmpOut", type: 'sap.ui.model.type.Integer'
                   },
                   liveChange: function (oEvent) {
                     var input = oEvent.getSource();
                     var value = input.getValue();
-                    
+
                     // Ensure only integer values
                     if (!/^\d*$/.test(value)) {
                       value = value.replace(/[^\d]/g, ''); // Remove non-digit characters
@@ -1722,10 +1722,10 @@ sap.ui.define(
                       input.setValueState("Warning")
                       input.setValueStateText("Entry is too long. Please use only 3 digits.");
                       value = value.substring(0, 3); // Keep only the first 3 digits
-                    }else if(value.length == 0){
+                    } else if (value.length == 0) {
                       input.setValueState("None")
                       value = 0;
-                    }else{
+                    } else {
                       input.setValueState("None")
                     }
                     input.setValue(value);
