@@ -717,7 +717,7 @@ sap.ui.define(
       ) {
         console.log(sStartDate)
         console.log(sEndDate)
-        if (sStartDate !== undefined) {
+        if (sStartDate && sEndDate && sStartTime && sEndTime) {
           var getStartDate = this._convertDate(sStartDate);
           var getStarTime = this._convertTime(sStartTime);
           var getEndDate = this._convertDate(sEndDate);
@@ -745,7 +745,6 @@ sap.ui.define(
           }
           var getBreak = BreakTime * 60000;
           console.log(fullSDate)
-          console.log(fullEDate)
           console.log(getBreak)
           if (sEndDate === "0000-00-00") {
             return "No enter End Date";
@@ -783,11 +782,14 @@ sap.ui.define(
         return { day: day, month: month, year: year };
       },
       _convertTime: function (oTime) {
-        const milliseconds = oTime.ms;
-        const hours = Math.floor(milliseconds / 3600000);
-        const minutes = Math.floor((milliseconds % 3600000) / 60000);
-        const seconds = Math.floor((milliseconds % 60000) / 1000);
-        return { hours: hours, minutes: minutes, seconds: seconds };
+        if (oTime) {
+          const milliseconds = oTime.ms;
+          const hours = Math.floor(milliseconds / 3600000);
+          const minutes = Math.floor((milliseconds % 3600000) / 60000);
+          const seconds = Math.floor((milliseconds % 60000) / 1000);
+          return { hours: hours, minutes: minutes, seconds: seconds };
+        }
+
       },
 
 
@@ -919,7 +921,7 @@ sap.ui.define(
 
             var setEndDate = new Date(copieObject.ExeEndDate + "T00:00:00");
             var EnddateTime = new Date(setEndDate.getTime() + copieObject.ExeEndTime.ms);
-
+            console.log(copieObject.ExeEndDate)
             if (StartdateTime.getTime() == EnddateTime.getTime()) {
               oMessage = {
                 title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
@@ -968,6 +970,10 @@ sap.ui.define(
                 };
                 getNotis.push(oMessage);
 
+              } else if (!isNaN(setEndDate) === false) {
+                postlist.push(
+                  that.doMessageboxAction("ExeStartDate", copieObject, oSelectedObject)
+                );
               } else {
                 console.log(copieObject.EmpOut.length)
                 if (parseInt(...copieObject.EmpOut).length > 3) {
@@ -1015,33 +1021,92 @@ sap.ui.define(
         });
 
 
-        if (postlist.length > 0) {
-          var result = await that.createOdata(
-            "ConfirmationListSet",
-            { ConfirmationItem: postlist },
-            sType
-          );
-          if (sType == "Post") {
+
+        Promise.all(postlist)
+        .then(async function (aData) {
+          var postArray = aData.filter((element) => element !== null);
+          console.log(postArray)
+          if (postArray.length > 0) {
+            var result = await that.createOdata(
+              "ConfirmationListSet",
+              {
+                ConfirmationItem: postArray,
+              },
+              sType
+            );
             result.forEach((msg, index) => {
               var tempModel = that._TempModel;
+              console.log(msg.key)
               var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Operation + obj.ItemNo) === msg.key)
-              console.log(foudObject)
               if (foudObject !== -1) {
                 tempModel.splice(foudObject, 1);
                 that._UpdateTemp(tempModel);
               }
-              getNotis.push(msg);
 
-              if (postlist.length == index + 1) {
+              getNotis.push(msg);
+              if (postArray.length == index + 1) {
                 that._handleRefresh(oModel);
               }
             });
+          } else {
+            that._handleRefresh(oModel);
           }
-        }
-        if (getNotis.length > 0) {
-          that._handleRefresh(oModel);
+        })
+        .catch(function (err) {
+          console.log(err);
+        });
 
-        }
+
+        // if (postlist.length > 0) {
+        //   var result = await that.createOdata(
+        //     "ConfirmationListSet",
+        //     { ConfirmationItem: postlist },
+        //     sType
+        //   );
+        //   if (sType == "Post") {
+        //     result.forEach((msg, index) => {
+        //       var tempModel = that._TempModel;
+        //       var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Operation + obj.ItemNo) === msg.key)
+        //       console.log(foudObject)
+        //       if (foudObject !== -1) {
+        //         tempModel.splice(foudObject, 1);
+        //         that._UpdateTemp(tempModel);
+        //       }
+        //       getNotis.push(msg);
+
+        //       if (postlist.length == index + 1) {
+        //         that._handleRefresh(oModel);
+        //       }
+        //     });
+        //   }
+        // }
+        // if (getNotis.length > 0) {
+        //   that._handleRefresh(oModel);
+
+        // }
+      },
+      doMessageboxAction: function (sType, item, oSelectedObject) {
+
+        var that = this;
+        return new Promise(function (resolve, reject) {
+          sap.m.MessageBox.warning(
+            "รายการ " +
+            item.ItemNo +
+            " ไม่ได้ระบุ End Date/Time ยืนยันการส่งหรือไม่?",
+            {
+              actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+              emphasizedAction: MessageBox.Action.OK,
+              onClose: function (oAction) {
+                if (oAction === sap.m.MessageBox.Action.OK) {
+
+                  resolve(item); // or some other variable
+                } else {
+                  resolve(null);
+                }
+              },
+            }
+          );
+        });
       },
       _UpdateTemp: function (sTenp) {
         var tempModel = jQuery.sap

@@ -10,6 +10,7 @@
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
                     <VBox id="_IDGenVBox1">
+                        <Text id="blank" class="sapThemeFontSize HeadetTextSize"></Text>
                         <Text id="_IDGenexpandedTitle" class="sapThemeFontSize HeadetTextSize"
                             text="{DetailPo>/ProductionOrder/ProductionOrder}"></Text>
                         <VBox id="_IDGenVerticalLayout1">
@@ -48,6 +49,7 @@
 
                 <uxap:snappedHeading>
                     <VBox id="_IDGenVBoxsnappedHeading">
+                        <Text id="blanksnap" class="sapThemeFontSize HeadetTextSize"></Text>
                         <Title id="_IDGensnappedTitle"
                             text="{DetailPo>/ProductionOrder/ProductionOrder}"></Title>
                         <VBox id="_IDGenVerticalLayoutsnappedHeading1">

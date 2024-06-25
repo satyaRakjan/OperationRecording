@@ -170,8 +170,8 @@
                 <Property Name="SamplingUnit" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Sampling Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false" sap:semantics="unit-of-measure"/>
                 <Property Name="LossQty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:unit="LossUnit" sap:label="Loss Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="LossUnit" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Loss Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false" sap:semantics="unit-of-measure"/>
-                <Property Name="QtyObsBefore" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Qty Obs Before" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="QtyObsAfter" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Qty Obs After" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="QtyObsBefore" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="4" sap:unicode="false" sap:label="Qty Obs Before" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="QtyObsAfter" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="4" sap:unicode="false" sap:label="Qty Obs After" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ReasonOfMvt" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Reason Of Movement" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="SelectUnit" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Selected Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false" sap:semantics="unit-of-measure"/>
                 <Property Name="DeafaultType" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="Deafault type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -230,6 +230,7 @@
                 <Property Name="WorkCenter" Type="Edm.String" Nullable="false" MaxLength="8" sap:unicode="false" sap:label="Work Center" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
                 <Property Name="CostCenter" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Cost Center" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="CostCenterDesc" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Cost Center Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Responsible" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Responsible" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="FlushingList" sap:content-version="1">
                 <Key>
@@ -1293,8 +1294,8 @@
                 <Property Name="API" Type="Edm.Decimal" Nullable="false" Precision="4" Scale="1" sap:unicode="false" sap:label="API" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Density15C" Type="Edm.Decimal" Nullable="false" Precision="9" Scale="4" sap:unicode="false" sap:label="Density @15C" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="TempDegree" Type="Edm.Decimal" Nullable="false" Precision="6" Scale="2" sap:unicode="false" sap:label="Temp. Degree" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="VolumeObs" Type="Edm.Decimal" Nullable="false" Precision="16" Scale="3" sap:unicode="false" sap:label="Volume (obs)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="Volume30" Type="Edm.Decimal" Nullable="false" Precision="16" Scale="3" sap:unicode="false" sap:label="Volume (30/86)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="VolumeObs" Type="Edm.Decimal" Nullable="false" Precision="16" Scale="4" sap:unicode="false" sap:label="Volume (obs)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Volume30" Type="Edm.Decimal" Nullable="false" Precision="16" Scale="4" sap:unicode="false" sap:label="Volume (30/86)" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="StockHelp" sap:content-version="1">
                 <Key>

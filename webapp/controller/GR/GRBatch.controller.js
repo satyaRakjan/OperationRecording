@@ -52,7 +52,7 @@ sap.ui.define(
         var oModel = new JSONModel({
           PO: "",
           GR: "",
-          ComponentGI:"",
+          ComponentGI: "",
           ComponentList: [],
           ComponentTemp: [],
           ProductCodeList: [],
@@ -133,26 +133,26 @@ sap.ui.define(
         this._TempModel = oLocalStorage.get("TempModel").GR;
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
 
-        if( this._Combine !== " "){
-          this._currentPO  = oEvent.getParameter("arguments").Combine;
-        }else{
+        if (this._Combine !== " ") {
+          this._currentPO = oEvent.getParameter("arguments").Combine;
+        } else {
           this._currentPO = oEvent.getParameter("arguments").PO;
 
         }
 
         this.haveReqQty = parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
         this._onClearMsg();
- 
+
         this._reFetchOrder("Init");
       },
       _reFetchOrder: async function (sType) {
         var oModel = this.getView().getModel("GRBatch");
 
-        if(this._POModel.OrderType === "BL01" && this._POModel.MRPController === "I03"){
-          var getComponentGI = await this.fetchOdata("ComponentListReserSet",  [new Filter("ProductionOrder", "EQ", this._currentPO)]);
+        if (this._POModel.OrderType === "BL01" && this._POModel.MRPController === "I03") {
+          var getComponentGI = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", this._currentPO)]);
           console.log(getComponentGI)
-          if(getComponentGI.results.length > 0){
-            var filterComponentGI = getComponentGI.results.filter(obj => 
+          if (getComponentGI.results.length > 0) {
+            var filterComponentGI = getComponentGI.results.filter(obj =>
               !obj.MRPController.startsWith("P") && !obj.MRPController.startsWith("S")
             );
             var totalWithdrawalQty = filterComponentGI.reduce((sum, val) => {
@@ -165,16 +165,16 @@ sap.ui.define(
               var valudNumber = typeof qty === 'number' && !Number.isNaN(qty)
               return valudNumber ? sum + qty : sum;
             }, 0);
-            
+
             oModel.setProperty("/ComponentGI", {
-              sumWithdrawal:totalWithdrawalQty.toFixed(3),
-              sumRequirement:totalRequirementQty.toFixed(3),
-              GIUnit:getComponentGI.results[0].Unit,
-              GIBaseUnit:getComponentGI.results[0].BaseUnit
+              sumWithdrawal: totalWithdrawalQty.toFixed(3),
+              sumRequirement: totalRequirementQty.toFixed(3),
+              GIUnit: getComponentGI.results[0].Unit,
+              GIBaseUnit: getComponentGI.results[0].BaseUnit
             });
           }
-        
-  
+
+
         }
 
         oModel.setProperty("/PO", this._POModel);
@@ -253,8 +253,16 @@ sap.ui.define(
         ];
         var filterSloc = [
           new Filter("Plant", "EQ", this._PlantId),
-
+          // new Filter("Person", "EQ", this._POModel.Responsible),
+          // new Filter("TransType", "EQ", "2"),
         ];
+
+        var filterMapPerson = [
+          new Filter("Plant", "EQ", this._PlantId),
+          new Filter("Person", "EQ", this._POModel.Responsible),
+          new Filter("TransType", "EQ", "2"),
+        ];
+
         var getOdata = this.fetchOdata("ZPPE002LogSet", oFilter);
         var getBatchHelpMCH1 = this.fetchOdata("BatchHelp1Set", filterHelpBatch);
         var getProductList = this.fetchOdata("ProductListSet", [
@@ -266,7 +274,9 @@ sap.ui.define(
           new Filter("Plant", "EQ", this._PlantId),
           new Filter("ProductCode", "EQ", this._PCId),
         ]);
+        // SlocHelpSet
         var setSlocHelp = this.fetchOdata("SlocHelpSet", filterSloc);
+        var setMapPersonHelp = this.fetchOdata("MapPersonLocationSet", filterMapPerson);
 
         var getUnit = this.fetchOdata("MatAddUoMSet", [
           new Filter("Material", "EQ", this._PCId),
@@ -277,16 +287,17 @@ sap.ui.define(
         ]);
 
         var oDataPromises = [
+          setMapPersonHelp,
           setSlocHelp,
           getBatchHelpMCH1,
           getProductList,
           getUnit,
           getOdata,
-          getStockList
+          getStockList,
         ];
-        var getStorageList = this.fetchOdata("SlocHelpSet", [
-          new Filter("Plant", "EQ", this._PlantId),
-        ]);
+        // var getStorageList = this.fetchOdata("SlocHelpSet", [
+        //   new Filter("Plant", "EQ", this._PlantId),
+        // ]);
         var filterComponent = [new Filter("ProductionOrder", "EQ", this._POId),
         new Filter("TransType", "EQ", "02"),
         new Filter("ProductCode", "EQ", this._PCId)];
@@ -323,8 +334,18 @@ sap.ui.define(
 
         Promise.all(oDataPromises)
           .then(async function (results) {
+            console.log(results[0].results)
+            var sLocDB;
+            var mapSLoc = [...results[0].results];
+            if (mapSLoc.length > 0) {
+              mapSLoc.forEach(item => {
+                item.StorageLocation = item.Location;
+              });
+              sLocDB = mapSLoc;
+            } else {
+              sLocDB = results[1].results;
+            }
             //sloc
-            var sLocDB = results[0].results;
 
             oModel.setProperty("/StorageListGR", sLocDB);
             var TableFilterStroage = Fragment.byId(
@@ -333,7 +354,7 @@ sap.ui.define(
             );
             TableFilterStroage.setModel(oModel);
             ///batch
-            var batchDB = results[1].results;
+            var batchDB = results[2].results;
             console.log(batchDB)
             oModel.setProperty("/BatchHelpMCH1", [...batchDB]);
             var TableFilterBatch = Fragment.byId(
@@ -342,12 +363,12 @@ sap.ui.define(
             );
             TableFilterBatch.setModel(oModel);
             //Material
-            var ProductCodeDB = results[2].results;
+            var ProductCodeDB = results[3].results;
             console.log(ProductCodeDB)
             oModel.setProperty("/ProductCodeList", [...ProductCodeDB]);
 
             //Unit
-            var oDataUnit = results[3].results;
+            var oDataUnit = results[4].results;
             console.log(oDataUnit)
             // var setDefaultUnit = [{ UoM: "", UoMText: "" }];
             const uniqueArray = that.removeDuplicateObjects(oDataUnit);
@@ -356,7 +377,7 @@ sap.ui.define(
             oModel.setProperty("/unitList", uniqueArray);
 
             //DB
-            var oDataDB = results[4].results;
+            var oDataDB = results[5].results;
 
             console.log(that.haveReqQty)
             if (that.haveReqQty === true && that._POModel.BatchNo !== "") {
@@ -377,15 +398,6 @@ sap.ui.define(
                 defaultBatch = await that.upDateDefaultBatch(oModel, defaultBatch);
 
 
-                // var foundObject = ComponentTemp.find(function (obj) {
-                //   return Object.keys(defaultBatch).every(function (key) {
-                //     return obj[key] === defaultBatch[key];
-                //   });
-                // });
-                // if (foundObject) {
-                // } else {
-                //   ComponentTemp.push(defaultBatch);
-                // }
               }
             }
 
@@ -758,8 +770,8 @@ sap.ui.define(
           ReasonMvt: "",
           SelectUnit: this._PassDB.Unit,
           DensityLast: "0.000",
-          QtyObsBefore: "0.000",
-          QtyObsAfter: "0.000",
+          QtyObsBefore: "0.0000",
+          QtyObsAfter: "0.0000",
           ManualL30: false,
           temp: true,
         };
@@ -1185,7 +1197,7 @@ sap.ui.define(
 
             } else if (val.valueID === "ManualL30") {
 
-            }else if (val.valueID === "SUMGI") {
+            } else if (val.valueID === "SUMGI") {
 
             } else {
               setColumn = new Column({
@@ -1286,7 +1298,7 @@ sap.ui.define(
 
               } else if (val.valueID === "SUMGI") {
 
-              }else if (val.valueID === "ReasonMovent") {
+              } else if (val.valueID === "ReasonMovent") {
                 setRow = new sap.m.ObjectStatus({
                   text: {
                     path: "GRBatch>ReasonMvt",
@@ -1851,15 +1863,15 @@ sap.ui.define(
             });
             break;
           case "SUMGI":
-            var  visibleSumGI = false;
-            if(this._POModel.OrderType === "BL01" && this._POModel.MRPController === "I03"){
+            var visibleSumGI = false;
+            if (this._POModel.OrderType === "BL01" && this._POModel.MRPController === "I03") {
               visibleSumGI = true;
             }
             result = new FormElement({
               label: new Label({
                 text: oValForm.label,
               }),
-              visible:visibleSumGI,
+              visible: visibleSumGI,
               fields: [
                 new Input({
                   value: { path: "GRBatch>/ComponentGI/sumWithdrawal", type: 'sap.ui.model.type.Float' },
@@ -2739,6 +2751,8 @@ sap.ui.define(
         var sNewValue;
         if (sProperty === "TempAfter" || sProperty === "TempBefore") {
           sNewValue = parseFloat(cleanedStr).toFixed(2);
+        } else if (sProperty === "QtyObsBefore" || sProperty === "QtyObsAfter") {
+
         } else {
           sNewValue = parseFloat(cleanedStr).toFixed(3);
         }
@@ -2781,6 +2795,8 @@ sap.ui.define(
             callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "TempAfter", sNewValue);
           } else if (sProperty === "QtyObsBefore") {
             callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "QtyObsBefore", sNewValue);
+          } else if (sProperty === "QtyObsAfter") {
+            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "QtyObsAfter", sNewValue);
           }
         }
         // this._PassValueToCalConvert(getObject, sIndex, sType)
@@ -2801,7 +2817,7 @@ sap.ui.define(
         console.log(sObsBefore)
         console.log(sManual)
         if (sManual === true) {
-          return customFormat.FormatCurrency(sObsBefore);
+          return customFormat.FormatCurrencyObs(sObsBefore);
         } else if (sManual === false) {
           console.log(true)
           var result = await this.convertObs(sLocation, sDensity, sTemp, sDip);
@@ -2810,7 +2826,7 @@ sap.ui.define(
             console.log(result)
             batchDialogModel.setProperty("/QtyObsBefore", result);
           }
-          return customFormat.FormatCurrency(result);
+          return customFormat.FormatCurrencyObs(result);
         }
 
       },
@@ -2822,7 +2838,7 @@ sap.ui.define(
 
           batchDialogModel.setProperty("/QtyObsAfter", result);
         }
-        return customFormat.FormatCurrency(result);
+        return customFormat.FormatCurrencyObs(result);
       },
 
       convertEstimate: async function (sPOOrder, sDensity, sTemp, sReq) {
@@ -2865,6 +2881,13 @@ sap.ui.define(
         } else {
           result = parseFloat(sObsAfter) - parseFloat(sObsBefore);
         }
+        console.log(result)
+        if (result - Math.floor(result) > 0.1) {
+          result = Math.ceil(result);
+        } else {
+          result = Math.floor(result);
+        }
+
         console.log(result)
         if (typeof this.oBatchDialog !== "undefined") {
           var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
