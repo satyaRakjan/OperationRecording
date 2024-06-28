@@ -554,7 +554,18 @@ sap.ui.define(
             return "sap-icon://add-document";
           } else if (sStatus === "Approved") {
             return "sap-icon://message-success";
+          }else if (sStatus === "Approve") {
+            return "sap-icon://message-success";
+          }else if(sStatus === "Reject"){
+            return "sap-icon://message-error";
+          } else if (sStatus === "Cancel") {
+            return "sap-icon://message-error";
+          }else if (sStatus === "Pending Cancel") {
+            return "sap-icon://message-warning2";
           }
+
+         
+
         } else {
           return "sap-icon://add-document";
         }
@@ -567,6 +578,14 @@ sap.ui.define(
             return "Information";
           } else if (sStatus === "Approved") {
             return "Success";
+          }else if (sStatus === "Approve") {
+            return "Success";
+          }else if (sStatus === "Reject") {
+            return "Error";
+          }else if (sStatus === "Cancel") {
+            return "Error";
+          }else if (sStatus === "Pending Cancel") {
+            return "Warning";
           }
         } else {
           return "Information";

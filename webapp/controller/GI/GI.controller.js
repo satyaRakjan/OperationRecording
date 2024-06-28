@@ -1404,15 +1404,17 @@ sap.ui.define(
             return sap.ui.core.MessageType.None;
           } else if(sGI === "Pending") {
             return sap.ui.core.MessageType.Warning;
-          }else if(sGI === "Approve" ){
-            console.log(true)
+          }else if(sGI === "Approve"){
             return sap.ui.core.MessageType.Success;
-          }else if(sGI === "Reject" ){
-            console.log(true)
+          }else if (sGI === "Approved") {
+            return sap.ui.core.MessageType.Success;
+          }else if(sGI === "Reject"){
             return sap.ui.core.MessageType.Error;
+          }else if (sGI === "Cancel") {
+            return sap.ui.core.MessageType.Error;
+          }else if (sGI === "Pending Cancel") {
+            return sap.ui.core.MessageType.Warning;
           }
-          
-
         }
 
       },

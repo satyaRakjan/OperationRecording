@@ -338,9 +338,9 @@ sap.ui.define(
             var sLocDB;
             var mapSLoc = [...results[0].results];
             if (mapSLoc.length > 0) {
-              mapSLoc.forEach(item => {
-                item.StorageLocation = item.Location;
-              });
+              // mapSLoc.forEach(item => {
+              //   item.StorageLocation = item.Location;
+              // });
               sLocDB = mapSLoc;
             } else {
               sLocDB = results[1].results;
@@ -2752,7 +2752,7 @@ sap.ui.define(
         if (sProperty === "TempAfter" || sProperty === "TempBefore") {
           sNewValue = parseFloat(cleanedStr).toFixed(2);
         } else if (sProperty === "QtyObsBefore" || sProperty === "QtyObsAfter") {
-
+          sNewValue = parseFloat(cleanedStr).toFixed(4);
         } else {
           sNewValue = parseFloat(cleanedStr).toFixed(3);
         }

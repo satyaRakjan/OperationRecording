@@ -973,7 +973,7 @@ sap.ui.define(
 
       },
 
-      onListPress: function (oEvent) {
+      onListPress: async function (oEvent) {
         const label = oEvent.getSource().getLabel();
         var getID = oEvent.getSource().getId();
 
@@ -1021,14 +1021,35 @@ sap.ui.define(
             routeName === "RouteTimeCon"
           ) {
             var getCombined = this._PassDB.CombinationOrder;
-            var ComponentTemp = this._ListPO.find(function (val) {
-              return val.ProductionOrder === getCombined;
-            });
+            var getCombineOrder = await this.fetchOdata("ProductionOrderListSet", [
+              new Filter("Plant", "EQ", this._Plant),
+              new Filter("ProductionOrder", "EQ", getCombined),
+            ]);
+            var that = this;
+            console.log(getCombineOrder)
+            if(getCombineOrder.results.length > 0){
+              jQuery.sap.storage(jQuery.sap.storage.Type.local).put("ListCombineModel", getCombineOrder.results[0]);
+              passPO =  getCombineOrder.results[0].ProductionOrder
+            }
+            // getCombineOrder.then(
+            //   function (data) {
+            //     con
+            //     if(data.results.length > 0){
+            //       that._PassDB = data.results[0];
+            //     }
+              
+            //     // that._refreshView();
+            //   }.bind(this)
+            // )
 
-            passPO = ComponentTemp.ProductionOrder;
-            jQuery.sap
-              .storage(jQuery.sap.storage.Type.local)
-              .put("ListCombineModel", ComponentTemp);
+            // var ComponentTemp = this._ListPO.find(function (val) {
+            //   return val.ProductionOrder === getCombined;
+            // });
+
+            // passPO = ComponentTemp.ProductionOrder;
+            // jQuery.sap
+            //   .storage(jQuery.sap.storage.Type.local)
+            //   .put("ListCombineModel", ComponentTemp);
           } else {
             passPO = this._POId;
           }
@@ -1037,7 +1058,7 @@ sap.ui.define(
         }
         //ถ้ามี combinoRder
         //ถ้า damage มี combinOrder
-
+        console.log(jQuery.sap.storage(jQuery.sap.storage.Type.local).get("ListCombineModel"))
         var oRouter = this.getOwnerComponent().getRouter();
         oRouter.navTo(routeName, {
           PO: this._POId,

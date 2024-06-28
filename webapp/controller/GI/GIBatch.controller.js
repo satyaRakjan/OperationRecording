@@ -869,8 +869,8 @@ sap.ui.define(
           LossQty: "0.000",
           LossUnit: "",
           CWM: this._PassDB.CWM,
-          QtyObsBefore: "0.000",
-          QtyObsAfter: "0.000",
+          QtyObsBefore: "0.0000",
+          QtyObsAfter: "0.0000",
           SelectUnit: this._PassDB.BaseUnit,
           UseQty: "0.000",
           // PlanQty: "0.000",
@@ -2544,7 +2544,7 @@ sap.ui.define(
           result = "0.000";
         }
         if (typeof this.oBatchDialog !== "undefined") {
-          result = parseFloat(result).toFixed(2)
+          result = parseFloat(result).toFixed(3);
           callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "GainLoss", result);
           // var batchDialogModel = this.oBatchDialog.getModel();
           // batchDialogModel.setProperty("/GainLoss", result);
@@ -4278,7 +4278,7 @@ sap.ui.define(
                           parseFloat(0),
                         );
 
-                        if (parseFloat(sMeterAfter) > 0 && parseFloat(sMeterBefore) > 0) {
+                        if (parseFloat(sMeterAfter) > 0 ) {
                           setQty = parseFloat(sMeterAfter) - parseFloat(sMeterBefore);
                           if (sDL === "D/L") {
 
@@ -4307,7 +4307,7 @@ sap.ui.define(
                           } else {
 
                             var sum = objectsRange.reduce((acc, obj) => {
-                              if (parseFloat(obj.MeterBefore) === 0 && parseFloat(obj.MeterAfter) === 0) {
+                              if ( parseFloat(obj.MeterAfter) === 0) {
                                 return acc; // Skip this object
                               } else {
                                 return acc + parseFloat(obj.Actual); // Add the "Actual" value to the sum
@@ -4324,7 +4324,8 @@ sap.ui.define(
                         } else {
                           var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
                           console.log(getObject)
-                          if (sScreenType === "03" && parseFloat(getObject.MeterAfter) > 0) {
+                          
+                          if (sScreenType === "03" && parseFloat(getObject.MeterAfter) === 0) {
                             return customFormat.FormatCurrency(result);
                           } else if (sScreenType === "01") {
                             console.log(sDL)
@@ -6458,7 +6459,7 @@ sap.ui.define(
             }
           }
         });
-
+        console.log(upDateList)
         Promise.all(upDateList)
           .then(async function (aData) {
             var postArray = aData.filter((element) => element !== null);

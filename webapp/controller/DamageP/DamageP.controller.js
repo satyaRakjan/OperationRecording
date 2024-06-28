@@ -417,12 +417,20 @@ sap.ui.define(
         if (sTemp === true) {
           return sap.ui.core.MessageType.Information;
         } else {
-          if (sGI == "New") {
+          if (sGI === "New") {
             return sap.ui.core.MessageType.None;
-          } else if(sGI == "Pending") {
+          } else if(sGI === "Pending") {
             return sap.ui.core.MessageType.Warning;
-          }else if(sGI == "Approve" ){
+          }else if(sGI === "Approve" ){
             return sap.ui.core.MessageType.Success;
+          }else if (sGI === "Approved") {
+            return sap.ui.core.MessageType.Success;
+          }else if(sGI === "Reject"){
+            return sap.ui.core.MessageType.Error;
+          }else if (sGI === "Cancel") {
+            return sap.ui.core.MessageType.Error;
+          }else if (sGI === "Pending Cancel") {
+            return sap.ui.core.MessageType.Warning;
           }
         }
 

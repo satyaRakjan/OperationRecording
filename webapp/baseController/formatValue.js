@@ -13,7 +13,7 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
         "minFractionDigits": 4,
         "groupingEnabled": true,  // grouping is enabled
         "groupingSeparator": ',', // grouping separator is '.'
-        "groupingSize": 4,        // the amount of digits to be grouped (here: thousand)
+        "groupingSize": 3,        // the amount of digits to be grouped (here: thousand)
         "decimalSeparator": "."   // the decimal separator must be different from the grouping separator
     });
     var floatType = new sap.ui.model.type.Float({
