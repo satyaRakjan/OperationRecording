@@ -1,7 +1,7 @@
 <mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:uxap="sap.uxap"
     xmlns:layout="sap.ui.layout"
     controllerName="zppe0021.controller.GRUsed.GRUsed">
-    <uxap:ObjectPageLayout id="GR" upperCaseAnchorBar="false" showFooter="false">
+    <uxap:ObjectPageLayout id="GRUsed" upperCaseAnchorBar="false" showFooter="false">
         <uxap:headerTitle>
             <uxap:ObjectPageDynamicHeaderTitle id="_IDGenObjectPageDynamicHeaderTitle1">
                 <uxap:expandedHeading>
@@ -64,10 +64,10 @@
                                             enabled="{= ${GRUsed>/GR/OrderStatus} !== 'TECO' }"
                                             id="_IDGenButton1" text="Add"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
-                                        <Button ariaHasPopup="Dialog" id="_IDGenButton"
+                                        <!-- <Button ariaHasPopup="Dialog" id="_IDGenButton"
                                             enabled="{= ${GRUsed>/GR/OrderStatus} !== 'TECO' }"
                                             tooltip="edit" text="Edit"
-                                            icon="sap-icon://user-edit" press="_handleEdit" />
+                                            icon="sap-icon://user-edit" press="_handleEdit" /> -->
                                     </OverflowToolbar>
                                 </headerToolbar>
                                 <infoToolbar>
@@ -136,7 +136,8 @@
                                                 state="{parts:[{path: 'GRUsed>Status'},{path: 'GRUsed>temp'}], formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2"
                                                 class="sapThemeBrand-asColor textColorBlue"
-                                                text="{GRUsed>ProductName}" />
+                                                text="{parts:[{path: 'GRUsed>temp'},{path: 'GRUsed>ProductCode'},{path: 'GRUsed>ProductName'}], formatter: '.formatCodeDes'}" />
+                                                
                                             <ObjectNumber id="_IDGenTextDisplay4"
                                                 number="{
                                                 path:'GRUsed>RequirementQty',
@@ -163,19 +164,17 @@
                 </uxap:subSections>
             </uxap:ObjectPageSection>
         </uxap:sections>
-        <uxap:footer>
+        <!-- <uxap:footer>
             <OverflowToolbar id="_IDGenOverflowToolbar2">
 
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel Doc."
-                    press="_handleCancelGI" /> -->
+               
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete"
                     press="_handleDelete"
                     type="Reject" />
-                <!-- <Button id="_IDGenButton3" type="Accept" text="Save" press="_onCancel"  /> -->
                 <Button id="_IDGenButton4" type="Default" text="Cancel" press="_handleCancel" />
             </OverflowToolbar>
-        </uxap:footer>
+        </uxap:footer> -->
     </uxap:ObjectPageLayout>
 
 

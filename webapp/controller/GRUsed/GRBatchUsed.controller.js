@@ -544,6 +544,7 @@ sap.ui.define(
           OrderItem: this._PassDB.OrderItem,
           ReasonMvt: "",
           SelectUnit: this._PassDB.Unit,
+          BatchFlag: this._PassDB.BatchFlag,
           temp: true,
         };
         return { ...defaultBatch }
@@ -601,21 +602,17 @@ sap.ui.define(
         var oModel = this.getView().getModel("GRBatchUsed");
         var ComponentList = oModel.getProperty("/ComponentList");
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        var BatchHelpList = oModel.getProperty("/BatchHelpMCH1");
         var checkValidate = [];
         var StroageLocation = this._FormElement(sForm, 0, 0);
         var BatchNo = this._FormElement(sForm, 0, 1);
         var Qty = this._FormElement(sForm, 0, 4);
+        var that = this;
+        Qty.onChange();
 
-        if (this._PassDB.BatchFlag == true) {
-          if (BatchObj.Batch !== "") {
-            BatchNo.setValueState("None");
-            checkValidate.push(true);
-          } else {
-            BatchNo.setValueState("Error");
-            BatchNo.setValueStateText("โปรดระบุ Batch No.");
-            checkValidate.push(false);
-          }
-        }
+        var checkBatch;
+        checkBatch = BatchHelpList.find(obj => obj.Batch === BatchObj.Batch);
+   
 
         if (BatchObj.Location !== "") {
           StroageLocation.setValueState("None");
@@ -637,13 +634,55 @@ sap.ui.define(
           }
         }
 
+        if (this._PassDB.BatchFlag == true) {
+          if (BatchObj.Batch !== "") {
+            if (checkBatch) {
+              BatchNo.setValueState("None");
+              checkValidate.push(true);
+            }else{
+
+              BatchNo.setValueState("Error");
+              BatchNo.setValueStateText("โปรดระบุ Batch No.");
+              MessageBox.warning("ไม่มี Batch No. นี้ในรายการ", {
+                actions: ["Add", MessageBox.Action.CANCEL],
+                emphasizedAction: "Add",
+                // details: formatText,
+                onClose: function (sAction) {
+                  if (sAction === "Add") {
+                    that._createBatch(checkValidate, BatchObj, oModel, sType);
+    
+                  } else {
+                  }
+                }
+              });
+            }
+           
+          } else {
+            BatchNo.setValueState("Error");
+            BatchNo.setValueStateText("โปรดระบุ Batch No.");
+    
+            checkValidate.push(false);
+          }
+        }else{
+          that._createBatch(checkValidate, BatchObj, oModel, sType);
+        }
+
+      
+      },
+      _createBatch: function (sCheckValidate, sBatchObj, sOModel, sType) {
+        var oModel = sOModel;
+
+        var ComponentList = oModel.getProperty("/ComponentList");
+        var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        var BatchObj =  sBatchObj;
+        var checkValidate = sCheckValidate;
+
         var allTrue = checkValidate.every(function (value) {
           return value === true;
         });
         if (allTrue) {
           this.oBatchDialog.setBusy(true);
 
-          Qty.onChange();
           if (sType === "Edit") {
             var getPath = this.oBatchDialog.getModel("Path");
             var oModel = this.getView().getModel("GRBatchUsed");
@@ -665,6 +704,7 @@ sap.ui.define(
             this.oBatchDialog.close();
           }
         }
+
       },
       _onActivateInput: function (event) {
         var addBatchModel = this.oBatchDialog.getModel();
@@ -965,28 +1005,34 @@ sap.ui.define(
       },
       visibleCancel: function (sGI, GI_CANCEL, CancelConfirm) {
         if (sGI === true) {
-          return true;
+          if (GI_CANCEL === false && CancelConfirm === false) {
+            return true;
+          } else if (GI_CANCEL === true && CancelConfirm === false) {
+            return false;
+          } else if (GI_CANCEL === true && CancelConfirm === true) {
+            return false;
+          }
         } else {
           return false;
         }
       },
       highlightFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp) {
-        if (sTemp == true) {
+        if (sTemp === true) {
           return sap.ui.core.MessageType.Information;
         } else {
-          if (sGI == true) {
-            if (GI_CANCEL == false && CancelConfirm == false) {
+          if (sGI === true) {
+            if (GI_CANCEL === false && CancelConfirm === false) {
               return sap.ui.core.MessageType.Success;
-            } else if (GI_CANCEL == true && CancelConfirm == false) {
+            } else if (GI_CANCEL === true && CancelConfirm === false) {
               return sap.ui.core.MessageType.Warning;
-            } else if (GI_CANCEL == true && CancelConfirm == true) {
+            } else if (GI_CANCEL === true && CancelConfirm === true) {
               return sap.ui.core.MessageType.Error;
             }
           } else {
-            if (GI_CANCEL == true && CancelConfirm == true) {
-              return  sap.ui.core.MessageType.Error;
+            if (GI_CANCEL === false  && CancelConfirm === false) {
+              return  sap.ui.core.MessageType.Warning;
             } else {
-              return sap.ui.core.MessageType.Warning;
+              return  sap.ui.core.MessageType.Error;
             }
           }
 
@@ -1000,18 +1046,18 @@ sap.ui.define(
             return "Edited";
           } else {
             if (sGI == true) {
-              if (GI_CANCEL == false && CancelConfirm == false) {
+              if (GI_CANCEL === false && CancelConfirm === false) {
                 return "Approved";
-              } else if (GI_CANCEL == true && CancelConfirm == false) {
+              } else if (GI_CANCEL === true && CancelConfirm === false) {
                 return "Pending Cancel";
-              } else if (GI_CANCEL == true && CancelConfirm == true) {
+              } else if (GI_CANCEL === true && CancelConfirm === true) {
                 return "Cancel";
               }
             } else {
-              if (GI_CANCEL == true && CancelConfirm == true) {
-                return "Reject";
-              } else {
+              if (GI_CANCEL === false  && CancelConfirm === false) {
                 return "Pending";
+              } else {
+                return  "Reject"; 
               }
             }
 
@@ -2069,9 +2115,10 @@ sap.ui.define(
         } else if (sDailogName === "Stroage") {
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Location", sSelected.StorageLocation);
         } else if (sDailogName == "BatchMCH1") {
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Material", sSelected.ProductCode);
+          
+          // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Material", sSelected.ProductCode);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Batch", sSelected.Batch);
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Location", sSelected.StorageLocation);
+          // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Location", sSelected.StorageLocation);
 
           var filteredProducts = productCodeList.find(
             (product) => product.ProductCode === sSelected.ProductCode
@@ -2140,8 +2187,9 @@ sap.ui.define(
         }
         // callFunction.getDataModel(this.oBatchDialog, setType, setPath);
         var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
-        var oModel = this.getView().getModel("Flushing");
+        var oModel = this.getView().getModel("GRBatchUsed");
         var BatchList = oModel.getProperty("/BatchHelpMCH1");
+        
         var filteredBatchLists = BatchList.find(
           (product) => product.Batch === getInputValue
         );

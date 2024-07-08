@@ -584,6 +584,29 @@
                     </Column>
 
                     <Column
+                        id="_IDGenColumnUDCode"
+                        popinDisplay="Inline"
+                        minScreenWidth="Desktop"
+                        demandPopin="true"
+                    >
+                        <Text
+                            id="_IDGenPUDCode"
+                            text="UD Code"
+                        />
+                    </Column>
+                    <Column
+                        id="_IDGenColumnUDCodeDes"
+                        popinDisplay="Inline"
+                        minScreenWidth="Desktop"
+                        demandPopin="true"
+                    >
+                        <Text
+                            id="_IDGenPUDCodeDes"
+                            text="UD Description"
+                        />
+                    </Column>
+
+                    <Column
                         id="_IDGenColumnProcessStatus"
                         popinDisplay="Inline"
                         minScreenWidth="Desktop"
@@ -609,7 +632,7 @@
                         <cells>
                             <ObjectIdentifier
                                 id="_IDGenTextDisplay1"
-                                title="{ListPO>ProductionOrder} "
+                                title="{ListPO>ProductionOrder}"
                             />
                             <Text
                                 id="_IDGenTextDisplay10"
@@ -718,6 +741,14 @@
                             <Text
                                 id="_IDGenTextDisplayOrderPlane"
                                 text="{ListPO>PlanGrp}"
+                            />
+                            <Text
+                                id="_IDGenTextDisplayUDCode"
+                                text="{ListPO>UDCode}"
+                            />
+                            <Text
+                                id="_IDGenTextDisplayUDCodeDes"
+                                text="{ListPO>UDDesc}"
                             />
                             <commons:MicroProcessFlow id="_IDGenMicroProcessFlow1">
                                 <commons:content>

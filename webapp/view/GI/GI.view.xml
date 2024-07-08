@@ -36,6 +36,12 @@
                 <ObjectAttribute id="_IDGenObjectAttribute5" active="true" title="Customer Name"
                     text="{GI>/GI/OwnerShipName}" />
 
+                <ObjectAttribute id="_IDGenObjectDA" active="true"
+                    visible="{path: 'GI>/GI/matCodeBom',formatter:'.formatter.visibleDA'}"
+                    title="Den@30 in Air"
+                    text="{parts:[{path: 'GI>/GI/DA'},{path: 'GI>/GI/UDCode'},{path: 'GI>/GI/UDDesc'}],
+                    formatter:'.formatter.forMatUDCode' }" />
+
 
                 <Title id="text"
                     class="sapThemeBrand-asColor textColorBlue  sapThemeFontSize HeadetTextSize"
@@ -63,13 +69,13 @@
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
 
                                         <Button ariaHasPopup="Dialog" type="Default"
-                                            enabled="{= ${GI>/GI/OrderStatus} !== 'TECO' }"
+                                            enabled="{= ${OrderStatus>/OrderStatus} !== 'TECO' }"
                                             id="_IDGenButton1" text="Add"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
-                                        <Button ariaHasPopup="Dialog" id="_IDGenButton"
-                                            enabled="{= ${GI>/GI/OrderStatus} !== 'TECO' }"
+                                        <!-- <Button ariaHasPopup="Dialog" id="_IDGenButton"
+                                            enabled="{= ${OrderStatus>/OrderStatus} !== 'TECO' }"
                                             tooltip="edit" text="Edit"
-                                            icon="sap-icon://user-edit" press="_handleEdit" />
+                                            icon="sap-icon://user-edit" press="_handleEdit" /> -->
                                     </OverflowToolbar>
                                 </headerToolbar>
                                 <infoToolbar>
@@ -138,7 +144,7 @@
                                 </columns>
                                 <items>
                                     <!-- highlight="{= ${GI>GI} === false ? 'Warning' : 'None' }" -->
-                                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="{GI>vAlign}" 
+                                    <ColumnListItem id="_IDGenColumnListItem1" vAlign="{GI>vAlign}"
                                         type="{parts:[{path: 'GI>LastIndex'}], formatter: '.ColumnType'}"
                                         highlight="{parts:[{path: 'GI>Status'},{path: 'GI>temp'}], formatter: '.highlightFormatter'}"
                                         press="_onItemPress">
@@ -160,7 +166,9 @@
                                             <Text
                                                 id="_IDGenTextDisplay2"
                                                 class="sapThemeBrand-asColor textColorBlue"
-                                                text="{GI>ProductName}" />
+                                                text="{parts:[{path: 'GI>temp'},{path: 'GI>ProductCode'},{path: 'GI>ProductName'}], formatter: '.formatCodeDes'}" />
+                                                
+                                               
                                             <ObjectNumber
                                                 id="_IDGenTextDisplay4"
                                                 number="{
@@ -184,12 +192,16 @@
                                             <Text
                                                 id="_IDGenTextDisplaySort"
                                                 text="{path: 'GI>SortString'}" />
-                                            <FlexBox id="_IDGenVBox3" alignItems="Center" justifyContent="Start">
+                                            <FlexBox id="_IDGenVBox3" alignItems="Center"
+                                                justifyContent="Start">
                                                 <Text class="sapUiSmallMarginEnd"
                                                     id="_IDGenTextDisplay7"
                                                     text="{path: 'GI>Batch'}" />
-                                                   
-                                                <Button id="_IDGenButton6"  enabled="{parts:[{path: 'GI>/GI/OrderStatus'},{path: 'GI>/GI/OrderType'},{path: 'GI>MRPController'},{path: 'Auth>/NoAuthNoteChg'}],formatter:'.formatter.formatActivityBatch' }" type="Transparent" icon="sap-icon://edit" press="onEditBatch" />
+
+                                                <Button id="_IDGenButton6"
+                                                    enabled="{parts:[{path: 'GI>/GI/OrderStatus'},{path: 'GI>/GI/OrderType'},{path: 'GI>MRPController'},{path: 'Auth>/NoAuthNoteChg'}],formatter:'.formatter.formatActivityBatch' }"
+                                                    type="Transparent" icon="sap-icon://edit"
+                                                    press="onEditBatch" />
                                             </FlexBox>
                                             <!-- {= ${GI>/GI/OrderStatus} !== 'TECO' } -->
                                         </cells>
@@ -201,19 +213,17 @@
                 </uxap:subSections>
             </uxap:ObjectPageSection>
         </uxap:sections>
-        <uxap:footer>
+        <!-- <uxap:footer>
             <OverflowToolbar id="_IDGenOverflowToolbar2">
 
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel GI"
-                press="_handleCancelGI" /> -->
+             
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete"
                     press="_handleDelete"
                     type="Reject" />
-                <!-- <Button id="_IDGenButton3" type="Accept" text="Save" press="_onCancel"  /> -->
                 <Button id="_IDGenButton4" type="Default" text="Cancel" press="_handleCancel" />
             </OverflowToolbar>
-        </uxap:footer>
+        </uxap:footer> -->
     </uxap:ObjectPageLayout>
 
 

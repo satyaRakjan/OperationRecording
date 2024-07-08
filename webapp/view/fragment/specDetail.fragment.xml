@@ -2,9 +2,52 @@
 	xmlns:core="sap.ui.core">
 	<Dialog id="specDialog" title="Spec Blend">
 		<content>
-			<VBox class="sapUiSmallMargin" id="addFlushingformContainer">
+			<Table id="idProductsTable"
+				autoPopinMode="true"
+				growingScrollToLoad="true"
+				inset="false"
+				items="{DetailPo>/SpecList}">
+				<!-- <headerToolbar>
+					<OverflowToolbar id="_IDGenOverflowToolbar1">
+						<content>
+							<Title id="_IDGenTitle1" text="Products" level="H2" />
+							<ToolbarSpacer id="_IDGenToolbarSpacer1" />
+						</content>
+					</OverflowToolbar>
+				</headerToolbar> -->
+				<columns>
+					<!-- <Column id="_IDGenColumn1" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
+						<Text id="_IDGenText1" text="No" />
+					</Column> -->
+					<Column id="_IDGenColumn2" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
+						<Text id="_IDGenText2" text="QC Item" />
+					</Column>
+					<Column id="_IDGenColumn3" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
+						<Text id="_IDGenText3" text="Specification" />
+					</Column>
+					<!-- <Column id="_IDGenColumn5" popinDisplay="Inline" minScreenWidth="Desktop" demandPopin="true">
+						<Text id="_IDGenText5" text="Unit" />
+					</Column> -->
+				</columns>
+				<items>
+					<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
+						<cells>
+							<!-- <Text id="_IDGenText"
+								text="{DetailPo>No}" /> -->
+							<Text id="_IDGenText6"
+								text="{DetailPo>QCItem}" />
+							<Text id="_IDGenText7"
+								text="{DetailPo>Specification} {DetailPo>Unit}" />
+							<!-- <Text id="_IDGenText8"
+								text="{DetailPo>Unit}" /> -->
 
-			</VBox>
+						</cells>
+					</ColumnListItem>
+				</items>
+				<!-- <VBox class="sapUiSmallMargin" id="addFlushingformContainer">
+
+			</VBox> -->
+			</Table>
 
 		</content>
 		<buttons>

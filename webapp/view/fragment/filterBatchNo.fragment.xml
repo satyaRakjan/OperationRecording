@@ -82,7 +82,7 @@
 			<Column id="_IDGenColumnURStockRemainStock" popinDisplay="Inline" minScreenWidth="Tablet"
 				demandPopin="true">
 				<header>
-					<Text id="_IDGenTextaURURStockRemainStock" text="Remaintain Stock" />
+					<Text id="_IDGenTextaURURStockRemainStock" text="Remaining Stock" />
 				</header>
 			</Column>
 
@@ -90,7 +90,7 @@
 			<Column id="_IDGenColumnURStockRemainParallel" popinDisplay="Inline" minScreenWidth="Tablet"
 				demandPopin="true">
 				<header>
-					<Text id="_IDGenTextaURURStockRemainParallel" text="Remaintain Parallel" />
+					<Text id="_IDGenTextaURURStockRemainParallel" text="Remaining Parallel" />
 				</header>
 			</Column>
 

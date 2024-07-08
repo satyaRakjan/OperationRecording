@@ -38,6 +38,7 @@ sap.ui.define(
       onInit() {
         // this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         // this.getView().setModel(this._oModel);\
+        console.log(this)
 
         this.oRouter = this.getOwnerComponent().getRouter();
         // var oMessageManager = sap.ui.getCore().getMessageManager();
@@ -138,12 +139,31 @@ sap.ui.define(
           // new Filter("MRPController", "EQ", "P01"),
         ];
 
-        var getOdata = this.fetchOdata("ComponentListDamageSet", oFilter);
-        var getProductList = this.fetchOdata("ProductListSet", [
+        var getProductList =  this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
           new Filter("MRPController", "StartsWith", "P"),
-          new Filter("MRPController", "StartsWith", "S"),
+          new Filter("MRPController", "Contains", "S01"),
         ]);
+        var getOdata = this.fetchOdata("ComponentListDamageSet", oFilter);
+
+
+        getProductList
+        .then(
+          function (data) {
+            var oDataCopie = [...data.Data.results];
+            oModel.setProperty("/ProductCodeList", oDataCopie);
+            var TableFilterProduct = Fragment.byId(
+              this.createId("ProductCode"),
+              "ProductCodeDialog"
+            );
+
+            TableFilterProduct.setModel(oModel);
+          }.bind(this)
+        )
+        .catch(function (oError) {
+          MessageBox.error(oError);
+          console.error(oError);
+        });
 
         getOdata
           .then(
@@ -170,27 +190,7 @@ sap.ui.define(
             console.error(oError);
           });
 
-        getProductList
-          .then(
-            function (data) {
-              var oDataCopie = [...data.Data.results];
-
-
-
-
-              oModel.setProperty("/ProductCodeList", oDataCopie);
-              var TableFilterProduct = Fragment.byId(
-                this.createId("ProductCode"),
-                "ProductCodeDialog"
-              );
-
-              TableFilterProduct.setModel(oModel);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            MessageBox.error(oError);
-            console.error(oError);
-          });
+    
 
 
 
@@ -325,6 +325,23 @@ sap.ui.define(
           setFormat.push(setObj);
         });
         return setFormat
+      },
+      formatCodeDes:function(sTemp,sCode,sDes){
+        var oModel = this.getView().getModel("DamageP");
+        var getMatList = oModel.getProperty("/ProductCodeList");
+        if(sTemp === true){
+          console.log(getMatList)
+          const getDes = getMatList.find(obj => obj.ProductCode === sCode);
+          console.log(getDes)
+
+          if(getDes){
+            return getDes.ProductDesc
+          }
+
+
+        }else{
+          return sDes
+        }
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
@@ -537,8 +554,10 @@ sap.ui.define(
         var oFilter = [];
         if (oDailogName == "Code") {
           oFilter.push(
-            new Filter("ProductCode", FilterOperator.Contains, sValue)
+            new Filter("ProductCode", FilterOperator.Contains, sValue),
+            new Filter("ProductDesc", FilterOperator.Contains, sValue)
           );
+          oFilter = new sap.ui.model.Filter(oFilter, false);
         } else if (oDailogName == "Stroage") {
         }
 

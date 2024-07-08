@@ -35,7 +35,7 @@ sap.ui.define(
           Defect: "",
           // Batch: "",
           Sloc: "",
-          Batch: "DAMAGE",
+          Batch:"DAMAGE",
           ComponentList: [],
           ComponentTemp: [],
           masterHelpList: [],
@@ -90,6 +90,10 @@ sap.ui.define(
         this._checkBom = parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
         // this._refreshView();
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
+        this.setDefaultBatch = "DAMAGE";
+        if(this._PassDB.BatchFlag === false){
+          this.setDefaultBatch = ""
+        }
 
         this._reFetchOrder();
       },
@@ -100,8 +104,8 @@ sap.ui.define(
           new Filter("Plant", "EQ", this._PlantId),
           new Filter("ProductionOrder", "EQ", this._POId),
         ];
-        
-        console.log(setFilter)
+        oModel.setProperty("/Batch", this.setDefaultBatch);
+
         var getOdata = this.fetchOdata(
           "ProductionOrderListSet",
           setFilter
@@ -219,6 +223,7 @@ sap.ui.define(
           .then(function (results) {
             var setTemp = true;
             var oDataLog = [];
+            console.log(results[0].results)
             if (results[0].results.length > 0) {
               oDataLog = results[0].results;
               setTemp = false;
@@ -245,6 +250,7 @@ sap.ui.define(
               var filteredArray = oDataLog.find(
                 (obj) => obj.ReasonMvt === item.ReasonMvt
               );
+         
               var setObj = {
                 Order: that._POId,
                 TransType: "04",
@@ -256,8 +262,7 @@ sap.ui.define(
                 Plant: that._PassDB.Plant,
                 Actual: "0.000",
                 Qty: 0,
-                // ReqQty: that._PassDB.RequirementQty,
-                Batch: "DAMAGE",
+                Batch:  that.setDefaultBatch,
                 Location: oModel.getProperty("/Sloc"),
                 MatGrp: item.MatGrp,
                 MatGrpDesc: item.MatGrpDesc,
@@ -275,27 +280,43 @@ sap.ui.define(
                 CancelConfirm: false,
                 temp: true,
               };
-              if (filteredArray) {
-                setObj.GI = filteredArray.GI;
-                setObj.GI_CANCEL = filteredArray.GI_CANCEL;
-                setObj.CancelConfirm = filteredArray.CancelConfirm;
-              }
+              // if (filteredArray) {
+              //   setObj.GI = filteredArray.GI;
+              //   setObj.GI_CANCEL = filteredArray.GI_CANCEL;
+              //   setObj.CancelConfirm = filteredArray.CancelConfirm;
+              // }
               if (!resultMap[key]) {
-                resultMap[key] = {
-                  Batch: "DAMAGE",
-                  Location: oModel.getProperty("/Sloc"),
-                  MatGrp: item.MatGrp,
-                  MatGrpDesc: item.MatGrpDesc,
-                  ReasonCat: item.ReasonCat,
-                  ReasonCatDesc: item.ReasonCatDesc,
-                  ReasonMvt: [item.ReasonMvt],
-                  ReasonMvtDesc: [item.ReasonMvtDesc],
-                  DefectList: [setObj],
-                };
+                if(setTemp === true){
+                  resultMap[key] = {
+                    Batch: that.setDefaultBatch,
+                    Location: oModel.getProperty("/Sloc"),
+                    MatGrp: item.MatGrp,
+                    MatGrpDesc: item.MatGrpDesc,
+                    ReasonCat: item.ReasonCat,
+                    ReasonCatDesc: item.ReasonCatDesc,
+                    ReasonMvt: [item.ReasonMvt],
+                    ReasonMvtDesc: [item.ReasonMvtDesc],
+                    DefectList: [setObj],
+                  };
+                }else if(setTemp === false){
+                  resultMap[key] = {
+                    Batch: that.setDefaultBatch,
+                    Location: oModel.getProperty("/Sloc"),
+                    MatGrp: item.MatGrp,
+                    MatGrpDesc: item.MatGrpDesc,
+                    ReasonCat: item.ReasonCat,
+                    ReasonCatDesc: item.ReasonCatDesc,
+                    ReasonMvt: [item.ReasonMvt],
+                    ReasonMvtDesc: [item.ReasonMvtDesc],
+                    DefectList:oDataLog,
+                  };
+                }
+           
               } else {
                 var foundItem = resultMap[key].DefectList.find(function (oVal) {
                   return oVal["ReasonMvt"] === item.ReasonMvt;
                 });
+                console.log(foundItem)
                 if (foundItem) {
                   foundItem.Qty = parseFloat(item.Qty);
                   foundItem.Actual = parseFloat(item.Actual);
@@ -313,6 +334,7 @@ sap.ui.define(
             });
             that.getTable.setBusy(false);
             var resultArray = Object.values(resultMap);
+            console.log(resultArray)
             resultArray.forEach((object, index) => {
               object["DefectList"].forEach((DefectList, index2) => {
                 if (DefectList.ItemNo.length > 0) {
@@ -328,7 +350,6 @@ sap.ui.define(
             })
 
 
-            // if(resultArray[0].DefectList[0].Batch === undefined ){
             if (results[0].results.length > 0) {
 
             } else {
@@ -413,6 +434,8 @@ sap.ui.define(
         }
         oVal["ItemSet"].forEach(function (sObj, index) {
           delete sObj.temp;
+          delete sObj.duplicate;
+          
         })
         return new Promise(function (resolve, reject) {
           that._oModel.create("/" + EntityName, oVal, {
@@ -515,6 +538,69 @@ sap.ui.define(
       _handleCancel: function (event) {
         this._reFetchOrder();
       },
+      _handleDeleteDup:function (oEvent){
+        var oButton = oEvent.getSource();
+        var oModel = this.getView().getModel("Defect");
+        var oContext = oButton.getBindingContext("Defect");
+        var oData = oContext.getObject();
+        var getLists = oModel.getProperty("/ComponentList");
+        const getIndex = oContext.sPath.match(/\d+/g).map(Number);
+        if(oData.duplicate === true){
+          getLists[getIndex[0]].DefectList.splice(getIndex[1],1);
+          oModel.setProperty("/ComponentList",getLists);
+          oModel.refresh(true);
+        }
+   
+      },
+      _handleNewItem :function (oEvent){
+        var oButton = oEvent.getSource();
+        var oModel = this.getView().getModel("Defect");
+        var oContext = oButton.getBindingContext("Defect");
+        var oData = oContext.getObject();
+        var getLists = oModel.getProperty("/ComponentList");
+        const getIndex = oContext.sPath.match(/\d+/g).map(Number);
+        var setNewDB = {
+          Actual: 2,
+          BOM: oData.BOM,
+          Batch: "",
+          CancelConfirm: false,
+          ChangeBy:oData.ChangeBy,
+          CreateBy:oData.CreateBy,
+          DocDate:oData.DocDate,
+          GI: false,
+          GI_CANCEL: false,
+          ItemNo:  this.generateRunningItemNo( getLists[getIndex[0]].DefectList),
+          ItemText:oData.ItemText,
+          Location: oData.Location,
+          MRPController:oData.MRPController,
+          MatGrp:oData.MatGrp,
+          MatGrpDesc: oData.MatGrpDesc,
+          Material: oData.Material,
+          Order:oData.Order,
+          OrderItem: oData.OrderItem,
+          Plant: oData.Plant,
+          PostingDate: oData.PostingDate,
+          Qty: oData.Qty,
+          ReasonCat: oData.ReasonCat,
+          ReasonCatDesc: oData.ReasonCatDesc,
+          ReasonMvt: oData.ReasonMvt,
+          ReasonMvtDesc: oData.ReasonMvtDesc,
+          TransType: oData.TransType,
+          Unit: oData.Unit,
+          temp: true,
+          duplicate:true,
+        }
+        getLists[getIndex[0]].DefectList.push(setNewDB);
+
+        console.log(oData)
+        // .push(oContext)
+        // console.log(oContext.sPath)
+        // console.log(getLists[getIndex[0]].DefectList)
+        // +getIndex[0]+"/DefectList
+        // getLists.push(oContext);
+        oModel.setProperty("/ComponentList",getLists);
+        oModel.refresh(true);
+      },  
       _handleCancelGI: function (oEvent) {
         var oButton = oEvent.getSource();
         var oModel = this.getView().getModel("Defect");
@@ -588,7 +674,7 @@ sap.ui.define(
                           // getNotis.push(message);
                         }
                       );
-                      that._handleRefresh(oModel);
+                      that._reFetchOrder();
                     },
                     error: function (error) {
                       console.error(error);
@@ -677,7 +763,7 @@ sap.ui.define(
               oVal.ItemNo = that.generateRunningItemNo(getAllDefectList);
             }
             oVal.PostingDate = formatDateInput.DateFormat(PostDate);
-            if (oVal.GI === true && parseFloat(oVal.Qty) == 0) {
+            if (oVal.GI === true && parseFloat(oVal.Qty) === 0) {
               oVal.GI_CANCEL = true;
             }
             console.log(oVal);
@@ -699,7 +785,6 @@ sap.ui.define(
               var tempModel = that._TempModel;
               console.log(msg)
               console.log(tempModel)
-              // 110000000112PL02371-P0000
               var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Material + obj.ItemNo) === msg.key)
               console.log(foudObject)
 
@@ -708,7 +793,6 @@ sap.ui.define(
                 that._UpdateTemp(tempModel);
               }
 
-              // getNotis.push(msg);
               if (getAllDefectList.length == index + 1) {
                 if (result[0].type == "Success") {
                   MessageBox.success(result[0].description);
@@ -725,16 +809,34 @@ sap.ui.define(
         }
       },
       visibleCancel: function (sGI, GI_CANCEL, CancelConfirm) {
-        if (sGI == true) {
-          if (GI_CANCEL == false && CancelConfirm == false) {
+        if (sGI === true) {
+          if (GI_CANCEL === false && CancelConfirm === false) {
             return true;
-          } else if (GI_CANCEL == true && CancelConfirm == false) {
+          } else if (GI_CANCEL === true && CancelConfirm === false) {
             return false;
-          } else if (GI_CANCEL == true && CancelConfirm == true) {
+          } else if (GI_CANCEL === true && CancelConfirm === true) {
             return false;
           }
         } else {
           return false;
+        }
+      },
+      visibleEditCancel: function (sGI, GI_CANCEL, CancelConfirm) {
+        if (sGI === true) {
+          if (GI_CANCEL === false && CancelConfirm === false) {
+            return false;
+          } else if (GI_CANCEL === true && CancelConfirm === false) {
+            return false;
+          } else if (GI_CANCEL === true && CancelConfirm === true) {
+            return true;
+          }
+        } else {
+          if(GI_CANCEL === false && CancelConfirm === false ){
+            return false;
+          }else{
+            return true;
+
+          }
         }
       },
       visibleDrescription: function (sMvt) {
@@ -763,11 +865,17 @@ sap.ui.define(
       },
       sumTotal: function (oArray) {
         const totalSum = oArray.reduce((accumulator, currentValue) => {
-          return accumulator + parseInt(currentValue.Qty);
+          if(currentValue.GI_CANCEL === true && currentValue.CancelConfirm === true){
+            return 0;
+          }else{
+            return accumulator + parseInt(currentValue.Qty);
+
+          }
         }, 0);
         return totalSum;
       },
       getDefectList: function (oArray) {
+        console.log(oArray)
         var getAllDefectList = [];
         oArray.forEach(function (sVal, index) {
           sVal.DefectList.forEach(function (oSecondVal, Secondindex) {
@@ -804,44 +912,44 @@ sap.ui.define(
         return Math.abs(Second);
       },
       highlightFormatter: function (sTemp, sGI, GI_CANCEL, CancelConfirm) {
-        if (sTemp == true) {
+        if (sTemp === true) {
           return sap.ui.core.MessageType.Information;
         } else {
-          if (sGI == true) {
-            if (GI_CANCEL == false && CancelConfirm == false) {
+          if (sGI === true) {
+            if (GI_CANCEL === false && CancelConfirm === false) {
               return sap.ui.core.MessageType.Success;
-            } else if (GI_CANCEL == true && CancelConfirm == false) {
+            } else if (GI_CANCEL === true && CancelConfirm === false) {
               return sap.ui.core.MessageType.Warning;
-            } else if (GI_CANCEL == true && CancelConfirm == true) {
+            } else if (GI_CANCEL === true && CancelConfirm === true) {
               return sap.ui.core.MessageType.Error;
             }
           } else {
-            if (GI_CANCEL == true && CancelConfirm == true) {
-              return  sap.ui.core.MessageType.Error;
+            if (GI_CANCEL === false && CancelConfirm === false) {
+              return  sap.ui.core.MessageType.Warning;
             } else {
-              return sap.ui.core.MessageType.Warning;
+              return sap.ui.core.MessageType.Error;
             }
           }
         }
 
       },
       statusFormatter: function (sTemp, sGI, GI_CANCEL, CancelConfirm) {
-        if (sTemp == true) {
+        if (sTemp === true) {
           return "New";
         } else {
-          if (sGI == true) {
-            if (GI_CANCEL == false && CancelConfirm == false) {
+          if (sGI === true) {
+            if (GI_CANCEL === false && CancelConfirm === false) {
               return "Approve";
-            } else if (GI_CANCEL == true && CancelConfirm == false) {
+            } else if (GI_CANCEL === true && CancelConfirm === false) {
               return "Pending Cancel";
-            } else if (GI_CANCEL == true && CancelConfirm == true) {
+            } else if (GI_CANCEL === true && CancelConfirm === true) {
               return "Cancel";
             }
           } else {
-            if (GI_CANCEL == true && CancelConfirm == true) {
-              return "Reject";
-            } else {
+            if (GI_CANCEL === false  && CancelConfirm === false) {
               return "Pending";
+            } else {
+              return "Reject";
             }
           }
         }

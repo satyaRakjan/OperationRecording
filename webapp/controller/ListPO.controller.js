@@ -7,7 +7,8 @@ sap.ui.define(
     "zppe0021/baseController/formatDateInput",
     "sap/ui/core/Fragment",
     "sap/m/MessageBox",
-    "sap/ui/core/library"
+    "sap/ui/core/library",
+    "sap/ui/core/routing/History"
   ],
   /**
    * @param {typeof sap.ui.core.mvc.Controller} Controller
@@ -20,7 +21,8 @@ sap.ui.define(
     formatDateInput,
     Fragment,
     MessageBox,
-    coreLibrary
+    coreLibrary,
+    History
   ) {
     "use strict";
 
@@ -122,8 +124,14 @@ sap.ui.define(
           });
         }
 
-
-        this._clearFilterBar();
+       
+        var oHistory = History.getInstance();
+        if(oHistory.getDirection() === "Forwards"){
+                  this._clearFilterBar();
+        }       
+        // Get the previous hash
+        // var sPreviousHash = oHistory.getPreviousHash();
+       
         this.refreshView(this.getFilter);
       },
       refreshView:  function (sFilter) {
@@ -151,7 +159,7 @@ sap.ui.define(
               var getBatchNo = [];
               var getProdSup = [];
               var conpieObj = [...data.results];
-              console.log(conpieObj);
+             
 
               Object.entries(data.results).forEach(([key, value]) => {
                 if (value.CombinationOrder !== "") {
@@ -207,7 +215,7 @@ sap.ui.define(
             }.bind(this)
           )
           .catch(function (oError) {
-            console.log(oError);
+            console.error(oError);
           });
      
 
@@ -220,18 +228,18 @@ sap.ui.define(
           that._oModel.create("/" + EntityName, oVal, {
             success: (oData, response) => {
               var msg = JSON.parse(response.headers["sap-message"]);
-              console.log(response.headers["sap-message"]);
+           
               resolve(msg);
             },
             error: (oError) => {
-              console.log(oError);
+              console.error(oError);
               reject(oError);
             },
           });
         });
       },
       fetchOdata: function (EntityName, oExpand, oFilter) {
-        console.log(EntityName)
+      
         var setFilter = [],
           setExpand = {
             $format: "json",
@@ -314,12 +322,12 @@ sap.ui.define(
         this._UserObject = "";
         var oModel = this.getView().getModel("ListPO");
         var oCell = oEvent.getSource().getBindingContext("ListPO");
-        console.log(oCell.getProperty("ProductionOrder"));
+   
         var getUser = this.fetchOdata("GetUserSet", false, [
           new Filter("WorkCenter", "EQ", oCell.getProperty("WorkCenter")),
         ]);
 
-        console.log(oCell.getProperty("ProductionOrder"));
+
         // var getUser = new Promise((resolve, reject) => {
         //   var setPath =
         //     "/GetUserSet(UserID='',ProductionOrder='" +
@@ -423,8 +431,7 @@ sap.ui.define(
           .getModel("dialog")
           .getProperty("/ProductionOrder");
 
-        console.log(getPoOrder);
-        console.log(UserIuput.getValue());
+    
         // var getSelect = userTable
         //   .getSelectedItem()
         //   .getBindingContext("dialog")
@@ -434,7 +441,7 @@ sap.ui.define(
         // console.log(oModel)
         // this._UserObject.ProductionOrder = getPoOrder;
         var setObj = { "UserID": UserIuput.getValue(), "ProductionOrder": getPoOrder }
-        console.log(setObj)
+  
 
         // console.log(setObj)
         // getSelect.ProductionOrder = getPoOrder;

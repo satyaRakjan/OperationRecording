@@ -48,6 +48,12 @@
                     text="{GR>/GR/BatchNo}" />
                 <ObjectAttribute id="_IDGenObjectAttribute5" active="true" title="Customer Name"
                     text="{GR>/GR/OwnerShipName}" />
+
+                <ObjectAttribute id="_IDGenObjectDA" active="true"
+                    visible="{path: 'GR>/GR/matCodeBom',formatter:'.formatter.visibleDA'}"
+                    title="Den@30 in Air"
+                    text="{parts:[{path: 'GR>/GR/DA'},{path: 'GR>/GR/UDCode'},{path: 'GR>/GR/UDDesc'}],
+                    formatter:'.formatter.forMatUDCode' }" />
                 <ObjectAttribute id="_IDGenObjectweightPerUnit" active="true"
                     visible="{= ${GR>/GR/OrderType} ===  'FL01'}"
                     title="น้ำหนักต่อหน่วย"
@@ -104,10 +110,10 @@
                                             id="_IDGenButton1" text="Add"
                                             enabled="{= ${GR>/GR/OrderStatus} !== 'TECO' }"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
-                                        <Button ariaHasPopup="Dialog" id="_IDGenButton"
+                                        <!-- <Button ariaHasPopup="Dialog" id="_IDGenButton"
                                             enabled="{= ${GR>/GR/OrderStatus} !== 'TECO' }"
                                             tooltip="edit" text="Edit"
-                                            icon="sap-icon://user-edit" press="_handleEdit" />
+                                            icon="sap-icon://user-edit" press="_handleEdit" /> -->
                                     </OverflowToolbar>
                                 </headerToolbar>
                                 <infoToolbar>
@@ -178,7 +184,7 @@
                                                 state="{parts:[{path: 'GR>Status'},{path: 'GR>temp'}], formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2"
                                                 class="sapThemeBrand-asColor textColorBlue"
-                                                text="{GR>ProductName}" />
+                                                text="{parts:[{path: 'GR>temp'},{path: 'GR>ProductCode'},{path: 'GR>ProductName'}], formatter: '.formatCodeDes'}" />
                                             <ObjectNumber id="_IDGenTextDisplay4"
                                                 number="{
                                                 path:'GR>RequirementQty',
@@ -205,19 +211,17 @@
                 </uxap:subSections>
             </uxap:ObjectPageSection>
         </uxap:sections>
-        <uxap:footer>
+        <!-- <uxap:footer>
             <OverflowToolbar id="_IDGenOverflowToolbar2">
 
                 <ToolbarSpacer id="_IDGenToolbarSpacer2" />
-                <!-- <Button id="_IDGenButton3" type="Critical" text="Cancel Doc."
-                    press="_handleCancelGI" /> -->
+              
                 <Button id="_IDGenButton2" tooltip="Delete" text="Delete" icon="sap-icon://delete"
                     press="_handleDelete"
                     type="Reject" />
-                <!-- <Button id="_IDGenButton3" type="Accept" text="Save" press="_onCancel"  /> -->
                 <Button id="_IDGenButton4" type="Default" text="Cancel" press="_handleCancel" />
             </OverflowToolbar>
-        </uxap:footer>
+        </uxap:footer> -->
     </uxap:ObjectPageLayout>
 
 

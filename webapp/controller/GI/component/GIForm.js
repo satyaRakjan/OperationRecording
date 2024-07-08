@@ -44,7 +44,7 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
-      label: "Remaintain Stock",
+      label: "Remaining Stock",
       valueID: "RemaiStock",
       unit: true,
       headerText: false,
@@ -66,12 +66,19 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
-      label: "Requirement Qty",
-      valueID: "RequirementQty",
+      label: "Plan Qty",
+      valueID: "VolumeObs",
       unit: true,
       headerText: false,
-      visibleTable: true,
+      visibleTable: false,
     },
+    // {
+    //   label: "Requirement Qty",
+    //   valueID: "RequirementQty",
+    //   unit: true,
+    //   headerText: false,
+    //   visibleTable: true,
+    // },
     {
       label: "Withdrawal Qty",
       valueID: "WithdrawalQty",
@@ -236,8 +243,15 @@ sap.ui.define([], function () {
     },
 
     {
-      label: "Remaintain Stock",
+      label: "Remaining Stock",
       valueID: "RemaiStock",
+      unit: true,
+      headerText: false,
+      visibleTable: false,
+    },
+    {
+      label: "Remaining Parallel",
+      valueID: "remainingParallel",
       unit: true,
       headerText: false,
       visibleTable: false,
@@ -312,6 +326,7 @@ sap.ui.define([], function () {
       headerText: "Net Weight",
       visibleTable: false,
     },
+ 
     {
       label: "L/G",
       valueID: "GainLoss",
@@ -438,7 +453,7 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
-      label: "Remaintain Stock",
+      label: "Remaining Stock",
       valueID: "RemaiStock",
       unit: true,
       headerText: false,
@@ -608,7 +623,7 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
-      label: "Remaintain Stock",
+      label: "Remaining Stock",
       valueID: "RemaiStock",
       unit: true,
       headerText: false,

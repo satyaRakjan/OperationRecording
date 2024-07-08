@@ -118,17 +118,42 @@ sap.ui.define(
           new Filter("ProductionOrder", "EQ", this._POId),
           new Filter("TransType", "EQ", "05"),
         ];
-        var getOdata = this.fetchOdata("ComponentListGRSet", oFilter);
         var getProductList = this.fetchOdata("ProductListSet", [
           new Filter("Plant", "EQ", this._Plant),
-          new Filter("MRPController", "StartsWith", "P", "S"),
-          // new Filter("MRPController", "StartsWith", "S"),
+          new Filter("MRPController", "StartsWith", "P"),
+          new Filter("MRPController", "StartsWith", "S"),
         ]);
+        var getOdata = this.fetchOdata("ComponentListGRSet", oFilter);
+
         var oModel = this.getView().getModel("GRUsed");
         oModel.setProperty("/PO", this._POId);
         oModel.setProperty("/GR", this._PassDB);
         oModel.setProperty("/ComponentTemp", this.removeDuplicateObjects(this._TempModel));
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
+
+        getProductList
+        .then(
+          function (data) {
+            var oDataCopie = [...data.Data.results];
+            oModel.setProperty("/ProductCodeList", oDataCopie);
+            var TableFilterProduct = Fragment.byId(
+              this.createId("ProductCode"),
+              "ProductCodeDialog"
+            );
+
+            var ProductCodeModel = new JSONModel({
+              ProductCodeList: oDataCopie,
+
+            });
+
+            TableFilterProduct.setModel(ProductCodeModel);
+          }.bind(this)
+        )
+        .catch(function (oError) {
+          MessageBox.error(oError);
+          console.error(oError);
+        });
+
         getOdata
           .then(
             function (data) {
@@ -153,28 +178,7 @@ sap.ui.define(
             console.error(oError);
           });
 
-        getProductList
-          .then(
-            function (data) {
-              var oDataCopie = [...data.Data.results];
-              oModel.setProperty("/ProductCodeList", oDataCopie);
-              var TableFilterProduct = Fragment.byId(
-                this.createId("ProductCode"),
-                "ProductCodeDialog"
-              );
-
-              var ProductCodeModel = new JSONModel({
-                ProductCodeList: oDataCopie,
-
-              });
-
-              TableFilterProduct.setModel(ProductCodeModel);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            MessageBox.error(oError);
-            console.error(oError);
-          });
+  
       },
       removeDuplicateObjects: function (arr) {
         return arr.filter((obj, index, self) => {
@@ -209,6 +213,20 @@ sap.ui.define(
           setFormat.push(setObj);
         });
         return setFormat
+      },
+      formatCodeDes:function(sTemp,sCode,sDes){
+        var oModel = this.getView().getModel("GRUsed");
+        var getMatList = oModel.getProperty("/ProductCodeList");
+        if(sTemp === true){
+          const getDes = getMatList.find(obj => obj.ProductCode === sCode);
+          if(getDes){
+            return getDes.ProductDesc
+          }
+
+
+        }else{
+          return sDes
+        }
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;

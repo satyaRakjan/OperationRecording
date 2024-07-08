@@ -111,10 +111,10 @@
                                             id="_IDGenButton1" text="Add"
                                             enabled="{= ${DamageP>/PO/OrderStatus} !== 'TECO' }"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
-                                        <Button ariaHasPopup="Dialog" id="_IDGenButton"
+                                        <!-- <Button ariaHasPopup="Dialog" id="_IDGenButton"
                                             tooltip="edit" text="Edit"
                                             enabled="{= ${DamageP>/PO/OrderStatus} !== 'TECO' }"
-                                            icon="sap-icon://user-edit" press="_handleEdit" />
+                                            icon="sap-icon://user-edit" press="_handleEdit" /> -->
                                         <!-- <Button id="_IDGenButton5" ariaHasPopup="Dialog"
                                         icon="sap-icon://alert"
                     text="{= ${DamageP>/messageNoti}.length }" visible="{= ${DamageP>/messageNoti}.length > 0 }"
@@ -174,7 +174,7 @@
                                                 title="{path: 'DamageP>ProductCode', formatter: '.FormatCostCenter'}" />
                                             <Text id="_IDGenTextDisplay2"
                                                 class="sapThemeBrand-asColor textColorBlue"
-                                                text="{DamageP>ProductName}" />
+                                                text="{parts:[{path: 'DamageP>temp'},{path: 'DamageP>ProductCode'},{path: 'DamageP>ProductName'}], formatter: '.formatCodeDes'}" />      
                                             <ObjectStatus id="_IDGenObjectStatus1"
                                                 text="{parts:[{path: 'DamageP>Status'},{path: 'DamageP>temp'}], formatter: '.statusFormatter'}"
                                                 state="{parts:[{path: 'DamageP>Status'},{path: 'DamageP>temp'}], formatter: '.highlightFormatter'}" />

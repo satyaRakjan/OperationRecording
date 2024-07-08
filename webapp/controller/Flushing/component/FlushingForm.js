@@ -50,7 +50,7 @@ sap.ui.define([], function () {
       header: false,
     },
     {
-      label: "Remaintain Stock",
+      label: "Remaining Stock",
       valueID: "RemaiStock",
       unit: true,
       headerText: false,
@@ -139,7 +139,7 @@ sap.ui.define([], function () {
       header: false,
     },
     {
-      label: "Remaintain Stock",
+      label: "Remaining Stock",
       valueID: "RemaiStock",
       unit: true,
       headerText: false,

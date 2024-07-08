@@ -168,12 +168,31 @@
                                                                     <VBox id="_IDGenVBox5">
                                                                         <Button
                                                                             id="_IDGenButtonCancel"
+                                                                            class="sapUiSmallMarginBeginEnd"
                                                                             text="Cancel"
                                                                             type="Negative"
                                                                             enabled="{= ${Defect>/PO/OrderStatus} !== 'TECO' }"
                                                                             visible="{ parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}],formatter: '.visibleCancel'}"
                                                                             press="_handleCancelGI" />
+                                                                        <Button
+                                                                            class="sapUiSmallMarginBeginEnd"
+                                                                            id="_IDGenButtonEditCancel"
+                                                                            text="New Item"
+                                                                            type="Transparent"
+                                                                            enabled="{= ${Defect>/PO/OrderStatus} !== 'TECO' }"
+                                                                            visible="{ parts: [{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}],formatter: '.visibleEditCancel'}"
+                                                                            press="_handleNewItem" />
+                                                                        <Button
+                                                                            class="sapUiSmallMarginBeginEnd"
+                                                                            id="_IDGenButtonDeleteDup"
+                                                                            text="Delete"
+                                                                            icon="sap-icon://decline"
+                                                                            type="Transparent"
+                                                                            enabled="{= ${Defect>/PO/OrderStatus} !== 'TECO' }"
+                                                                            visible="{= ${Defect>duplicate} === true }"
+                                                                            press="_handleDeleteDup" />
                                                                         <StepInput
+                                                                            class="sapUiSmallMarginBeginEnd"
                                                                             id="_IDGenStepInput1"
                                                                             value="{Defect>Qty}"
                                                                             min="0"

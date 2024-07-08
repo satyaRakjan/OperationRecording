@@ -56,7 +56,7 @@
 						<Label id="_IDGenLabel5"   required="true" text="Entry Qty" />
 						<Input id="EntryQty" valueStateText="โปรดระบุ Entry Qty"  value="" /> -->
 						</VBox>
-						<Label id="SortLabel" text="Sort String" visible="false" />
+						<Label id="SortLabel" text="Sort String" visible="false" required="{= ${GI>/GI/OrderType} === 'BL01' &amp;&amp; ${GI>/GI/MRPController} === 'I03' }" />
 						<Select id="SortSelect"
 							visible="false"
 							forceSelection="false"

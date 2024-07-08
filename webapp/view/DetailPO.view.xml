@@ -165,10 +165,11 @@
                     text="{DetailPo>/ProductionOrder/BOMText}"
                     overflowMode="InPlace" /> -->
                 <ObjectAttribute id="_IDGenObjectDA" active="true"
-                    visible="{path: 'DetailPo>/ProductionOrder/matCodeBom',formatter:'.visibleDA'}"
+                    visible="{path: 'DetailPo>/ProductionOrder/matCodeBom',formatter:'.formatter.visibleDA'}"
                     title="Den@30 in Air"
-                    text="{DetailPo>/ProductionOrder/DA}" />
-
+                    text="{parts:[{path: 'DetailPo>/ProductionOrder/DA'},{path: 'DetailPo>/ProductionOrder/UDCode'},{path: 'DetailPo>/ProductionOrder/UDDesc'}],
+                    formatter:'.formatter.forMatUDCode' }" />
+                 
 
                 <ObjectAttribute id="_IDGenObjectweightPerUnit" active="true"
                     visible="{= ${DetailPo>/ProductionOrder/OrderType} ===  'FL01'}"

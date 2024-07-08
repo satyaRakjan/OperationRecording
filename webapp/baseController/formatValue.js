@@ -54,7 +54,26 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
         formatDisplayActivity:function(sState){
             return sState;
         },
+        forMatUDCode:function(sDA,sUDCode,sUDDes){
+            if(sUDCode === "" || sUDCode.length === 0){
+                return sDA +" (Result -)";
+            }else{
+                return sDA + " ("+sUDCode +" "+sUDDes+")";
+            }
 
+        },
+        visibleDA: function (sPCode) {
+            if (sPCode) {
+              if (sPCode.startsWith('I') || sPCode.startsWith('S')) {
+                console.log(true)
+                return true;
+              } else {
+                return false;
+              }
+            } else {
+              return false;
+            }
+          },
         formatActivityBatch: function(sOrderStatus,sOrderType,sMRPController,sState){
             if(sOrderStatus === "TECO"){
               return false;

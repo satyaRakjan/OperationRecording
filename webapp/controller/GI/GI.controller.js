@@ -166,8 +166,9 @@ sap.ui.define(
                 that._PassDB = curentOrderObject;
               }
               if(OriginObject){
-                console.log(OriginObject)
-                that._POModel = OriginObject
+                // console.log(OriginObject)
+                that._POModel.OrderStatus = OriginObject.OrderStatus
+                // that._POModel = OriginObject
               }
 
             }
@@ -190,6 +191,10 @@ sap.ui.define(
         this.getTable.setBusy(true);
         var oModel = this.getView().getModel("GI");
         var oFilter = [new Filter("ProductionOrder", "EQ", this._currentPO)];
+
+        var getProductList = this.fetchOdata("ProductListSet", [
+          new Filter("Plant", "EQ", this._Plant),
+        ]);
         var getOdata = this.fetchOdata("ComponentListReserSet", oFilter);
 
         var ToleranceSet = this.fetchOdata("ToleranceSet", [
@@ -203,9 +208,7 @@ sap.ui.define(
         oModel.setProperty("/GI", this._POModel);
         oModel.setProperty("/ComponentTemp", this.removeDuplicateObjects(this._TempModel));
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
-        var getProductList = this.fetchOdata("ProductListSet", [
-          new Filter("Plant", "EQ", this._Plant),
-        ]);
+    
         var that = this;
         if (that._POModel.OrderType === "BL01" && that._POModel.MRPController === "I03") {
           this.ChekSortString = true;
@@ -218,21 +221,45 @@ sap.ui.define(
           getOdata,
         ];
 
+        getProductList
+        .then(
+          function (data) {
+            console.log(data);
+            var oDataCopie = [...data.Data.results];
+            oModel.setProperty("/ProductCodeList", oDataCopie);
+            var TableFilterProduct = Fragment.byId(
+              this.createId("ProductCode"),
+              "ProductCodeDialog"
+            );
+
+            var ProductCodeModel = new JSONModel({
+              ProductCodeList: oDataCopie,
+
+            });
+          
+            TableFilterProduct.setModel(ProductCodeModel);
+          }.bind(this)
+        )
+        .catch(function (oError) {
+          // MessageBox.error(oError);
+          console.error(oError);
+        });
+
         Promise.all(oDataPromises)
           .then(async function (results) {
             var ToleranceDB = results[0].Data.results;
-            console.log(ToleranceDB);
+           
             oModel.setProperty("/Tolerance", ToleranceDB);
 
             var oDataCopie = [...results[1].Data.results];
-            console.log(results[1].Data.results)
+          
             oLocalStorage.put("ComponentGI", oDataCopie);
 
 
             // TableSelect.setModel(SelectModel);
 
             var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode && obj1.OrderItem === obj2.OrderItem));
-            console.log(filteredArray)
+           
             var setObjetArray = "";
             if (filteredArray.length > 0) {
               var setFormatCompont = that.formatComponent(filteredArray);
@@ -407,29 +434,7 @@ sap.ui.define(
         //     console.error(oError);
         //   });
 
-        getProductList
-          .then(
-            function (data) {
-              console.log(data);
-              var oDataCopie = [...data.Data.results];
-              oModel.setProperty("/ProductCodeList", oDataCopie);
-              var TableFilterProduct = Fragment.byId(
-                this.createId("ProductCode"),
-                "ProductCodeDialog"
-              );
 
-              var ProductCodeModel = new JSONModel({
-                ProductCodeList: oDataCopie,
-
-              });
-              console.log(TableFilterProduct)
-              TableFilterProduct.setModel(ProductCodeModel);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            // MessageBox.error(oError);
-            console.error(oError);
-          });
       },
       removeDuplicateObjects: function (arr) {
         return arr.filter((obj, index, self) => {
@@ -770,6 +775,9 @@ sap.ui.define(
             TableSelect.setVisible(true);
             Fragment.byId(this.createId("addPoFragment"), "SortLabel").setVisible(true);
 
+            Fragment.byId(this.createId("addPoFragment"), "ProductCodeIuput").setValueState("None")
+            Fragment.byId(this.createId("addPoFragment"), "SortSelect").setValueState("None")
+
 
 
 
@@ -924,6 +932,20 @@ sap.ui.define(
         // );
         // inPutDialog.setValue();
         this._editDialgo.close();
+      },
+      formatCodeDes:function(sTemp,sCode,sDes){
+        var oModel = this.getView().getModel("GI");
+        var getMatList = oModel.getProperty("/ProductCodeList");
+        if(sTemp === true){
+          const getDes = getMatList.find(obj => obj.ProductCode === sCode);
+          if(getDes){
+            return getDes.ProductDesc
+          }
+
+
+        }else{
+          return sDes
+        }
       },
       FormatCostCenter: function (sVal) {
         var result = "";
@@ -1084,37 +1106,53 @@ sap.ui.define(
         var oModel = this.getView().getModel("GI");
         var getListComponent = oModel.getProperty("/ComponentList");
         var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
-        // var ReqDate = this._getFragMentbyID("ReqDate");
-
-        if (ProductCodeIuput.getValue() == "") {
-          ProductCodeIuput.setValueState("Error");
-        } else {
-
-       
-
-          ProductCodeIuput.setValueState("None");
-          console.log(this._getPoCodeObject.getObject());
-          var that = this;
-          var checkFound = getListComponent.find(item => item.ProductCode ===  this._getPoCodeObject.getProperty("ProductCode"));
-          if(checkFound){
-            MessageBox.warning("คุณยืนยันจะเพิ่ม Product Code ที่มีอยู่แล้วใช่หรือไม่", {
-              actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
-              emphasizedAction: MessageBox.Action.OK,
-              onClose: function (sAction) {
-                if (sAction === "OK") {
-                  that._onNavMatCodeBom(ProductCodeIuput);
-                }else{
-                  ProductCodeIuput.setValue("");
-                  that.oDialog.close();
-                }
-              },
-            });
+        var sortInput = this._getFragMentbyID("SortSelect");
+        console.log(sortInput)
+        var checkValidate = true;
+        if(this._POModel.OrderType === "BL01" && this._POModel.MRPController === "I03" ){
+          if(sortInput.getSelectedKey() === '' || sortInput.getSelectedKey().length === 0){
+            sortInput.setValueState("Error");
+            checkValidate = false;
           }else{
-            that._onNavMatCodeBom(ProductCodeIuput);
+            checkValidate = true;
           }
-
-   
+        }else{
+          sortInput.setValueState("None");
         }
+        console.log(checkValidate)
+        // var ReqDate = this._getFragMentbyID("ReqDate");
+        if(checkValidate === true){
+          if (ProductCodeIuput.getValue() == "") {
+            ProductCodeIuput.setValueState("Error");
+          } else {
+  
+         
+  
+            ProductCodeIuput.setValueState("None");
+            console.log(this._getPoCodeObject.getObject());
+            var that = this;
+            var checkFound = getListComponent.find(item => item.ProductCode ===  this._getPoCodeObject.getProperty("ProductCode"));
+            if(checkFound){
+              MessageBox.warning("คุณยืนยันจะเพิ่ม Product Code ที่มีอยู่แล้วใช่หรือไม่", {
+                actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+                emphasizedAction: MessageBox.Action.OK,
+                onClose: function (sAction) {
+                  if (sAction === "OK") {
+                    that._onNavMatCodeBom(ProductCodeIuput);
+                  }else{
+                    ProductCodeIuput.setValue("");
+                    that.oDialog.close();
+                  }
+                },
+              });
+            }else{
+              that._onNavMatCodeBom(ProductCodeIuput);
+            }
+  
+     
+          }
+        }
+ 
       },
       _onNavMatCodeBom: function(sProductCodeIuput){
 

@@ -15,15 +15,7 @@
 				<Text id="_IDGenTextMaterialType" text="{MaterialType}" />
 
 				<Text id="_IDGenText2" text="{UoM}" />
-				<!-- <Text id="_IDGenMCH" text="{StorageLocation}" />
-				<Text id="_IDGenTextMCH2" text="{Description}" /> -->
-				<!-- <ObjectNumber id="_IDGenTextDisplayMCH4"
-					number="{
-					parts:[{path:'URStock'},{path:'UoM'}],
-					type: 'sap.ui.model.type.Currency',
-					formatOptions: {showMeasure: false}
-				}"
-					unit="{UoM}" /> -->
+	
 			</cells>
 		</ColumnListItem>
 		<columns>

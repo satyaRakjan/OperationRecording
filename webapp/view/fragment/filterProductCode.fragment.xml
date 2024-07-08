@@ -13,6 +13,7 @@
 				<!-- {path: 'ProductCode', formatter: '.FormatCostCenter'} -->
 				<Text id="_IDGenText1ProductCodeDialog"
 					text="{path: 'ProductCode', formatter: '.FormatCostCenter'}" />
+				<Text id="_IDGenTextMatMRP" text="{MRPController}" />
 				<Text id="_IDGenTextMatProductCodeDialog" text="{MatType}" />
 				<Text id="_IDGenText2ProductCodeDialog" text="{ProductDesc}" />
 				<Text id="_IDGenTextProductCodeDialog" text="{Unit}" />
@@ -23,6 +24,11 @@
 			<Column id="_IDGenColumn1ProductCodeDialog">
 				<header>
 					<Text id="_IDGenText3ProductCodeDialog" text="ProductCode" />
+				</header>
+			</Column>
+			<Column id="_IDGenColumnMrp">
+				<header>
+					<Text id="_IDGenTextMrp" text="MRP" />
 				</header>
 			</Column>
 			<Column id="_IDGenColumn0ProductCodeDialog">

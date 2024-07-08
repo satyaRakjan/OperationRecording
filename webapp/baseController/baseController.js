@@ -36,7 +36,10 @@ sap.ui.define([], function () {
                 }
 
             } else if (sType === "addMany") {
+                console.log(sField)
+                console.log(sVal)
                 getModel = sDialog.getModel("dialog");
+                console.log(getModel)
                 getModel.setProperty("/listItem/" + sIndex + "/" + sField, sVal);
             } else if (sType === "Edit") {
                 getModel = sDialog.getModel();

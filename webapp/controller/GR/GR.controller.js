@@ -26,6 +26,7 @@ sap.ui.define(
     var MessageType = library.MessageType;
     var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
     return BaseController.extend("zppe0021.controller.GR.GR", {
+      formatter: customFormat,
       onInit() {
         this.oRouter = this.getOwnerComponent().getRouter();
 
@@ -96,13 +97,13 @@ sap.ui.define(
         getOdata
         .then(
           function (data) {
-            console.log(data)
+         
             var getData = data.Data.results;
             if(getData.length > 0){
               var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
        
               if(OriginObject){
-                console.log(OriginObject)
+            
                 that._PassDB.OrderStatus = OriginObject.OrderStatus
               }
 
@@ -116,7 +117,7 @@ sap.ui.define(
         
           that._onClearMsg();
           that._refreshView();
-          console.log(oError);
+          console.error(oError);
         });
 
 
@@ -136,20 +137,46 @@ sap.ui.define(
           new Filter("TransType", "EQ", "02"),
         ];
 
+        var getProductList = this.fetchOdata("ProductListSet", [
+          new Filter("Plant", "EQ", this._Plant),
+        ]);
         var getOdata = this.fetchOdata("ComponentListGRSet", oFilter);
         // var ToleranceSet = this.fetchOdata("ToleranceSet", [
         //   new Filter("Division", "EQ", this._PassDB.Division),
         //   new Filter("OrderType", "EQ", this._PassDB.OrderType)
         // ]);
-        var getProductList = this.fetchOdata("ProductListSet", [
-          new Filter("Plant", "EQ", this._Plant),
-        ]);
+   
+
+        getProductList
+        .then(
+          function (data) {
+            var oDataCopie = [...data.Data.results];
+            oModel.setProperty("/ProductCodeList", oDataCopie);
+            var TableFilterProduct = Fragment.byId(
+              this.createId("ProductCode"),
+              "ProductCodeDialog"
+            );
+
+            var ProductCodeModel = new JSONModel({
+              ProductCodeList: oDataCopie,
+
+            });
+
+            TableFilterProduct.setModel(ProductCodeModel);
+
+            // TableFilterProduct.setModel(oModel);
+          }.bind(this)
+        )
+        .catch(function (oError) {
+          MessageBox.error(oError);
+          console.error(oError);
+        });
 
         getOdata
           .then(
             async function (data) {
               var oDataCopie = [...data.Data.results];
-              console.log(oDataCopie);
+           
               var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode  && obj1.OrderItem === obj2.OrderItem));
               var setObjetArray = ""
               if (filteredArray.length > 0) {
@@ -161,13 +188,13 @@ sap.ui.define(
                 setObjetArray = oDataCopie;
                 // oModel.setProperty("/ComponentList", oDataCopie);
               }
-              console.log(setObjetArray)
+            
               var bom = setObjetArray.filter(val => parseFloat(val.RequirementQty) > 0);
               var notBom = setObjetArray.filter(val => parseFloat(val.RequirementQty) === 0);
               var sortbom = bom.sort((a, b) => parseInt(a.OrderItem) - parseInt(b.OrderItem));
               notBom.forEach(obj2 => {
                 const prefix = obj2.ProductCode.substring(0, 7);
-                console.log(prefix)
+              
                 const found = sortbom.findIndex(obj1 => obj1.ProductCode.substring(0, 7) === prefix);
                 if (found > -1) {
                   sortbom.splice(found + 1, 0, obj2);
@@ -244,30 +271,7 @@ sap.ui.define(
         //     console.error(oError);
         //   });
 
-        getProductList
-          .then(
-            function (data) {
-              var oDataCopie = [...data.Data.results];
-              oModel.setProperty("/ProductCodeList", oDataCopie);
-              var TableFilterProduct = Fragment.byId(
-                this.createId("ProductCode"),
-                "ProductCodeDialog"
-              );
 
-              var ProductCodeModel = new JSONModel({
-                ProductCodeList: oDataCopie,
-
-              });
-
-              TableFilterProduct.setModel(ProductCodeModel);
-
-              // TableFilterProduct.setModel(oModel);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            MessageBox.error(oError);
-            console.error(oError);
-          });
       },
       removeDuplicateObjects: function (arr) {
         return arr.filter((obj, index, self) => {
@@ -283,7 +287,7 @@ sap.ui.define(
           var setNewDate = new Date(year, month - 1, day);
           var formatDate = customFormat.DateFormat2(setNewDate);
 
-          console.log(sItem.DocDate)
+       
           var setObj = {
             BatchFlag: true,
             CWM: sItem.CWM,
@@ -303,6 +307,20 @@ sap.ui.define(
           setFormat.push(setObj);
         });
         return setFormat
+      },
+      formatCodeDes:function(sTemp,sCode,sDes){
+        var oModel = this.getView().getModel("GR");
+        var getMatList = oModel.getProperty("/ProductCodeList");
+        if(sTemp === true){
+          const getDes = getMatList.find(obj => obj.ProductCode === sCode);
+          if(getDes){
+            return getDes.ProductDesc
+          }
+
+
+        }else{
+          return sDes
+        }
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
@@ -394,13 +412,13 @@ sap.ui.define(
         sTemp,
         sDen
       ) {
-        console.log(sQty)
+     
         if (parseFloat(sQty) > 0) {
           var encodedsQty = encodeURIComponent(sQty + "m");
           var TempDegree = encodeURIComponent(sTemp + "m");
           var Den = encodeURIComponent(sDen + "m");
 
-          console.log(sDen)
+       
           var getConvertQty = new Promise((resolve, reject) => {
             var setPath =
               "/ConvertUoMSet(ProductCode='" +
@@ -422,15 +440,15 @@ sap.ui.define(
               ",DenDV=" +
               false +
               ")";
-            console.log(setPath)
+     
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-                console.log(oData);
+               
                 resolve(oData.QuantityOut);
               },
               error: (oError) => {
-                console.log(oError);
+                console.error(oError);
                 reject(0);
               },
             });
@@ -465,7 +483,7 @@ sap.ui.define(
       },
       statusTolerance: function (sUnder, sOver, sSecond, sReq, sWitdraw) {
         var getText = this.TextTolerance(sUnder, sOver, sSecond, sReq, sWitdraw);
-        console.log(getText)
+     
 
         if (getText === "Over") {
           return sap.ui.core.MessageType.Error
@@ -560,7 +578,7 @@ sap.ui.define(
         var sValue = oEvent.getParameter("value");
         var sclear = oEvent.getParameter("clearButtonPressed");
 
-        console.log(sclear);
+     
         var oFilter = [];
         if (oDailogName == "Code") {
           oFilter.push(
@@ -739,7 +757,7 @@ sap.ui.define(
             },
             {
               success: function (data) {
-                console.log(data.ItemSet.results);
+               
                 Object.entries(data.ItemSet.results).forEach(([key, val]) => {
                   var type, msg, description;
                   if (val["Return"].Type === "S") {
@@ -782,7 +800,7 @@ sap.ui.define(
           });
           Promise.all(readPromises)
             .then(async function (results) {
-              console.log(results);
+           
               // console.log(results);
               results.forEach((oResult, index) => {
                 if (oResult.Data.results.length > 0) {

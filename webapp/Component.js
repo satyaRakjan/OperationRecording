@@ -9,8 +9,10 @@ sap.ui.define(
     "zppe0021/model/models",
     "sap/ui/core/routing/HashChanger",
     "sap/ui/model/json/JSONModel",
+    "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",
   ],
-  function (UIComponent, Device, models, HashChanger, JSONModel) {
+  function (UIComponent, Device, models, HashChanger, JSONModel, Filter, FilterOperator) {
     "use strict";
 
     return UIComponent.extend("zppe0021.Component", {
@@ -23,18 +25,19 @@ sap.ui.define(
        * @public
        * @override
        */
-      init: function () {
-        var oModel = new JSONModel();
-        this.setModel(oModel);
-
+      init: async function () {
+        var MainoModel = new JSONModel();
+        this.setModel(MainoModel);
+        this._bIsRefresh = false;
         // call the base component's init function
         UIComponent.prototype.init.apply(this, arguments);
         var oRouter = this.getRouter();
+       
         this.getRouter().initialize();
-
+       
         // this.setModel(models.createDeviceModel(), "device");
-        this.setModel(this.getModel("ZPPE002_Product"));
-        this.setModel(this.getModel("API_CV_ATTACHMENT_SRV1"));
+        this.setModel(await this.getModel("ZPPE002_Product"));
+        this.setModel(await this.getModel("API_CV_ATTACHMENT_SRV1"));
 
         var oModel = new JSONModel({
           NoAuthAppv: false,
@@ -45,7 +48,14 @@ sap.ui.define(
           NoAuthNoteChg: false,
           NoAuthBatchChg: false
         });
+
         this.setModel(oModel, "Auth");
+
+        var oModelStatus = new JSONModel({
+          OrderStatus: "REL",
+        });
+        this.setModel(oModelStatus, "OrderStatus");
+
         oRouter.attachRouteMatched(this._onBeforeRouteMatched, this);
 
 
@@ -74,30 +84,107 @@ sap.ui.define(
 
 
         }
-       
+        // this._handleURLParameters();
 
-      
+
+      },
+      // onAfterRendering: function () {
+      //   UIComponent.prototype.onAfterRendering.apply(this, arguments);
+      //   console.log(this._bIsRefresh)
+      //   if (this._bIsRefresh) {
+      //     this._bIsRefresh = false;
+
+      //     var oRouter = this.getRouter();
+      //     console.log(oRouter)
+      //     var oCurrentRoute = oRouter.getRoute(oRouter.getHashChanger().getHash());
+      //     var oArguments = oCurrentRoute._oRouter._oLastMatchedRequest.arguments;
+
+      //     console.log("Current Route Name: " + oCurrentRoute.getName());
+      //     console.log("Current Route Parameters: ");
+      //     console.log(oArguments);
+      //   }
+      // },
+
+      // exit: function () {
+      //   UIComponent.prototype.exit.apply(this, arguments);
+
+      //   this._bIsRefresh = true;
+      // },
+
+      _handleURLParameters: function () {
+        var oRouter = this.getRouter();
+        var oHashChanger = sap.ui.core.routing.HashChanger.getInstance();
+        var sHash = oHashChanger.getHash();
+        // var aPattern = oRouter._oRouter._oRoutes[oRouter._oMatchedRoute._sName].pattern;
+        // console.log(oRouter._oRouter._oRoutes)
+
+        // var Pattern =
+       
+        
+        // var oCurrentRoute = oRouter.getRoute(sHash);
+        // console.log(oRouter._oMatchedRoute._aPattern[0])
+        
+        // var oParameters = oRouter.getRoute("yourRouteName")._extractParameters(sHash);
+
+        if (sHash) {
+          var pattern = oRouter._oMatchedRoute._aPattern[0];
+         
+          var aHashParts = sHash.split("/");
+          var aPatternParts = pattern.split("/");
+
+          var oCombinedData = {};
+          for (var i = 0; i < aPatternParts.length; i++) {
+              if (aPatternParts[i].startsWith("{") && aPatternParts[i].endsWith("}")) {
+                  var sParameterName = aPatternParts[i].slice(1, -1);
+                  oCombinedData[sParameterName] = aHashParts[i];
+              }
+          }
+          this._bidingModel(oCombinedData.PO,oCombinedData.Plant)
+        
+          // var sPattern = oCurrentRoute._oMatchedRoute._aPattern.join("/");
+          // console.log(sPattern)
+            // this._loadDataWithParameters(oParameters);
+        }
       },
       createOdata: function (EntityName, oVal) {
         var that = this;
-        console.log(EntityName)
-        console.log(oVal)
+       
         return new Promise(function (resolve, reject) {
           that.getModel("ZPPE002_Product").create("/" + EntityName, oVal, {
             success: (oData, response) => {
-              console.log(oData)
+             
               resolve(oData);
             },
             error: (oError) => {
-              console.log(oError);
+              console.error(oError);
               reject(oError);
             },
           });
         });
       },
- 
-      _onBeforeRouteMatched: function (oEvent) {
-        console.log(oEvent)
+      fetchOdata: function (EntityName, oFilter) {
+        var that = this;
+        return new Promise(function (resolve, reject) {
+          that.getModel("ZPPE002_Product").read("/" + EntityName + "?", {
+            filters: oFilter,
+            method: "GET",
+            success: (oData) => {
+              // var result = { Filter: oFilter, Data: oData };
+              resolve(oData);
+            },
+            error: (oError) => {
+              // MessageBox.error(oError);
+              console.error(oError);
+              reject(oError);
+            },
+          });
+        });
+      },
+
+      _onBeforeRouteMatched:  function (oEvent) {
+        this._bidingModel(oEvent.getParameter("arguments").PO,oEvent.getParameter("arguments").Plant)
+      },
+      _bidingModel: async function (sOrder,sPlant) {
         var checkAuthen = this.createOdata("AuthAppvSet", {
           NoAuthAppv: false,
         });
@@ -109,15 +196,38 @@ sap.ui.define(
 
               var oModel = new JSONModel(data);
               that.setModel(oModel, "Auth");
-              console.log(data)
-       
+              sap.ui.getCore().setModel(oModel, "Auth");
+            
+
             }.bind(this)
           )
           .catch(function (oError) {
-            console.log(oError);
+            console.error(oError);
           });
 
-      },
+
+        // var ProductionOrder = sOrder;
+        // var Plant = sPlant;
+        // if (ProductionOrder) {
+        //   var setFilter = [
+        //     new Filter("Plant", "EQ", Plant),
+        //     new Filter("ProductionOrder", "EQ", ProductionOrder),
+        //   ]
+
+        //   var getOdata = await this.fetchOdata(
+        //     "ProductionOrderListSet",
+        //     setFilter
+        //   );
+
+        //   if (getOdata.results.length > 0) {
+        //     var oModelStatus = new JSONModel(getOdata.results[0]);
+        //     this.setModel(oModelStatus, "OrderStatus");
+        //     this.OrderstatusObj = getOdata.results[0];
+
+        //   }
+        // }
+
+      }
 
 
     });

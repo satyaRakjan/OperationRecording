@@ -32,7 +32,7 @@ sap.ui.define(
         this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
         var storename = sap.ushell.Container.getService("UserInfo").getId();
-        console.log(storename);
+       
         var oModel = new JSONModel({
           filterPlant: [],
           Plant: "",
@@ -42,7 +42,7 @@ sap.ui.define(
         });
         this.getView().setModel(oModel, "Main");
         var currentDate = { operator: "DATE", values: [new Date()] };
-        console.log(currentDate)
+    
         var datePicker = this.getView().byId("dynamic-range");
         datePicker.setValue(currentDate);
 
@@ -57,13 +57,13 @@ sap.ui.define(
           .then(
             function (data) {
               var copieData = [...data.results];
-
+            
               oModel.setProperty("/filterPlant", copieData);
               this.getView().getModel("Main").refresh(true);
             }.bind(this)
           )
           .catch(function (oError) {
-            console.log(oError);
+            console.error(oError);
             // alert(oError);
           });
 
@@ -71,7 +71,7 @@ sap.ui.define(
           .then(
             function (data) {
               var copieData = [...data.results];
-              console.log(copieData);
+              
               oModel.setProperty("/filterWorkCenter", copieData);
               this.getView().getModel("Main").refresh(true);
             }.bind(this)
@@ -140,7 +140,7 @@ sap.ui.define(
               resolve(oData);
             },
             error: (oError) => {
-              console.log(oError);
+              console.error(oError);
               reject(oError);
             },
           });
@@ -224,7 +224,7 @@ sap.ui.define(
           if (oSelectedItem && oSelectedItem.length > 0) {
             var setPlant = this.getView().byId("PlantInput");
             oSelectedItem.forEach(function (oItem) {
-              console.log(oItem);
+       
               setPlant.setValue(oItem.getProperty("Plant"));
             });
           }
@@ -233,7 +233,7 @@ sap.ui.define(
           setWorkCenter.removeAllTokens();
           if (oSelectedItem && oSelectedItem.length > 0) {
             oSelectedItem.forEach(function (oItem) {
-              console.log(oItem);
+      
               setWorkCenter.addToken(
                 new sap.m.Token({
                   text: oItem.getProperty("WorkCenter"),
@@ -330,15 +330,20 @@ sap.ui.define(
             passShift = arrayInput.join(",");
           }
 
-          // this.getOwnerComponent()
-          //   .getModel("FilterModel")
-          //   .setProperty("/Filter", setFilter, null, true);
+ 
           this.oRouter.navTo("RouteListPO", {
             Plant: getPlantValue.getValue(),
             WorkCenter: passWorkCenter,
             Date: dateString,
             Shift: passShift,
           });
+        }else{
+          // this.oRouter.navTo("RouteListPO", {
+          //   Plant: "2001",
+          //   WorkCenter: "All",
+          //   Date: "20240703",
+          //   Shift: "All",
+          // });
         }
       },
       onScanSuccess: function (oEvent) {
@@ -392,7 +397,7 @@ sap.ui.define(
               });
               passWorkCenter = arrayInput.join(",");
             }
-            console.log(passWorkCenter)
+          
             if (getShiftValue.getTokens().length == 0) {
               passShift = "All";
             } else {
@@ -411,6 +416,7 @@ sap.ui.define(
             });
             // oScanResultText.setText(oEvent.getParameter("text"));
           } else {
+       
             // oScanResultText.setText('');
           }
         }
@@ -426,7 +432,7 @@ sap.ui.define(
           oTable,
           oFilter;
         oValue = oEvent.getParameter("value");
-        console.log(oValue);
+        
         if (oValue.operator !== "DATERANGE" || oValue.operator !== "DATE") {
           var getDate = formatDateInput.calculateDateRanges(new Date());
         }
