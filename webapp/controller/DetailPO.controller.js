@@ -141,9 +141,9 @@ sap.ui.define(
         var geBatchChar = new Promise((resolve, reject) => {
           var setPath =
             "/BatchCharSet(ProductCode='" +
-            this._PassDB.ProductCode +
+            encodeURIComponent(this._PassDB.ProductCode) +
             "',Batch='" +
-            this._PassDB.BatchNo +
+            encodeURIComponent(this._PassDB.BatchNo) +
             "')";
          
           this._oModel.read(setPath, {
@@ -293,15 +293,15 @@ sap.ui.define(
           var getConvertQty = await new Promise((resolve, reject) => {
             var setPath =
               "/ConvertUoMSet(ProductCode='" +
-              String(this._PassDB.ProductCode) +
+              encodeURIComponent(this._PassDB.ProductCode) +
               "',Plant='" +
-              String(this._Plant) +
+              encodeURIComponent(this._Plant) +
               "',Batch='" +
-              String("") +
+              encodeURIComponent("") +
               "',UoMIn='" +
-              String(this._PassDB.Unit) +
+              encodeURIComponent(this._PassDB.Unit) +
               "',UoMOut='" +
-              String(getConvertUnit) +
+              encodeURIComponent(getConvertUnit) +
               "',QuantityIn=" +
               encodeURIComponent(1 + "m") +
               ",TempDegree=" +
@@ -311,10 +311,11 @@ sap.ui.define(
               ",DenDV=" +
               true +
               ")";
+              console.log(setPath)
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-               
+                console.log(oData)
                 resolve(oData.QuantityOut);
               },
               error: (oError) => {
@@ -335,11 +336,11 @@ sap.ui.define(
               getDen = await new Promise((resolve, reject) => {
                 var setPath =
                   "/GetDensitySet(Material='" +
-                  String(matCodeBom.ProductCode) +
+                  encodeURIComponent(matCodeBom.ProductCode) +
                   "',Plant='" +
-                  String(matCodeBom.Plant) +
+                  encodeURIComponent(matCodeBom.Plant) +
                   "',Batch='" +
-                  String(matCodeBom.Batch) +
+                  encodeURIComponent(matCodeBom.Batch) +
                   "')";
                
                 this._oModel.read(setPath, {
@@ -360,7 +361,6 @@ sap.ui.define(
             } else {
               getDen = 0;
             }
-           
             //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
             this._PassDB["originDen"] = getDen;
             this._PassDB["DA"] = getDen;
@@ -368,6 +368,8 @@ sap.ui.define(
               this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
 
             }
+            console.log(this._PassDB)
+            console.log(foundProduct)
             if (this._PassDB.MRPController === "F60" && foundProduct) {
              
               weightPerUnit = parseFloat(foundProduct.L_KG);
@@ -402,7 +404,7 @@ sap.ui.define(
                 }
                 this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
               }else {
-               
+           
                 if (matCodeBom.BaseUnit === "KG") {
                   weightPerUnit = parseFloat(getConvertQty);
                   this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
@@ -410,6 +412,7 @@ sap.ui.define(
                   if (parseFloat(getDen) > 0) {
                    
                     weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
+                    console.log(weightPerUnit)
                     this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
                   } else {
   
@@ -447,7 +450,7 @@ sap.ui.define(
       
    
         var decimalLenght = 2;
-        if (this._PassDB.OrderType === "FL01" && this._Plant === "2003") {
+        if (this._PassDB.OrderType === "FL01" && this._PassDB.MRPController === "I03") {
           decimalLenght = 3;
         }
        
@@ -463,7 +466,7 @@ sap.ui.define(
 
           var foundCal = [], foundCustomer, NofoundCustomer, foundPrdType;
 
-         
+     
           if (this._PassDB.Division.length > 0) {
             foundCal = CalWeightSet.results.filter(sVal => sVal.Division === this._PassDB.Division);
             if (foundCal.length > 0) {
@@ -471,17 +474,23 @@ sap.ui.define(
                 foundPrdType = foundCal.filter(sVal => sVal.ProdType === sProductList.ProdType);
                 if (foundPrdType.length > 0) {
                   foundCal = foundPrdType;
+                  if (this._PassDB.OwnerShip.length > 0) {
+                    foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                  } else {
+                    foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
+                  }
                 } else {
                   if (this._PassDB.OwnerShip.length > 0) {
-                    foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
-                    if (foundCustomer.length > 0) {
-                      foundCal = foundCustomer
-                    } else {
-                      NofoundCustomer = foundCal.filter(sVal => sVal.Customer === "");
-                      if (NofoundCustomer.length > 0) {
-                        foundCal = NofoundCustomer;
-                      }
-                    }
+                    foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                    // foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
+                    // if (foundCustomer.length > 0) {
+                    //   foundCal = foundCustomer
+                    // } else {
+                    //   NofoundCustomer = foundCal.filter(sVal => sVal.Customer === "");
+                    //   if (NofoundCustomer.length > 0) {
+                    //     foundCal = NofoundCustomer;
+                    //   }
+                    // }
                   } else {
                     foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
@@ -489,15 +498,16 @@ sap.ui.define(
 
               } else {
                 if (this._PassDB.OwnerShip.length > 0) {
-                  foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
-                  if (foundCustomer.length > 0) {
-                    foundCal = foundCustomer
-                  } else {
-                    NofoundCustomer = foundCal.filter(sVal => sVal.Customer === "");
-                    if (NofoundCustomer.length > 0) {
-                      foundCal = NofoundCustomer;
-                    }
-                  }
+                  foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                  // foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
+                  // if (foundCustomer.length > 0) {
+                  //   foundCal = foundCustomer
+                  // } else {
+                  //   NofoundCustomer = foundCal.filter(sVal => sVal.Customer === "");
+                  //   if (NofoundCustomer.length > 0) {
+                  //     foundCal = NofoundCustomer;
+                  //   }
+                  // }
                 } else {
                   foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                 }
@@ -510,34 +520,41 @@ sap.ui.define(
                 foundPrdType = foundCal.filter(sVal => sVal.ProdType === sProductList.ProdType);
                 if (foundPrdType.length > 0) {
                   foundCal = foundPrdType;
+                  if (this._PassDB.OwnerShip.length > 0) {
+                    foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                  } else {
+                    foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
+                  }
                 } else {
                   if (this._PassDB.OwnerShip.length > 0) {
-                    foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
-                    if (foundCustomer.length > 0) {
-                      foundCal = foundCustomer
-                    } else {
-                      NofoundCustomer = foundCal.filter(sVal => sVal.Customer === "");
-                      if (NofoundCustomer.length > 0) {
-                        foundCal = NofoundCustomer;
-                      }
-                    }
+                    foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                    // foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
+                    // if (foundCustomer.length > 0) {
+                    //   foundCal = foundCustomer
+                    // } else {
+                    //   NofoundCustomer = foundCal.filter(sVal => sVal.Customer === "");
+                    //   if (NofoundCustomer.length > 0) {
+                    //     foundCal = NofoundCustomer;
+                    //   }
+                    // }
                   } else {
                     foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 }
               } else {
                 if (this._PassDB.OwnerShip.length > 0) {
-                  foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
+                  foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                  // foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
                  
-                  if (foundCustomer.length > 0) {
-                    foundCal = foundCustomer
-                  } else {
-                    NofoundCustomer = foundCal.filter(sVal => sVal.Customer === "");
+                  // if (foundCustomer.length > 0) {
+                  //   foundCal = foundCustomer
+                  // } else {
+                  //   NofoundCustomer = foundCal.filter(sVal => sVal.Customer === "");
             
-                    if (NofoundCustomer.length > 0) {
-                      foundCal = NofoundCustomer;
-                    }
-                  }
+                  //   if (NofoundCustomer.length > 0) {
+                  //     foundCal = NofoundCustomer;
+                  //   }
+                  // }
                 } else {
                   foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                 }
@@ -553,18 +570,24 @@ sap.ui.define(
                 foundPrdType = foundCal.filter(sVal => sVal.ProdType === sProductList.ProdType);
                 if (foundPrdType.length > 0) {
                   foundCal = foundPrdType;
+                  if (this._PassDB.OwnerShip.length > 0) {
+                    foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                  } else {
+                    foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
+                  }
                 } else {
                   if (this._PassDB.OwnerShip.length > 0) {
-                    foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
-                    if (foundCustomer.length > 0) {
-                      foundCal = foundCustomer
-                    } else {
-                      NofoundCustomer = foundCal.filter(sVal => sVal.Customer === "");
+                    foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                    // foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
+                    // if (foundCustomer.length > 0) {
+                    //   foundCal = foundCustomer
+                    // } else {
+                    //   NofoundCustomer = foundCal.filter(sVal => sVal.Customer === "");
                     
-                      if (NofoundCustomer.length > 0) {
-                        foundCal = NofoundCustomer;
-                      }
-                    }
+                    //   if (NofoundCustomer.length > 0) {
+                    //     foundCal = NofoundCustomer;
+                    //   }
+                    // }
                   } else {
                     foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
@@ -572,17 +595,18 @@ sap.ui.define(
 
               } else {
                 if (this._PassDB.OwnerShip.length > 0) {
-                  foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
+                  foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                  // foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
                  
-                  if (foundCustomer.length > 0) {
-                    foundCal = foundCustomer
-                  } else {
-                    NofoundCustomer = foundCal.filter(sVal => sVal.Customer === "");
+                  // if (foundCustomer.length > 0) {
+                  //   foundCal = foundCustomer
+                  // } else {
+                  //   NofoundCustomer = foundCal.filter(sVal => sVal.Customer === "");
                    
-                    if (NofoundCustomer.length > 0) {
-                      foundCal = NofoundCustomer;
-                    }
-                  }
+                  //   if (NofoundCustomer.length > 0) {
+                  //     foundCal = NofoundCustomer;
+                  //   }
+                  // }
                 } else {
                   foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                 }
@@ -599,7 +623,7 @@ sap.ui.define(
             }
           }
          
-
+          console.log(foundCal)
 
           let weightRange = null;
           
@@ -619,7 +643,7 @@ sap.ui.define(
               }
             }
           }
-        
+          console.log(weightRange)
           if (weightRange) {
            
             if (parseFloat(weightRange.SpecialCon) > 0) {
@@ -671,6 +695,19 @@ sap.ui.define(
 
 
 
+      },
+      foundOwnerShip: function(sCalWeight,sOwnwerShip){
+        var foundCustomer = sCalWeight.filter(sVal => sVal.Customer === sOwnwerShip.replace(/^0+/, ''));
+        if (foundCustomer.length > 0) {
+          // foundCal = foundCustomer
+          return foundCustomer;
+        } else {
+         var NofoundCustomer = sCalWeight.filter(sVal => sVal.Customer === "");
+          if (NofoundCustomer.length > 0) {
+            return NofoundCustomer;
+            // foundCal = NofoundCustomer;
+          }
+        }
       },
       // formatActivity:function(sTECO,sState){
       //   if(sTECO === "TECO"){

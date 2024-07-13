@@ -141,13 +141,6 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "Dip After",
-      valueID: "DipAfter",
-      unit: true,
-      unitPath: { value: "mm" },
-      headerText: false,
-    },
-    {
       label: "Temp Before",
       valueID: "TempBefore",
       unit: true,
@@ -155,10 +148,25 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Dip After",
+      valueID: "DipAfter",
+      unit: true,
+      unitPath: { value: "mm" },
+      headerText: false,
+    },
+  
+    {
       label: "Temp After",
       valueID: "TempAfter",
       unit: true,
       unitPath: { value: "C" },
+      headerText: false,
+    },
+    {
+      label: "Blend TopUp",
+      valueID: "BTU",
+      unit: false,
+      unitPath:"",
       headerText: false,
     },
     {

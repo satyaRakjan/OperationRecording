@@ -10,7 +10,6 @@
 		items="{path: '/WorkCenterList'}">
 		<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
 			<cells>
-				<!-- {path: 'ProductCode', formatter: '.FormatCostCenter'} -->
 				<Text id="_IDGenText1" text="{WorkCenter}" />
 				<!-- <Text id="_IDGenText" text="{MRPController}" /> -->
 				<Text id="_IDGenText2" text="{Description}" />

@@ -20,18 +20,19 @@
 					<f:content>
 						<Label id="_IDGenLabel1" required="true" text="Product Code" />
 						<Input id="ProductCodeIuput" valueStateText="โปรดระบุ Product Code"
-						    suggestionItems="{path: 'GI>/ProductCodeList'}"
-							showSuggestion="false" valueHelpRequest="_onHelpRequest($event ,'Code')"
-							showValueHelp="true" showTableSuggestionValueHelp="true"
-							suggestionItemSelected="_onInputSelectItem" liveChange="_onInputSelectItem">
+							value="{path: 'dialog>/Material/ProductCode', formatter: '.formatter.FormatZeroMatCode'}"
+						    suggestionItems="{path: 'dialog>/listItem'}"
+							showSuggestion="true" valueHelpRequest="_onHelpRequest($event ,'Code')"
+							showValueHelp="true" showTableSuggestionValueHelp="true" 
+							suggestionItemSelected="_onInputSelectItem"  liveChange="_onInputSelectItem" change="_onInputChange">
 							<suggestionItems>
-								<core:Item id="_IDGenListItemWC" text="{GI>ProductCode}" />
+								<core:Item id="_IDGenListItemWC" text="{path: 'dialog>ProductCode', formatter: '.formatter.FormatZeroMatCode'}" />
 							</suggestionItems>
 						</Input>
-
+						
 						<VBox id="BoxForm" visible="false">
 							<Label id="_IDGenLabel3" text="Product Description" />
-							<Input id="ProductDes" value="" editable="false" />
+							<Input id="ProductDes" value="{dialog>/Material/ProductDesc}" editable="false" />
 							<!-- <Label id="_IDGenLabelRefOrder" required="true" text="Product Code"
 							/>
 							<Input id="refOrder" valueStateText="โปรดระบุ Product Code"

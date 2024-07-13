@@ -189,7 +189,7 @@
                                                 justifyContent="SpaceBetween">
                                                 <HBox id="_IDGenHBox1">
                                                     <ObjectIdentifier id="_IDGenTextDisplay1"
-                                                        title="{path: 'Flushing>Material', formatter: '.FormatCostCenter'}" />
+                                                        title="{path: 'Flushing>Material', formatter: '.formatter.FormatZeroMatCode'}" />
                                                 </HBox>
 
                                                 <Switch id="_IDGenSwitch1" state="{Flushing>InOut}"

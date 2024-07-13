@@ -51,6 +51,7 @@ sap.ui.define(
 
 
     return BaseController.extend("zppe0021.controller.GI.GIBatch", {
+      formatter: customFormat,
       onInit() {
         this.oRouter = this.getOwnerComponent().getRouter();
         var oModel = new JSONModel({
@@ -175,9 +176,11 @@ sap.ui.define(
         this._TempModel = oLocalStorage.get("TempModel").GI;
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
 
-        if (this._Combine !== " " && this._ListPO.MRPController.startsWith("I")) {
+        if (this._Combine !== " " && this._PassDB.MRPController.startsWith("I")) {
           this._currentPO = oEvent.getParameter("arguments").Combine;
-        } else {
+        } else if(this._Combine !== " " && this._PassDB.MRPController.startsWith("F")){
+          this._currentPO = oEvent.getParameter("arguments").Combine;
+        }else {
           this._currentPO = oEvent.getParameter("arguments").PO;
         }
 
@@ -293,28 +296,43 @@ sap.ui.define(
           new Filter("ProductCode", "EQ", this._PCId)
         ];
 
-        var getComponent = this.fetchOdata("ComponentListReserSet", filterComponent);
+        var getComponent = await this.fetchOdata("ComponentListReserSet", filterComponent);
         var that = this;
 
-        this.setPlanBiding(oModel);
-        getComponent
-          .then(
-            function (data) {
-              var oDataCopie = [...data.results];
-             
-              var foundObject = oDataCopie.find(obj => obj.RequirementQty === this._PassDB.RequirementQty && obj.Unit === this._PassDB.Unit);
-              if (foundObject) {
-                oModel.setProperty("/GI", foundObject);
+        await this.setPlanBiding(oModel);
+        if(getComponent){
+          if(getComponent.results){
+            var oDataCopie = getComponent.results;
+            var foundObject = oDataCopie.find(obj => obj.RequirementQty === this._PassDB.RequirementQty && obj.Unit === this._PassDB.Unit);
+            if (foundObject) {
+              oModel.setProperty("/GI", foundObject);
 
-              } else {
-                oModel.setProperty("/GI", that._PassDB)
-              }
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            oModel.setProperty("/GI", that._PassDB);
-            console.error(oError);
-          });
+            } else {
+              oModel.setProperty("/GI", that._PassDB)
+            }
+          }
+        }else{
+          oModel.setProperty("/GI", that._PassDB)
+        }
+        // console.log(getComponent)
+        // getComponent
+        //   .then(
+        //     function (data) {
+        //       var oDataCopie = [...data.results];
+        //       console.log(oDataCopie)
+        //       var foundObject = oDataCopie.find(obj => obj.RequirementQty === this._PassDB.RequirementQty && obj.Unit === this._PassDB.Unit);
+        //       if (foundObject) {
+        //         oModel.setProperty("/GI", foundObject);
+
+        //       } else {
+        //         oModel.setProperty("/GI", that._PassDB)
+        //       }
+        //     }.bind(this)
+        //   )
+        //   .catch(function (oError) {
+        //     oModel.setProperty("/GI", that._PassDB);
+        //     console.error(oError);
+        //   });
 
 
 
@@ -376,7 +394,7 @@ sap.ui.define(
             //Batch
 
             var batchDB = results[1].results;
-           
+            console.log(batchDB)
             oModel.setProperty("/BatchHelpList", [...batchDB]);
 
             var TableFilterBatch = Fragment.byId(
@@ -407,7 +425,7 @@ sap.ui.define(
 
             ///getData
             var oDataDB = results[4].results;
-          
+            console.log(oDataDB)
             that.getTable.setBusy(false);
             var defaultBatch;
             if (that.haveReqQty === true && that._PassDB.Batch !== "") {
@@ -681,10 +699,7 @@ sap.ui.define(
           });
         });
       },
-      FormatCostCenter: function (sVal) {
-        var result = sVal.replace(/^0+/, "");
-        return result;
-      },
+
       onSelectionChange: function (oEvent) {
         var oTable = oEvent.getSource();
         var aSelectedItems = oTable.getSelectedItems();
@@ -1147,6 +1162,9 @@ sap.ui.define(
         var oModel = this.getView().getModel("GIBatch");
 
         var BatchHelpList = oModel.getProperty("/BatchHelpList");
+        var MatList = oModel.getProperty("/ProductCodeList");
+        var StroageList = oModel.getProperty("/StorageList");
+
 
         if (sType === "Many") {
           addBatchModel = this.oBatchDialog.getModel("dialog");
@@ -1172,13 +1190,25 @@ sap.ui.define(
           } else {
             getContent = sForm;
           }
-
+          var Material = this._FormElement(getContent, 0, 0, 0);
           var StroageLocation = this._FormElement(getContent, 0, 1, 0);
           var BatchNo = this._FormElement(getContent, 0, 2, 0);
           var meTerBefore, meTerAfter, Temperature, Qty;
-          var checkBatch;
+          var checkBatch,checkMat,checkLocation;
+          console.log(MatList)
+          checkMat =  MatList.find(obj => obj.ProductCode === val.Material);
+          checkLocation =  StroageList.find(obj => obj.StorageLocation === val.Location);
           checkBatch = BatchHelpList.find(obj => obj.Batch === val.Batch);
+          
           // console.log(checkBatch)
+          if(checkMat){
+            Material.setValueState("None");
+            checkValidate.push(true);
+          }else{
+            Material.setValueState("Error");
+            Material.setValueStateText("ไม่มี Material. นี้ในรายการ");
+            checkValidate.push(false);
+          }
           if (this._PassDB.BatchFlag == true) {
             if (val.Batch !== "") {
               if (checkBatch) {
@@ -1199,9 +1229,18 @@ sap.ui.define(
             }
           }
 
+        
+
           if (val.Location !== "") {
-            StroageLocation.setValueState("None");
-            checkValidate.push(true);
+            if(checkLocation){
+              StroageLocation.setValueState("None");
+              checkValidate.push(true);
+            }else{
+              StroageLocation.setValueState("Error");
+              StroageLocation.setValueStateText("ไม่มี Location. นี้ในรายการ");
+              checkValidate.push(false);
+            }
+        
           } else {
             StroageLocation.setValueState("Error");
             StroageLocation.setValueStateText("โปรดระบุ Sloc");
@@ -1951,6 +1990,12 @@ sap.ui.define(
                         maxFractionDigits: 2,
                       },
                     },
+                  });
+                }else if(val.valueID === "Material"){
+                  setRow = new sap.m.Text({
+                    text: {
+                      path: "GIBatch>" + val.valueID,
+                      formatter : customFormat.FormatZeroMatCode},
                   });
                 } else if (val.valueID === "Den30") {
 
@@ -3124,11 +3169,11 @@ sap.ui.define(
         var getDensity = new Promise((resolve, reject) => {
           var setPath =
             "/GetDensitySet(Material='" +
-            oBatchObj.Material +
+            encodeURIComponent(oBatchObj.Material)  +
             "',Plant='" +
-            oBatchObj.Plant +
+            encodeURIComponent(oBatchObj.Plant) +
             "',Batch='" +
-            oBatchObj.Batch +
+            encodeURIComponent(oBatchObj.Batch) +
             "')";
         
           this._oModel.read(setPath, {
@@ -3146,22 +3191,21 @@ sap.ui.define(
         return Density;
       },
       Density30: async function (sMat, sPlant, sBatch) {
-      
+        // var encodesBatch = encodeURI(sBatch);
         if (sBatch && sPlant && sMat) {
           var getDensity = new Promise((resolve, reject) => {
             var setPath =
               "/GetDensitySet(Material='" +
-              String(sMat) +
+              encodeURIComponent(sMat) +
               "',Plant='" +
-              String(sPlant) +
+              encodeURIComponent(sPlant) +
               "',Batch='" +
-              String(sBatch) +
+              encodeURIComponent(sBatch) +
               "')";
-        
+            console.log(setPath)
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-              
                 resolve(oData.Density30);
               },
               error: (oError) => {
@@ -3179,7 +3223,7 @@ sap.ui.define(
       },
       findSize: async function (Material) {
         const Size = await new Promise((resolve, reject) => {
-          var setPath = "/GetSizeSet(Material='" + Material + "')";
+          var setPath = "/GetSizeSet(Material='" + encodeURIComponent(Material) + "')";
           this._oModel.read(setPath, {
             method: "GET",
             success: (oData) => {
@@ -3330,13 +3374,16 @@ sap.ui.define(
                 }),
               },
               valueHelpRequest: this.onValueHelpProductCode.bind(this),
-              value: { path: callFunction.formatPath("01", sType, "Material") },
+              value: { path: callFunction.formatPath("01", sType, "Material"),formatter:customFormat.FormatZeroMatCode},
               valueLiveUpdate: true,
               showClearIcon: true,
               suggestionItemSelected: function (oEvent) {
                 this.onChangeMaterial(oEvent, sType, sIndex);
               }.bind(this),
               liveChange: function (oEvent) {
+                this.onChangeMaterial(oEvent, sType, sIndex);
+              }.bind(this),
+              change: function (oEvent) {
                 this.onChangeMaterial(oEvent, sType, sIndex);
               }.bind(this),
             });
@@ -3393,6 +3440,9 @@ sap.ui.define(
               liveChange: function (oEvent) {
                 this.onChangeSloc(oEvent, sType, sIndex);
               }.bind(this),
+              change: function (oEvent) {
+                this.onChangeSloc(oEvent, sType, sIndex);
+              }.bind(this),
             });
 
             result = new FormElement({
@@ -3428,6 +3478,9 @@ sap.ui.define(
                 this.onChangeBatch(oEvent, sType, sIndex);
               }.bind(this),
               liveChange: function (oEvent) {
+                this.onChangeBatch(oEvent, sType, sIndex);
+              }.bind(this),
+              change: function (oEvent) {
                 this.onChangeBatch(oEvent, sType, sIndex);
               }.bind(this),
               layoutData: new GridData({
@@ -4319,7 +4372,8 @@ sap.ui.define(
             } else if (getScreenType === "03") {
               setVolOb = "KG"
             } else if (getScreenType === "04") {
-              setVolOb = "KG"
+              setVolOb =  this._PassDB.Unit;
+             
             }
 
             result = new FormElement({
@@ -4380,13 +4434,13 @@ sap.ui.define(
                           this._PlantId,
                           sBatch,
                           sUnit,
-                          "KG",
+                          this._PassDB.Unit,
                           parseFloat(sQty),
                           parseFloat(0),
                           parseFloat(0),
                         );
                         
-                        setReq = parseFloat(sMassFlow);
+                        setReq = parseFloat(sReq);
                         setWitdraw = await this.convertUom(
                           sMaterial,
                           this._PlantId,
@@ -4400,7 +4454,17 @@ sap.ui.define(
 
                       } else if (sScreenType === "02") {
                         setQty = parseFloat(sActual);
-                        setReq = parseFloat(sMassFlow);
+                        setReq = await this.convertUom(
+                          sMaterial,
+                          this._PlantId,
+                          "",
+                          this._PassDB.Unit,
+                          "KG",
+                          parseFloat(setReq),
+                          parseFloat(0),
+                          parseFloat(0),
+                        );
+                        console.log(setReq)
                         setWitdraw = await this.convertUom(
                           sMaterial,
                           this._PlantId,
@@ -5678,6 +5742,19 @@ sap.ui.define(
 
         }
       },
+      // onSubmitString: function (oEvent, sProperty, sType, sIndex) {
+      //   var inputControl = oEvent.getSource();
+       
+      //   var getValue = oEvent.getParameter("value");
+      //   if (sProperty === "Material") {
+
+      //   }else if (sProperty === "Location") {
+
+      //   }else if (sProperty === "Batch") {
+
+      //   }
+        
+      // },
       onSubmit: function (oEvent, sProperty, sType, sIndex) {
         var inputControl = oEvent.getSource();
        
@@ -5885,6 +5962,7 @@ sap.ui.define(
 
         if (sUnitIn && sUnitOut) {
           if (parseFloat(sQty) > 0) {
+            // var encodesBatch = encodeURIComponent(sBatch);
             var encodedsQty = encodeURIComponent(sQty + "m");
            
             var TempDegree = encodeURIComponent(sTemp + "m");
@@ -5894,15 +5972,15 @@ sap.ui.define(
               var getConvertQty = new Promise((resolve, reject) => {
                 var setPath =
                   "/ConvertUoMSet(ProductCode='" +
-                  String(sPoCode) +
+                  encodeURIComponent(sPoCode) +
                   "',Plant='" +
-                  String(sPlant) +
+                  encodeURIComponent(sPlant) +
                   "',Batch='" +
-                  String(sBatch) +
+                  encodeURIComponent(sBatch) +
                   "',UoMIn='" +
-                  String(sUnitIn) +
+                  encodeURIComponent(sUnitIn) +
                   "',UoMOut='" +
-                  String(sUnitOut) +
+                  encodeURIComponent(sUnitOut) +
                   "',QuantityIn=" +
                   encodedsQty +
                   ",TempDegree=" +
@@ -5912,11 +5990,11 @@ sap.ui.define(
                   ",DenDV=" +
                   this._checkDA +
                   ")";
-               
+                  console.log(setPath)
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
-                  
+                    console.log(oData)
                     resolve(oData.QuantityOut);
                   },
                   error: (oError) => {
@@ -6243,21 +6321,41 @@ sap.ui.define(
       },
 
       onChangeSloc: function (oEvent, sType, sIndex) {
+        var oInput = oEvent.getSource();
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
           getInputValue = oEvent.getParameter("selectedItem").getText();
         } else if (oEvent.getParameter("value")) {
           getInputValue = oEvent.getParameter("value");
+          oInput.setValue(getInputValue.toUpperCase());
         }
-        callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Location", getInputValue);
+        var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
+        var oModel = this.getView().getModel("GIBatch");
+        var productCodeList = oModel.getProperty("/StorageList");
+        var filteredLocations = productCodeList.find(
+          (product) => product.StorageLocation === getInputValue
+        );
+        if (filteredLocations) {
+          oInput.setValueState("None");
+          this._getUpdateStruture("Stroage", sType, sIndex, getObject, filteredLocations);
+        }else{
+          oInput.setValueState("Error");
+          oInput.setValueStateText("ไม่มี Stroage Location นี้");
+          callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Location", getInputValue);
+          // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Location", "");
+        }
+        // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Location", getInputValue);
+        
       },
       onChangeMaterial: async function (oEvent, sType, sIndex) {
-
+        var oInput = oEvent.getSource();
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
           getInputValue = oEvent.getParameter("selectedItem").getText();
         } else if (oEvent.getParameter("value")) {
           getInputValue = oEvent.getParameter("value");
+          oInput.setValue(getInputValue.toUpperCase());
+
         }
 
         var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
@@ -6267,17 +6365,25 @@ sap.ui.define(
           (product) => product.ProductCode === getInputValue
         );
         if (filteredProducts) {
+          oInput.setValueState("None");
           this._getUpdateStruture("Code", sType, sIndex, getObject, filteredProducts);
+        }else{
+          oInput.setValueState("Error");
+          oInput.setValueStateText("ไม่มี Product Code นี้");
+          callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Material", getInputValue);
         }
 
 
       },
       onChangeBatch: async function (oEvent, sType, sIndex) {
+        var oInput = oEvent.getSource();
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
           getInputValue = oEvent.getParameter("selectedItem").getText();
         } else if (oEvent.getParameter("value")) {
           getInputValue = oEvent.getParameter("value");
+          oInput.setValue(getInputValue.toUpperCase());
+
         }
         // callFunction.getDataModel(this.oBatchDialog, setType, setPath);
         var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
@@ -6287,16 +6393,23 @@ sap.ui.define(
           (product) => product.Batch === getInputValue
         );
         if (filteredBatchLists) {
+          oInput.setValueState("None");
           this._getUpdateStruture("Batch", sType, sIndex, getObject, filteredBatchLists);
+          this._PassValueToCalConvert(getObject, sIndex, sType);
         } else {
-          if (getInputValue) {
-            callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Batch", getInputValue.toUpperCase());
+          oInput.setValueState("Error");
+          oInput.setValueStateText("ไม่มี Batch นี้");
+          callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Batch", getInputValue);
 
-          }
+          // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Batch", "");
+          // if (getInputValue) {
+          //   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Batch", getInputValue.toUpperCase());
+
+          // }
 
         }
 
-        this._PassValueToCalConvert(getObject, sIndex, sType);
+       
       },
 
       _onMessagePopoverPress: function (oEvent) {

@@ -38,22 +38,8 @@
                 <FlexBox id="_IDGenFlexBox2" alignItems="Start">
                     <ObjectAttribute id="_IDGenObjectAttribute1" active="true"
                         class="sapThemeFontSize HeadetTextSize"
-                        title="{path: 'Defect>/Defect/ProductCode', formatter: '.FormatCostCenter'}"
+                        title="{path: 'Defect>/Defect/ProductCode', formatter: '.formatter.FormatZeroMatCode'}"
                         text="{Defect>/Defect/ProductName}" />
-
-                    <!-- <Text id="text2" class="sapThemeFontSize HeadetTextSize"
-                        text="{path: 'Defect>/Defect/ProductCode', formatter: '.FormatCostCenter'}">
-                        <layoutData>
-                            <FlexItemData id="_IDGenFlexItemData1" growFactor="1" />
-                        </layoutData>
-                    </Text>
-                    <Text id="text3"
-                        class="sapThemeFontSize HeadetTextSize sapThemeBrand-asColor textColorBlue"
-                        text="{Defect>/Defect/ProductName}">
-                        <layoutData>
-                            <FlexItemData id="_IDGenFlexItemData2" growFactor="3" />
-                        </layoutData>
-                    </Text> -->
                 </FlexBox>
                 <FlexBox id="_IDGenFlexBox4" alignItems="Start">
                     <ObjectAttribute id="PGType" active="true"
@@ -134,8 +120,10 @@
                                                                     justifyContent="SpaceBetween"
                                                                     alignItems="Center">
                                                                     <VBox id="_IDGenVBox4">
+                                                                        <Text id="_IDGenText0"
+                                                                        text="ItemNo :{Defect>ItemNo}"></Text>
                                                                         <Text id="_IDGenText1"
-                                                                            text="{Defect>ReasonMvt}"></Text>
+                                                                            text="Reason :{Defect>ReasonMvt}"></Text>
                                                                         <ObjectStatus
                                                                             id="_IDGenTextDisplay4"
                                                                             text=" {parts: [{path: 'Defect>temp'},{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}], formatter: '.statusFormatter'}"
@@ -143,7 +131,7 @@
                                                                         <Label
                                                                             id="_IDGenLabel1"
                                                                             labelFor="productInput"
-                                                                            text="{Defect>ReasonMvtDesc}"
+                                                                            text="{ parts: [{path: 'Defect>ReasonMvt'},{path: 'Defect>ReasonCat'},{path: 'Defect>MatGrp'}],formatter: '.getReasonDes'}"
                                                                             wrapping="true" />
                                                                         <Input
                                                                             id="productInput"

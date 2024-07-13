@@ -50,6 +50,7 @@ sap.ui.define(
     var MessageType = library.MessageType;
     var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
     return BaseController.extend("zppe0021.controller.Flushing.Flushing", {
+      formatter: customFormat,
       onInit() {
         this.oRouter = this.getOwnerComponent().getRouter();
         // var oMessageManager = sap.ui.getCore().getMessageManager();
@@ -458,6 +459,7 @@ sap.ui.define(
 
 
             }
+            //EDIT  oModel.setProperty("/ProductCodeGR", ProductMatPerson);
             oModel.setProperty("/ProductCodeGR", ProductMatPerson);
 
             oModel.setProperty("/ProductCodeGI", ProductCodeList);
@@ -637,7 +639,7 @@ sap.ui.define(
 
 
           return new GroupHeaderListItem({
-            title: "Add RefItem: " + oGroup.key,
+            title: "Add RefItem: " + customFormat.FormatZeroMatCode(oGroup.key) ,
             type: "Navigation",
             press: function (oEvent) {
               // this._handleOpenType(oEvent, oGroup.key);
@@ -769,14 +771,7 @@ sap.ui.define(
           }
         }
       },
-      FormatCostCenter: function (sVal) {
-        // console.log(sVal);
-        if (sVal) {
-          var result = sVal.replace(/^0+/, "");
-          return result;
-        }
-
-      },
+  
       _handleAdd: function (oEvent, sType, sDefault) {
         var setRefItem, setInOut;
         if (sType !== "AddNew") {
@@ -792,7 +787,7 @@ sap.ui.define(
         var oDialogModel = new JSONModel({
           listItem: [],
           InOut: setInOut,
-          refItem: setRefItem,
+          refItem: customFormat.FormatZeroMatCode(setRefItem),
           default: sDefault
         });
 
@@ -1050,11 +1045,17 @@ sap.ui.define(
         var ComponentList = oModel.getProperty("/ComponentList");
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
         var ProductCodeList = oModel.getProperty("/ProductCodeList");
+        var ProductCodeGR = oModel.getProperty("/ProductCodeGR");
         var BatchHelpMCH1 = oModel.getProperty("/BatchHelpMCH1");
         var BatchHelpList = oModel.getProperty("/BatchHelpList");
+        var StorageListTrue = oModel.getProperty("/StorageListTrue");
+        var StorageListFalse = oModel.getProperty("/StorageListFalse");
+        
         var matchBatch = [];
         var checkValidate = [];
          var that = this;
+
+      
         if (sType === "addNew") {
           addBatchModel = this.oBatchDialog.getModel("dialog");
           BatchObj = addBatchModel.getProperty("/listItem");
@@ -1068,8 +1069,72 @@ sap.ui.define(
           } else {
             getContent = sForm;
           }
-          var checkBatch, getBatchFlag = ProductCodeList.find(obj => obj.ProductCode === val.Material);
-          if (getBatchFlag.BatchFlag === true) {
+          var checkMat, checkBatch,checlSloc; 
+         
+    
+          if (val.InOut === true) {
+            checkMat = ProductCodeGR.find(obj => obj.ProductCode === val.Material);
+            // checkLocation =  StroageList.find(obj => obj.StorageLocation === val.Location);
+          }else if(val.InOut === false){
+            checkMat = ProductCodeList.find(obj => obj.ProductCode === val.Material);
+          }
+
+          if(val.Material !== ""){
+            if(checkMat){
+              this._FormElement(getContent, 0, 1).getAggregation("items")[0].setValueState("None");
+              checkValidate.push(true);
+            }else{
+              checkValidate.push(false);
+              this._FormElement(getContent, 0, 1).getAggregation("items")[0].setValueState("Error");
+              this._FormElement(getContent, 0, 1).getAggregation("items")[0].setValueStateText("ไม่มี Material. นี้ในรายการ");
+
+            }
+          }else{
+            checkValidate.push(
+              this._returnValidate(
+                this._FormElement(getContent, 0, 1).getAggregation("items")[0],
+                "string",
+                val.Material,
+                "โปรดระบุ Material"
+              )
+            );
+  
+          }
+
+          if(val.Location !== ""){
+            if(val.InOut === false){
+              if ( val.BatchFlag === true) {
+                checlSloc =  StorageListFalse.find(obj => obj.StorageLocation === val.Location);
+              }else if(val.BatchFlag === false){
+                checlSloc =  StorageListTrue.find(obj => obj.StorageLocation === val.Location);
+              }
+
+              if(checlSloc){
+                checkValidate.push(true);
+                this._FormElement(getContent, 0, 2).setValueState("None");
+              }else{
+                checkValidate.push(false);
+                this._FormElement(getContent, 0, 2).setValueState("Error");
+                this._FormElement(getContent, 0, 2).setValueStateText("ไม่มี Location. นี้ในรายการ");
+              }
+                // checkMat = ProductCodeList.find(obj => obj.ProductCode === val.Material);
+              }
+
+
+          }else{
+            checkValidate.push(
+              this._returnValidate(
+                this._FormElement(getContent, 0, 2),
+                "string",
+                val.Location,
+                "โปรดระบุ Storage Location"
+              )
+            );
+  
+          }
+        
+
+          if ( val.BatchFlag === true) {
             if (val.Batch !== "") {
               if (val.InOut === true) {
                 checkBatch = BatchHelpMCH1.find(obj => obj.Batch === val.Batch);
@@ -1121,26 +1186,12 @@ sap.ui.define(
               );
             }
 
+          }else{
+
           }
 
-          checkValidate.push(
-            this._returnValidate(
-              this._FormElement(getContent, 0, 1).getAggregation("items")[0],
-              "string",
-              val.Material,
-              "โปรดระบุ Material"
-            )
-          );
-
-          checkValidate.push(
-            this._returnValidate(
-              this._FormElement(getContent, 0, 2),
-              "string",
-              val.Location,
-              "โปรดระบุ Storage Location"
-            )
-          );
-
+  
+      
           if (val.InOut === false && val.ScreenType === "02") {
             checkValidate.push(
               this._returnValidate(
@@ -1856,6 +1907,7 @@ sap.ui.define(
 
       },
       _onFilterConfirm: async function (oEvent, oDailogName) {
+        console.log(oEvent.getSource())
         var oSelectedItem = oEvent.getParameter("selectedContexts");
         var setUnit, getDen, getObject, setPath, setType;
         if (typeof this.oBatchDialog !== "undefined") {
@@ -1976,57 +2028,158 @@ sap.ui.define(
         }
       },
       onChangeMaterial: async function (oEvent, sType, sIndex) {
+        var oInput = oEvent.getSource();
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
           getInputValue = oEvent.getParameter("selectedItem").getText();
         } else if (oEvent.getParameter("value")) {
           getInputValue = oEvent.getParameter("value");
+          getInputValue = getInputValue.toUpperCase();
+          oInput.setValue(getInputValue);
         }
 
         var getObject = this.getDataModel(sType, sIndex);
         var oModel = this.getView().getModel("Flushing");
         var productCodeList = oModel.getProperty("/ProductCodeList");
-        var filteredProducts = productCodeList.find(
-          (product) => product.ProductCode === getInputValue
-        );
+        var ProductCodeGI = oModel.getProperty("/ProductCodeGI");
+        var ProductCodeGR = oModel.getProperty("/ProductCodeGR");
+     
+        var filteredProducts ;
+        if(getObject.InOut === true){
+          filteredProducts = ProductCodeGR.find(
+            (product) => product.ProductCode === getInputValue
+          );
+
+        }else if(getObject.InOut === false){
+          filteredProducts = ProductCodeGI.find(
+            (product) => product.ProductCode === getInputValue
+          );
+        }
         if (filteredProducts) {
+          oInput.setValueState("None");
           this._getNewStructure("Code", sType, sIndex, getObject, filteredProducts);
+        }else{
+          oInput.setValueState("Error");
+          oInput.setValueStateText("ไม่มี Material. นี้");
+          this.upDateModel(sType, sIndex, "Material", getInputValue);
         }
 
       },
       onChangeSloc: function (oEvent, sType, sIndex) {
+   
+        var oInput = oEvent.getSource();
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
           getInputValue = oEvent.getParameter("selectedItem").getText();
         } else if (oEvent.getParameter("value")) {
           getInputValue = oEvent.getParameter("value");
+          getInputValue = getInputValue.toUpperCase();
+          oInput.setValue(getInputValue);
         }
+   
+        var oModel = this.getView().getModel("Flushing");
+        var StorageListTrue = oModel.getProperty("/StorageListTrue");
+        var StorageListFalse = oModel.getProperty("/StorageListFalse");
+        var StorageListGI = oModel.getProperty("/StorageList");
+        var StorageListGR = oModel.getProperty("/StorageListGR");
+        var getObject = this.getDataModel(sType, sIndex);
+        var filterStorage;
+        if (getObject.InOut === true) {
+    
+          filterStorage = StorageListGR.find(
+            (product) => product.StorageLocation === getInputValue
+          );
+
+        } else if (getObject.InOut === false) {
+          if(getObject.BatchFlag === true){
+            
+            filterStorage = StorageListTrue.find(
+              (product) => product.StorageLocation === getInputValue
+            );
+          }else if(getObject.BatchFlag === false){
+            filterStorage = StorageListFalse.find(
+              (product) => product.StorageLocation === getInputValue
+            );
+
+          }
+
+          // setSuggest = {
+          //   path: "Flushing>/StorageList",
+          //   template: new sap.ui.core.Item({
+          //     text: "{Flushing>StorageLocation}",
+          //   }),
+          // };
+        }
+        if(filterStorage){
+          oInput.setValueState("None");
+          this._getNewStructure("Stroage", sType, sIndex, getObject, filterStorage);
+
+
+        }else{
+          oInput.setValueState("Error");
+          oInput.setValueStateText("ไม่มี Location นี้");
+          this.upDateModel(sType, sIndex, "Location", getInputValue);
+        }
+
         // var getObject = this.getDataModel(sType, sIndex);
-        this.upDateModel(sType, sIndex, "Location", getInputValue);
 
       },
       onChangeBatch: async function (oEvent, sType, sIndex) {
+        var oInput = oEvent.getSource();
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
           getInputValue = oEvent.getParameter("selectedItem").getText();
         } else if (oEvent.getParameter("value")) {
           getInputValue = oEvent.getParameter("value");
+          getInputValue = getInputValue.toUpperCase();
+          oInput.setValue(getInputValue);
         }
 
         var getObject = this.getDataModel(sType, sIndex);
         var oModel = this.getView().getModel("Flushing");
         var BatchList = oModel.getProperty("/BatchHelpList");
-        var filteredBatchLists = BatchList.find(
-          (product) => product.Batch === getInputValue
-        );
+        var BatchListGR = oModel.getProperty("/BatchHelpMCH1");
+        var filteredBatchLists ;
+
+        if (getObject.InOut === true) {
+           filteredBatchLists = BatchListGR.find(
+            (product) => product.Batch === getInputValue
+          );
+          // setSuggest = {
+          //   path: "Flushing>/BatchHelpMCH1",
+          //   template: new sap.ui.core.Item({
+          //     text: "{Flushing>Batch}",
+          //   }),
+          // };
+        } else if (getObject.InOut === false) {
+          filteredBatchLists = BatchList.find(
+            (product) => product.Batch === getInputValue
+          );
+          // setSuggest = {
+          //   path: "Flushing>/BatchHelpList",
+          //   template: new sap.ui.core.Item({
+          //     text: "{Flushing>Batch}",
+          //   }),
+          // };
+
+        }
         if (filteredBatchLists) {
           this._getNewStructure("Batch", sType, sIndex, getObject, filteredBatchLists);
+          oInput.setValueState("None");
         } else {
-          if (getInputValue) {
-            this.upDateModel(sType, sIndex, "Batch", getInputValue.toUpperCase());
-            // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Batch", getInputValue.toUpperCase());
+          this.upDateModel(sType, sIndex, "Batch", getInputValue);
 
+          if(getObject.InOut === true){
+            oInput.setValueState("None");
+          }else  if(getObject.InOut === false){
+            oInput.setValueState("Error");
+            oInput.setValueStateText("ไม่มี Batch นี้");
           }
+
+          // if (getInputValue) {
+          //   // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Batch", getInputValue.toUpperCase());
+
+          // }
         }
         this._PassValueToCalConvert(getObject, sIndex, sType);
       },
@@ -2737,7 +2890,7 @@ sap.ui.define(
         var getObs = new Promise((resolve, reject) => {
           var setPath =
             "/DipTankSet(StorageLocation='" +
-            sLocation +
+            encodeURIComponent(sLocation) +
             "',DipTankLevel=" +
             DipTankLevel +
             ",API=" +
@@ -2844,6 +2997,11 @@ sap.ui.define(
   
         var cleanedStr = oEvent.getParameter("value").replace(/[^0-9.]/g, '');
         var sNewValue = parseFloat(cleanedStr).toFixed(3);
+        if (isNaN(sNewValue)) {
+          sNewValue = 0.000;
+        } else {
+          sNewValue = sNewValue;
+        }
         inputControl.setValue(sNewValue)
         var getObject = this.getDataModel(sType, sIndex);
         if (getObject.InOut === true) {
@@ -2922,11 +3080,11 @@ sap.ui.define(
         var getLastBatch = new Promise((resolve, reject) => {
           var setPath =
             "/LastBatchSet(ProductCode='" +
-            sProductCode +
+            encodeURIComponent(sProductCode) +
             "',Plant='" +
-            sPlant +
+            encodeURIComponent(sPlant) +
             "',StorageLocation='" +
-            sSloc +
+            encodeURIComponent(sSloc) +
             "')";
 
   
@@ -2954,7 +3112,7 @@ sap.ui.define(
   
             getDensity = await new Promise((resolve, reject) => {
               var setPath =
-                "/GetStdDensitySet(Material='" + Material + "')";
+                "/GetStdDensitySet(Material='" + encodeURIComponent(Material) + "')";
               this._oModel.read(setPath, {
                 method: "GET",
                 success: (oData) => {
@@ -3474,6 +3632,9 @@ sap.ui.define(
               liveChange: function (oEvent) {
                 this.onChangeMaterial(oEvent, sType, sIndex);
               }.bind(this),
+              change: function (oEvent) {
+                this.onChangeMaterial(oEvent, sType, sIndex);
+              }.bind(this),
 
             });
 
@@ -3533,6 +3694,9 @@ sap.ui.define(
               liveChange: function (oEvent) {
                 this.onChangeSloc(oEvent, sType, sIndex);
               }.bind(this),
+              change: function (oEvent) {
+                this.onChangeSloc(oEvent, sType, sIndex);
+              }.bind(this),
             });
 
             result = new FormElement({
@@ -3589,6 +3753,9 @@ sap.ui.define(
                 this.onChangeBatch(oEvent, sType, sIndex);
               }.bind(this),
               liveChange: function (oEvent) {
+                this.onChangeBatch(oEvent, sType, sIndex);
+              }.bind(this),
+              change: function (oEvent) {
                 this.onChangeBatch(oEvent, sType, sIndex);
               }.bind(this),
             });

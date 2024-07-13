@@ -139,7 +139,7 @@ sap.ui.define(
         oModel.setProperty("/PO", this._PassDB);
         var that = this;
         this._oModel.read(
-          "/OrderAdditionalSet('" + this._POId + "')?",
+          "/OrderAdditionalSet('" + encodeURIComponent(this._POId) + "')?",
           {
             success: function (data) {
               oModel.setProperty("/Qty", data.SamplingQty);

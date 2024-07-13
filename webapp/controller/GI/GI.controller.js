@@ -43,7 +43,8 @@ sap.ui.define(
           ToleranceList: [],
           Tolerance: "",
           messageNoti: [],
-          BatchHelpList: []
+          BatchHelpList: [],
+          FoundMatCode:"",
         });
         this.getView().setModel(oModel, "GI");
         this.oRouter
@@ -206,9 +207,10 @@ sap.ui.define(
 
         oModel.setProperty("/PO", this._currentPO);
         oModel.setProperty("/GI", this._POModel);
+        oModel.setProperty("/FoundMatCode", "");
         oModel.setProperty("/ComponentTemp", this.removeDuplicateObjects(this._TempModel));
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
-    
+        
         var that = this;
         if (that._POModel.OrderType === "BL01" && that._POModel.MRPController === "I03") {
           this.ChekSortString = true;
@@ -226,6 +228,9 @@ sap.ui.define(
           function (data) {
             console.log(data);
             var oDataCopie = [...data.Data.results];
+            
+            // var found = oDataCopie.filter(val => val.ProductCode === "000000004000000001");
+            // console.log(found)
             oModel.setProperty("/ProductCodeList", oDataCopie);
             var TableFilterProduct = Fragment.byId(
               this.createId("ProductCode"),
@@ -252,7 +257,7 @@ sap.ui.define(
             oModel.setProperty("/Tolerance", ToleranceDB);
 
             var oDataCopie = [...results[1].Data.results];
-          
+            console.log(oDataCopie)
             oLocalStorage.put("ComponentGI", oDataCopie);
 
 
@@ -554,15 +559,15 @@ sap.ui.define(
           var getConvertQty = new Promise((resolve, reject) => {
             var setPath =
               "/ConvertUoMSet(ProductCode='" +
-              sPoCode +
+              encodeURIComponent(sPoCode) +
               "',Plant='" +
-              sPlant +
+              encodeURIComponent(sPlant) +
               "',Batch='" +
-              sBatch +
+              encodeURIComponent(sBatch) +
               "',UoMIn='" +
-              sUnitIn +
+              encodeURIComponent(sUnitIn) +
               "',UoMOut='" +
-              sUnitOut +
+              encodeURIComponent(sUnitOut) +
               "',QuantityIn=" +
               encodedsQty +
               ",TempDegree=" +
@@ -733,7 +738,9 @@ sap.ui.define(
         console.log(oModel)
         // oModel.setProperty("/ComponentList", sortbom);
         var getComponstList = oModel.getProperty('/ComponentList');
-        console.log(getComponstList)
+        var getProducList = oModel.getProperty('/ProductCodeList');
+        var FoundMatCode = oModel.getProperty('/FoundMatCode');
+      
         // var uniqueObjects = getComponstList.filter((obj, index, self) => {
         //   return index === self.findIndex(t => (
         //     t.SortString !== "" && t.SortString === obj.SortString
@@ -757,6 +764,12 @@ sap.ui.define(
 
         });
 
+        var oDialogModel = new JSONModel({
+          Material: FoundMatCode,
+          listItem: getProducList,
+
+        });
+
         if (!this.oMPDialog) {
           this.oMPDialog = this.loadFragment({
             id: this.createId("addPoFragment"),
@@ -768,6 +781,7 @@ sap.ui.define(
         this.oMPDialog.then(
           function (oDialog) {
             this.oDialog = oDialog;
+            oDialog.setModel(oDialogModel, "dialog");
             var TableSelect = Fragment.byId(this.createId("addPoFragment"), "SortSelect");
             TableSelect.setModel(SelectModel);
             this.oDialog.open();
@@ -775,8 +789,8 @@ sap.ui.define(
             TableSelect.setVisible(true);
             Fragment.byId(this.createId("addPoFragment"), "SortLabel").setVisible(true);
 
-            Fragment.byId(this.createId("addPoFragment"), "ProductCodeIuput").setValueState("None")
-            Fragment.byId(this.createId("addPoFragment"), "SortSelect").setValueState("None")
+            Fragment.byId(this.createId("addPoFragment"), "ProductCodeIuput").setValueState("None");
+            Fragment.byId(this.createId("addPoFragment"), "SortSelect").setValueState("None");
 
 
 
@@ -947,13 +961,6 @@ sap.ui.define(
           return sDes
         }
       },
-      FormatCostCenter: function (sVal) {
-        var result = "";
-        if (sVal) {
-          result = sVal.replace(/^0+/, "");
-        }
-        return result;
-      },
 
       _handleEdit: function (oEvent) {
         var GIPage = this.getView().byId("GI"),
@@ -1041,18 +1048,18 @@ sap.ui.define(
         if (typeof oSelectedItem !== "undefined") {
         
           if (oDailogName == "Code") {
+          var oModel =  this.oDialog.getModel("dialog");
+          var oModelGI = this.getView().getModel("GI");
+          // var aItems =  oModel.getProperty("/Material");
             Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(
               true
             );
-            var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
-            var sFormattedValue = this.FormatCostCenter(
-              oSelectedItem[0].getProperty("ProductCode")
-            );
-            ProductCodeIuput.setValue(sFormattedValue);
-
-            var ProductDes = this._getFragMentbyID("ProductDes");
-            ProductDes.setValue(oSelectedItem[0].getProperty("ProductDesc"));
-            this._getPoCodeObject = oSelectedItem[0];
+            
+            oModelGI.setProperty("/FoundMatCode", oSelectedItem[0].getObject());
+            oModel.setProperty("/Material",oSelectedItem[0].getObject());
+            oModelGI.refresh(true);
+            oModel.refresh(true);
+            // this._getPoCodeObject = oSelectedItem[0];
           }else if(oDailogName == "Batch"){
             var that = this;
             var BatchIuput = Fragment.byId(
@@ -1064,6 +1071,39 @@ sap.ui.define(
           }
         }
       },
+      _onInputChange: function (oEvent) {
+        var oInput = oEvent.getSource();
+        var sValue = oInput.getValue(); // Remove leading zeros for comparison
+        var oModel =  this.oDialog.getModel("dialog");
+        var oModelGI = this.getView().getModel("GI");
+        var aItems =  oModel.getProperty("/listItem");
+        var bFound = aItems.find(function (oItem) {
+          var sItemProductCode = oItem.ProductCode;
+          return sItemProductCode.includes(sValue);
+        });
+        // var ProductDes = this._getFragMentbyID("ProductDes");
+
+        console.log(oInput)
+        if (!bFound) {
+          oInput.setValueState("Error");
+          oInput.setValueStateText("ไม่มี Product Code นี้");
+          oModelGI.setProperty("/FoundMatCode","");
+          oModel.setProperty("/Material","");
+          oModelGI.refresh(true);
+          oModel.refresh(true);
+          // ProductDes.setValue("");
+          Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(false);
+        } else {
+          console.log(bFound)
+          oModelGI.setProperty("/FoundMatCode",bFound);
+          oModel.setProperty("/Material",bFound);
+          oModelGI.refresh(true);
+          oModel.refresh(true);
+          // ProductDes.setValue(bFound.ProductDesc);
+          Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(true);
+          oInput.setValueState("None"); // Reset the value state if the value is found
+        }
+      },
       _onInputSelectItem: function (oEvent) {
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
@@ -1071,23 +1111,11 @@ sap.ui.define(
         } else if (oEvent.getParameter("value")) {
           getInputValue = oEvent.getParameter("value");
         }
-        console.log(getInputValue)
-        var oModel = this.getView().getModel("GI");
-        var productCodeList = oModel.getProperty("/ProductCodeList");
-        var filteredProducts = productCodeList.find(
-          (product) => product.ProductCode === getInputValue
-        );
-        console.log(filteredProducts)
-        console.log(oEvent.getSource())
-        // var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
-        // var sFormattedValue = this.FormatCostCenter(
-        //   oSelectedItem[0].getProperty("ProductCode")
-        // );
-        // ProductCodeIuput.setValue(sFormattedValue);
 
-        // var ProductDes = this._getFragMentbyID("ProductDes");
-        // ProductDes.setValue(oSelectedItem[0].getProperty("ProductDesc"));
-        // this._getPoCodeObject = oSelectedItem[0];
+        var oFilter = new Filter("ProductCode", FilterOperator.Contains, getInputValue);
+        var oBinding = oEvent.getSource().getBinding("suggestionItems");
+        oBinding.filter([oFilter]);
+      
       },
       _onFilterCancel: function (oEvent, oDailogName) {
         // var getSlectedItem = oEvent.getSource()._table.getSelectedItem();
@@ -1107,6 +1135,7 @@ sap.ui.define(
         var getListComponent = oModel.getProperty("/ComponentList");
         var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
         var sortInput = this._getFragMentbyID("SortSelect");
+        var getObject = oModel.getProperty("/FoundMatCode");
         console.log(sortInput)
         var checkValidate = true;
         if(this._POModel.OrderType === "BL01" && this._POModel.MRPController === "I03" ){
@@ -1129,16 +1158,17 @@ sap.ui.define(
          
   
             ProductCodeIuput.setValueState("None");
-            console.log(this._getPoCodeObject.getObject());
+            // console.log(this._getPoCodeObject.getObject());
             var that = this;
-            var checkFound = getListComponent.find(item => item.ProductCode ===  this._getPoCodeObject.getProperty("ProductCode"));
+           if(typeof getObject === 'object'){
+            var checkFound = getListComponent.find(item => item.ProductCode ===  getObject.ProductCode);
             if(checkFound){
               MessageBox.warning("คุณยืนยันจะเพิ่ม Product Code ที่มีอยู่แล้วใช่หรือไม่", {
                 actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
                 emphasizedAction: MessageBox.Action.OK,
                 onClose: function (sAction) {
                   if (sAction === "OK") {
-                    that._onNavMatCodeBom(ProductCodeIuput);
+                    that._onNavMatCodeBom(ProductCodeIuput,getObject);
                   }else{
                     ProductCodeIuput.setValue("");
                     that.oDialog.close();
@@ -1146,15 +1176,19 @@ sap.ui.define(
                 },
               });
             }else{
-              that._onNavMatCodeBom(ProductCodeIuput);
+              that._onNavMatCodeBom(ProductCodeIuput,getObject);
             }
+           }else{
+            MessageBox.error("ไม่มี Product Code นี้")
+           }
+    
   
      
           }
         }
  
       },
-      _onNavMatCodeBom: function(sProductCodeIuput){
+      _onNavMatCodeBom: function(sProductCodeIuput,sObj){
 
         var TableSelect = Fragment.byId(
           this.createId("addPoFragment"),
@@ -1166,46 +1200,46 @@ sap.ui.define(
         var newComponent = {
           OrderItem: "0000",
           ProductionOrder: this._currentPO,
-          ProductCode: this._getPoCodeObject.getProperty("ProductCode"),
-          ProductName: this._getPoCodeObject.getProperty("ProductDesc"),
-          CWM: this._getPoCodeObject.getProperty("CWM"),
+          ProductCode:sObj.ProductCode,
+          ProductName: sObj.ProductDesc,
+          CWM: sObj.CWM,
           RequirementQty: "0.000",
           WithdrawalQty: "0.000",
-          BaseUnit: this._getPoCodeObject.getProperty("Unit"),
-          Unit: this._getPoCodeObject.getProperty("Unit"),
+          BaseUnit: sObj.Unit,
+          Unit: sObj.Unit,
           RequirementDate: this._PassDB.ScheduledDate,
-          Plant: this._getPoCodeObject.getProperty("Plant"),
-          MRPController: this._getPoCodeObject.getProperty("MRPController"),
+          Plant: sObj.Plant,
+          MRPController: sObj.MRPController,
           SortString: getSort,
           // ProdnSup: this._getPoCodeObject.getProperty("ProdnSup"),
           // MatGrp: this._getPoCodeObject.getProperty("MatGrp"),
           GI: false,
-          BatchFlag: this._getPoCodeObject.getProperty("BatchFlag"),
+          BatchFlag:sObj.BatchFlag,
           temp: true,
         };
-
+        console.log(newComponent)
         sProductCodeIuput.setValue("");
         this.oDialog.close();
         jQuery.sap
           .storage(jQuery.sap.storage.Type.local)
           .put("ObjModel", newComponent);
 
-        var setPO;
-        if (
-          this._getPoCodeObject.getProperty("MRPController").startsWith("I")
-        ) {
-          setPO = this._currentPO;
+        // var setPO;
+        // if (
+        //   this._getPoCodeObject.getProperty("MRPController").startsWith("I")
+        // ) {
+        //   setPO = this._currentPO;
 
-        } else {
-          setPO = this._POModel.ProductionOrder;
+        // } else {
+        //   setPO = this._POModel.ProductionOrder;
 
-        }
+        // }
 
         this.oRouter.navTo("RouteGIBatch", {
           Plant: this._Plant,
           PO: this._POId,
           Combine:this._Combine,
-          PC: this._getPoCodeObject.getProperty("ProductCode"),
+          PC: sObj.ProductCode ,
           WorkCenter: this._WorkCenter,
           Date: this._SchedDate,
         });

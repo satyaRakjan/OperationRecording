@@ -361,12 +361,6 @@ sap.ui.define(
 
       },
 
-      FormatCostCenter: function (sVal) {
-        if (sVal !== undefined) {
-          sVal = sVal.replace(/^0+/, "");
-        }
-        return sVal;
-      },
       _onClearMsg: function (event) {
         var oModel = this.getView().getModel("TimeConPO");
         oModel.setProperty("/messageNoti", []);

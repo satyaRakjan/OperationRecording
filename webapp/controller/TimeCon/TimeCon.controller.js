@@ -10,6 +10,7 @@ sap.ui.define(
     "sap/ui/core/message/Message",
     "sap/ui/core/library",
     "sap/ui/model/Sorter",
+    "zppe0021/baseController/formatValue",
   ],
   function (
     BaseController,
@@ -21,7 +22,8 @@ sap.ui.define(
     DateFormat,
     Message,
     library,
-    Sorter
+    Sorter,
+    customFormat
   ) {
     "use strict";
     var oDateFormat = DateFormat.getInstance({
@@ -34,6 +36,7 @@ sap.ui.define(
     var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
 
     return BaseController.extend("zppe0021.controller.TimeCon.TimeCon", {
+      formatter: customFormat,
       onInit() {
         this.oRouter = this.getOwnerComponent().getRouter();
         // var oMessageManager = sap.ui.getCore().getMessageManager();
@@ -310,12 +313,7 @@ sap.ui.define(
         GIPage.setShowFooter(footerState);
         // TableGI.setMode("MultiSelect");
       },
-      FormatCostCenter: function (sVal) {
-        if (sVal !== undefined) {
-          sVal = sVal.replace(/^0+/, "");
-        }
-        return sVal;
-      },
+  
       highlightFormatter: function (sGI) {
       
           if (sGI == "New") {

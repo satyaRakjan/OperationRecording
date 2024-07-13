@@ -47,6 +47,7 @@ sap.ui.define(
     var MessageType = library.MessageType;
     var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
     return BaseController.extend("zppe0021.controller.GRUsed.GRBatchUsed", {
+      formatter: customFormat,
       onInit() {
         this.oRouter = this.getOwnerComponent().getRouter();
         var oModel = new JSONModel({
@@ -381,10 +382,7 @@ sap.ui.define(
         oModel.setProperty("/messageNoti", []);
         oModel.refresh(true);
       },
-      FormatCostCenter: function (sVal) {
-        var result = sVal.replace(/^0+/, "");
-        return result;
-      },
+    
       onSelectionChange: function (oEvent) {
         var oTable = oEvent.getSource();
         var aSelectedItems = oTable.getSelectedItems();
@@ -639,6 +637,7 @@ sap.ui.define(
             if (checkBatch) {
               BatchNo.setValueState("None");
               checkValidate.push(true);
+              that._createBatch(checkValidate, BatchObj, oModel, sType);
             }else{
 
               BatchNo.setValueState("Error");
@@ -1159,11 +1158,11 @@ sap.ui.define(
         var getLastBatch = new Promise((resolve, reject) => {
           var setPath =
             "/LastBatchSet(ProductCode='" +
-            sProductCode +
+            encodeURIComponent(sProductCode) +
             "',Plant='" +
-            sPlant +
+            encodeURIComponent(sPlant) +
             "',StorageLocation='" +
-            sSloc +
+            encodeURIComponent(sSloc) +
             "')";
           this._oModel.read(setPath, {
             method: "GET",
@@ -1193,11 +1192,11 @@ sap.ui.define(
           var getDensity = new Promise((resolve, reject) => {
             var setPath =
               "/GetDensitySet(Material='" +
-              Material +
+              encodeURIComponent(Material) +
               "',Plant='" +
-              Plant +
+              encodeURIComponent(Plant) +
               "',Batch='" +
-              Batch +
+              encodeURIComponent(Batch) +
               "')";
             console.log(setPath);
             this._oModel.read(setPath, {
@@ -1227,13 +1226,13 @@ sap.ui.define(
           const Size = await new Promise((resolve, reject) => {
             var setPath =
               "/GetSizeSet(Material='" +
-              Material +
+              encodeURIComponent(Material) +
               "',Plant='" +
-              Plant +
+              encodeURIComponent(Plant) +
               "',Batch='" +
-              Batch +
+              encodeURIComponent(Batch) +
               "',StorageLocation='" +
-              Location +
+              encodeURIComponent(Location) +
               "')";
             this._oModel.read(setPath, {
               method: "GET",
@@ -1266,11 +1265,11 @@ sap.ui.define(
           var getDensity = new Promise((resolve, reject) => {
             var setPath =
               "/GetDensitySet(Material='" +
-              Material +
+              encodeURIComponent(Material) +
               "',Plant='" +
-              Plant +
+              encodeURIComponent(Plant) +
               "',Batch='" +
-              Batch +
+              encodeURIComponent(Batch) +
               "')";
             this._oModel.read(setPath, {
               method: "GET",
@@ -1291,11 +1290,11 @@ sap.ui.define(
             var getQtyL30 = new Promise((resolve, reject) => {
               var setPath =
                 "/GetLiters30Set(Material='" +
-                Material +
+                encodeURIComponent(Material) +
                 "',Plant='" +
-                Plant +
+                encodeURIComponent(Plant) +
                 "',Batch='" +
-                Batch +
+                encodeURIComponent(Batch) +
                 "',VolumeObs=" +
                 encodedVolumeObs +
                 ",Temperature=" +
@@ -1395,6 +1394,9 @@ sap.ui.define(
               liveChange: function (oEvent) {
                 this.onChangeSloc(oEvent, sType, sIndex);
               }.bind(this),
+              change: function (oEvent) {
+                this.onChangeSloc(oEvent, sType, sIndex);
+              }.bind(this),
             });
 
             result = new FormElement({
@@ -1427,6 +1429,9 @@ sap.ui.define(
                 this.onChangeBatch(oEvent, sType, sIndex);
               }.bind(this),
               liveChange: function (oEvent) {
+                this.onChangeBatch(oEvent, sType, sIndex);
+              }.bind(this),
+              change: function (oEvent) {
                 this.onChangeBatch(oEvent, sType, sIndex);
               }.bind(this),
             });
@@ -1942,6 +1947,11 @@ sap.ui.define(
         var cleanedStr = oEvent.getParameter("value").replace(/[^0-9.]/g, '');
         var sNewValue = parseFloat(cleanedStr).toFixed(3);
         var oBindingContext, BatchObj;
+        if (isNaN(sNewValue)) {
+          sNewValue = 0.000;
+        } else {
+          sNewValue = sNewValue;
+        }
         inputControl.setValue(sNewValue)
         console.log(sProperty)
         var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
@@ -2170,21 +2180,28 @@ sap.ui.define(
 
       },
       onChangeSloc: function (oEvent, sType, sIndex) {
+        var oInput = oEvent.getSource();
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
           getInputValue = oEvent.getParameter("selectedItem").getText();
         } else if (oEvent.getParameter("value")) {
           getInputValue = oEvent.getParameter("value");
+          getInputValue = getInputValue.toUpperCase();
+          oInput.setValue(getInputValue);
         }
         callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Location", getInputValue);
       },
       onChangeBatch: async function (oEvent, sType, sIndex) {
+        var oInput = oEvent.getSource();
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
           getInputValue = oEvent.getParameter("selectedItem").getText();
         } else if (oEvent.getParameter("value")) {
           getInputValue = oEvent.getParameter("value");
+          getInputValue = getInputValue.toUpperCase();
+          oInput.setValue(getInputValue);
         }
+        console.log(getInputValue)
         // callFunction.getDataModel(this.oBatchDialog, setType, setPath);
         var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
         var oModel = this.getView().getModel("GRBatchUsed");
@@ -2195,6 +2212,9 @@ sap.ui.define(
         );
         if (filteredBatchLists) {
           this._getUpdateStruture("Batch", sType, sIndex, getObject, filteredBatchLists);
+        }else{
+          
+          callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Batch", getInputValue);
         }
       },
       _handleEdit: function (oEvent) {

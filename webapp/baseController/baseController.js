@@ -36,8 +36,8 @@ sap.ui.define([], function () {
                 }
 
             } else if (sType === "addMany") {
-                console.log(sField)
-                console.log(sVal)
+                
+                
                 getModel = sDialog.getModel("dialog");
                 console.log(getModel)
                 getModel.setProperty("/listItem/" + sIndex + "/" + sField, sVal);
@@ -71,7 +71,7 @@ sap.ui.define([], function () {
         },
         convertUom: async function (sModel, sPoCode, sPlant, sBatch, sUnitIn, sUnitOut, sQty,sDen,sDV
         ) {
-
+            console.log( encodeURIComponent(sBatch))
             try {
                 console.log(sDen)
                 var encodedsQty = encodeURIComponent(sQty + "m");
@@ -83,15 +83,15 @@ sap.ui.define([], function () {
                     var getConvertQty = new Promise((resolve, reject) => {
                         var setPath =
                             "/ConvertUoMSet(ProductCode='" +
-                            sPoCode +
+                            encodeURIComponent(String(sPoCode)) +
                             "',Plant='" +
-                            sPlant +
+                            encodeURIComponent(String(sPlant)) +
                             "',Batch='" +
-                            sBatch +
+                            encodeURIComponent(String(sBatch)) +
                             "',UoMIn='" +
-                            sUnitIn +
+                            encodeURIComponent(String(sUnitIn)) +
                             "',UoMOut='" +
-                            sUnitOut +
+                            encodeURIComponent(String(sUnitOut)) +
                             "',QuantityIn=" +
                             encodedsQty +
                             ",TempDegree=" +

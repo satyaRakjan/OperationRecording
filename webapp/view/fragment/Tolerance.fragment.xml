@@ -15,7 +15,7 @@
 			<cells>
 				<ObjectIdentifier id="_IDGenText1"
 				    titleActive="{dialog>titleActive}"
-					title="{path: 'dialog>ProductCode', formatter: '.FormatCostCenter'}" />
+					title="{path: 'dialog>ProductCode', formatter: '.formatter.FormatZeroMatCode'}" />
 
 				<Text id="_IDGenTextDes"
 					text="{dialog>ProductName}" />

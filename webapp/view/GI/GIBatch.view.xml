@@ -37,7 +37,7 @@
                 <FlexBox id="_IDGenFlexBox2" alignItems="Start">
                     <ObjectAttribute id="_IDGenObjectAttribute1" active="true"
                         class="sapThemeFontSize HeadetTextSize"
-                        title="{path: 'GIBatch>/GI/ProductCode', formatter: '.FormatCostCenter'}"
+                        title="{path: 'GIBatch>/GI/ProductCode', formatter: '.formatter.FormatZeroMatCode'}"
                         text="{GIBatch>/GI/ProductName}" />
 
                 </FlexBox>

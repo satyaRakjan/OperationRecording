@@ -17,7 +17,7 @@
 							<ObjectStatus id="_IDGenTextDisplay10"
 								class="sapThemeFontSize HeadetTextSize"
 								title="Product Code"
-								text="{path: 'TimeConPO>/POInfo/ProductCode', formatter: '.FormatCostCenter'}" />
+								text="{path: 'TimeConPO>/POInfo/ProductCode', formatter: '.formatter.FormatZeroMatCode'}" />
 							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize
 							HeadetTextSize" text="Product Code : {ProductCode}" /> -->
 							<Text id="_IDGenText7" class="sapThemeFontSize secondHeaderSize"
@@ -42,7 +42,7 @@
 							<ObjectStatus id="_IDGenTextDisplaysnappedHeading10"
 								class="sapThemeFontSize HeadetTextSize"
 								title="Product Code"
-								text="{path: 'TimeConPO>/POInfo/ProductCode', formatter: '.FormatCostCenter'}" />
+								text="{path: 'TimeConPO>/POInfo/ProductCode', formatter: '.formatter.FormatZeroMatCode'}" />
 							<!-- <Text id="_IDGenTextDisplay10" class="sapThemeFontSize
 							HeadetTextSize" text="Product Code : {ProductCode}" /> -->
 							<Text id="_IDGenTextsnappedHeading2"

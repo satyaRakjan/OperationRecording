@@ -40,6 +40,13 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
     };
 
     return {
+        FormatZeroMatCode: function (sVal) {
+            if(sVal){
+                 sVal = sVal.replace(/^0+/, "");
+            }
+            return sVal;
+          },
+
         formatActivity:function(sTECO,sState){
             if(sTECO === "TECO"){
               return false

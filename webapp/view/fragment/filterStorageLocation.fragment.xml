@@ -17,7 +17,7 @@
 	<TableSelectDialog
 		id="StorageLocationDialog"
 		noDataText="No Storage Found"
-		title="Storage LocationD"
+		title="Storage Location"
 		search="_onFilterSearch($event ,'Stroage')"
 		confirm="_onFilterConfirm($event ,'Stroage')"
 		cancel="_onFilterConfirm($event ,'Stroage')"

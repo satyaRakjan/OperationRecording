@@ -9,6 +9,7 @@ sap.ui.define(
     "sap/ui/core/message/Message",
     "sap/m/MessageBox",
     "zppe0021/baseController/formatDateInput",
+    "zppe0021/baseController/formatValue",
   ],
   function (
     BaseController,
@@ -19,7 +20,8 @@ sap.ui.define(
     library,
     Message,
     MessageBox,
-    formatDateInput
+    formatDateInput,
+    customFormat
   ) {
     "use strict";
 
@@ -27,6 +29,7 @@ sap.ui.define(
     var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
 
     return BaseController.extend("zppe0021.controller.DamageP.DamagePDefect", {
+      formatter: customFormat,
       onInit() {
         // this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         // this.getView().setModel(this._oModel);
@@ -224,6 +227,7 @@ sap.ui.define(
             var setTemp = true;
             var oDataLog = [];
             console.log(results[0].results)
+            console.log(results[1].results)
             if (results[0].results.length > 0) {
               oDataLog = results[0].results;
               setTemp = false;
@@ -275,16 +279,24 @@ sap.ui.define(
                 BOM: that._checkBom,
                 CreateBy: "",
                 ChangeBy: "",
+                ItemText:"",
                 GI: false,
                 GI_CANCEL: false,
                 CancelConfirm: false,
                 temp: true,
               };
               // if (filteredArray) {
+              //   filteredArray.MatGrp = item.MatGrp;
+              //   filteredArray.MatGrpDesc = item.MatGrpDesc;
+              //   filteredArray.ReasonCat = item.ReasonCat;
+              //   filteredArray.ReasonCatDesc = item.ReasonCatDesc;
+              //   filteredArray.ReasonMvt = item.ReasonMvt;
+              //   filteredArray.ReasonMvtDesc = item.ReasonMvtDesc;
               //   setObj.GI = filteredArray.GI;
               //   setObj.GI_CANCEL = filteredArray.GI_CANCEL;
               //   setObj.CancelConfirm = filteredArray.CancelConfirm;
               // }
+              console.log(resultMap[key] )
               if (!resultMap[key]) {
                 if(setTemp === true){
                   resultMap[key] = {
@@ -299,6 +311,11 @@ sap.ui.define(
                     DefectList: [setObj],
                   };
                 }else if(setTemp === false){
+                 var gateItembyReasonCat = oDataLog.filter(function (oVal) {
+                      return oVal["ReasonCat"] === item.ReasonCat;
+                    });
+                  // var foundItemArr = filteredArray;
+                  // console.log(foundItemArr)
                   resultMap[key] = {
                     Batch: that.setDefaultBatch,
                     Location: oModel.getProperty("/Sloc"),
@@ -308,27 +325,29 @@ sap.ui.define(
                     ReasonCatDesc: item.ReasonCatDesc,
                     ReasonMvt: [item.ReasonMvt],
                     ReasonMvtDesc: [item.ReasonMvtDesc],
-                    DefectList:oDataLog,
+                    DefectList:gateItembyReasonCat,
                   };
                 }
            
               } else {
-                var foundItem = resultMap[key].DefectList.find(function (oVal) {
-                  return oVal["ReasonMvt"] === item.ReasonMvt;
-                });
-                console.log(foundItem)
-                if (foundItem) {
-                  foundItem.Qty = parseFloat(item.Qty);
-                  foundItem.Actual = parseFloat(item.Actual);
-                  foundItem.ItemNo = item.ItemNo;
-                  foundItem.ItemText = item.ItemText;
-                  foundItem.CreateBy = item.CreateBy;
-                  foundItem.ChangeBy = item.ChangeBy;
-                  foundItem.PostingDate = item.PostingDate;
-                  foundItem.temp = setTemp;
-                } else {
-                  // that._TempModel.push(setObj)
+                // var foundItem = resultMap[key].DefectList.find(function (oVal) {
+                //   return oVal["ReasonMvt"] === item.ReasonMvt;
+                // });
+                // console.log(resultMap[key].DefectList)
+                if (setTemp === true) {
                   resultMap[key].DefectList.push(setObj);
+
+                  // resultMap[key].DefectList = resultMap[key].DefectList;
+                  // resultMap[key].DefectList.push(item);
+                  // foundItem.Qty = parseFloat(item.Qty);
+                  // foundItem.Actual = parseFloat(item.Actual);
+                  // foundItem.ItemNo = item.ItemNo;
+                  // foundItem.ItemText = item.ItemText;
+                  // foundItem.CreateBy = item.CreateBy;
+                  // foundItem.ChangeBy = item.ChangeBy;
+                  // foundItem.PostingDate = item.PostingDate;
+                  // foundItem.temp = setTemp;
+                } else if (setTemp === false) {
                 }
               }
             });
@@ -337,14 +356,16 @@ sap.ui.define(
             console.log(resultArray)
             resultArray.forEach((object, index) => {
               object["DefectList"].forEach((DefectList, index2) => {
-                if (DefectList.ItemNo.length > 0) {
+                console.log(DefectList)
+                if (setTemp === true ) {
 
-                } else {
-                  var itemNo = parseInt(DefectList.ItemNo, 10);
-                  if (!isNaN(itemNo) && itemNo > highestItemNo) {
-                    obj.ItemNo = itemNo;
-                    // highestItemNo = ;
-                  }
+                } else if  (setTemp === false) {
+                  // var itemNo = parseInt(DefectList.ItemNo, 10);
+                  // DefectList.ItemNo = generateRunningItemNo(object["DefectList"]);
+                  // if (!isNaN(itemNo) && itemNo > highestItemNo) {
+                  //   obj.ItemNo = itemNo;
+                  //   // highestItemNo = ;
+                  // }
                 }
               })
             })
@@ -447,7 +468,7 @@ sap.ui.define(
                   type: MessageType.Success,
                   message: msg + " สำเร็จ",
                   description: msg + " สำเร็จ",
-                  key: item.Order + item.Material + item.ItemNo
+                  key: item.Order + item.ReasonCat + item.ReasonMvt
                 };
                 msgList.push(message);
               });
@@ -529,12 +550,7 @@ sap.ui.define(
           // oModel.refresh(true);
         }
       },
-      FormatCostCenter: function (sVal) {
-        if (sVal) {
-          var result = sVal.replace(/^0+/, "");
-          return result;
-        }
-      },
+    
       _handleCancel: function (event) {
         this._reFetchOrder();
       },
@@ -772,8 +788,9 @@ sap.ui.define(
             // delete oVal.temp;
             // oVal.Actual = oVal.Actual.toString();
           });
+          console.log(getAllDefectList)
           if (getAllDefectList.length > 0) {
-            console.log(getAllDefectList);
+            console.log(getAllDefectList)
             var result = await that.createOdata(
               "ZPPE002LogSet",
               {
@@ -785,7 +802,7 @@ sap.ui.define(
               var tempModel = that._TempModel;
               console.log(msg)
               console.log(tempModel)
-              var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Material + obj.ItemNo) === msg.key)
+              var foudObject = tempModel.findIndex(obj => (obj.Order + obj.ReasonCat + obj.ReasonMvt) === msg.key)
               console.log(foudObject)
 
               if (foudObject !== -1) {
@@ -804,7 +821,6 @@ sap.ui.define(
             });
 
 
-            // this._refreshView();
           }
         }
       },
@@ -846,6 +862,24 @@ sap.ui.define(
           return false;
         }
       },
+      getReasonDes: function (sMvt,sCat,sGap) {
+        console.log(sGap)
+        var oModel = this.getView().getModel("Defect");
+        var getDes = oModel.getProperty("/masterHelpList");
+        var filtererDes= getDes.find(
+          (product) => product.MatGrp === sGap && product.ReasonCat === sCat && product.ReasonMvt === sMvt
+        );
+        if(filtererDes){
+          return filtererDes.ReasonMvtDesc;
+
+        }
+        // ReasonCat
+        // if (sMvt === "1012" || sMvt === "2023") {
+        //   return true;
+        // } else {
+        //   return false;
+        // }
+      },
       enableStep: function (sGI, GI_CANCEL, CancelConfirm) {
         if (sGI === true) {
           return false;
@@ -864,14 +898,16 @@ sap.ui.define(
         return totalSum;
       },
       sumTotal: function (oArray) {
+        console.log(oArray)
         const totalSum = oArray.reduce((accumulator, currentValue) => {
           if(currentValue.GI_CANCEL === true && currentValue.CancelConfirm === true){
-            return 0;
+            return parseInt(accumulator) + 0;
           }else{
-            return accumulator + parseInt(currentValue.Qty);
+            return parseInt(accumulator) + parseInt(currentValue.Qty);
 
           }
         }, 0);
+        console.log(totalSum)
         return totalSum;
       },
       getDefectList: function (oArray) {

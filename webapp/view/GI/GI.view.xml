@@ -153,7 +153,7 @@
                                                 text="{path: 'GI>OrderItem'}" /> -->
                                             <ObjectIdentifier id="_IDGenTextDisplay1"
                                                 titleActive="{GI>titleActive}"
-                                                title="{path: 'GI>ProductCode', formatter: '.FormatCostCenter'}" />
+                                                title="{path: 'GI>ProductCode', formatter: '.formatter.FormatZeroMatCode'}" />
 
                                             <!-- <ObjectIdentifier
                                                 id="_IDGenTextDisplaytest"

@@ -171,7 +171,7 @@
                                             <!-- <Text id="_IDGenTextDisplayOrder"
                                             text="{DamageP>OrderItem}" /> -->
                                             <ObjectIdentifier id="_IDGenTextDisplay1"
-                                                title="{path: 'DamageP>ProductCode', formatter: '.FormatCostCenter'}" />
+                                                title="{path: 'DamageP>ProductCode', formatter: '.formatter.FormatZeroMatCode'}" />
                                             <Text id="_IDGenTextDisplay2"
                                                 class="sapThemeBrand-asColor textColorBlue"
                                                 text="{parts:[{path: 'DamageP>temp'},{path: 'DamageP>ProductCode'},{path: 'DamageP>ProductName'}], formatter: '.formatCodeDes'}" />      
