@@ -112,6 +112,12 @@
                                         demandPopin="true">
                                         <Text id="_IDGenText4" text="Batch No" />
                                     </Column>
+                                    <Column id="_IDGenColumnDen30" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextDen30" text="Density 30" />
+                                    </Column>
+                                    
                                     <Column id="_IDGenColumnScreenType" popinDisplay="Inline"
                                         minScreenWidth="Desktop"
                                         demandPopin="true">
@@ -157,6 +163,11 @@
                                         demandPopin="true">
                                         <Text id="_IDGenText6" text="Remark" />
                                     </Column>
+                                        <Column id="_IDGenColumnSupplierBatch" popinDisplay="Inline"
+                                        minScreenWidth="Desktop"
+                                        demandPopin="true">
+                                        <Text id="_IDGenTextSupplierBatch" text="SupplierBatch" />
+                                    </Column>
                                     <Column id="_IDGenColumnCreateBy" popinDisplay="Inline"
                                         minScreenWidth="Desktop" demandPopin="true">
                                         <Text id="_IDGenTextCreateBy" text="CreateBy" />
@@ -201,6 +212,7 @@
                                                 state="{parts: [{path: 'Flushing>GI'},{path: 'Flushing>GI_CANCEL'},{path: 'Flushing>CancelConfirm'},{path: 'Flushing>temp'}], formatter: '.highlightFormatter'}" />
                                             <Text id="_IDGenTextDisplay2" text="{Flushing>Location}" />
                                             <Text id="_IDGenTextDisplay3" text="{Flushing>Batch}" />
+                                            <Text id="_IDGenTextDisplayDen30" text="{Flushing>Density30}" />
                                             <Text id="_IDGenTextDisplayScreenType"
                                                 text="{ parts: [{path: 'Flushing>InOut'},{path: 'Flushing>ScreenType'}], formatter: '.fommatterScreenType'}" />
                                             <ObjectNumber id="_IDGenTextDisplay5"
@@ -243,6 +255,9 @@
                                                 text="{path: 'Flushing>ReasonMvt',formatter:'.formateReasonDes'}" />
                                             <Text id="_IDGenTextDisplay6"
                                                 text="{path: 'Flushing>ItemText'}" />
+                                            <Text id="_IDGenTextDisplaySupplierBatch"
+                                                text="{path: 'Flushing>SupplierBatch'}" />
+                                                
                                             <Text id="_IDGenTextDisplayCreateBy"
                                                 text="{Flushing>CreateBy}" />
                                             <Text id="_IDGenTextDisplayChangeBy"

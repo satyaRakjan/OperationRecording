@@ -104,7 +104,7 @@ sap.ui.define(
         } else {
           setDateFilter = new Filter("ScheduledDate", "EQ", this._SchedDate);
         }
-
+        
         this.getFilter = [
           setDateFilter,
           new Filter("Plant", "EQ", this._Plant),
@@ -126,7 +126,8 @@ sap.ui.define(
 
        
         var oHistory = History.getInstance();
-        if(oHistory.getDirection() === "Forwards"){
+        
+        if(oHistory.getDirection() === "Forwards" ||  oHistory.getDirection() === "NewEntry"){
                   this._clearFilterBar();
         }       
         // Get the previous hash
@@ -209,7 +210,7 @@ sap.ui.define(
               oModel.setProperty("/BatchNo", uniqueBatchNo);
               oModel.setProperty("/ProdSup", uniqueProdSup);
 
-              
+              oModel.setSizeLimit(conpieObj.length)
               this.getTable.setBusy(false);
               oModel.refresh(true);
             }.bind(this)
@@ -333,11 +334,11 @@ sap.ui.define(
         //     "/GetUserSet(UserID='',ProductionOrder='" +
         //     oCell.getProperty("ProductionOrder") +
         //     "')";
-        //   console.log(setPath);
+        //   
         //   this._oModel.read(setPath, {
         //     method: "GET",
         //     success: (oData) => {
-        //       console.log(oData);
+        //       
         //       resolve(oData);
         //     },
         //     error: (oError) => {
@@ -346,7 +347,7 @@ sap.ui.define(
         //   });
         // });
         // var sUser = await getUser;
-        // console.log(sUser);
+        // 
         var setUser = await getUser;
         oModel.setProperty("/UserList", setUser.results);
         oModel.set
@@ -366,12 +367,12 @@ sap.ui.define(
               //   this.createId("assignDialog"),
               //   "POText"
               // );
-              // console.log(oSelectedItem)
+              // 
               // POText.setText(oCell.getProperty("ProductionOrder"));
 
 
               oDialog.setModel(oDialogModel, "dialog");
-              // console.log(oDialog.getModel("dialog"));
+              // 
               // // this._UpdateTable(0, newBatch);
               oDialog.open();
               oDialog.getModel("dialog").refresh(true);
@@ -410,7 +411,7 @@ sap.ui.define(
             this.createId("assignDialog"),
             "UserIuput"
           );
-          // console.log(oSelectedItem)
+          // 
           userInput.setValue(getObject.UserID);
         }
         // this._UserObject = oSelectedItem;
@@ -438,12 +439,12 @@ sap.ui.define(
         //   .getObject();
 
         // var oModel = this.getView().getModel("UserList");
-        // console.log(oModel)
+        // 
         // this._UserObject.ProductionOrder = getPoOrder;
         var setObj = { "UserID": UserIuput.getValue(), "ProductionOrder": getPoOrder }
   
 
-        // console.log(setObj)
+        // 
         // getSelect.ProductionOrder = getPoOrder;
         var result = await this.createOdata("GetUserSet", setObj);
         if (result.severity === "success") {

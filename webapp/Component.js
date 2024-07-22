@@ -90,18 +90,18 @@ sap.ui.define(
       },
       // onAfterRendering: function () {
       //   UIComponent.prototype.onAfterRendering.apply(this, arguments);
-      //   console.log(this._bIsRefresh)
+      //   
       //   if (this._bIsRefresh) {
       //     this._bIsRefresh = false;
 
       //     var oRouter = this.getRouter();
-      //     console.log(oRouter)
+      //     
       //     var oCurrentRoute = oRouter.getRoute(oRouter.getHashChanger().getHash());
       //     var oArguments = oCurrentRoute._oRouter._oLastMatchedRequest.arguments;
 
-      //     console.log("Current Route Name: " + oCurrentRoute.getName());
-      //     console.log("Current Route Parameters: ");
-      //     console.log(oArguments);
+      //     
+      //     
+      //     
       //   }
       // },
 
@@ -116,13 +116,13 @@ sap.ui.define(
         var oHashChanger = sap.ui.core.routing.HashChanger.getInstance();
         var sHash = oHashChanger.getHash();
         // var aPattern = oRouter._oRouter._oRoutes[oRouter._oMatchedRoute._sName].pattern;
-        // console.log(oRouter._oRouter._oRoutes)
+        // 
 
         // var Pattern =
        
         
         // var oCurrentRoute = oRouter.getRoute(sHash);
-        // console.log(oRouter._oMatchedRoute._aPattern[0])
+        // 
         
         // var oParameters = oRouter.getRoute("yourRouteName")._extractParameters(sHash);
 
@@ -142,7 +142,7 @@ sap.ui.define(
           this._bidingModel(oCombinedData.PO,oCombinedData.Plant)
         
           // var sPattern = oCurrentRoute._oMatchedRoute._aPattern.join("/");
-          // console.log(sPattern)
+          // 
             // this._loadDataWithParameters(oParameters);
         }
       },

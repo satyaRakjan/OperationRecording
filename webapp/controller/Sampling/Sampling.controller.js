@@ -89,7 +89,7 @@ sap.ui.define(
         
         var setFilter = [
           new Filter("Plant", "EQ", this._Plant),
-          new Filter("ProductionOrder", "EQ", this._POId),
+          new Filter("ProductionOrder", "EQ", this._currentPO),
         ]
         // if( this._Combine !== " "){
         //   setFilter.push(new Filter("ProductionOrder", "EQ", this._Combine))
@@ -102,17 +102,17 @@ sap.ui.define(
         getOdata
         .then(
           function (data) {
-            console.log(data)
+            
             var getData = data.results;
             if(getData.length > 0){
               // var curentOrderObject = getData.find(item => item.ProductionOrder ===  that._currentPO);
-              var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
+              var OriginObject = getData.find(item => item.ProductionOrder ===  that._currentPO);
               // if(curentOrderObject){
-              //   console.log(curentOrderObject)
+              //   
               // }
               
               if(OriginObject){
-                console.log(OriginObject)
+                
                 that._PassDB = OriginObject;
 
                 that._POModel = OriginObject
@@ -126,7 +126,7 @@ sap.ui.define(
         .catch(function (oError) {
         
           that._refreshView();
-          console.log(oError);
+          
         });
 
 
@@ -139,7 +139,7 @@ sap.ui.define(
         oModel.setProperty("/PO", this._PassDB);
         var that = this;
         this._oModel.read(
-          "/OrderAdditionalSet('" + encodeURIComponent(this._POId) + "')?",
+          "/OrderAdditionalSet('" + encodeURIComponent(this._currentPO) + "')?",
           {
             success: function (data) {
               oModel.setProperty("/Qty", data.SamplingQty);
@@ -147,14 +147,14 @@ sap.ui.define(
               oModel.setProperty("/Approve", data.Approve);
               oModel.setProperty("/Cancelled", data.Cancelled);
 
-              console.log(data);
+              
             },
             error: function (error) {
               oModel.setProperty("/Qty", "");
               oModel.setProperty("/Unit", "");
               oModel.setProperty("/Approve", "");
               oModel.setProperty("/Cancelled", "");
-              console.log(error);
+              
             },
           }
         );
@@ -169,7 +169,7 @@ sap.ui.define(
           )
           .catch(function (oError) {
             // MessageBox.error(oError);
-            console.log(oError);
+            
           });
       },
       removeDuplicateObjects: function (arr) {
@@ -217,8 +217,8 @@ sap.ui.define(
         
       },
       statusFormatter: function (sApprove,sCancel) {
-        console.log(sApprove)
-        console.log(sCancel)
+        
+        
           if (sApprove === true) {
             if(sCancel === true){
               return "Cancel";
@@ -226,14 +226,14 @@ sap.ui.define(
               return "Approved";
             }
           } else if(sApprove === false) {
-            console.log(sCancel)
+            
             if(sCancel === true){
               return "Reject";
             }else{
               return "Pending";
             }
           }else if(sApprove === ""){
-            console.log(true)
+            
             return "New";
           }
         
@@ -247,7 +247,7 @@ sap.ui.define(
         var oSelectedItem = UnitSel.getSelectedItem();
 
         var postData = {
-          Order: this._POId,
+          Order: this._currentPO,
           SamplingQty: QtyVal,
           SamplingUnit: UnitVal,
           Cancelled:false,
@@ -256,7 +256,7 @@ sap.ui.define(
         var that = this;
         this._oModel.create("/OrderAdditionalSet", postData, {
           success: function (data) {
-            console.log("POST request successful", data);
+            
             alert("POST request successful");
             that._reFetchOrder();
           },

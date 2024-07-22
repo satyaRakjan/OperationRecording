@@ -39,7 +39,7 @@ sap.ui.define([], function () {
                 
                 
                 getModel = sDialog.getModel("dialog");
-                console.log(getModel)
+                
                 getModel.setProperty("/listItem/" + sIndex + "/" + sField, sVal);
             } else if (sType === "Edit") {
                 getModel = sDialog.getModel();
@@ -71,9 +71,9 @@ sap.ui.define([], function () {
         },
         convertUom: async function (sModel, sPoCode, sPlant, sBatch, sUnitIn, sUnitOut, sQty,sDen,sDV
         ) {
-            console.log( encodeURIComponent(sBatch))
+            
             try {
-                console.log(sDen)
+                
                 var encodedsQty = encodeURIComponent(sQty + "m");
                 var TempDegree = encodeURIComponent(0 + "m");
                 var Den = encodeURIComponent(sDen + "m");
@@ -101,15 +101,15 @@ sap.ui.define([], function () {
                             ",DenDV=" +
                             sDV +
                             ")";
-                        console.log(setPath)
+                        
                         sModel.read(setPath, {
                             method: "GET",
                             success: (oData) => {
-                                console.log(oData)
+                                
                                 resolve(oData.QuantityOut);
                             },
                             error: (oError) => {
-                                console.log(oError)
+                                
                                 reject(0.000);
                             },
                         });

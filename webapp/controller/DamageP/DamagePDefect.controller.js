@@ -39,6 +39,7 @@ sap.ui.define(
           // Batch: "",
           Sloc: "",
           Batch:"DAMAGE",
+          ODataDamageList: [],
           ComponentList: [],
           ComponentTemp: [],
           masterHelpList: [],
@@ -117,13 +118,13 @@ sap.ui.define(
         getOdata
         .then(
           function (data) {
-            console.log(data)
+            
             var getData = data.results;
             if(getData.length > 0){
               var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
          
               if(OriginObject){
-                console.log(OriginObject)
+                
                 oModel.setProperty("/PO",OriginObject);
               }
 
@@ -135,7 +136,7 @@ sap.ui.define(
         .catch(function (oError) {
         
           that._refreshView();
-          console.log(oError);
+          
         });
 
 
@@ -163,10 +164,10 @@ sap.ui.define(
         //   new Filter("Order", "EQ", this._POId),
         //   new Filter("TransType", "EQ", "04"),
         // ]).then(function (results) {
-        //   console.log(results);
+        //   
         // });
         // this.fetchOdata("MasterHelpSet", []).then(function (results) {
-        //   console.log(results);
+        //   
         // });
         var filterHelpBatch = [
           new Filter("Plant", "EQ", this._PlantId),
@@ -181,7 +182,7 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.results];
-              console.log(oDataCopie);
+              
               oModel.setProperty("/StorageListGR", oDataCopie);
               var TableFilterStroage = Fragment.byId(
                 this.createId("filterStroage"),
@@ -192,14 +193,14 @@ sap.ui.define(
           )
           .catch(function (oError) {
             MessageBox.error(oError);
-            console.log(oError);
+            
           });
 
         getBatchHelpList
           .then(
             function (data) {
               var oDataCopie = [...data.results];
-              console.log(oDataCopie);
+              
               oModel.setProperty("/BatchHelpList", oDataCopie);
               var TableFilterBatch = Fragment.byId(
                 this.createId("filterBatch"),
@@ -208,9 +209,9 @@ sap.ui.define(
               // var filterBatch = oDataCopie.find(function (obj) {
               //   return obj.Batch === defaultBatch.Batch;
               // });
-              // console.log(filterBatch);
+              // 
               // defaultBatch.Location = filterBatch.StorageLocation;
-              // // console.log(defaultBatch.Location);
+              // // 
               TableFilterBatch.setModel(oModel);
             }.bind(this)
           )
@@ -226,9 +227,11 @@ sap.ui.define(
           .then(function (results) {
             var setTemp = true;
             var oDataLog = [];
-            console.log(results[0].results)
-            console.log(results[1].results)
+            
+            
             if (results[0].results.length > 0) {
+              
+              oModel.setProperty("/ODataDamageList", results[0].results);
               oDataLog = results[0].results;
               setTemp = false;
               // oModel.setProperty("/Batch", oDataLog[0].Batch);
@@ -245,7 +248,7 @@ sap.ui.define(
             }
 
             var oDataMasterHelp = results[1].results;
-            console.log(oDataMasterHelp);
+            
             var merageData = oDataMasterHelp.concat(oDataLog);
             oModel.setProperty("/masterHelpList", oDataMasterHelp);
             var resultMap = {};
@@ -296,7 +299,7 @@ sap.ui.define(
               //   setObj.GI_CANCEL = filteredArray.GI_CANCEL;
               //   setObj.CancelConfirm = filteredArray.CancelConfirm;
               // }
-              console.log(resultMap[key] )
+              
               if (!resultMap[key]) {
                 if(setTemp === true){
                   resultMap[key] = {
@@ -315,7 +318,7 @@ sap.ui.define(
                       return oVal["ReasonCat"] === item.ReasonCat;
                     });
                   // var foundItemArr = filteredArray;
-                  // console.log(foundItemArr)
+                  // 
                   resultMap[key] = {
                     Batch: that.setDefaultBatch,
                     Location: oModel.getProperty("/Sloc"),
@@ -333,7 +336,7 @@ sap.ui.define(
                 // var foundItem = resultMap[key].DefectList.find(function (oVal) {
                 //   return oVal["ReasonMvt"] === item.ReasonMvt;
                 // });
-                // console.log(resultMap[key].DefectList)
+                // 
                 if (setTemp === true) {
                   resultMap[key].DefectList.push(setObj);
 
@@ -353,10 +356,10 @@ sap.ui.define(
             });
             that.getTable.setBusy(false);
             var resultArray = Object.values(resultMap);
-            console.log(resultArray)
+            
             resultArray.forEach((object, index) => {
               object["DefectList"].forEach((DefectList, index2) => {
-                console.log(DefectList)
+                
                 if (setTemp === true ) {
 
                 } else if  (setTemp === false) {
@@ -388,7 +391,9 @@ sap.ui.define(
 
             }
             // }else
-            console.log(resultArray)
+            // 
+     
+
             oModel.setProperty("/ComponentList", resultArray);
           })
           .catch(function (error) {
@@ -425,7 +430,7 @@ sap.ui.define(
         return runningItemNo;
       },
       fetchOdata: function (EntityName, oFilter) {
-        console.log(oFilter);
+        
         var that = this;
         return new Promise(function (resolve, reject) {
           that._oModel.read("/" + EntityName + "?", {
@@ -453,7 +458,11 @@ sap.ui.define(
         } else if (oType === "Cancel") {
           msg = "CancelGI";
         }
+        
         oVal["ItemSet"].forEach(function (sObj, index) {
+          if(sObj.duplicate === true){
+            
+          }
           delete sObj.temp;
           delete sObj.duplicate;
           
@@ -461,6 +470,7 @@ sap.ui.define(
         return new Promise(function (resolve, reject) {
           that._oModel.create("/" + EntityName, oVal, {
             success: (oData, response) => {
+              
               oData.ItemSet.results.forEach((item) => {
                 var message = {
                   title: msg + " สำเร็จ",
@@ -486,7 +496,7 @@ sap.ui.define(
                 type: MessageType.Error,
                 description: msg + " ไม่สำเร็จ",
               });
-              console.log(oError);
+              
               reject(Message);
             },
           });
@@ -575,6 +585,7 @@ sap.ui.define(
         var oData = oContext.getObject();
         var getLists = oModel.getProperty("/ComponentList");
         const getIndex = oContext.sPath.match(/\d+/g).map(Number);
+        var getListsItemNo = oModel.getProperty("/ODataDamageList");
         var setNewDB = {
           Actual: 2,
           BOM: oData.BOM,
@@ -585,7 +596,7 @@ sap.ui.define(
           DocDate:oData.DocDate,
           GI: false,
           GI_CANCEL: false,
-          ItemNo:  this.generateRunningItemNo( getLists[getIndex[0]].DefectList),
+          ItemNo:  this.generateRunningItemNo(getListsItemNo),
           ItemText:oData.ItemText,
           Location: oData.Location,
           MRPController:oData.MRPController,
@@ -608,10 +619,10 @@ sap.ui.define(
         }
         getLists[getIndex[0]].DefectList.push(setNewDB);
 
-        console.log(oData)
+        
         // .push(oContext)
-        // console.log(oContext.sPath)
-        // console.log(getLists[getIndex[0]].DefectList)
+        // 
+        // 
         // +getIndex[0]+"/DefectList
         // getLists.push(oContext);
         oModel.setProperty("/ComponentList",getLists);
@@ -649,7 +660,7 @@ sap.ui.define(
                   OrderItem: oData.OrderItem,
                   Cancelled: true,
                 };
-                console.log(cancelObj);
+                
 
                 that._oModel.create(
                   "/CancelDocumentSet",
@@ -658,7 +669,7 @@ sap.ui.define(
                   },
                   {
                     success: function (data) {
-                      console.log(data.ItemSet.results);
+                      
                       Object.entries(data.ItemSet.results).forEach(
                         ([key, val]) => {
                           var type, msg, description;
@@ -710,7 +721,7 @@ sap.ui.define(
         // getPageTitle.setTitle("Order Components(" + count + ")");
       },
       onGroupHeaderPress: function (oEvent) {
-        console.log("press");
+        
       },
       _handlePost: function (oEvent) {
         this._PostDateDialog.then(
@@ -740,6 +751,7 @@ sap.ui.define(
         var that = this;
         var checkValidate = [];
         var getAllDefectList = [];
+        var PostDB = [];
         // var BatchInput = this.getView().byId("BatchInput");
         var SlocInput = this.getView().byId("SlocInput");
         var PostDate = Fragment.byId(
@@ -779,38 +791,45 @@ sap.ui.define(
               oVal.ItemNo = that.generateRunningItemNo(getAllDefectList);
             }
             oVal.PostingDate = formatDateInput.DateFormat(PostDate);
-            if (oVal.GI === true && parseFloat(oVal.Qty) === 0) {
-              oVal.GI_CANCEL = true;
+            if (oVal.GI === true ) {
+              // oVal.GI_CANCEL = true;
+            }else{
+              oVal.Qty = oVal.Qty.toString();
+              oVal.Actual = oVal.Qty;
+              if(oVal.duplicate === true){
+
+              }
+              PostDB.push(oVal)
+
             }
-            console.log(oVal);
-            oVal.Qty = oVal.Qty.toString();
-            oVal.Actual = oVal.Qty;
+            
+       
             // delete oVal.temp;
             // oVal.Actual = oVal.Actual.toString();
           });
-          console.log(getAllDefectList)
-          if (getAllDefectList.length > 0) {
-            console.log(getAllDefectList)
+          
+          if (PostDB.length > 0) {
+            
             var result = await that.createOdata(
               "ZPPE002LogSet",
               {
-                ItemSet: getAllDefectList,
+                ItemSet: PostDB,
               },
               oType
             );
             result.forEach((msg, index) => {
               var tempModel = that._TempModel;
-              console.log(msg)
-              console.log(tempModel)
+              
+              
               var foudObject = tempModel.findIndex(obj => (obj.Order + obj.ReasonCat + obj.ReasonMvt) === msg.key)
-              console.log(foudObject)
+              
 
               if (foudObject !== -1) {
                 tempModel.splice(foudObject, 1);
                 that._UpdateTemp(tempModel);
               }
 
-              if (getAllDefectList.length == index + 1) {
+              if (PostDB.length === index + 1) {
                 if (result[0].type == "Success") {
                   MessageBox.success(result[0].description);
                 } else {
@@ -863,7 +882,7 @@ sap.ui.define(
         }
       },
       getReasonDes: function (sMvt,sCat,sGap) {
-        console.log(sGap)
+        
         var oModel = this.getView().getModel("Defect");
         var getDes = oModel.getProperty("/masterHelpList");
         var filtererDes= getDes.find(
@@ -898,7 +917,7 @@ sap.ui.define(
         return totalSum;
       },
       sumTotal: function (oArray) {
-        console.log(oArray)
+        
         const totalSum = oArray.reduce((accumulator, currentValue) => {
           if(currentValue.GI_CANCEL === true && currentValue.CancelConfirm === true){
             return parseInt(accumulator) + 0;
@@ -907,11 +926,11 @@ sap.ui.define(
 
           }
         }, 0);
-        console.log(totalSum)
+        
         return totalSum;
       },
       getDefectList: function (oArray) {
-        console.log(oArray)
+        
         var getAllDefectList = [];
         oArray.forEach(function (sVal, index) {
           sVal.DefectList.forEach(function (oSecondVal, Secondindex) {
@@ -923,13 +942,25 @@ sap.ui.define(
       onChange: function (oEvent) {
         var oModel = this.getView().getModel("Defect");
         var listComponent = oModel.getProperty("/ComponentList");
-        var getReq = oModel.getProperty("/Defect/RequirementQty");
+        var oCell = oEvent.getSource().getBindingContext("Defect");
+        
+        var getObj = oCell.getObject();
+        
+        // var getObj = oModel.getProperty("/Defect");
+        var getReq = getObj.RequirementQty;
         var getListComponent = this.getDefectList(listComponent);
         var TotalSumDefect = this.sumTotal(getListComponent);
+        // if()
+        if(getObj.GI === false && getObj.GI_CANCEL === true){
+          oModel.setProperty(oCell.sPath+"/GI_CANCEL",false);
+          oModel.setProperty(oCell.sPath+"/CancelConfirm",false);
+        }
+        
+        // 
         if (parseInt(getReq) > 0) {
           if (TotalSumDefect > parseInt(getReq)) {
             MessageBox.error("จำนวน Defect ห้ามมากกว่า RequirementQty");
-            // console.log(this.findSum(TotalSumDefect, parseInt(getReq)));
+            // 
             // oEvent
             //   .getSource()
             //   .setValue(this.findSum(TotalSumDefect, parseInt(getReq)));

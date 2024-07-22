@@ -39,7 +39,7 @@ sap.ui.define(
       onInit() {
         // this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
         // this.getView().setModel(this._oModel);\
-        console.log(this)
+        
 
         this.oRouter = this.getOwnerComponent().getRouter();
         // var oMessageManager = sap.ui.getCore().getMessageManager();
@@ -104,13 +104,13 @@ sap.ui.define(
         getOdata
         .then(
           function (data) {
-            console.log(data)
+            
             var getData = data.Data.results;
             if(getData.length > 0){
               var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
        
               if(OriginObject){
-                console.log(OriginObject)
+                
                 that._PassDB = OriginObject
               }
 
@@ -122,7 +122,7 @@ sap.ui.define(
         .catch(function (oError) {
         
           that._refreshView();
-          console.log(oError);
+          
         });
 
         // this._refreshView();
@@ -172,7 +172,7 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-              console.log(oDataCopie)
+              
               var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode));
               var setObjetArray = ""
               if (filteredArray.length > 0) {
@@ -204,20 +204,20 @@ sap.ui.define(
         //     "',Batch='" +
         //     this._PassDB.BatchNo +
         //     "')";
-        //   console.log(setPath);
+        //   
         //   this._oModel.read(setPath, {
         //     method: "GET",
         //     success: (oData) => {
-        //       console.log(oData);
+        //       
         //       resolve(oData);
         //     },
         //     error: (oError) => {
-        //       console.log(oError);
+        //       
         //       reject("");
         //     },
         //   });
         // });
-        console.log(this._PassDB.BatchNo);
+        
         var getDensity = await new Promise((resolve, reject) => {
           var setPath =
             "/GetDensitySet(Material='" +
@@ -227,15 +227,15 @@ sap.ui.define(
             "',Batch='" +
             encodeURIComponent(this._PassDB.BatchNo) +
             "')";
-          console.log(setPath);
+          
           this._oModel.read(setPath, {
             method: "GET",
             success: (oData) => {
-              console.log(oData);
+              
               resolve(oData.Density);
             },
             error: (oError) => {
-              console.log(oError);
+              
               reject(0);
             },
           });
@@ -246,33 +246,33 @@ sap.ui.define(
         // var getDenStandard = new Promise((resolve, reject) => {
         //   var setPath =
         //     "/GetStdDensitySet(Material='" + this._PassDB.ProductCode + "')";
-        //   console.log(setPath);
+        //   
         //   this._oModel.read(setPath, {
         //     method: "GET",
         //     success: (oData) => {
-        //       console.log(oData);
+        //       
         //       resolve(oData.Density);
         //     },
         //     error: (oError) => {
-        //       console.log(oError);
+        //       
         //       reject(0);
         //     },
         //   });
         // });
-        // console.log(await getDenStandard);
+        // 
         if (parseFloat(getDensity) === 0) {
           getDensity = await new Promise((resolve, reject) => {
             var setPath =
               "/GetStdDensitySet(Material='" + encodeURIComponent(this._PassDB.ProductCode) + "')";
-            console.log(setPath);
+            
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-                console.log(oData);
+                
                 resolve(oData.Density);
               },
               error: (oError) => {
-                console.log(oError);
+                
                 reject(0);
               },
             });
@@ -281,7 +281,7 @@ sap.ui.define(
         } else {
           oModel.setProperty("/Density", getDensity);
         }
-        console.log( oLocalStorage.get("ListPOModel"))
+        
         oModel.setProperty("/EXPLabel", oLocalStorage.get("ListPOModel").EXPLabel);
         oModel.setProperty("/MFGLabel", oLocalStorage.get("ListPOModel").MFGLabel);
         oModel.setProperty("/EraEXP", oLocalStorage.get("ListPOModel").EraEXP);
@@ -293,7 +293,7 @@ sap.ui.define(
       },
       removeDuplicateObjects: function (arr) {
         return arr.filter((obj, index, self) => {
-          console.log(obj)
+          
           return index === self.findIndex((o) => o.Material === obj.Material);
         });
       },
@@ -333,9 +333,9 @@ sap.ui.define(
         var oModel = this.getView().getModel("DamageP");
         var getMatList = oModel.getProperty("/ProductCodeList");
         if(sTemp === true){
-          console.log(getMatList)
+          
           const getDes = getMatList.find(obj => obj.ProductCode === sCode);
-          console.log(getDes)
+          
 
           if(getDes){
             return getDes.ProductDesc
@@ -478,7 +478,7 @@ sap.ui.define(
 
       },
       formatDateLabel: function (sOrderType, sLabel, sText) {
-        console.log(sLabel)
+        
         if (sOrderType === "FL01") {
           if (sLabel) {
             return sLabel;
@@ -568,7 +568,7 @@ sap.ui.define(
         var sValue = oEvent.getParameter("value");
         var sclear = oEvent.getParameter("clearButtonPressed");
 
-        console.log(sclear);
+        
         var oFilter = [];
         if (oDailogName == "Code") {
           oFilter.push(
@@ -624,7 +624,7 @@ sap.ui.define(
         });
         // var ProductDes = this._getFragMentbyID("ProductDes");
 
-        console.log(oInput)
+        
         if (!bFound) {
           oInput.setValueState("Error");
           oInput.setValueStateText("ไม่มี Product Code นี้");
@@ -635,7 +635,7 @@ sap.ui.define(
           // ProductDes.setValue("");
           Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(false);
         } else {
-          console.log(bFound)
+          
           oModelDamageP.setProperty("/FoundMatCode",bFound);
           oModel.setProperty("/Material",bFound);
           oModelDamageP.refresh(true);
@@ -702,7 +702,7 @@ sap.ui.define(
           }else{
             MessageBox.error("ไม่มี Product Code นี้")
           }
-          // console.log(this._getPoCodeObject.getProperty("MatGrp"));
+          // 
         
         }
       },
@@ -778,7 +778,7 @@ sap.ui.define(
           });
           Promise.all(readPromises)
             .then(async function (results) {
-              // console.log(results);
+              // 
               results.forEach((oResult, index) => {
                 if (oResult.Data.results.length > 0) {
                   if (oType == "Cancel") {

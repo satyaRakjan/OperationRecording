@@ -152,7 +152,7 @@ sap.ui.define(
         getOdata
           .then(
             function (data) {
-              console.log(data)
+              
               var getData = data.Data.results;
 
               if (getData.length > 0) {
@@ -173,7 +173,7 @@ sap.ui.define(
           .catch(function (oError) {
 
             that._refreshView();
-            console.log(oError);
+            
           });
 
 
@@ -209,7 +209,7 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-              console.log(oDataCopie);
+              
               this.getTable.setBusy(false);
               var ComponentTemp = oModel.getProperty("/ComponentTemp");
               var Order = this._POId,
@@ -228,7 +228,7 @@ sap.ui.define(
             MessageBox.error(oError);
             console.error(oError);
           });
-        console.log(this._ListPO.Responsible)
+        
         var getWorkCenterList = this.fetchOdata("WorkCenterInitSet", [
           new Filter("Plant", "EQ", this._Plant),
           new Filter("Responsible", "EQ", this._ListPO.Responsible),
@@ -239,7 +239,7 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-              console.log(oDataCopie)
+              
               oModel.setProperty("/WorkCenterList", oDataCopie);
               var TableFilterStroage = Fragment.byId(
                 this.createId("filterWorkCenter"),
@@ -250,7 +250,7 @@ sap.ui.define(
           )
           .catch(function (oError) {
             MessageBox.error(oError);
-            console.log(oError);
+            
           });
       },
       fetchOdata: function (EntityName, oFilter) {
@@ -276,18 +276,18 @@ sap.ui.define(
         var msgList = [];
         var msg;
 
-        console.log(oType)
+        
         if (oType === "Post") {
           oVal["ConfirmationItem"].forEach(function (sObj, index) {
             delete sObj.EditState;
             delete sObj.temp;
           })
           msg = "โพสต์";
-          console.log(oVal)
+          
           return new Promise(function (resolve, reject) {
             that._oModel.create("/" + EntityName, oVal, {
               success: (oData, respon) => {
-                console.log(respon)
+                
                 oData.ConfirmationItem.results.forEach((item) => {
                   var message = {
                     title: "ItemNo: " + item.ItemNo,
@@ -302,7 +302,7 @@ sap.ui.define(
                 resolve(msgList);
               },
               error: (oError) => {
-                console.log(oError);
+                
                 reject(
                   new Message({
                     message: "Error ",
@@ -315,16 +315,16 @@ sap.ui.define(
           });
         } else if (oType === "Delete") {
           msg = "ลบ";
-          console.log(oVal)
+          
           // var getObj = oVal["ConfirmationItem"][0];
-          // console.log(getObj)
+          // 
           // var key = {
           //   Order:
           //     Operation: oVal.ItemNo,
           //   ItemNo: oVal.ItemNo
           // }
-          console.log(true)
-          console.log(EntityName)
+          
+          
           return new Promise(function (resolve, reject) {
             that._oModel.remove("/" + EntityName, {
               method: "DELETE",
@@ -339,13 +339,13 @@ sap.ui.define(
                   description: " ItemNo: " + oVal.ItemNo + msg + " สำเร็จ",
                   // key: oVal.Order + oVal.Operation + oVal.ItemNo
                 };
-                console.log(message)
+                
                 msgList.push(message);
                 // });
                 resolve(msgList);
               },
               error: (oError) => {
-                console.log(oError);
+                
                 reject(
                   new Message({
                     message: "Error ",
@@ -567,8 +567,8 @@ sap.ui.define(
         }
       },
       _FormElement: function (SForm, sIndex1, sIndex2) {
-        console.log(SForm);
-        // console.log(batchForm.getAggregation("formContainers"));
+        
+        // 
         var feildElement = SForm.getAggregation("formContainers")
         [sIndex1].getAggregation("formElements")
         [sIndex2].getAggregation("fields")[0];
@@ -602,7 +602,7 @@ sap.ui.define(
         });
 
         var runningItemNo = (highestItemNo + 1).toString().padStart(5, "0");
-        console.log(runningItemNo);
+        
         // this.oBatchDialog.getModel().setProperty("/ItemNo", runningItemNo);
         return runningItemNo;
       },
@@ -646,7 +646,7 @@ sap.ui.define(
         }
       },
       statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp, sEdit) {
-        console.log(sGI)
+        
         if (sTemp == true) {
           return "New";
         } else {
@@ -687,7 +687,7 @@ sap.ui.define(
       //   }
       // },
       _formatTime: function (sEvent) {
-        console.log(sEvent);
+        
         // Split the time string into hours, minutes, and seconds
         const [hours, minutes, seconds] = sEvent.split(":").map(Number);
 
@@ -699,7 +699,7 @@ sap.ui.define(
           ms: numericValue,
           __edmType: "Edm.Time",
         };
-        console.log(edmTime);
+        
         return edmTime;
       },
       _formatProcessTime: function (
@@ -709,8 +709,8 @@ sap.ui.define(
         sEndTime,
         BreakTime
       ) {
-        console.log(sStartDate)
-        console.log(sEndDate)
+        
+        
         if (sStartDate && sEndDate && sStartTime && sEndTime) {
           var getStartDate = this._convertDate(sStartDate);
           var getStarTime = this._convertTime(sStartTime);
@@ -724,8 +724,8 @@ sap.ui.define(
             getStarTime.minutes,
             getStarTime.seconds
           );
-          console.log(getEndDate)
-          console.log(getEndDate)
+          
+          
           var fullEDate = new Date(
             getEndDate.year,
             getEndDate.month,
@@ -738,8 +738,8 @@ sap.ui.define(
             BreakTime = 0;
           }
           var getBreak = BreakTime * 60000;
-          console.log(fullSDate)
-          console.log(getBreak)
+          
+          
           if (sEndDate === "0000-00-00") {
             return "No enter End Date";
           } else {
@@ -865,7 +865,7 @@ sap.ui.define(
         var tableTimeConPO = this.getView().byId("tableTimeConPO");
         // var aSelectedItems = tableTimeConPO.getItems();
         var aSelectedItems = tableTimeConPO.getSelectedItems();
-        console.log(sType)
+        
         if (sType === "Cancel") {
           var getCancel = tableTimeConPO.getSelectedItems();
           getCancel.forEach(function (oSelectedItem, index) {
@@ -915,7 +915,7 @@ sap.ui.define(
 
             var setEndDate = new Date(copieObject.ExeEndDate + "T00:00:00");
             var EnddateTime = new Date(setEndDate.getTime() + copieObject.ExeEndTime.ms);
-            console.log(copieObject.ExeEndDate)
+            
             if (StartdateTime.getTime() == EnddateTime.getTime()) {
               oMessage = {
                 title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
@@ -927,7 +927,7 @@ sap.ui.define(
               getNotis.push(oMessage);
 
             } else if (EnddateTime.getTime() < StartdateTime.getTime()) {
-              console.log(true)
+              
               oMessage = {
                 title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
                 subtitle: "",
@@ -969,7 +969,7 @@ sap.ui.define(
                   that.doMessageboxAction("ExeStartDate", copieObject, oSelectedObject)
                 );
               } else {
-                console.log(copieObject.EmpOut.length)
+                
                 if (parseInt(...copieObject.EmpOut).length > 3) {
                   oMessage = {
                     title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
@@ -995,7 +995,7 @@ sap.ui.define(
                 // if (parseInt(copieObject.BreakTime) > 0) {
                 //   postlist.push(copieObject);
                 // } else {
-                //   console.log(true)
+                //   
                 //   oMessage = {
                 //     title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
                 //     subtitle: "",
@@ -1019,7 +1019,7 @@ sap.ui.define(
         Promise.all(postlist)
         .then(async function (aData) {
           var postArray = aData.filter((element) => element !== null);
-          console.log(postArray)
+          
           if (postArray.length > 0) {
             var result = await that.createOdata(
               "ConfirmationListSet",
@@ -1030,7 +1030,7 @@ sap.ui.define(
             );
             result.forEach((msg, index) => {
               var tempModel = that._TempModel;
-              console.log(msg.key)
+              
               var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Operation + obj.ItemNo) === msg.key)
               if (foudObject !== -1) {
                 tempModel.splice(foudObject, 1);
@@ -1047,7 +1047,7 @@ sap.ui.define(
           }
         })
         .catch(function (err) {
-          console.log(err);
+          
         });
 
 
@@ -1061,7 +1061,7 @@ sap.ui.define(
         //     result.forEach((msg, index) => {
         //       var tempModel = that._TempModel;
         //       var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Operation + obj.ItemNo) === msg.key)
-        //       console.log(foudObject)
+        //       
         //       if (foudObject !== -1) {
         //         tempModel.splice(foudObject, 1);
         //         that._UpdateTemp(tempModel);
@@ -1167,7 +1167,7 @@ sap.ui.define(
         var oContext = oButton.getBindingContext("TimeConPO");
         var oData = oContext.getObject();
 
-        console.log(oData);
+        
         var that = this;
         MessageBox.warning(
           "คุณแน่ใจที่จะ Cancel รายการ ItemNo:" + oData.ItemNo,
@@ -1185,7 +1185,7 @@ sap.ui.define(
                   ItemNo: oData.ItemNo,
                   Cancelled: true,
                 };
-                console.log(cancelObj);
+                
 
                 that._oModel.create(
                   "/CancelDocumentSet",
@@ -1194,7 +1194,7 @@ sap.ui.define(
                   },
                   {
                     success: function (data) {
-                      console.log(data.ItemSet.results);
+                      
                       Object.entries(data.ItemSet.results).forEach(
                         ([key, val]) => {
                           var type, msg, description;
@@ -1323,7 +1323,7 @@ sap.ui.define(
         //       var iIndexToRemoveTemp = ComponentTemp.findIndex(function (item) {
         //         return item === getpath;
         //       });
-        //       console.log(ComponentTemp);
+        //       
         //       if (iIndexToRemoveTemp !== -1) {
         //         ComponentTemp.splice(iIndexToRemoveTemp, 1);
         //         oModel.setProperty("/ComponentTemp", ComponentTemp);
@@ -1368,7 +1368,7 @@ sap.ui.define(
         //   new Filter("Description", FilterOperator.Contains, sValue)
         // );
         // oFilter = new sap.ui.model.Filter(oFilter, false);
-        // console.log(oFilter);
+        // 
         // var oBinding = oEvent.getParameter("itemsBinding");
         // oBinding.filter(oFilter);
       },
@@ -1381,7 +1381,7 @@ sap.ui.define(
         }
         var getBatchObj = oSelectedItem[0].getObject();
         batchDialogModel.setProperty("/ActWorkCenter", getBatchObj.WorkCenter);
-        console.log(batchDialogModel.getProperty("/ActWorkCenter"));
+        
       },
       _handleRefresh: function (oModel) {
         oModel.refresh(true);

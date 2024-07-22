@@ -110,7 +110,7 @@
                                                 headerText="{Defect>ReasonCatDesc} ({path:'Defect>DefectList', formatter: '.calculateTotalType'})">
                                                 <content>
                                                     <List id="_IDGenList1"
-                                                        items="{path: 'Defect>DefectList'}">
+                                                        items="{path: 'Defect>DefectList',sorter:[{ path: 'ItemNo'}]}">
                                                         <items>
                                                             <CustomListItem
                                                                 highlight="{ parts: [{path: 'Defect>temp'},{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'}],formatter: '.highlightFormatter'}"
@@ -121,7 +121,7 @@
                                                                     alignItems="Center">
                                                                     <VBox id="_IDGenVBox4">
                                                                         <Text id="_IDGenText0"
-                                                                        text="ItemNo :{Defect>ItemNo}"></Text>
+                                                                            text="ItemNo :{Defect>ItemNo}"></Text>
                                                                         <Text id="_IDGenText1"
                                                                             text="Reason :{Defect>ReasonMvt}"></Text>
                                                                         <ObjectStatus

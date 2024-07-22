@@ -15,7 +15,8 @@
 				<Text id="_IDGenTextMaterialType" text="{MaterialType}" />
 
 				<Text id="_IDGenText2" text="{UoM}" />
-	
+				<Text id="_IDGenTextSupplierBatch" text="{SupplierBatch}" />
+				
 			</cells>
 		</ColumnListItem>
 		<columns>
@@ -30,12 +31,18 @@
 				</header>
 			</Column>
 
-			<Column id="_IDGenColumnMCHURStock" hAlign="End">
+			<Column id="_IDGenColumnMCHURStock" >
 				<header>
 					<Text id="_IDGenTextaMCHURUnit" text="Unit" />
 				</header>
 			</Column>
-
+			
+			<Column id="_IDGenColumnMCHSupplierBatch" hAlign="End">
+				<header>
+					<Text id="_IDGenTextaMCHSupplierBatch" text="Supplier Batch" />
+				</header>
+			</Column>
+			
 
 		</columns>
 	</TableSelectDialog>

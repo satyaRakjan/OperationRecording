@@ -37,6 +37,13 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
+      label: "SupplierBatch",
+      valueID: "SupplierBatch",
+      unit: false,
+      headerText: false,
+      visibleTable: true,
+    },
+    {
       label: "Stock Qty",
       valueID: "OnHand",
       unit: true,
@@ -53,7 +60,7 @@ sap.ui.define([], function () {
     
     {
       label: "Density @30",
-      valueID: "Den30",
+      valueID: "Density30",
       unit: false,
       headerText: false,
       visibleTable: true,
@@ -129,6 +136,8 @@ sap.ui.define([], function () {
       headerText: false,
       visibleTable: true,
     },
+  
+    
     {
       label: "CreateBy",
       valueID: "CreateBy",
@@ -191,8 +200,16 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
+      label: "SupplierBatch",
+      valueID: "SupplierBatch",
+      unit: false,
+      headerText: false,
+      visibleTable: true,
+    },
+    
+    {
       label: "Density @30",
-      valueID: "Den30",
+      valueID: "Density30",
       unit: false,
       headerText: false,
       visibleTable: true,
@@ -356,6 +373,7 @@ sap.ui.define([], function () {
       headerText: "Net Weight",
       visibleTable: true,
     },
+  
 
     {
       label: "CreateBy",
@@ -413,6 +431,13 @@ sap.ui.define([], function () {
     {
       label: "Batch No",
       valueID: "Batch",
+      unit: false,
+      headerText: false,
+      visibleTable: true,
+    },
+    {
+      label: "SupplierBatch",
+      valueID: "SupplierBatch",
       unit: false,
       headerText: false,
       visibleTable: true,
@@ -541,6 +566,8 @@ sap.ui.define([], function () {
       headerText: "Plan",
       visibleTable: true,
     },
+
+    
     {
       label: "CreateBy",
       valueID: "CreateBy",
@@ -602,6 +629,13 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
     {
+      label: "Supplier Batch",
+      valueID: "SupplierBatch",
+      unit: false,
+      headerText: false,
+      visibleTable: true,
+    },
+    {
       label: "Stock Qty",
       valueID: "OnHand",
       unit: true,
@@ -610,7 +644,7 @@ sap.ui.define([], function () {
     },
     {
       label: "Density @30",
-      valueID: "Den30",
+      valueID: "Density30",
       unit: false,
       headerText: false,
       visibleTable: true,
@@ -687,6 +721,8 @@ sap.ui.define([], function () {
       headerText: false,
       visibleTable: true,
     },
+
+    
     {
       label: "CreateBy",
       valueID: "CreateBy",
@@ -719,7 +755,7 @@ sap.ui.define([], function () {
       } else {
         setDefault = MRP;
       }
-      console.log(MRP)
+      
       var Form = [];
       switch (true) {
         case setDefault === "R01":

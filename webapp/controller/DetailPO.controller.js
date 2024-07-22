@@ -311,11 +311,11 @@ sap.ui.define(
               ",DenDV=" +
               true +
               ")";
-              console.log(setPath)
+              
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-                console.log(oData)
+                
                 resolve(oData.QuantityOut);
               },
               error: (oError) => {
@@ -368,8 +368,8 @@ sap.ui.define(
               this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
 
             }
-            console.log(this._PassDB)
-            console.log(foundProduct)
+            
+            
             if (this._PassDB.MRPController === "F60" && foundProduct) {
              
               weightPerUnit = parseFloat(foundProduct.L_KG);
@@ -412,7 +412,7 @@ sap.ui.define(
                   if (parseFloat(getDen) > 0) {
                    
                     weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
-                    console.log(weightPerUnit)
+                    
                     this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
                   } else {
   
@@ -448,14 +448,16 @@ sap.ui.define(
         var CalWeightSet = sCalWeightSet;
         var matCodeBom = sMatCodeBom;
       
-   
         var decimalLenght = 2;
-        if (this._PassDB.OrderType === "FL01" && this._PassDB.MRPController === "I03") {
+        if (sProductList.ProdSchProfile === "FL01") {
+          decimalLenght = 2;
+        }else if(sProductList.ProdSchProfile === "FL02"){
           decimalLenght = 3;
+
         }
        
         this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
-        // console.log(this._PassDB.Family)
+        // 
 
         // if(this._PassD.Family)
         // this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
@@ -613,17 +615,17 @@ sap.ui.define(
               }
               //  if(this._PassDB.OwnerShip.length > 0){
               //    foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
-              //    console.log(foundCustomer)
+              //    
               //    if(foundCustomer.length > 0){
               //      foundCal = foundCustomer
               //    }
               //  }else{
-              //    console.log("Not Found")
+              //    
               //  }
             }
           }
          
-          console.log(foundCal)
+          
 
           let weightRange = null;
           
@@ -637,19 +639,19 @@ sap.ui.define(
 
               if (weightPerUnit >= weightFrom && weightPerUnit <= weightTo) {
                 weightRange = range;
-                // console.log(weightRange)
+                // 
               } else {
-                // console.log(range)
+                // 
               }
             }
           }
-          console.log(weightRange)
+          
           if (weightRange) {
            
             if (parseFloat(weightRange.SpecialCon) > 0) {
              
               weightPerUnit = parseFloat(weightRange.SpecialCon) * parseFloat(weightPerUnit);
-              //  console.log(weightPerUnit)
+              //  
               //  weightPerUnit = weightPerUnit
             }
             if (weightRange.CalType == "1") {
@@ -677,7 +679,7 @@ sap.ui.define(
            
             if (this._PassDB.Family === "FAMILY-10" || this._PassDB.Family === "FAMILY-13") {
               // weightLower =weightLower.toFixed(decimalLenght);
-              // console.log(weightLower)
+              // 
               weightLower = weightPerUnit - (weightPerUnit * (0 / 100)) ;
             }
 
@@ -930,7 +932,7 @@ sap.ui.define(
 
         // }else{
         //    setText =  this._PassDB.BOMText + oEvent.getSource().getLastValue();
-        //    console.log(setText)
+        //    
         //   textAreaDisplay.setValue(setText);
         // }
 

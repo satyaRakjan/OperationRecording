@@ -130,7 +130,7 @@
                                             <!-- <Text id="_IDGenTextItemNo" text="{path:
                                             'GR>OrderItem'}" /> -->
                                             <ObjectIdentifier id="_IDGenTextDisplay1"
-                                                title="{path: 'GRUsed>ProductCode', formatter: '.formatter.FormatZeroMatCode'}'}" />
+                                                title="{path: 'GRUsed>ProductCode', formatter: '.formatter.FormatZeroMatCode'}" />
                                             <ObjectStatus id="_IDGenObjectStatus1"
                                                 text="{parts:[{path: 'GRUsed>Status'},{path: 'GRUsed>temp'}], formatter: '.statusFormatter'}"
                                                 state="{parts:[{path: 'GRUsed>Status'},{path: 'GRUsed>temp'}], formatter: '.highlightFormatter'}" />

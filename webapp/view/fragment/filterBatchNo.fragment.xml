@@ -13,7 +13,8 @@
 		}}">
 		<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle">
 			<cells>
-				<Text id="_IDGenText1" text="{Batch}" />
+				<Text id="_IDGenTextSupplierBatch" text="{SupplierBatch}" />
+				
 				<!-- <Text id="_IDGenText2" text="{Batch}" /> -->
 				<Text id="_IDGenText" text="{StorageLocation}" />
 				<Text id="_IDGenText2" text="{Description}" />
@@ -45,14 +46,17 @@
 					formatOptions: {showMeasure: false}
 				}"
 					unit="{UoMParallel}" />
+				<Text id="_IDGenText1" text="{Batch}" />
 			</cells>
 		</ColumnListItem>
 		<columns>
-			<Column id="_IDGenColumn1">
+			<Column id="_IDGenColumnSupplierBatch" popinDisplay="Inline" minScreenWidth="Tablet"
+				demandPopin="true">
 				<header>
-					<Text id="_IDGenText3" text="Batch No." />
+					<Text id="_IDGenTextaSupplierBatch" text="Supplier Batch" />
 				</header>
 			</Column>
+			
 			<Column id="_IDGenColumn" popinDisplay="Inline" minScreenWidth="Tablet"
 				demandPopin="true">
 				<header>
@@ -93,6 +97,16 @@
 					<Text id="_IDGenTextaURURStockRemainParallel" text="Remaining Parallel" />
 				</header>
 			</Column>
+
+	
+		
+			<Column id="_IDGenColumn1">
+				<header>
+					<Text id="_IDGenText3" text="Batch No." />
+				</header>
+			</Column>
+
+			
 
 
 		</columns>

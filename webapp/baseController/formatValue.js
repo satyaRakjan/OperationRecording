@@ -72,7 +72,7 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
         visibleDA: function (sPCode) {
             if (sPCode) {
               if (sPCode.startsWith('I') || sPCode.startsWith('S')) {
-                console.log(true)
+                
                 return true;
               } else {
                 return false;
@@ -129,7 +129,7 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
             };
         },
         formateDecimal: function (sVal) {
-            console.log(sVal)
+            
             var formattedValue = floatType.formatValue(sVal, "string");
             return formattedValue;
         },

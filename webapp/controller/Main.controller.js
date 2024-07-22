@@ -136,7 +136,7 @@ sap.ui.define(
               $format: "json",
             },
             success: (oData) => {
-              // console.log(oData);
+              // 
               resolve(oData);
             },
             error: (oError) => {

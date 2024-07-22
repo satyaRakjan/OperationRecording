@@ -27,6 +27,18 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Density @30C",
+      valueID: "Density30",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Density30 @Material GI",
+      valueID: "DensityBom",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Requirement Qty",
       valueID: "RequirementQty",
       unit: true,
@@ -170,6 +182,12 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Density @30C",
+      valueID: "Density30",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Density @15C",
       valueID: "Density",
       unit: false,
@@ -284,7 +302,7 @@ sap.ui.define([], function () {
 
   return {
     findFormName: function (MRP) {
-      console.log(MRP)
+      
       var Form = [];
       if (MRP.startsWith("F") || MRP.startsWith("I") || MRP.startsWith("J")) {
         Form.push({

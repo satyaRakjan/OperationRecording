@@ -112,17 +112,17 @@ sap.ui.define(
         getOdata
         .then(
           function (data) {
-            console.log(data)
+            
             var getData = data.Data.results;
             if(getData.length > 0){
               var curentOrderObject = getData.find(item => item.ProductionOrder ===  that._currentPO);
               var OriginObject = getData.find(item => item.ProductionOrder ===  that._POId);
               if(curentOrderObject){
-                console.log(curentOrderObject)
+                
                 that._PassDB = curentOrderObject;
               }
               if(OriginObject){
-                console.log(OriginObject)
+                
                 that._POModel = OriginObject
               }
 
@@ -134,7 +134,7 @@ sap.ui.define(
         .catch(function (oError) {
         
           that._refreshView();
-          console.log(oError);
+          
         });
 
 
@@ -168,7 +168,7 @@ sap.ui.define(
           });
 
               this.getTable.setBusy(false);
-              console.log(oDataCopie);
+              
               var totalPlanConfirm = oDataCopie.reduce((sum, val) => {
                 var qty = parseFloat(val.PlanConfirm);
                 var valudNumber = typeof qty === 'number' && !Number.isNaN(qty)
@@ -209,7 +209,7 @@ sap.ui.define(
       },
 
       fetchOdata: function (EntityName, oFilter) {
-        console.log(oFilter)
+        
         var that = this;
         return new Promise(function (resolve, reject) {
           that._oModel.read("/" + EntityName + "?", {
@@ -220,7 +220,7 @@ sap.ui.define(
               resolve(result);
             },
             error: (oError) => {
-              console.log(oError)
+              
               MessageBox.error(oError);
               console.error(oError);
             },
@@ -258,7 +258,7 @@ sap.ui.define(
               resolve(msgList);
             },
             error: (oError) => {
-              console.log(oError);
+              
               reject(
                 new Message({
                   message: "Error ",
@@ -305,7 +305,7 @@ sap.ui.define(
       },
 
       _onInputSelectItem: function (oEvent) {
-        console.log(oEvent);
+        
       },
       _handleEdit: function (oEvent) {
         var GIPage = this.getView().byId("GI"),
@@ -393,7 +393,7 @@ sap.ui.define(
         var sValue = oEvent.getParameter("value");
         var sclear = oEvent.getParameter("clearButtonPressed");
 
-        console.log(sclear);
+        
         var oFilter = [];
         if (oDailogName == "Code") {
           oFilter.push(
@@ -428,7 +428,7 @@ sap.ui.define(
 
             var ReqDate = this._getFragMentbyID("ReqDate");
             ReqDate.setValue(oDateFormat.format(new Date()));
-            // console.log(oSelectedItem[0].getObject());
+            // 
             this._getPoCodeObject = oSelectedItem[0];
           }
         }
@@ -519,7 +519,7 @@ sap.ui.define(
           });
           Promise.all(readPromises)
             .then(async function (results) {
-              // console.log(results);
+              // 
               results.forEach((oResult, index) => {
                 if (oResult.Data.results.length > 0) {
                   if (oType == "Cancel") {
@@ -564,7 +564,7 @@ sap.ui.define(
                 }
               });
               if (upDateList.length > 0) {
-                console.log(upDateList);
+                
                 var updateFetch = await that.createOdata(
                   "ZPPE002LogSet",
                   {
@@ -620,7 +620,7 @@ sap.ui.define(
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("TimeCon");
         var ProductCode = oCell.getProperty("Operation");
-        console.log(oCell);
+        
 
         this.getOwnerComponent()
           .getModel("ObjModel")

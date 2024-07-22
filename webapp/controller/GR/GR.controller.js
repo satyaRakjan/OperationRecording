@@ -178,7 +178,7 @@ sap.ui.define(
           .then(
             async function (data) {
               var oDataCopie = [...data.Data.results];
-           
+              
               var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode  && obj1.OrderItem === obj2.OrderItem));
               var setObjetArray = ""
               if (filteredArray.length > 0) {
@@ -212,8 +212,8 @@ sap.ui.define(
               //     var getObecjt = awaitaccumulator[existingItemIndex];
               //     if (getObecjt) {
               //       if (getObecjt.Unit !== copieCurrent.Unit) {
-              //         console.log(getObecjt)
-              //         console.log(copieCurrent)
+              //         
+              //         
               //         var conVertUnit = await that.convertUom(
               //           copieCurrent.ProductCode,
               //           that._PassDB.Plant,
@@ -651,7 +651,7 @@ sap.ui.define(
         });
         // var ProductDes = this._getFragMentbyID("ProductDes");
 
-        console.log(oInput)
+        
         if (!bFound) {
           oInput.setValueState("Error");
           oInput.setValueStateText("ไม่มี Product Code นี้");
@@ -662,7 +662,7 @@ sap.ui.define(
           // ProductDes.setValue("");
           Fragment.byId(this.createId("addPoFragment"), "BoxForm").setVisible(false);
         } else {
-          console.log(bFound)
+          
           oModelGR.setProperty("/FoundMatCode",bFound);
           oModel.setProperty("/Material",bFound);
           oModelGR.refresh(true);
@@ -856,7 +856,7 @@ sap.ui.define(
           Promise.all(readPromises)
             .then(async function (results) {
            
-              // console.log(results);
+              // 
               results.forEach((oResult, index) => {
                 if (oResult.Data.results.length > 0) {
                   if (oType == "Cancel") {
