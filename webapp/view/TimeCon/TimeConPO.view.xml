@@ -123,7 +123,7 @@
 										<ToolbarSpacer id="_IDGenToolbarSpacer1" />
 
 										<Button ariaHasPopup="Dialog" type="Default"
-											id="_IDGenButton1" text="Add"
+											id="AddBatchBtn" text="Add" busy="true"
 											enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
 											tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
 										<Button ariaHasPopup="Dialog" id="EditBtn"

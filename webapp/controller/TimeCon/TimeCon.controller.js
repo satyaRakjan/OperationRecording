@@ -357,11 +357,14 @@ sap.ui.define(
         // }
       },
       _convertDate: function (decimalHours) {
-        // Extract the integer part for hours
-        const hours = Math.floor(decimalHours);
+        console.log(decimalHours)
+        // const hours = Math.floor(decimalHours);
 
-        // Extract the fractional part and convert to minutes
-        const minutes = Math.round((decimalHours - hours) * 60);
+        // const minutes = Math.round((decimalHours - hours) * 60);
+
+        const totalMinutes = decimalHours * 60;
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = Math.round(totalMinutes % 60);
 
         // Format the output as "X H, Y MIN"
         return `${hours} H, ${minutes} MIN`;

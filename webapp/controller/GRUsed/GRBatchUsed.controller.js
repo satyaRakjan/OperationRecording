@@ -183,6 +183,8 @@ sap.ui.define(
        
         this.getTable = this.getView().byId("tableGRBatchUsed");
         this.getTable.setBusy(true);
+        this.BtnAdd = this.getView().byId("AddBatchBtn");
+        this.BtnAdd.setBusy(true);
         // this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
 
@@ -279,6 +281,7 @@ sap.ui.define(
             
             var getSelectedIcontab = that.getView().byId("ScreenType");
             that._setBidingForm(getSelectedIcontab.getSelectedKey());
+            that.BtnAdd.setBusy(false);
 
           })
           .catch(function (error) {
@@ -389,7 +392,8 @@ sap.ui.define(
         aSelectedItems.forEach(function (oSelectedItem) {
           var oContext = oSelectedItem.getBindingContext("GRBatchUsed");
           var getApprove = oContext.getProperty("GI");
-          if (getApprove == true) {
+          var getCanncel = oContext.getProperty("GI_CANCEL");
+          if (getApprove === true || getCanncel === true) {
             oSelectedItem.setSelected(false);
           }
         });
@@ -401,7 +405,8 @@ sap.ui.define(
           "batchForm"
         );
         var getApprove = oCell.getProperty("GI");
-        if (getApprove == true) {
+        var getCanncel = oCell.getProperty("GI_CANCEL");
+        if (getApprove === true || getCanncel === true) {
           MessageBox.warning(
             "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้"
           );
@@ -465,7 +470,7 @@ sap.ui.define(
         var setParallelUom = "";
         var getConvertList = getUnitUom.find((obj) => obj.UoM !== this._PassDB.Unit);
         
-        
+          console.log(getUnitUom)
         if (this._PassDB.CWM === true) {
           setParallelUom = "KG";
         } else {
@@ -632,6 +637,8 @@ sap.ui.define(
           }
         }
 
+        this._PassValueToCalConvert(BatchObj, 0, sType);
+
         if (this._PassDB.BatchFlag == true) {
           if (BatchObj.Batch !== "") {
             if (checkBatch) {
@@ -668,7 +675,7 @@ sap.ui.define(
 
       
       },
-      _createBatch: function (sCheckValidate, sBatchObj, sOModel, sType) {
+      _createBatch: async function (sCheckValidate, sBatchObj, sOModel, sType) {
         var oModel = sOModel;
 
         var ComponentList = oModel.getProperty("/ComponentList");
@@ -685,17 +692,22 @@ sap.ui.define(
           if (sType === "Edit") {
             var getPath = this.oBatchDialog.getModel("Path");
             var oModel = this.getView().getModel("GRBatchUsed");
-            BatchObj["EditState"] = true;
+            await this._TimeOutToCalConvert(BatchObj, 0, sType);
+            var getObjectUpdate = callFunction.getDataModel(this.oBatchDialog, sType, 0);
+            getObjectUpdate.EditState = true;
+            // BatchObj["EditState"] = true;
 
-            oModel.setProperty(getPath, BatchObj);
+            oModel.setProperty(getPath, getObjectUpdate);
 
             oModel.refresh(true);
             this.oBatchDialog.setBusy(false);
             this.oBatchDialog.close();
           } else if (sType === "New") {
+            await this._TimeOutToCalConvert(BatchObj, 0, sType);
+            var getObjectUpdate = callFunction.getDataModel(this.oBatchDialog, sType, 0);
             // BatchObj.Actual = BatchObj.Qty;
-            ComponentList.push(BatchObj);
-            this._TempModel.push(BatchObj)
+            ComponentList.push(getObjectUpdate);
+            this._TempModel.push(getObjectUpdate)
             this._UpdateTemp(this._TempModel);
 
             oModel.refresh(true);
@@ -1681,10 +1693,10 @@ sap.ui.define(
                     constraints: customFormat.formatConstraint()
                   },
                   liveChange: function (oEvent) {
-                    this.onChange(oEvent, 'ParallelQty', sType, sIndex);
+                    this.onChange(oEvent, 'ConvertQty', sType, sIndex);
                   }.bind(this),
                   change: function (oEvent) {
-                    this.onSubmit(oEvent, 'ParallelQty', sType, sIndex);
+                    this.onSubmit(oEvent, 'ConvertQty', sType, sIndex);
                   }.bind(this),
                   // type: "Number",
                   // valueLiveUpdate: true,
@@ -1980,6 +1992,29 @@ sap.ui.define(
         }
 
       },
+      _TimeOutToCalConvert: function (sGetObj, sIndex, sType) {
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            this.calculateConvert(sGetObj.ConvertUnit,
+              sGetObj.ParallelUoM,
+              sGetObj.Qty,
+              sGetObj.Actual,
+              sGetObj.ParallelQty,
+              sGetObj.ConvertQty,
+              sGetObj.CWM,
+              sGetObj.Unit,
+              sGetObj.Material,
+              sGetObj.Plant,
+              sGetObj.Batch,
+              sGetObj.ScreenType,
+              sGetObj.SelectUnit,
+              sIndex,
+              sType)
+            resolve();
+            }, 2000); // 1 second delay
+        });
+    
+      },
       _PassValueToCalConvert: function (sGetObj, sIndex, sType) {
         this.calculateConvert(sGetObj.ConvertUnit,
           sGetObj.ParallelUoM,
@@ -2199,7 +2234,7 @@ sap.ui.define(
         } else if (oEvent.getParameter("value")) {
           getInputValue = oEvent.getParameter("value");
           getInputValue = getInputValue.toUpperCase();
-          // oInput.setValue(getInputValue);
+          oInput.setValue(getInputValue);
         }
         
         // callFunction.getDataModel(this.oBatchDialog, setType, setPath);
@@ -2248,7 +2283,7 @@ sap.ui.define(
         var tempModel = this._TempModel;
 
         var that = this;
-        if (getObject.GI === true) {
+        if (getObject.GI === true || getObject.GI_CANCEL === true) {
           MessageBox.warning("รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถลบได้");
         } else {
           MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getObject.ItemNo, {

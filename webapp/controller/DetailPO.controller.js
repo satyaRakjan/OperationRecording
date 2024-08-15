@@ -361,6 +361,7 @@ sap.ui.define(
             } else {
               getDen = 0;
             }
+            console.log(getDen)
             //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
             this._PassDB["originDen"] = getDen;
             this._PassDB["DA"] = getDen;
@@ -368,8 +369,8 @@ sap.ui.define(
               this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
 
             }
-            
-            
+            console.log(this._PassDB)
+            console.log(matCodeBom)
             if (this._PassDB.MRPController === "F60" && foundProduct) {
              
               weightPerUnit = parseFloat(foundProduct.L_KG);
@@ -403,6 +404,28 @@ sap.ui.define(
                  
                 }
                 this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+              }else if(this._PassDB.Unit === "KG" || this._PassDB.Unit === "EA"){
+                if (parseFloat(getDen) > 0) {
+                  if(foundProduct){
+                    if(parseFloat(foundProduct.L_KG) > 0 ){
+                      weightPerUnit = parseFloat(foundProduct.L_KG);
+                    }else{
+                      weightPerUnit = parseFloat(getConvertQty);
+                    }
+
+                  }else{
+                    weightPerUnit = parseFloat(getConvertQty);
+
+                  }
+
+                  this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+                }else{
+                  
+                  this._PassDB["weightPerUnit"] = 0;
+                  this._PassDB["weightLower"] = 0;
+                  this._PassDB["weightHigher"] = 0;
+                }
+          
               }else {
            
                 if (matCodeBom.BaseUnit === "KG") {

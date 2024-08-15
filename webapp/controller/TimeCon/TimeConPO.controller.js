@@ -154,7 +154,6 @@ sap.ui.define(
             function (data) {
               
               var getData = data.Data.results;
-
               if (getData.length > 0) {
                 var curentOrderObject = getData.find(item => item.ProductionOrder === that._currentPO);
                 var OriginObject = getData.find(item => item.ProductionOrder === that._POId);
@@ -185,6 +184,8 @@ sap.ui.define(
         this.getTable = this.getView().byId("tableTimeConPO");
         this.getTable.removeSelections();
         this.getTable.setBusy(true);
+        this.BtnAdd = this.getView().byId("AddBatchBtn");
+        this.BtnAdd.setBusy(true);
 
         this.getTable.setMode("MultiSelect");
 
@@ -205,11 +206,13 @@ sap.ui.define(
         oModel.setProperty("/POInfo", this._ListPO);
         oModel.setProperty("/TimeCon", this._PassDB);
         var getOdata = this.fetchOdata("ConfirmationListSet", oFilter);
+        var that = this;
         getOdata
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-              
+              console.log(oDataCopie)
+
               this.getTable.setBusy(false);
               var ComponentTemp = oModel.getProperty("/ComponentTemp");
               var Order = this._POId,
@@ -222,6 +225,7 @@ sap.ui.define(
                 });
               var addTempToDataCopie = [...oDataCopie].concat([...filterTemp]);
               oModel.setProperty("/ComponentList", addTempToDataCopie);
+              that.BtnAdd.setBusy(false);
             }.bind(this)
           )
           .catch(function (oError) {
@@ -610,11 +614,12 @@ sap.ui.define(
         if (sTemp == true) {
           return sap.ui.core.MessageType.Information;
         } else {
-          if (sGI === "0000000000" || sGI.length == 0) {
-            if (GI_CANCEL == true && CancelConfirm == true) {
-              return sap.ui.core.MessageType.Error;
-            } else {
+          if (sGI === "0000000000" || sGI.length === 0) {
+            if (GI_CANCEL === false && CancelConfirm === false) {
               return sap.ui.core.MessageType.Warning;
+
+            } else {
+              return sap.ui.core.MessageType.Error;
             }
           } else {
             if (GI_CANCEL === true && CancelConfirm === false) {
@@ -632,7 +637,7 @@ sap.ui.define(
 
       },
       visibleCancel: function (sGI, GI_CANCEL, CancelConfirm) {
-        if (sGI === "0000000000" || sGI.length == 0) {
+        if (sGI === "0000000000" || sGI.length === 0) {
           return false;
         } else {
           if (GI_CANCEL == false && CancelConfirm == false) {
@@ -647,17 +652,19 @@ sap.ui.define(
       },
       statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp, sEdit) {
         
-        if (sTemp == true) {
+        if (sTemp === true) {
           return "New";
         } else {
-          if (sEdit || sEdit == true) {
+          if (sEdit || sEdit === true) {
             return "Edited";
           } else {
-            if (sGI === "0000000000" || sGI.length == 0) {
-              if (GI_CANCEL == true && CancelConfirm == true) {
-                return "Reject";
-              } else {
+            if (sGI === "0000000000" || sGI.length === 0) {
+              if (GI_CANCEL === false && CancelConfirm === false) {
                 return "Pending";
+
+              } else {
+                return "Reject";
+
               }
             } else {
               if (GI_CANCEL === true && CancelConfirm === false) {
@@ -815,9 +822,14 @@ sap.ui.define(
         aSelectedItems.forEach(function (oSelectedItem) {
           var oContext = oSelectedItem.getBindingContext("TimeConPO");
           var getApprove = oContext.getProperty("Confirmation");
+          var getCancel = oContext.getProperty("Cancelled");
           if (getApprove === "0000000000" || getApprove.length === 0) {
+            if(getCancel === true){
+              oSelectedItem.setSelected(false);
+            }
           } else {
             oSelectedItem.setSelected(false);
+           
 
           }
         });
@@ -1244,7 +1256,8 @@ sap.ui.define(
         // var getApprove = oCell.getProperty("Confirmation");
         // if (getApprove == "0000000000" || getApprove == "") {
         var that = this;
-        if (getObject.Confirmation === "0000000000" || getObject.length === 0) {
+        console.log(getObject)
+        if (getObject.Confirmation === "0000000000" || getObject.Confirmation.length === 0 || getObject.Cancelled === false) {
           MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getObject.ItemNo, {
             actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
             emphasizedAction: MessageBox.Action.OK,
@@ -1372,6 +1385,11 @@ sap.ui.define(
         // var oBinding = oEvent.getParameter("itemsBinding");
         // oBinding.filter(oFilter);
       },
+      onLiveChange: function(oEvent){
+        var input = oEvent.getSource();
+
+        input.setValue(input.getValue().toUpperCase());
+      },
       _onFilterConfirm: function (oEvent, oDailogName) {
         var oSelectedItem = oEvent.getParameter("selectedContexts");
         var batchDialogModel = this.oBatchDialog.getModel();
@@ -1437,7 +1455,8 @@ sap.ui.define(
           "batchForm"
         );
         var getApprove = oCell.getProperty("Confirmation");
-        if (getApprove == "0000000000" || getApprove == "") {
+        var getCancel = oCell.getProperty("Cancelled");
+        if (getApprove === "0000000000" || getApprove === "" || getCancel === false) {
           var getFormat = this._setFormatForm(oCell, "Edit");
 
           var oDialogModel = new JSONModel({ ...oCell.getObject() });
@@ -1708,6 +1727,12 @@ sap.ui.define(
                   text: "{TimeConPO>WorkCenter}",
                 }),
               },
+              liveChange: function (oEvent) {
+                this.onLiveChange(oEvent);
+              }.bind(this),
+              change: function (oEvent) {
+                this.onLiveChange(oEvent);
+              }.bind(this),
               valueHelpRequest: this.onValueHelpWorkCenter.bind(this),
               value: {
                 path: "/ActWorkCenter",

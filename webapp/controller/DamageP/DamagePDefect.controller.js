@@ -227,7 +227,7 @@ sap.ui.define(
           .then(function (results) {
             var setTemp = true;
             var oDataLog = [];
-            
+              console.log(results[0].results)
             
             if (results[0].results.length > 0) {
               
@@ -238,7 +238,9 @@ sap.ui.define(
               oModel.setProperty("/Sloc", oDataLog[0].Location);
             } else {
               if (componentTemp.length > 0) {
+                setTemp = false;
                 oDataLog = componentTemp;
+                console.log(oDataLog)
                 oModel.setProperty("/Sloc", oDataLog[0].Location);
               } else {
                 oModel.setProperty("/Sloc", "");
@@ -299,7 +301,6 @@ sap.ui.define(
               //   setObj.GI_CANCEL = filteredArray.GI_CANCEL;
               //   setObj.CancelConfirm = filteredArray.CancelConfirm;
               // }
-              
               if (!resultMap[key]) {
                 if(setTemp === true){
                   resultMap[key] = {
@@ -377,9 +378,11 @@ sap.ui.define(
             if (results[0].results.length > 0) {
 
             } else {
+              console.log(componentTemp)
               if (componentTemp.length > 0) {
 
               } else {
+                console.log(true)
                 resultArray.forEach((object, index) => {
                   object["DefectList"].forEach((DefectList, index2) => {
                     that._TempModel.push(DefectList)
@@ -791,15 +794,41 @@ sap.ui.define(
               oVal.ItemNo = that.generateRunningItemNo(getAllDefectList);
             }
             oVal.PostingDate = formatDateInput.DateFormat(PostDate);
-            if (oVal.GI === true ) {
+            if (oVal.GI === true || oVal.GI_CANCEL === true ) {
               // oVal.GI_CANCEL = true;
             }else{
+              // if()
+              // if(oVal.NotPost === true && oVal.NotPostApp === false){
+              //   if(GI_CANCEL === false && CancelConfirm === false ){
+              //     return false;
+              //   }else{
+              //     return true;
+      
+              //   }
+              // }else{
+              //   if (GI_CANCEL === false && CancelConfirm === false) {
+              //     return false;
+              //   } else if (GI_CANCEL === true && CancelConfirm === false) {
+              //     return false;
+              //   } else if (GI_CANCEL === true && CancelConfirm === true) {
+              //     return true;
+              //   }
+              // }
+              // NotPostApp
+              // if(oVal.NotPost === false){
+
+              // }
               oVal.Qty = oVal.Qty.toString();
               oVal.Actual = oVal.Qty;
               if(oVal.duplicate === true){
 
               }
-              PostDB.push(oVal)
+              if(oVal.NotPost === true && oVal.NotPostApp === true){
+
+              }else{
+                PostDB.push(oVal)
+
+              }
 
             }
             
@@ -843,7 +872,10 @@ sap.ui.define(
           }
         }
       },
-      visibleCancel: function (sGI, GI_CANCEL, CancelConfirm) {
+      visibleCancel: function (sNew,sGI, GI_CANCEL, CancelConfirm,sNotPost,sNotPostApp) {
+       if(sNew === true){
+        return false;
+       }else{
         if (sGI === true) {
           if (GI_CANCEL === false && CancelConfirm === false) {
             return true;
@@ -853,26 +885,82 @@ sap.ui.define(
             return false;
           }
         } else {
-          return false;
-        }
-      },
-      visibleEditCancel: function (sGI, GI_CANCEL, CancelConfirm) {
-        if (sGI === true) {
-          if (GI_CANCEL === false && CancelConfirm === false) {
-            return false;
-          } else if (GI_CANCEL === true && CancelConfirm === false) {
-            return false;
-          } else if (GI_CANCEL === true && CancelConfirm === true) {
-            return true;
-          }
-        } else {
-          if(GI_CANCEL === false && CancelConfirm === false ){
-            return false;
+          if (sNotPost === true && sNotPostApp === true) {
+            if (GI_CANCEL === false && CancelConfirm === false) {
+              return true;
+            } else if (GI_CANCEL === true && CancelConfirm === false) {
+              return false;
+            } else if (GI_CANCEL === true && CancelConfirm === true) {
+              return false;
+            }
           }else{
-            return true;
+            if (GI_CANCEL === false && CancelConfirm === false) {
+              return true;
+            } else if (GI_CANCEL === true && CancelConfirm === false) {
+              return false;
+            } else if (GI_CANCEL === true && CancelConfirm === true) {
+              return false;
+            }
+          }
+          // if(sNotPost === true && sNotPostApp === false){
+          //   return false;
+          // }else{
+          //   if (GI_CANCEL === false && CancelConfirm === false) {
+          //     return true;
+          //   } else if (GI_CANCEL === true && CancelConfirm === false) {
+          //     return false;
+          //   } else if (GI_CANCEL === true && CancelConfirm === true) {
+          //     return false;
+          //   }
+          // }
+        }
+       }
 
+      },
+      visibleEditCancel: function (sNew,sGI, GI_CANCEL, CancelConfirm,sNotPost,sNotPostApp) {
+        if(sNew === true){
+          return false;
+        }else{
+          if (sGI === true) {
+            if (GI_CANCEL === false && CancelConfirm === false) {
+              return false;
+            } else if (GI_CANCEL === true && CancelConfirm === false) {
+              return false;
+            } else if (GI_CANCEL === true && CancelConfirm === true) {
+              return true;
+            }
+          } else {
+            if (sNotPost === true && sNotPostApp === true) {
+              if (GI_CANCEL === false && CancelConfirm === false) {
+                return false;
+              } else if (GI_CANCEL === true && CancelConfirm === false) {
+                return false;
+              } else if (GI_CANCEL === true && CancelConfirm === true) {
+                return true;
+              }
+            }else{
+              return false;
+            }
+            // if(sNotPost === true && sNotPostApp === false){
+            //   if(GI_CANCEL === false && CancelConfirm === false ){
+            //     return false;
+            //   }else{
+            //     return true;
+    
+            //   }
+            // }else{
+            //   if (GI_CANCEL === false && CancelConfirm === false) {
+            //     return false;
+            //   } else if (GI_CANCEL === true && CancelConfirm === false) {
+            //     return false;
+            //   } else if (GI_CANCEL === true && CancelConfirm === true) {
+            //     return true;
+            //   }
+            // }
+          
           }
         }
+     
       },
       visibleDrescription: function (sMvt) {
         if (sMvt === "1012" || sMvt === "2023") {
@@ -899,13 +987,7 @@ sap.ui.define(
         //   return false;
         // }
       },
-      enableStep: function (sGI, GI_CANCEL, CancelConfirm) {
-        if (sGI === true) {
-          return false;
-        } else {
-          return true;
-        }
-      },
+ 
       calculateTotal: function (oVal) {
         var getListComponent = this.getDefectList(oVal);
         const totalSum = this.sumTotal(getListComponent);
@@ -938,6 +1020,11 @@ sap.ui.define(
           });
         });
         return getAllDefectList;
+      },
+      onLiveChange:function(oEvent){
+        var input = oEvent.getSource();
+
+        input.setValue(input.getValue().toUpperCase());
       },
       onChange: function (oEvent) {
         var oModel = this.getView().getModel("Defect");
@@ -978,7 +1065,24 @@ sap.ui.define(
 
         return Math.abs(Second);
       },
-      highlightFormatter: function (sTemp, sGI, GI_CANCEL, CancelConfirm) {
+      enableStep: function (sGI, GI_CANCEL, CancelConfirm, sNotPost, sNotPostApp) {
+        if (sGI === true) {
+          return false;
+        } else {
+          if(sNotPost === true && sNotPostApp === true){
+            return false;
+          }else{
+           if(GI_CANCEL === true){
+            return false;
+
+           }else{
+            return true;
+           }
+          }
+        }
+      },
+      highlightFormatter: function (sTemp, sGI, GI_CANCEL, CancelConfirm, sNotPost, sNotPostApp) {
+
         if (sTemp === true) {
           return sap.ui.core.MessageType.Information;
         } else {
@@ -991,16 +1095,51 @@ sap.ui.define(
               return sap.ui.core.MessageType.Error;
             }
           } else {
-            if (GI_CANCEL === false && CancelConfirm === false) {
-              return  sap.ui.core.MessageType.Warning;
+            if (sNotPost === true && sNotPostApp === true) {
+              if (GI_CANCEL === false && CancelConfirm === false) {
+                return sap.ui.core.MessageType.Success;
+              } else if (GI_CANCEL === true && CancelConfirm === false) {
+                return sap.ui.core.MessageType.Warning;
+              } else if (GI_CANCEL === true && CancelConfirm === true) {
+                return sap.ui.core.MessageType.Error;
+              }
+              // return sap.ui.core.MessageType.Warning;
+
             } else {
-              return sap.ui.core.MessageType.Error;
+              if (GI_CANCEL === false && CancelConfirm === false) {
+                return sap.ui.core.MessageType.Warning;
+              }else{
+                return sap.ui.core.MessageType.Error;
+              }
+              // return sap.ui.core.MessageType.Success;
             }
+            // if (GI_CANCEL === false && CancelConfirm === false) {
+            //   if (sNotPost === true && sNotPostApp === false) {
+             
+            //     return sap.ui.core.MessageType.Warning;
+  
+            //   } else {
+                
+            //     return sap.ui.core.MessageType.Success;
+            //   }
+            // } else {
+            //   if (sNotPost === true && sNotPostApp === false) {
+            //     return sap.ui.core.MessageType.Error;
+  
+            //   } else {
+            //     if (GI_CANCEL === true && CancelConfirm === false) {
+            //       return sap.ui.core.MessageType.Warning;
+            //     } else if (GI_CANCEL === true && CancelConfirm === true) {
+            //       return sap.ui.core.MessageType.Error;
+            //     }
+            //     // return sap.ui.core.MessageType.Success;
+            //   }
+            // }
           }
         }
 
       },
-      statusFormatter: function (sTemp, sGI, GI_CANCEL, CancelConfirm) {
+      statusFormatter: function (sTemp, sGI, GI_CANCEL, CancelConfirm, sNotPost, sNotPostApp) {
         if (sTemp === true) {
           return "New";
         } else {
@@ -1013,11 +1152,46 @@ sap.ui.define(
               return "Cancel";
             }
           } else {
-            if (GI_CANCEL === false  && CancelConfirm === false) {
-              return "Pending";
+            if (sNotPost === true && sNotPostApp === true) {
+              if (GI_CANCEL === false && CancelConfirm === false) {
+                return "Approve";
+              } else if (GI_CANCEL === true && CancelConfirm === false) {
+                return "Pending Cancel";
+              } else if (GI_CANCEL === true && CancelConfirm === true) {
+                return "Cancel";
+              }
+              // return sap.ui.core.MessageType.Warning;
+
             } else {
-              return "Reject";
+              if (GI_CANCEL === false && CancelConfirm === false) {
+                return "Pending";
+              }else{
+                return "Reject";
+              }
+              // return sap.ui.core.MessageType.Success;
             }
+            // if (GI_CANCEL === false  && CancelConfirm === false) {
+            //   if (sNotPost === true && sNotPostApp === false) {
+            //     return "Pending";
+            //   }else if (sNotPost === true && sNotPostApp === true) {
+            //     return "Approved";
+            //   }  else {
+            //     return "Pending"
+            //   }
+            //   // return "Pending";
+            // } else {
+            //   if (sNotPost === true && sNotPostApp === true) {
+            //     if (GI_CANCEL === true && CancelConfirm === false) {
+            //       return "Pending Cancel";
+            //     } else if (GI_CANCEL === true && CancelConfirm === true) {
+            //       return "Cancel";
+            //     }
+            //   } else {
+            //     return "Reject";
+
+              
+            //   }
+            // }
           }
         }
 

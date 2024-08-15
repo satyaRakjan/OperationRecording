@@ -174,7 +174,7 @@ sap.ui.define(
               var oDataCopie = [...data.Data.results];
               
               var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode));
-              var setObjetArray = ""
+              var setObjetArray = "";
               if (filteredArray.length > 0) {
                 var setFormatCompont = this.formatComponent(filteredArray);
                 var merageArr = oDataCopie.concat(setFormatCompont);

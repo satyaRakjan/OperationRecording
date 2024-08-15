@@ -54,7 +54,8 @@ sap.ui.define(
           PO: "",
           GR: "",
           ComponentGI: "",
-          Den30ComponentGI: "",
+          Den30ComponentGI: "0.000",
+          BatchGI : "",
           ComponentList: [],
           ComponentTemp: [],
           ProductCodeList: [],
@@ -162,9 +163,17 @@ sap.ui.define(
       },
       _reFetchOrder: async function (sType) {
         var oModel = this.getView().getModel("GRBatch");
+        var getComponentGI = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", this._currentPO)]);
         
+        console.log(getComponentGI)
+        if(getComponentGI){
+          
+          oModel.setProperty("/BatchGI",getComponentGI.Batch)
+        }
+
+        var matCodeBom = getComponentGI.results.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
+        console.log(matCodeBom)
         if (this._POModel.OrderType === "BL01" && this._POModel.MRPController === "I03") {
-          var getComponentGI = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", this._currentPO)]);
         
           if (getComponentGI.results.length > 0) {
             var filterComponentGI = getComponentGI.results.filter(obj =>
@@ -191,12 +200,13 @@ sap.ui.define(
 
 
         }
-
+     
         if(this._POModel.OrderType.startsWith("DP") && this._PassDB.Unit === "L30"){
-          var getComponentDP = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", this._currentPO)]);
-          if (getComponentDP.results.length > 0) {
-            var getMatGI = getComponentDP.results.find(obj => obj.ProductCode.startsWith("F") || obj.ProductCode.startsWith("V"));
-            
+          // var getComponentDP = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", this._currentPO)]);
+          if (getComponentGI.results.length > 0) {
+            var getMatGI = getComponentGI.results.find(obj => obj.ProductCode.startsWith("F") || obj.ProductCode.startsWith("V")|| obj.ProductCode.startsWith("R")|| obj.ProductCode.startsWith("I"));
+            console.log(getMatGI)
+
             if(getMatGI){
              var getMatDen30  = await this.Density30(getMatGI.ProductCode, getMatGI.Plant, getMatGI.Batch);
               
@@ -253,6 +263,8 @@ sap.ui.define(
       _refreshView: function (sType) {
         this.getTable = this.getView().byId("tableGRBatch");
         this.getTable.setBusy(true);
+        this.BtnAdd = this.getView().byId("AddBatchBtn");
+        this.BtnAdd.setBusy(true);
         // this.getView().setModel(this._oModel);
         this.oRouter = this.getOwnerComponent().getRouter();
         var oModel = this.getView().getModel("GRBatch");
@@ -388,7 +400,19 @@ sap.ui.define(
             TableFilterStroage.setModel(oModel);
             ///batch
             var batchDB = results[2].results;
-      
+            var batchGI = oModel.setProperty("/BatchGI");
+            console.log(batchGI)
+            if(batchGI)
+            batchDB.sort((a, b) => {
+              if (b.Batch === batchGI) {
+            
+                return 1; // Move b to first
+              } else {
+                return -1;
+              }
+  
+            });
+            // BatchGI
             oModel.setProperty("/BatchHelpMCH1", [...batchDB]);
             var TableFilterBatch = Fragment.byId(
               that.createId("filterBatch"),
@@ -412,8 +436,8 @@ sap.ui.define(
             //DB
             var oDataDB = results[5].results;
 
-       
-            if (that.haveReqQty === true && that._POModel.BatchNo !== "") {
+            console.log(that._PassDB)
+            if (that.haveReqQty === true && that._POModel.BatchNo !== "" && that._PassDB.BatchFlag === true) {
               var getBatch = [...oDataDB].filter(function (obj) {
                 return (
                   obj.DeleteFlag === false && obj.Batch === that._POModel.BatchNo
@@ -463,8 +487,10 @@ sap.ui.define(
               getSelectedIcontab.setSelectedKey(setDefualtScreenType);
 
               that._setBidingForm(getSelectedIcontab.getSelectedKey());
+              that.BtnAdd.setBusy(false);
             } else {
               that._setBidingForm(getSelectedIcontab.getSelectedKey());
+              that.BtnAdd.setBusy(false);
             }
           })
           .catch(function (error) {
@@ -635,7 +661,9 @@ sap.ui.define(
         aSelectedItems.forEach(function (oSelectedItem) {
           var oContext = oSelectedItem.getBindingContext("GRBatch");
           var getApprove = oContext.getProperty("GI");
-          if (getApprove == true) {
+          var getCanncel = oContext.getProperty("GI_CANCEL");
+
+          if (getApprove === true || getCanncel === true) {
             oSelectedItem.setSelected(false);
           }
         });
@@ -647,7 +675,8 @@ sap.ui.define(
           "batchForm"
         );
         var getApprove = oCell.getProperty("GI");
-        if (getApprove == true) {
+        var getCanncel = oCell.getProperty("GI_CANCEL");
+        if (getApprove === true || getCanncel === true) {
           MessageBox.warning(
             "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้"
           );
@@ -721,6 +750,15 @@ sap.ui.define(
        
         if (this._PassDB.CWM === true) {
           setParallelUom = "KG";
+          if (getConvertList && this._detectScreenType() === "01") {
+            var getConvertListUniq = getUnitUom.find((obj) => obj.UoM !== this._PassDB.BaseUnit && obj.UoM !== "KG");
+            console.log(getConvertListUniq)
+             if(getConvertListUniq){
+               setConvertUnit = getConvertListUniq.UoM
+             }else{
+               setConvertUnit = getConvertList.UoM
+             }
+           }
         } else {
           if (getConvertList) {
             setConvertUnit = getConvertList.UoM;
@@ -1114,7 +1152,7 @@ sap.ui.define(
 
      
       },
-      _createBatch: function (sCheckValidate, sBatchObj, sOModel, sType) {
+      _createBatch:async function (sCheckValidate, sBatchObj, sOModel, sType) {
         var oModel = sOModel;
 
         var ComponentList = oModel.getProperty("/ComponentList");
@@ -1124,6 +1162,7 @@ sap.ui.define(
         var allTrue = checkValidate.every(function (value) {
           return value === true;
         });
+        console.log(checkValidate)
         if (allTrue) {
           this.oBatchDialog.setBusy(true);
           var setBatch;
@@ -1132,13 +1171,15 @@ sap.ui.define(
         
 
           if (sType === "Edit") {
-
+            // await this._TimeOutToCalConvert(val, index, sType);
             var getPath = this.oBatchDialog.getModel("Path");
+            await this._TimeOutToCalConvert(BatchObj, 0, sType);
+            var getObjectUpdate = callFunction.getDataModel(this.oBatchDialog, sType, 0);
             // var oModel = this.getView().getModel("GRBatch");
-            BatchObj["EditState"] = true;
+            getObjectUpdate.EditState = true;
             
             // BatchObj.Actual = BatchObj.Qty;
-            oModel.setProperty(getPath, BatchObj);
+            oModel.setProperty(getPath, getObjectUpdate);
 
 
             if (BatchObj.Default && BatchObj.Default === true) {
@@ -1154,8 +1195,11 @@ sap.ui.define(
             this.oBatchDialog.close();
           } else if (sType === "New") {
             // BatchObj.Actual = BatchObj.Qty;
-            ComponentList.push(BatchObj);
-            this._TempModel.push(BatchObj)
+            await this._TimeOutToCalConvert(BatchObj, 0, sType);
+            var getObjectUpdate = callFunction.getDataModel(this.oBatchDialog, sType, 0);
+            
+            ComponentList.push(getObjectUpdate);
+            this._TempModel.push(getObjectUpdate)
             // ComponentTemp.push(BatchObj);
             this._UpdateTemp(this._TempModel);
 
@@ -1698,7 +1742,7 @@ sap.ui.define(
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-                
+                  console.log(oData)
                 resolve(oData.Density30);
               },
               error: (oError) => {
@@ -2226,10 +2270,10 @@ sap.ui.define(
                     constraints: customFormat.formatConstraint()
                   },
                   liveChange: function (oEvent) {
-                    this.onChange(oEvent, 'ParallelQty', sType, sIndex);
+                    this.onChange(oEvent, 'ConvertQty', sType, sIndex);
                   }.bind(this),
                   change: function (oEvent) {
-                    this.onSubmit(oEvent, 'ParallelQty', sType, sIndex);
+                    this.onSubmit(oEvent, 'ConvertQty', sType, sIndex);
                   }.bind(this),
                   // type: "Number",
                   // valueLiveUpdate: true,
@@ -2768,18 +2812,50 @@ sap.ui.define(
                     }),
                     new sap.m.RadioButton({
                       text: {
+                        path: callFunction.formatPath("02", sType, "ConvertUnit")
+                      },
+                      visible: {
                         parts: [
-                          { value: "SelectUnit" },
+                          { value: "ConvertUnit" },
                           { path: callFunction.formatPath("02", sType, "ConvertUnit") },
+                          { path: callFunction.formatPath("02", sType, "CWM") },
+                          { path: callFunction.formatPath("02", sType, "ScreenType") },
+                          { path: callFunction.formatPath("02", sType, "Unit") },
+                          { path: callFunction.formatPath("02", sType, "BaseUnit") },
+                        ],
+                        formatter: this._setUnitConvert.bind(this),
+                      }
+                    }),
+                    new sap.m.RadioButton({
+                      text: {
+                        path: callFunction.formatPath("02", sType, "ParallelUoM")
+                      },
+                      visible: {
+                        parts: [
+                          { value: "ParallelUoM" },
                           { path: callFunction.formatPath("02", sType, "ParallelUoM") },
                           { path: callFunction.formatPath("02", sType, "CWM") },
                           { path: callFunction.formatPath("02", sType, "ScreenType") },
                           { path: callFunction.formatPath("02", sType, "Unit") },
                           { path: callFunction.formatPath("02", sType, "BaseUnit") },
                         ],
-                        formatter: this._setUnitUom.bind(this),
+                        formatter: this._setUnitConvert.bind(this),
                       }
                     }),
+                    // new sap.m.RadioButton({
+                    //   text: {
+                    //     parts: [
+                    //       { value: "SelectUnit" },
+                    //       { path: callFunction.formatPath("02", sType, "ConvertUnit") },
+                    //       { path: callFunction.formatPath("02", sType, "ParallelUoM") },
+                    //       { path: callFunction.formatPath("02", sType, "CWM") },
+                    //       { path: callFunction.formatPath("02", sType, "ScreenType") },
+                    //       { path: callFunction.formatPath("02", sType, "Unit") },
+                    //       { path: callFunction.formatPath("02", sType, "BaseUnit") },
+                    //     ],
+                    //     formatter: this._setUnitUom.bind(this),
+                    //   }
+                    // }),
                   ]
 
                 })
@@ -2813,15 +2889,16 @@ sap.ui.define(
                 result = false
               }
             } else if (sUse === "Visible") {
-              if (sCWM === true && sParallelUoM === "KG") {
-                result = false
-              } else {
-                if (sCWM === false && sConvertUnit.length > 0) {
-                  result = true;
-                } else {
-                  result = false;
-                }
-              }
+              result = true
+              // if (sCWM === true && sParallelUoM === "KG") {
+              //   result = false
+              // } else {
+              //   if (sCWM === false && sConvertUnit.length > 0) {
+              //     result = true;
+              //   } else {
+              //     result = false;
+              //   }
+              // }
 
             }
           } else if (sProperty === "ParallelQty") {
@@ -2849,9 +2926,19 @@ sap.ui.define(
                   if (sCWM === false && sConvertUnit.length > 0) {
                     result = true;
                   } else {
-                    result = false;
+                    //  result = false;
+                    result = true;
                   }
                 }
+                // if (sCWM === true && sParallelUoM === "KG") {
+                //   result = true;
+                // } else {
+                //   if (sCWM === false && sConvertUnit.length > 0) {
+                //     result = true;
+                //   } else {
+                //     result = false;
+                //   }
+                // }
               }
             }
           }
@@ -2861,51 +2948,144 @@ sap.ui.define(
         }
 
       },
+      _setUnitConvert: function (sType, sConvertUnit, sCWM, sScreenType, sUnit, sBaseUnit) {
+        // if (sCWM === true) {
+        //   return true;
+        // } else {
+        //   if (sType === "ParallelUoM") {
+        //     return false;
+        //   } else {
+        //     return true;
+        //   }
+
+        // }
+        if (sType === "ConvertQty") {
+          result = sConvertUnit
+        } else if (sType === "ParallelQty") {
+          if (sCWM === true && sParallelUoM === "KG") {
+            result = sParallelUoM
+          }
+        } else if (sType === "SelectUnit") {
+          if (sCWM === true && sParallelUoM === "KG") {
+            result = sParallelUoM
+
+          } else {
+            result = sConvertUnit
+
+          }
+
+        }
+
+      },
       _setUnitUom: function (sType, sConvertUnit, sParallelUoM, sCWM, sScreenType, sUnit, sBaseUnit) {
         var result;
-        if (sCWM === true && sParallelUoM === "KG") {
-          result = sParallelUoM;
-        } else {
-          result = sConvertUnit;
+        if (sType === "ConvertQty") {
+          result = sConvertUnit
+        } else if (sType === "ParallelQty") {
+          if (sCWM === true && sParallelUoM === "KG") {
+            result = sParallelUoM
+          }
+        } else if (sType === "SelectUnit") {
+          if (sCWM === true && sParallelUoM === "KG") {
+            result = sParallelUoM
+
+          } else {
+            result = sConvertUnit
+
+          }
+
         }
+        // var result;
+        // if (sCWM === true && sParallelUoM === "KG") {
+        //   result = sParallelUoM;
+        // } else {
+        //   result = sConvertUnit;
+        // }
         return result;
       },
       setSelectUnit: function (sUnit, sConvertUnit, sParallelUoM, sSelectUnit) {
         if (sSelectUnit === sUnit) {
           return 0
-        } else if (sSelectUnit === sConvertUnit || sSelectUnit === sParallelUoM) {
+        } else if (sSelectUnit === sConvertUnit) {
           return 1
+        } else if (sSelectUnit === sParallelUoM) {
+          return 2
         }
+        // if (sSelectUnit === sUnit) {
+        //   return 0
+        // } else if (sSelectUnit === sConvertUnit || sSelectUnit === sParallelUoM) {
+        //   return 1
+        // }
 
       },
       onSelectUnit: function (oEvent, sProperty, sIndex, sType) {
         var getSelectedIndex = oEvent.getSource().getSelectedIndex()
         var batchDialogModel = this.oBatchDialog.getModel();
+        var getText = oEvent.getSource().getSelectedButton().getText();
         var getObj = batchDialogModel.getObject("/");
         if (getSelectedIndex === 0) {
           batchDialogModel.setProperty("/SelectUnit", getObj.Unit);
         } else {
-          if (getObj.CWM === true && getObj.ParallelUoM === "KG") {
+          if (getObj.CWM === true && getText === "KG") {
             batchDialogModel.setProperty("/SelectUnit", getObj.ParallelUoM);
-          } else {
+          } else if(getText === getObj.Unit) {
+            batchDialogModel.setProperty("/SelectUnit", getObj.Unit);
+          }else{
             batchDialogModel.setProperty("/SelectUnit", getObj.ConvertUnit);
+
           }
         }
+        // if (getSelectedIndex === 0) {
+        //   batchDialogModel.setProperty("/SelectUnit", getObj.Unit);
+        // } else {
+        //   if (getObj.CWM === true && getObj.ParallelUoM === "KG") {
+        //     batchDialogModel.setProperty("/SelectUnit", getObj.ParallelUoM);
+        //   } else {
+        //     batchDialogModel.setProperty("/SelectUnit", getObj.ConvertUnit);
+        //   }
+        // }
       },
       onSelectUom: function (oEvent, sType, sIndex) {
         var selectKey = oEvent.getParameter("selectedItem").getKey();
         var batchDialogModel = this.oBatchDialog.getModel();
         var getObject = batchDialogModel.getObject("/")
         if (sType === "ConvertQty") {
+          batchDialogModel.setProperty("/ConvertUnit", selectKey);
           if (getObject.CWM === true && selectKey === "KG") {
-            batchDialogModel.setProperty("/ParallelUoM", selectKey);
-            batchDialogModel.setProperty("/ConvertUnit", "");
+            // batchDialogModel.setProperty("/ParallelUoM", selectKey);
+            // batchDialogModel.setProperty("/ConvertUnit", "");
           } else {
-            batchDialogModel.setProperty("/ConvertUnit", selectKey);
-            batchDialogModel.setProperty("/ParallelUoM", "");
+            // batchDialogModel.setProperty("/ConvertUnit", selectKey);
+            // batchDialogModel.setProperty("/ParallelUoM", "");
           }
           this._PassValueToCalConvert(getObject, sIndex, sType)
         }
+      },
+      _TimeOutToCalConvert: function (sGetObj, sIndex, sType) {
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            this.calculateConvert(
+              sGetObj.Density30,
+              sGetObj.ConvertUnit,
+              sGetObj.ParallelUoM,
+              sGetObj.Qty,
+              sGetObj.Actual,
+              sGetObj.ParallelQty,
+              sGetObj.ConvertQty,
+              sGetObj.CWM,
+              sGetObj.Unit,
+              sGetObj.Material,
+              sGetObj.Plant,
+              sGetObj.Batch,
+              sGetObj.LastBatch,
+              sGetObj.ScreenType,
+              sGetObj.SelectUnit,
+              sIndex,
+              sType)
+            resolve();
+            }, 2000); // 1 second delay
+        });
+    
       },
       _PassValueToCalConvert: function (sGetObj, sIndex, sType) {
        
@@ -3187,24 +3367,45 @@ sap.ui.define(
         var setUnitOut, setUnitIn, setQty, setBatch;
         if (sScreenType === "01") {
           setBatch = sBatch;
-          if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
-            if (sCWM === true && sParallelUoM === "KG") {
-              setUnitIn = sParallelUoM
+          if (sParallelUoM === sSelectUnit) {
+            if (sCWM === true) {
+              setUnitIn = sParallelUoM;
               setQty = sParallelQty;
-            } else {
-              setUnitIn = sConvertUnit
-              setQty = sConvertQty;
+              setUnitOut = sUnit;
+        
             }
-            setUnitOut = sUnit
+          } else if (sSelectUnit === sConvertUnit) {
+            setUnitIn = sConvertUnit;
+            setQty = sConvertQty;
+            setUnitOut = sUnit;
           } else if (sUnit === sSelectUnit) {
             if (sCWM === true && sParallelUoM === "KG") {
               setUnitOut = sParallelUoM
+
             } else {
               setUnitOut = sConvertUnit
             }
             setQty = sQty;
             setUnitIn = sUnit;
           }
+          // if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
+          //   if (sCWM === true && sParallelUoM === "KG") {
+          //     setUnitIn = sParallelUoM
+          //     setQty = sParallelQty;
+          //   } else {
+          //     setUnitIn = sConvertUnit
+          //     setQty = sConvertQty;
+          //   }
+          //   setUnitOut = sUnit
+          // } else if (sUnit === sSelectUnit) {
+          //   if (sCWM === true && sParallelUoM === "KG") {
+          //     setUnitOut = sParallelUoM
+          //   } else {
+          //     setUnitOut = sConvertUnit
+          //   }
+          //   setQty = sQty;
+          //   setUnitIn = sUnit;
+          // }
         } else if (sScreenType === "02") {
           setBatch = sLastBatch;
           if (sCWM === true && sParallelUoM === "KG") {
@@ -3222,55 +3423,13 @@ sap.ui.define(
           var getOrderDetail = oModel.getProperty("/PO");
           var getDenGI = oModel.getProperty("/Den30ComponentGI");
           // var setDen = 0;
-          var conVertUnit;
+          var conVertUnit,setDV;
 
-          // var setDen = 0;
+          var setDen = 0;
           // var setDv = false;
           //&& this._PassDB.Unit === "L30"
-          if(getOrderDetail.OrderType.startsWith("DP")){
-            if(parseFloat(sDensity30) === 0){
-              conVertUnit = await callFunction.convertUom(
-                this._oModel,
-                sMat,
-                sPlant,
-                setBatch,
-                setUnitIn,
-                setUnitOut,
-                parseFloat(setQty),
-                parseFloat(getDenGI),
-                true
-              );
-              // setDen = getDenGI;
-              // setDv = true;
-            }else{
-              conVertUnit = await callFunction.convertUom(
-                this._oModel,
-                sMat,
-                sPlant,
-                setBatch,
-                setUnitIn,
-                setUnitOut,
-                parseFloat(setQty),
-                parseFloat(0),
-                true
-              );
-            }
-        
-            // oModel.setProperty("/Den30ComponentGI",getMatDen30 )
-          }else if(getOrderDetail.OrderType === "FL01" && getOrderDetail.Unit === "L30"){
-            conVertUnit = await callFunction.convertUom(
-              this._oModel,
-              getOrderDetail.matCodeBom,
-              getOrderDetail.PlantBom,
-              getOrderDetail.BatchBom,
-              setUnitIn,
-              setUnitOut,
-              parseFloat(setQty),
-              parseFloat(0),
-              false
-            );
-          }else{
-            
+          if(this._PassDB.BatchFlag === false){
+            setDV = true;
             conVertUnit = await callFunction.convertUom(
               this._oModel,
               sMat,
@@ -3279,10 +3438,78 @@ sap.ui.define(
               setUnitIn,
               setUnitOut,
               parseFloat(setQty),
-              parseFloat(0),
+              parseFloat(setDen),
               true
             );
+
+          }else if(this._PassDB.BatchFlag === true){
+            if(getOrderDetail.OrderType.startsWith("DP") && this._PassDB.Unit === "L30"){
+      
+              setDV = true;
+              if(parseFloat(sDensity30) === 0){
+                setDen = getDenGI;
+                console.log(true)
+                conVertUnit = await callFunction.convertUom(
+                  this._oModel,
+                  sMat,
+                  sPlant,
+                  setBatch,
+                  setUnitIn,
+                  setUnitOut,
+                  parseFloat(setQty),
+                  parseFloat(setDen),
+                  true
+                );
+                // setDen = getDenGI;
+                // setDv = true;
+              }else{
+                setDen = 0;
+                conVertUnit = await callFunction.convertUom(
+                  this._oModel,
+                  sMat,
+                  sPlant,
+                  setBatch,
+                  setUnitIn,
+                  setUnitOut,
+                  parseFloat(setQty),
+                  parseFloat(setDen),
+                  true
+                );
+              }
+          
+              // oModel.setProperty("/Den30ComponentGI",getMatDen30 )
+            }else if(getOrderDetail.OrderType === "FL01" && getOrderDetail.Unit === "L30"){
+              setDen = 0;
+              setDV = false;
+              conVertUnit = await callFunction.convertUom(
+                this._oModel,
+                getOrderDetail.matCodeBom,
+                getOrderDetail.PlantBom,
+                getOrderDetail.BatchBom,
+                setUnitIn,
+                setUnitOut,
+                parseFloat(setQty),
+                parseFloat(setDen),
+                false
+              );
+            }else{
+              setDen = 0;
+              console.log(true)
+              setDV = true;
+              conVertUnit = await callFunction.convertUom(
+                this._oModel,
+                sMat,
+                sPlant,
+                setBatch,
+                setUnitIn,
+                setUnitOut,
+                parseFloat(setQty),
+                parseFloat(setDen),
+                true
+              );
+            }
           }
+        
 
 
 
@@ -3291,19 +3518,108 @@ sap.ui.define(
         }
         if (typeof this.oBatchDialog !== "undefined" && typeof conVertUnit !== "undefined") {
           if (sScreenType === "01") {
-            if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
-              callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", conVertUnit);
-              callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Unit", setUnitOut);
+            if (sCWM === true) {
+              if (sParallelUoM === sSelectUnit) {
+                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", conVertUnit);
+                if (sParallelUoM === sConvertUnit) {
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", "0.000");
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", "");
+                } else {
+                  var conVertQty = await callFunction.convertUom(
+                    this._oModel,
+                    sMat,
+                    sPlant,
+                    sBatch,
+                    setUnitIn,
+                    sConvertUnit,
+                    parseFloat(setQty),
+                    parseFloat(setDen),
+                    setDV
+                  );
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", conVertQty);
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", sConvertUnit);
 
-            } else if (sUnit === sSelectUnit) {
-              if (sCWM === true && setUnitOut === "KG") {
+                }
+              } else if (sConvertUnit === sSelectUnit) {
+                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", conVertUnit);
+                if (sConvertUnit === "KG") {
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", "0.000");
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", "");
+                }else if(sConvertUnit === sUnit){
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", "0.000");
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", "");
+                } else {
+                  var conVertQty = await callFunction.convertUom(
+                    this._oModel,
+                    sMat,
+                    sPlant,
+                    sBatch,
+                    setUnitIn,
+                    "KG",
+                    parseFloat(setQty),
+                    parseFloat(setDen),
+                    setDV
+                  );
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", conVertQty);
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
+                }
+
+              } else if (sUnit === sSelectUnit) {
                 callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", conVertUnit);
                 callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", setUnitOut);
-              } else {
+                if (sConvertUnit === "KG") {
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", "0.000");
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", "");
+                }else if(sConvertUnit === sUnit){
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", "0.000");
+                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", "");
+                } else {
+                  var conVertQty = await callFunction.convertUom(
+                    this._oModel,
+                    sMat,
+                    sPlant,
+                    sBatch,
+                    setUnitIn,
+                    sConvertUnit,
+                    parseFloat(setQty),
+                    parseFloat(setDen),
+                    setDV
+                  );
+                  if(conVertQty){
+                    callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", conVertQty);
+                    callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", sConvertUnit);
+                  }
+                 
+
+
+   
+
+                }
+
+              }
+            } else if(sCWM === false) {
+              if (sSelectUnit === sConvertUnit) {
+                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", conVertUnit);
+                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Unit", setUnitOut);
+
+              } else if (sUnit === sSelectUnit) {
                 callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", conVertUnit);
                 callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", setUnitOut);
               }
             }
+            // if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
+            //   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", conVertUnit);
+            //   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Unit", setUnitOut);
+
+            // } else if (sUnit === sSelectUnit) {
+            //   if (sCWM === true && setUnitOut === "KG") {
+            //     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", conVertUnit);
+            //     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", setUnitOut);
+            //   } else {
+            //     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", conVertUnit);
+            //     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", setUnitOut);
+            //   }
+            // }
           } else if (sScreenType === "02") {
           
             if (sCWM === true && setUnitOut === "KG") {
@@ -3430,21 +3746,26 @@ sap.ui.define(
 
       },
       onChangeSloc: function (oEvent, sType, sIndex) {
-        var getInputValue;
-        if (oEvent.getParameter("selectedItem")) {
-          getInputValue = oEvent.getParameter("selectedItem").getText();
-        } else if (oEvent.getParameter("value")) {
-          getInputValue = oEvent.getParameter("value");
-        }
-        callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Location", getInputValue);
-      },
-      onChangeBatch: async function (oEvent, sType, sIndex) {
+        var oInput = oEvent.getSource();
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
           getInputValue = oEvent.getParameter("selectedItem").getText();
         } else if (oEvent.getParameter("value")) {
           getInputValue = oEvent.getParameter("value");
           getInputValue = getInputValue.toUpperCase();
+          oInput.setValue(getInputValue);
+        }
+        callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Location", getInputValue);
+      },
+      onChangeBatch: async function (oEvent, sType, sIndex) {
+        var oInput = oEvent.getSource();
+        var getInputValue;
+        if (oEvent.getParameter("selectedItem")) {
+          getInputValue = oEvent.getParameter("selectedItem").getText();
+        } else if (oEvent.getParameter("value")) {
+          getInputValue = oEvent.getParameter("value");
+          getInputValue = getInputValue.toUpperCase();
+          oInput.setValue(getInputValue);
         }
         // callFunction.getDataModel(this.oBatchDialog, setType, setPath);
         var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
@@ -3500,7 +3821,7 @@ sap.ui.define(
         var tempModel = this._TempModel;
 
         var that = this;
-        if (getObject.GI === true) {
+        if (getObject.GI === true || getObject.GI_CANCEL === true) {
           MessageBox.warning("รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถลบได้");
         } else {
           MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getObject.ItemNo, {
@@ -3523,6 +3844,9 @@ sap.ui.define(
                 copieObject.Qty = copieObject.Qty.toString();
                 copieObject.VolumeObs = copieObject.VolumeObs.toString();
                 copieObject.ParallelQty = copieObject.ParallelQty.toString();
+                if (typeof copieObject.ConvertQty === 'undefined') {
+                  copieObject.ConvertQty = "0.000";
+                }
                 copieObject.ConvertQty = copieObject.ConvertQty.toString();
                 copieObject.Temperature = copieObject.Temperature.toString();
                 copieObject.LossGainQty = copieObject.LossGainQty.toString();

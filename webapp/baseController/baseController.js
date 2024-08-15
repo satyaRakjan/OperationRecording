@@ -3,7 +3,7 @@ sap.ui.define([], function () {
     return {
         getDataModel: function (sDialog, sType, sIndex) {
             var getModel;
-            if (sType === "addNew") {
+            if (sType === "addNew" || sType === "New") {
                 if (sDialog.getModel("dialog")) {
                     getModel = sDialog.getModel("dialog");
                     return getModel.getProperty("/listItem/" + sIndex);
@@ -12,7 +12,7 @@ sap.ui.define([], function () {
                     getModel = sDialog.getModel();
                     return getModel.getProperty("/");
                 }
-            } else if (sType === "addMany") {
+            } else if (sType === "addMany" || sType === "Many") {
                 getModel = sDialog.getModel("dialog");
                 return getModel.getProperty("/listItem/" + sIndex);
 
@@ -26,7 +26,7 @@ sap.ui.define([], function () {
         },
         upDateModel: function (sDialog, sType, sIndex, sField, sVal) {
             var getModel;
-            if (sType === "addNew") {
+            if (sType === "addNew"  || sType === "New" ) {
                 if (sDialog.getModel("dialog")) {
                     getModel = sDialog.getModel("dialog");
                     getModel.setProperty("/listItem/" + sIndex + "/" + sField, sVal);
@@ -35,7 +35,7 @@ sap.ui.define([], function () {
                     getModel.setProperty("/" + sField, sVal);
                 }
 
-            } else if (sType === "addMany") {
+            } else if (sType === "addMany" || sType === "Many") {
                 
                 
                 getModel = sDialog.getModel("dialog");
@@ -101,15 +101,15 @@ sap.ui.define([], function () {
                             ",DenDV=" +
                             sDV +
                             ")";
-                        
+                            console.log(setPath)
                         sModel.read(setPath, {
                             method: "GET",
                             success: (oData) => {
-                                
+                                console.log(oData)
                                 resolve(oData.QuantityOut);
                             },
                             error: (oError) => {
-                                
+                                console.log(oError)
                                 reject(0.000);
                             },
                         });

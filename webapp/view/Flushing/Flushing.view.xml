@@ -54,7 +54,7 @@
                                             tooltip="Default Batch" icon="sap-icon://add"
                                             press="_handleAdd($event ,'AddNew',true)" /> -->
                                         <Button ariaHasPopup="Dialog" type="Default"
-                                            id="_IDGenButton1" text="Add"
+                                            id="AddBatchBtn" text="Add"  busy="true"
                                             enabled="{= ${Flushing>/PO/OrderStatus} !== 'TECO' }"
                                             tooltip="Add" icon="sap-icon://add"
                                             press="_handleAdd($event ,'AddNew',false)" />

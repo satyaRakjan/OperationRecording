@@ -932,8 +932,7 @@ sap.ui.define(
         if (filteredBatchLists) {
           BatchIuput.setValue(filteredBatchLists.Batch)
         } else {
-          BatchIuput.setValue( getInputValue.toUpperCase()
-        )
+          BatchIuput.setValue( getInputValue.toUpperCase())
          
         }
 
@@ -1136,12 +1135,22 @@ sap.ui.define(
         var ProductCodeIuput = this._getFragMentbyID("ProductCodeIuput");
         var sortInput = this._getFragMentbyID("SortSelect");
         var getObject = oModel.getProperty("/FoundMatCode");
+        var getFragment =  Fragment.byId(this.createId("addPoFragment"), "SortSelect").getModel().getProperty("/SortString");
+        const allAreEmptyOrUndefined = getFragment.every(item => item.SortString === "" || item.SortString === undefined);
+        // var SelectModel = new JSONModel({
+        //   SortString: resultArray,
+
+        // });
         
         var checkValidate = true;
         if(this._POModel.OrderType === "BL01" && this._POModel.MRPController === "I03" ){
           if(sortInput.getSelectedKey() === '' || sortInput.getSelectedKey().length === 0){
             sortInput.setValueState("Error");
-            checkValidate = false;
+            if(allAreEmptyOrUndefined === true){
+              checkValidate = true;
+            }else{
+              checkValidate = false;
+            }
           }else{
             checkValidate = true;
           }

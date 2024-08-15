@@ -57,7 +57,13 @@ sap.ui.define([], function () {
       headerText: false,
       visibleTable: false,
     },
-    
+    {
+      label: "Density Std.",
+      valueID: "DensityStd",
+      unit: false,
+      headerText: false,
+      visibleTable: false,
+    },
     {
       label: "Density @30",
       valueID: "Density30",
@@ -91,7 +97,7 @@ sap.ui.define([], function () {
       valueID: "WithdrawalQty",
       unit: true,
       headerText: false,
-      visibleTable: true,
+      visibleTable: false,
     },
     {
       label: "Entry Unit",

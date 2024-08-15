@@ -136,7 +136,7 @@
                                 </Table>
                                 <FlexBox id="BoxAddBatch" alignItems="Center"
                                     justifyContent="Center">
-                                    <Button id="AddBatchBtn" icon="sap-icon://add" text="Add Batch"
+                                    <Button id="AddBatchBtn" icon="sap-icon://add" text="Add Batch" busy="true"
                                         enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' }"
                                         press="_onAddBatch" />
                                 </FlexBox>

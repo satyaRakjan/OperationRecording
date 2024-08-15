@@ -125,7 +125,7 @@
                                 </Table>
                                 <FlexBox id="BoxAddBatch" alignItems="Center"
                                     justifyContent="Center">
-                                    <Button id="AddBatchBtn" icon="sap-icon://add" text="Add Batch"
+                                    <Button id="AddBatchBtn" icon="sap-icon://add" text="Add Batch"  busy="true"
                                         enabled="{= ${GRBatchUsed>/GRUsed/OrderStatus} !== 'TECO' }"
                                         press="_onAddBatch" />
                                 </FlexBox>

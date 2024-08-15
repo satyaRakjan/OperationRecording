@@ -74,17 +74,18 @@ sap.ui.define([], function () {
       header: false,
     },
     {
-      label: "Qty in Parallel",
-      valueID: "ParallelQty",
-      unit: true,
-      headerText: false,
-    },
-    {
       label: "ConvertQty ",
       valueID: "ConvertQty",
       unit: true,
       headerText: false,
     },
+    {
+      label: "Qty in Parallel",
+      valueID: "ParallelQty",
+      unit: true,
+      headerText: false,
+    },
+
     {
       label: "Remark",
       valueID: "ItemText",
