@@ -199,7 +199,7 @@
                                                     text="{path: 'GI>Batch'}" />
 
                                                 <Button id="_IDGenButton6"
-                                                    enabled="{parts:[{path: 'GI>/GI/OrderStatus'},{path: 'GI>/GI/OrderType'},{path: 'GI>MRPController'},{path: 'Auth>/NoAuthNoteChg'}],formatter:'.formatter.formatActivityBatch' }"
+                                                    enabled="{parts:[{path: 'GI>/GI/OrderStatus'},{path: 'GI>/GI/OrderType'},{path: 'GI>MRPController'},{path: 'Auth>/NoAuthBatchChg'}],formatter:'.formatter.formatActivityBatch' }"
                                                     type="Transparent" icon="sap-icon://edit"
                                                     press="onEditBatch" />
                                             </FlexBox>

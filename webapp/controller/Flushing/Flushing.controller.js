@@ -1352,117 +1352,122 @@ sap.ui.define(
         var allTrue = checkValidate.every(function (value) {
           return value === true;
         });
-        if (allTrue) {
-          this.oBatchDialog.setBusy(true);
-
-          if (sType === "Edit") {
-            var getContent = sForm;
-            // var getPath = this.oBatchDialog.getModel("Path");
-            Object.entries(BatchObj).forEach(async ([key, val], index) => { 
-              await this._TimeOutToCalConvert(val, index, sType);
-              
-              var getObjectUpdate = this.getDataModel(sType, index);
-              getObjectUpdate.EditState = true;
-              
-              var getPath = this.oBatchDialog.getModel("Path");
-              // sBatchObj[0]["EditState"] = true;
-                            // sOModel.setProperty(getPath, sBatchObj[0]);
-
-              oModel.setProperty(getPath, getObjectUpdate);
-          
-              oModel.refresh(true);
-              this.oBatchDialog.setBusy(false);
-              this.oBatchDialog.close();
-
-            });
-         
-            // if (BatchObj[0].InOut === false && BatchObj[0].ScreenType === "02") {
-         
-            //   BatchObj[0]["EditState"] = true;
-            //   oModel.setProperty(getPath, BatchObj[0]);
-            //   oModel.refresh(true);
-            //   this.oBatchDialog.setBusy(false);
-            //   this.oBatchDialog.close();
-            // } else {
-            //   this._FormElement(getContent, 0, 5).onChange();
-
-            //   BatchObj[0]["EditState"] = true;
-            //   oModel.setProperty(getPath, BatchObj[0]);
-            //   oModel.refresh(true);
-            //   this.oBatchDialog.setBusy(false);
-            //   this.oBatchDialog.close();
-            // }
-
-
-
-          } else if (sType === "addNew") {
-            var setItemRef;
-            var getRefItem = addBatchModel.getProperty("/refItem");
-
-            if (getRefItem !== "Add New") {
-              setItemRef = getRefItem;
-            } else {
-              setItemRef = BatchObj[0].Material + "|" + BatchObj[0].ItemNo;
-            }
-            Object.entries(BatchObj).forEach(async ([key, val],index) => {
-              await this._TimeOutToCalConvert(val, index, sType);
-
-              var getObjectUpdate = this.getDataModel(sType, index);
-              console.log(getObjectUpdate)
-              getObjectUpdate.RefItem = setItemRef;
-              // this._PassValueToCalConvert(val, UpdateIndex, sType);
-
-              // val.Actual = this.calculateActual(
-              //   val.MeterBefore,
-              //   val.MeterAfter
-              // );
-              // if (val.InOut === false && val.ScreenType === "02") {
-              //   val.Qty = this.calculateActual(
-              //     BatchObj[0].MeterBefore,
-              //     BatchObj[0].MeterAfter
-              //   );
-              // }
-
-              // if (val.InOut === true && val.ScreenType === "02") {
-              //   var getVolObs = await this.convertObs(
-              //     val.Location,
-              //     val.Density,
-              //     val.TempBefore,
-              //     val.TempAfter,
-              //     val.DipBefore,
-              //     val.DipAfter
-              //   );
-              //   if (getVolObs) {
-              //     val.VolumeObs = getVolObs;
-              //     val.Qty = getVolObs;
-              //   }
-              // }
-              ComponentList.push(getObjectUpdate);
-              this._TempModel.push(getObjectUpdate);
-              if (index + 1 === sBatchObj.length) {
-
+        if(BatchObj.length > 0){
+          if (allTrue) {
+            this.oBatchDialog.setBusy(true);
+            
+            if (sType === "Edit") {
+              var getContent = sForm;
+              // var getPath = this.oBatchDialog.getModel("Path");
+              Object.entries(BatchObj).forEach(async ([key, val], index) => { 
+                await this._TimeOutToCalConvert(val, index, sType);
                 
-                this._UpdateTemp(this._TempModel);
+                var getObjectUpdate = this.getDataModel(sType, index);
+                getObjectUpdate.EditState = true;
+                
+                var getPath = this.oBatchDialog.getModel("Path");
+                // sBatchObj[0]["EditState"] = true;
+                              // sOModel.setProperty(getPath, sBatchObj[0]);
+  
+                oModel.setProperty(getPath, getObjectUpdate);
+            
                 oModel.refresh(true);
                 this.oBatchDialog.setBusy(false);
                 this.oBatchDialog.close();
+  
+              });
            
-
+              // if (BatchObj[0].InOut === false && BatchObj[0].ScreenType === "02") {
+           
+              //   BatchObj[0]["EditState"] = true;
+              //   oModel.setProperty(getPath, BatchObj[0]);
+              //   oModel.refresh(true);
+              //   this.oBatchDialog.setBusy(false);
+              //   this.oBatchDialog.close();
+              // } else {
+              //   this._FormElement(getContent, 0, 5).onChange();
+  
+              //   BatchObj[0]["EditState"] = true;
+              //   oModel.setProperty(getPath, BatchObj[0]);
+              //   oModel.refresh(true);
+              //   this.oBatchDialog.setBusy(false);
+              //   this.oBatchDialog.close();
+              // }
+  
+  
+  
+            } else if (sType === "addNew") {
+              var setItemRef;
+              var getRefItem = addBatchModel.getProperty("/refItem");
+  
+              if (getRefItem !== "Add New") {
+                setItemRef = getRefItem;
+              } else {
+                setItemRef = BatchObj[0].Material + "|" + BatchObj[0].ItemNo;
               }
-              // ComponentTemp.push(getObjectUpdate);
-            });
-            // this._UpdateTemp(ComponentTemp);
+              Object.entries(BatchObj).forEach(async ([key, val],index) => {
+                await this._TimeOutToCalConvert(val, index, sType);
+  
+                var getObjectUpdate = this.getDataModel(sType, index);
+                console.log(getObjectUpdate)
+                getObjectUpdate.RefItem = setItemRef;
+                // this._PassValueToCalConvert(val, UpdateIndex, sType);
+  
+                // val.Actual = this.calculateActual(
+                //   val.MeterBefore,
+                //   val.MeterAfter
+                // );
+                // if (val.InOut === false && val.ScreenType === "02") {
+                //   val.Qty = this.calculateActual(
+                //     BatchObj[0].MeterBefore,
+                //     BatchObj[0].MeterAfter
+                //   );
+                // }
+  
+                // if (val.InOut === true && val.ScreenType === "02") {
+                //   var getVolObs = await this.convertObs(
+                //     val.Location,
+                //     val.Density,
+                //     val.TempBefore,
+                //     val.TempAfter,
+                //     val.DipBefore,
+                //     val.DipAfter
+                //   );
+                //   if (getVolObs) {
+                //     val.VolumeObs = getVolObs;
+                //     val.Qty = getVolObs;
+                //   }
+                // }
+                ComponentList.push(getObjectUpdate);
+                this._TempModel.push(getObjectUpdate);
+                if (index + 1 === sBatchObj.length) {
+  
+                  
+                  this._UpdateTemp(this._TempModel);
+                  oModel.refresh(true);
+                  this.oBatchDialog.setBusy(false);
+                  this.oBatchDialog.close();
+             
+  
+                }
+                // ComponentTemp.push(getObjectUpdate);
+              });
+              // this._UpdateTemp(ComponentTemp);
+              // oModel.refresh(true);
+              // this.oBatchDialog.close();
+            }
             // oModel.refresh(true);
             // this.oBatchDialog.close();
+            // this.oBatchDialog.destroy();
+            // oModel.refresh(true);
+            // this.oBatchDialog.close();
+  
+            // oModel.refresh(true);
           }
-          // oModel.refresh(true);
-          // this.oBatchDialog.close();
-          // this.oBatchDialog.destroy();
-          // oModel.refresh(true);
-          // this.oBatchDialog.close();
-
-          // oModel.refresh(true);
+        }else{
+          MessageBox.warning("โปรดทำการสร้าง Item ก่อน Add")
         }
+   
 
       },
       _returnValidate: function (sElment, sType, sVal, sText) {

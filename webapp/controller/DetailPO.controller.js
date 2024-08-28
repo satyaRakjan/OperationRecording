@@ -214,6 +214,8 @@ sap.ui.define(
         oModel.refresh(true)
       
         if (this._PassDB.OrderType === "FL01") {
+          // var getConvertQty = await  this._ConvertUom("ID00471-00000","BL-2418121","LOB","L30","205.000","0.8626");
+          // console.log(getConvertQty)
           await this._CalWeight(oModel);
           jQuery.sap.storage(jQuery.sap.storage.Type.local).put("ListPOModel", this._PassDB);
 
@@ -245,6 +247,50 @@ sap.ui.define(
         // oModel.setProperty("/ProductionOrder", results[2].results[0]);
 
 
+      },
+      _ConvertUom: async function (sMatCode,sBatch,sUnit,sConvertUnit,sQty,sDen) {
+        try {
+          var getConvertQty = await new Promise((resolve, reject) => {
+            var setPath =
+              "/ConvertUoMSet(ProductCode='" +
+              encodeURIComponent(sMatCode) +
+              "',Plant='" +
+              encodeURIComponent(this._Plant) +
+              "',Batch='" +
+              encodeURIComponent(sBatch) +
+              "',UoMIn='" +
+              encodeURIComponent(sUnit) +
+              "',UoMOut='" +
+              encodeURIComponent(sConvertUnit) +
+              "',QuantityIn=" +
+              encodeURIComponent(sQty + "m") +
+              ",TempDegree=" +
+              encodeURIComponent(0 + "m") +
+              ",Density=" +
+              encodeURIComponent(sDen + "m") +
+              ",DenDV=" +
+              true +
+              ")";
+              
+            this._oModel.read(setPath, {
+              method: "GET",
+              success: (oData) => {
+                  console.log(oData)
+                resolve(oData.QuantityOut);
+              },
+              error: (oError) => {
+                console.error(oError);
+                reject(0);
+              },
+            });
+          });
+  
+          return getConvertQty
+        } catch (error) {
+            return 0
+        }
+                  
+ 
       },
       _CalWeight: async function (sModel) {
         try {
@@ -285,45 +331,48 @@ sap.ui.define(
           ]);
          
           var getConvertUnit = "";
+          console.log(getUnit)
           var FoundUnit = getUnit.results.find(sVal => sVal.UoM !== this._PassDB.Unit);
           if (FoundUnit) {
             getConvertUnit = FoundUnit.UoM
           }
           
-          var getConvertQty = await new Promise((resolve, reject) => {
-            var setPath =
-              "/ConvertUoMSet(ProductCode='" +
-              encodeURIComponent(this._PassDB.ProductCode) +
-              "',Plant='" +
-              encodeURIComponent(this._Plant) +
-              "',Batch='" +
-              encodeURIComponent("") +
-              "',UoMIn='" +
-              encodeURIComponent(this._PassDB.Unit) +
-              "',UoMOut='" +
-              encodeURIComponent(getConvertUnit) +
-              "',QuantityIn=" +
-              encodeURIComponent(1 + "m") +
-              ",TempDegree=" +
-              encodeURIComponent(0 + "m") +
-              ",Density=" +
-              encodeURIComponent(0 + "m") +
-              ",DenDV=" +
-              true +
-              ")";
+          var getConvertQty = await  this._ConvertUom(this._PassDB.ProductCode,"",this._PassDB.Unit,getConvertUnit,1,0);
+          // await new Promise((resolve, reject) => {
+          //   var setPath =
+          //     "/ConvertUoMSet(ProductCode='" +
+          //     encodeURIComponent(this._PassDB.ProductCode) +
+          //     "',Plant='" +
+          //     encodeURIComponent(this._Plant) +
+          //     "',Batch='" +
+          //     encodeURIComponent("") +
+          //     "',UoMIn='" +
+          //     encodeURIComponent(this._PassDB.Unit) +
+          //     "',UoMOut='" +
+          //     encodeURIComponent(getConvertUnit) +
+          //     "',QuantityIn=" +
+          //     encodeURIComponent(1 + "m") +
+          //     ",TempDegree=" +
+          //     encodeURIComponent(0 + "m") +
+          //     ",Density=" +
+          //     encodeURIComponent(0 + "m") +
+          //     ",DenDV=" +
+          //     true +
+          //     ")";
               
-            this._oModel.read(setPath, {
-              method: "GET",
-              success: (oData) => {
-                
-                resolve(oData.QuantityOut);
-              },
-              error: (oError) => {
-                console.error(oError);
-                reject(0);
-              },
-            });
-          });
+          //   this._oModel.read(setPath, {
+          //     method: "GET",
+          //     success: (oData) => {
+          //         console.log(oData)
+          //       resolve(oData.QuantityOut);
+          //     },
+          //     error: (oError) => {
+          //       console.error(oError);
+          //       reject(0);
+          //     },
+          //   });
+          // });
+
          
           if (matCodeBom) {
             this._PassDB["matCodeBom"] = matCodeBom.ProductCode;
@@ -346,7 +395,6 @@ sap.ui.define(
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
-                    
                     resolve(oData.Density30);
                   },
                   error: (oError) => {
@@ -404,8 +452,10 @@ sap.ui.define(
                  
                 }
                 this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-              }else if(this._PassDB.Unit === "KG" || this._PassDB.Unit === "EA"){
+              }else if(this._PassDB.Unit === "KG"){
+      
                 if (parseFloat(getDen) > 0) {
+                  console.log(foundProduct)
                   if(foundProduct){
                     if(parseFloat(foundProduct.L_KG) > 0 ){
                       weightPerUnit = parseFloat(foundProduct.L_KG);
@@ -451,10 +501,6 @@ sap.ui.define(
             }
 
           }
-
-
-
-
         } catch (error) {
           console.error(error)
         }
