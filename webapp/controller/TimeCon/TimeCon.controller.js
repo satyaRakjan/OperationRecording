@@ -357,7 +357,7 @@ sap.ui.define(
         // }
       },
       _convertDate: function (decimalHours) {
-        console.log(decimalHours)
+        
         // const hours = Math.floor(decimalHours);
 
         // const minutes = Math.round((decimalHours - hours) * 60);

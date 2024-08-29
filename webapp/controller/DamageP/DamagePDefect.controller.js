@@ -227,7 +227,7 @@ sap.ui.define(
           .then(function (results) {
             var setTemp = true;
             var oDataLog = [];
-              console.log(results[0].results)
+              
             
             if (results[0].results.length > 0) {
               
@@ -240,7 +240,7 @@ sap.ui.define(
               if (componentTemp.length > 0) {
                 setTemp = false;
                 oDataLog = componentTemp;
-                console.log(oDataLog)
+                
                 oModel.setProperty("/Sloc", oDataLog[0].Location);
               } else {
                 oModel.setProperty("/Sloc", "");
@@ -378,11 +378,11 @@ sap.ui.define(
             if (results[0].results.length > 0) {
 
             } else {
-              console.log(componentTemp)
+              
               if (componentTemp.length > 0) {
 
               } else {
-                console.log(true)
+                
                 resultArray.forEach((object, index) => {
                   object["DefectList"].forEach((DefectList, index2) => {
                     that._TempModel.push(DefectList)

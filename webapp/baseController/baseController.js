@@ -101,15 +101,15 @@ sap.ui.define([], function () {
                             ",DenDV=" +
                             sDV +
                             ")";
-                            console.log(setPath)
+                            
                         sModel.read(setPath, {
                             method: "GET",
                             success: (oData) => {
-                                console.log(oData)
+                                
                                 resolve(oData.QuantityOut);
                             },
                             error: (oError) => {
-                                console.log(oError)
+                                
                                 reject(0.000);
                             },
                         });

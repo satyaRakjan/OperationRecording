@@ -1296,11 +1296,11 @@ sap.ui.define(
                 "Withdrawal Qty"
               )
             );
-            console.log(Qty)
+            
             Qty.onChange();
           } else if (val.InOut === true) {
             Qty = this._FormElement(getContent,  0, 7);
-            console.log(Qty)
+            
             checkValidate.push(
               this._returnValidate(
                 this._FormElement(getContent, 0, 7),
@@ -1409,7 +1409,7 @@ sap.ui.define(
                 await this._TimeOutToCalConvert(val, index, sType);
   
                 var getObjectUpdate = this.getDataModel(sType, index);
-                console.log(getObjectUpdate)
+                
                 getObjectUpdate.RefItem = setItemRef;
                 // this._PassValueToCalConvert(val, UpdateIndex, sType);
   
@@ -1930,8 +1930,8 @@ sap.ui.define(
       _getNewStructure: async function (sDailogName, sSetType, sSetPath, sGetObj, sSelected) {
         var batchForm,getContent;
   
-        // console.log(sSetType)
-        // console.log(sSetPath.match(/(\d+)/))
+        // 
+        // 
         // _FormElement
         if (sSetType === "EditPath" || sSetType ===  "addNew") {
           batchForm = Fragment.byId(
@@ -1976,7 +1976,7 @@ sap.ui.define(
         }
 
         const getUnitSel = this._GetElementUnit(getContent, 0, setIndexElm);
-        console.log(getUnitSel)
+        
         const uniqueArray = this.removeDuplicateObjects(getUnitList.results);
         if (sDailogName === "Code") {
           this.upDateModel(sSetType, sSetPath, "Material", sSelected.ProductCode);
@@ -1988,7 +1988,7 @@ sap.ui.define(
           this.upDateModel(sSetType, sSetPath, "Unit", sSelected.Unit);
           this.upDateModel(sSetType, sSetPath, "SelectUnit", sSelected.Unit);
           this.upDateModel(sSetType, sSetPath, "BaseUnit", sSelected.Unit);
-          console.log(sSelected)
+          
           //  getDen = await this.findDensity(getModel.Material,getModel.Plant,getModel.Batch);
           //  this.upDateModel(sSetType, sSetPath, "Density", getDen);
           // this.upDateModel(sSetType, sSetPath, "BaseUnit", sSelected.BaseUnit);
@@ -3403,7 +3403,7 @@ sap.ui.define(
       },
       upDateModel: function (sType, sIndex, sField, sVal) {
         var getModel;
-        console.log(sType)
+        
         if (sType === "addNew") {
           getModel = this.oBatchDialog.getModel("dialog");
           getModel.setProperty("/listItem/" + sIndex + "/" + sField, sVal);
@@ -3597,7 +3597,7 @@ sap.ui.define(
                   }
   
                 } else if (sUnit === sSelectUnit) {
-                  console.log(true)
+                  
                   this.upDateModel( sType, sIndex, "ParallelQty", conVertUnit);
                   this.upDateModel( sType, sIndex, "ParallelUoM", setUnitOut);
                   if (sConvertUnit === "KG") {
@@ -3607,7 +3607,7 @@ sap.ui.define(
                     this.upDateModel( sType, sIndex, "ConvertQty", "0.000");
                     this.upDateModel( sType, sIndex, "ConvertUnit", "");
                   } else {
-                    console.log(true)
+                    
                     var conVertQty = await this.convertUom(
                       sMat,
                       sPlant,
@@ -3773,7 +3773,7 @@ sap.ui.define(
         } else if (sProperty === "ConvertQty") {
 
           if (sUse === "Enabled") {
-            console.log(sConvertUnit)
+            
             // result = true
             if (sSelectUnit === sConvertUnit) {
               result = true
@@ -3797,8 +3797,8 @@ sap.ui.define(
 
           }
         } else if (sProperty === "ParallelQty") {
-          console.log(sParallelUoM)
-          console.log(sSelectUnit)
+          
+          
           if (sUse === "Enabled") {
             if (sSelectUnit === sParallelUoM) {
               result = true
@@ -3895,7 +3895,7 @@ sap.ui.define(
         var getSelectedIndex = oEvent.getSource().getSelectedIndex();
         var getText = oEvent.getSource().getSelectedButton().getText();
         var getObject = this.getDataModel(sType, sIndex);
-        console.log(getObject)
+        
         if (getSelectedIndex === 0) {
           this.upDateModel(sType, sIndex, "SelectUnit", getObject.Unit);
           // batchDialogModel.setProperty("/SelectUnit", getObj.Unit);

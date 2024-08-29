@@ -211,7 +211,7 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-              console.log(oDataCopie)
+              
 
               this.getTable.setBusy(false);
               var ComponentTemp = oModel.getProperty("/ComponentTemp");
@@ -371,6 +371,8 @@ sap.ui.define(
         oModel.refresh(true);
       },
       _handleAdd: function (oEvent) {
+        var oModel = this.getView().getModel("TimeConPO");
+        var getProductDate = oModel.getProperty("/PoModel/ScheduledDate");
         // this._PassDB.Confirm
         var setoBJ = {
           Order: this._PassDB.Order,
@@ -382,7 +384,7 @@ sap.ui.define(
           Confirmation: "0000000000",
           OrderType: "",
           MRPController: "",
-          ExeStartDate: this.JSFormatDate(this._SchedDate),
+          ExeStartDate: this.JSFormatDate(getProductDate),
           ExeStartTime: this._formatTime("00:00:00"),
           ExeEndDate: "0000-00-00",
           ExeEndTime: this._formatTime("00:00:00"),
@@ -835,15 +837,23 @@ sap.ui.define(
         });
       },
       _handlePost: function (oEvent) {
+        var oModel = this.getView().getModel("TimeConPO");
         var tableTimeConPO = this.getView().byId("tableTimeConPO");
-        var getDate = tableTimeConPO.getItems()[0].getBindingContext("TimeConPO").getObject().ExeStartDate;
-
+        var getProductDate = oModel.getProperty("/PoModel/ScheduledDate");
+ 
+        // var getDate = tableTimeConPO.getItems()[0].getBindingContext("TimeConPO").getObject().ExeStartDate;
+        const year = parseInt(getProductDate.substring(0, 4), 10);
+        const month = parseInt(getProductDate.substring(4, 6), 10) - 1; // Month is 0-indexed
+        const day = parseInt(getProductDate.substring(6, 8), 10);
+        
+        // Create a new Date object
+        const getDate = new Date(year, month, day);
 
         if (tableTimeConPO.getSelectedItems().length === 0) {
           MessageBox.error("กรุณาเลือกรายการก่อน Send");
         } else {
-          var parts = getDate.split("-");
-          var newDate = new Date(parts[0], parts[1] - 1, parts[2]);
+          // var parts = getDate.split("-");
+          // var newDate = new Date(parts[0], parts[1] - 1, parts[2]);
 
           var getTableMode = tableTimeConPO.getMode();
           this._PostDateDialog.then(
@@ -851,7 +861,7 @@ sap.ui.define(
               Fragment.byId(
                 this.createId("PostingDateDialog"),
                 "PostingDate"
-              ).setDateValue(newDate);
+              ).setDateValue(getDate);
               this.oBatchDialog = oDialog;
               oDialog.open();
             }.bind(this)
@@ -1256,7 +1266,7 @@ sap.ui.define(
         // var getApprove = oCell.getProperty("Confirmation");
         // if (getApprove == "0000000000" || getApprove == "") {
         var that = this;
-        console.log(getObject)
+        
         if (getObject.Confirmation === "0000000000" || getObject.Confirmation.length === 0 || getObject.Cancelled === false) {
           MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getObject.ItemNo, {
             actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],

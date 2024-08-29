@@ -932,14 +932,14 @@ sap.ui.define(
         var newBatch = this._getNewStructure(false, this._PCId);
         if (this._detectScreenType() === "01") {
           var getDen = await this.findDensity(newBatch);
-          console.log(getDen)
+          
           if (getDen) {
             newBatch.Density = 1;
             // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Density", getDen);
           }
         }
         var getDen30 = await this.Density30(newBatch.Material, newBatch.Plant, newBatch.Batch);
-        console.log(getDen30)
+        
         if (getDen30) {
           newBatch.Density30 = getDen30;
           // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Density30", getDen30);
@@ -1217,7 +1217,7 @@ sap.ui.define(
         if (sType === "Many") {
           addBatchModel = this.oBatchDialog.getModel("dialog");
           BatchObj = addBatchModel.getProperty("/listItem");
-          console.log(BatchObj)
+          
         } else {
           addBatchModel = this.oBatchDialog.getModel();
           // this._PassValueToCalConvert(addBatchModel.getObject("/"),0,sType);
@@ -2983,7 +2983,7 @@ sap.ui.define(
                 }
 
               } else if (sUnit === sSelectUnit) {
-                console.log(true)
+                
                 callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", conVertUnit);
                 callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", setUnitOut);
                 if (sConvertUnit === "KG") {
@@ -2993,7 +2993,7 @@ sap.ui.define(
                   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", "0.000");
                   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", "");
                 } else {
-                  console.log(true)
+                  
                   var conVertQty = await this.convertUom(
                     sMat,
                     sPlant,
@@ -3467,11 +3467,11 @@ sap.ui.define(
               "',Batch='" +
               encodeURIComponent(sBatch) +
               "')";
-            console.log(setPath)
+            
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-                console.log(oData)
+                
                 resolve(oData.Density30);
               },
               error: (oError) => {
@@ -5912,7 +5912,7 @@ sap.ui.define(
         var result = "0.000";
         if (sScreenType === "04" || sScreenType === "01") {
           if (sType === "ConvertQty") {
-            console.log(sConvertQty)
+            
             result = sConvertQty
           } else if (sType === "ParallelQty") {
             if (sCWM === true && sParallelUoM === "KG") {
@@ -6413,11 +6413,11 @@ sap.ui.define(
                   ",DenDV=" +
                   this._checkDA +
                   ")";
-                console.log(setPath)
+                
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
-                    console.log(oData)
+                    
                     resolve(oData.QuantityOut);
                   },
                   error: (oError) => {
@@ -6607,7 +6607,7 @@ sap.ui.define(
             var getConvertUnit = UnitList.find((obj) => obj.UoM !== sSelected.Unit);
             var getConvertUniqUnit = UnitList.find((obj) => obj.UoM !== this._PassDB.BaseUnit && obj.UoM !== "KG");
             var setUnitConvert;
-            console.log(getConvertUniqUnit)
+            
             if(getConvertUniqUnit){
               setUnitConvert = getConvertUniqUnit.UoM;
             }else{
@@ -6619,7 +6619,7 @@ sap.ui.define(
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MatGrp", filteredProducts.MatGrp);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "CWM", filteredProducts.CWM);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Unit", filteredProducts.Unit);
-            console.log(sSelected)
+            
             // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BaseUnit", filteredProducts.Unit);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "SelectUnit", filteredProducts.Unit);
             if (filteredProducts.CWM === true && sSelected.UoMParallel === "KG") {
@@ -6678,7 +6678,7 @@ sap.ui.define(
             setPath = this.HelpAddNew.sPath;
 
             setType = "EditPath";
-            console.log(this.oBatchDialog)
+            
             getObject = callFunction.getDataModel(this.oBatchDialog, setType, setPath);
 
           } else {
@@ -6842,7 +6842,7 @@ sap.ui.define(
           this._getUpdateStruture("Batch", sType, sIndex, getObject, filteredBatchLists);
           this._PassValueToCalConvert(getObject, sIndex, sType);
         } else {
-          // console.log(getInputValue)
+          // 
           // if(getInputValue){
           //   oInput.setValueState("Error");
           //   oInput.setValueStateText("ไม่มี Batch นี้");

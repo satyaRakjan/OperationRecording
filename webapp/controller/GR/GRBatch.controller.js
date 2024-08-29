@@ -165,14 +165,14 @@ sap.ui.define(
         var oModel = this.getView().getModel("GRBatch");
         var getComponentGI = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", this._currentPO)]);
         
-        console.log(getComponentGI)
+        
         if(getComponentGI){
           
           oModel.setProperty("/BatchGI",getComponentGI.Batch)
         }
 
         var matCodeBom = getComponentGI.results.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
-        console.log(matCodeBom)
+        
         if (this._POModel.OrderType === "BL01" && this._POModel.MRPController === "I03") {
         
           if (getComponentGI.results.length > 0) {
@@ -205,7 +205,7 @@ sap.ui.define(
           // var getComponentDP = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", this._currentPO)]);
           if (getComponentGI.results.length > 0) {
             var getMatGI = getComponentGI.results.find(obj => obj.ProductCode.startsWith("F") || obj.ProductCode.startsWith("V")|| obj.ProductCode.startsWith("R")|| obj.ProductCode.startsWith("I"));
-            console.log(getMatGI)
+            
 
             if(getMatGI){
              var getMatDen30  = await this.Density30(getMatGI.ProductCode, getMatGI.Plant, getMatGI.Batch);
@@ -401,7 +401,7 @@ sap.ui.define(
             ///batch
             var batchDB = results[2].results;
             var batchGI = oModel.setProperty("/BatchGI");
-            console.log(batchGI)
+            
             if(batchGI)
             batchDB.sort((a, b) => {
               if (b.Batch === batchGI) {
@@ -436,7 +436,7 @@ sap.ui.define(
             //DB
             var oDataDB = results[5].results;
 
-            console.log(that._PassDB)
+            
             if (that.haveReqQty === true && that._POModel.BatchNo !== "" && that._PassDB.BatchFlag === true) {
               var getBatch = [...oDataDB].filter(function (obj) {
                 return (
@@ -752,7 +752,7 @@ sap.ui.define(
           setParallelUom = "KG";
           if (getConvertList && this._detectScreenType() === "01") {
             var getConvertListUniq = getUnitUom.find((obj) => obj.UoM !== this._PassDB.BaseUnit && obj.UoM !== "KG");
-            console.log(getConvertListUniq)
+            
              if(getConvertListUniq){
                setConvertUnit = getConvertListUniq.UoM
              }else{
@@ -1162,7 +1162,7 @@ sap.ui.define(
         var allTrue = checkValidate.every(function (value) {
           return value === true;
         });
-        console.log(checkValidate)
+        
         if (allTrue) {
           this.oBatchDialog.setBusy(true);
           var setBatch;
@@ -1742,7 +1742,7 @@ sap.ui.define(
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-                  console.log(oData)
+                  
                 resolve(oData.Density30);
               },
               error: (oError) => {
@@ -3448,7 +3448,7 @@ sap.ui.define(
               setDV = true;
               if(parseFloat(sDensity30) === 0){
                 setDen = getDenGI;
-                console.log(true)
+                
                 conVertUnit = await callFunction.convertUom(
                   this._oModel,
                   sMat,
@@ -3494,7 +3494,7 @@ sap.ui.define(
               );
             }else{
               setDen = 0;
-              console.log(true)
+              
               setDV = true;
               conVertUnit = await callFunction.convertUom(
                 this._oModel,

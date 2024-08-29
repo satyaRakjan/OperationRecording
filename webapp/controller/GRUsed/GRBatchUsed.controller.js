@@ -470,7 +470,7 @@ sap.ui.define(
         var setParallelUom = "";
         var getConvertList = getUnitUom.find((obj) => obj.UoM !== this._PassDB.Unit);
         
-          console.log(getUnitUom)
+          
         if (this._PassDB.CWM === true) {
           setParallelUom = "KG";
         } else {

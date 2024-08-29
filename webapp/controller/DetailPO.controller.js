@@ -215,7 +215,7 @@ sap.ui.define(
       
         if (this._PassDB.OrderType === "FL01") {
           // var getConvertQty = await  this._ConvertUom("ID00471-00000","BL-2418121","LOB","L30","205.000","0.8626");
-          // console.log(getConvertQty)
+          // 
           await this._CalWeight(oModel);
           jQuery.sap.storage(jQuery.sap.storage.Type.local).put("ListPOModel", this._PassDB);
 
@@ -275,7 +275,7 @@ sap.ui.define(
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-                  console.log(oData)
+                  
                 resolve(oData.QuantityOut);
               },
               error: (oError) => {
@@ -331,7 +331,7 @@ sap.ui.define(
           ]);
          
           var getConvertUnit = "";
-          console.log(getUnit)
+          
           var FoundUnit = getUnit.results.find(sVal => sVal.UoM !== this._PassDB.Unit);
           if (FoundUnit) {
             getConvertUnit = FoundUnit.UoM
@@ -363,7 +363,7 @@ sap.ui.define(
           //   this._oModel.read(setPath, {
           //     method: "GET",
           //     success: (oData) => {
-          //         console.log(oData)
+          //         
           //       resolve(oData.QuantityOut);
           //     },
           //     error: (oError) => {
@@ -409,7 +409,7 @@ sap.ui.define(
             } else {
               getDen = 0;
             }
-            console.log(getDen)
+            
             //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
             this._PassDB["originDen"] = getDen;
             this._PassDB["DA"] = getDen;
@@ -417,8 +417,8 @@ sap.ui.define(
               this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
 
             }
-            console.log(this._PassDB)
-            console.log(matCodeBom)
+            
+            
             if (this._PassDB.MRPController === "F60" && foundProduct) {
              
               weightPerUnit = parseFloat(foundProduct.L_KG);
@@ -455,7 +455,7 @@ sap.ui.define(
               }else if(this._PassDB.Unit === "KG"){
       
                 if (parseFloat(getDen) > 0) {
-                  console.log(foundProduct)
+                  
                   if(foundProduct){
                     if(parseFloat(foundProduct.L_KG) > 0 ){
                       weightPerUnit = parseFloat(foundProduct.L_KG);
