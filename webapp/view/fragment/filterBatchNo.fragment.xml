@@ -32,14 +32,14 @@
 					formatOptions: {showMeasure: false}
 				}"
 					unit="{UoMParallel}" />
-					<ObjectNumber id="_IDGenTextDisplayRemainStock"
+				<ObjectNumber id="_IDGenTextDisplayRemainStock"
 					number="{
 					parts:[{path:'RemainStock'},{path:'UoM'}],
 					type: 'sap.ui.model.type.Currency',
 					formatOptions: {showMeasure: false}
 				}"
 					unit="{UoM}" />
-					<ObjectNumber id="_IDGenTextDisplayRemainStockParrallel"
+				<ObjectNumber id="_IDGenTextDisplayRemainStockParrallel"
 					number="{
 					parts:[{path:'RemainStockParrallel'},{path:'UoMParallel'}],
 					type: 'sap.ui.model.type.Currency',
@@ -47,6 +47,7 @@
 				}"
 					unit="{UoMParallel}" />
 				<Text id="_IDGenText1" text="{Batch}" />
+				<Text id="_IDGenTextCellCustomerBatch" text="{CustomerBatch}" />
 			</cells>
 		</ColumnListItem>
 		<columns>
@@ -105,6 +106,14 @@
 					<Text id="_IDGenText3" text="Batch No." />
 				</header>
 			</Column>
+
+			<Column id="_IDGenColumnCustomerBatch">
+				<header>
+					<Text id="_IDGenTextCustomerBatch" text="Customer Batch" />
+				</header>
+			</Column>
+
+			
 
 			
 

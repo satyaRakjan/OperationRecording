@@ -132,6 +132,9 @@
                     text="{DetailPo>/ProductionOrder/SalesOrder}" />
                 <ObjectStatus id="_IDGenObjectStatus7" title="Customer"
                     text="{path: 'DetailPo>/ProductionOrder/OwnerShip',formatter: '.removeLeadingZerost'}   {DetailPo>/ProductionOrder/OwnerShipName}" />
+                    
+                <ObjectAttribute id="_IDGenObjectInkjet" title="Inkjet" active="true"
+                    text="{DetailPo>/ProductionOrder/Inkjet}" />
                 <ObjectAttribute id="_IDGenObjectStatusSL" title="Shelf Life" active="true"
                     text="{DetailPo>/ProductionOrder/ShelfLife} ({DetailPo>/ProductionOrder/PeriodShelfLife})" />
                 <!-- <ObjectAttribute id="_IDGenObjectAttribute2" active="true"

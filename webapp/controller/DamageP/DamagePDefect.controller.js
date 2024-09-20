@@ -921,6 +921,7 @@ sap.ui.define(
         if(sNew === true){
           return false;
         }else{
+          console.log(sGI)
           if (sGI === true) {
             if (GI_CANCEL === false && CancelConfirm === false) {
               return false;
@@ -939,7 +940,7 @@ sap.ui.define(
                 return true;
               }
             }else{
-              return false;
+              return true;
             }
             // if(sNotPost === true && sNotPostApp === false){
             //   if(GI_CANCEL === false && CancelConfirm === false ){

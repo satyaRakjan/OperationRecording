@@ -16,6 +16,7 @@
 
 				<Text id="_IDGenText2" text="{UoM}" />
 				<Text id="_IDGenTextSupplierBatch" text="{SupplierBatch}" />
+				<Text id="_IDGenTextCellCustomerBatch" text="{CustomerBatch}" />
 				
 			</cells>
 		</ColumnListItem>
@@ -37,9 +38,15 @@
 				</header>
 			</Column>
 			
-			<Column id="_IDGenColumnMCHSupplierBatch" hAlign="End">
+			<Column id="_IDGenColumnMCHSupplierBatch" >
 				<header>
 					<Text id="_IDGenTextaMCHSupplierBatch" text="Supplier Batch" />
+				</header>
+			</Column>
+
+			<Column id="_IDGenColumnCustomerBatch" hAlign="End">
+				<header>
+					<Text id="_IDGenTextCustomerBatch" text="Customer Batch" />
 				</header>
 			</Column>
 			

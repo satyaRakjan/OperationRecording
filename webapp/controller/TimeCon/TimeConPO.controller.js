@@ -652,6 +652,7 @@ sap.ui.define(
           // return true;
         }
       },
+      
       statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp, sEdit) {
         
         if (sTemp === true) {
