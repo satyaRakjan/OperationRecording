@@ -800,6 +800,49 @@ sap.ui.define(
           }.bind(this)
         );
       },
+      checkAllPlantPress : async function (oEvent) {
+        var oModel = this.getView().getModel("GI");
+        var oModelDialog = oEvent.getSource().getParent().getModel("dialog");
+        var oContext = oModelDialog.getProperty("/Detail");
+        var SPlitparts = oContext.ProductCode.split("-");
+        var that = this;
+        var checkAll = oEvent.getParameter("selected");
+        var filterHelpBatch = [
+          // new Filter("Plant", "EQ", oData.Plant),
+          new Filter("ProductCode", "EQ", oContext.ProductCode),
+          new Filter("URStock", "NE", "0.000"),
+          new Filter("ProductCode", "StartsWith", SPlitparts[0]),
+        ];
+        if(checkAll === true){
+    
+        }else{
+          filterHelpBatch.push(new Filter("Plant", "EQ", oContext.Plant))
+        }
+        try {
+          console.log(filterHelpBatch)
+          var getBatchHelpList = await this.fetchOdata("BatchHelpSet", filterHelpBatch);
+          // You can now use getBatchHelpList here
+          var setBatchList =[];
+          if(getBatchHelpList.Data.results){
+            setBatchList = getBatchHelpList.Data.results;
+          }
+          var TableFilterBatch = Fragment.byId(
+            that.createId("filterBatch"),
+            "BatchNoDialog"
+          );
+          oModel.setProperty("/BatchHelpList", [... setBatchList]);
+          oModel.refresh(true);
+          TableFilterBatch.setModel(oModel);
+
+        
+          
+
+        } catch (error) {
+          
+          // Handle any errors that occurred during the fetch
+          MessageBox.error('Error fetching batch help list:', error);
+        }
+      },
       onEditBatch: async function (oEvent) {
         var oButton = oEvent.getSource();
         var oModel = this.getView().getModel("GI");
@@ -839,6 +882,8 @@ sap.ui.define(
             that._editDialgo = oDialog;
             oView.addDependent(oDialog);
             oDialog.setModel(oDialogModel, "dialog");
+            Fragment.byId(that.createId("EditBatch"), "checkAllPlant").setSelected(false);
+            Fragment.byId(that.createId("EditBatch"), "BatchIuput").setValue("");
             oDialog.open();
           });
         } catch (error) {
@@ -852,7 +897,9 @@ sap.ui.define(
       _onSaveEdit: function (sEvent) {
         var that = this;
         var getObject =this._editDialgo.getModel("dialog").getProperty("/Detail");
-        var getBatchList =this._editDialgo.getModel("dialog").getProperty("/listBatch");
+        // var getBatchList =this._editDialgo.getModel("dialog").getProperty("/listBatch");
+        var oModel = this.getView().getModel("GI");
+        var getBatchList = oModel.getProperty("/BatchHelpList");
         
         var BatchIuput = Fragment.byId(
           that.createId("EditBatch"),
@@ -926,15 +973,20 @@ sap.ui.define(
         // callFunction.getDataModel(this.oBatchDialog, setType, setPath);
         var oModel = this.getView().getModel("GI");
         var BatchList = oModel.getProperty("/BatchHelpList");
-        var filteredBatchLists = BatchList.find(
-          (product) => product.Batch === getInputValue
-        );
-        if (filteredBatchLists) {
-          BatchIuput.setValue(filteredBatchLists.Batch)
-        } else {
-          BatchIuput.setValue( getInputValue.toUpperCase())
-         
+        console.log(BatchList)
+        if (typeof getInputValue === 'undefined') {
+        }else{
+          var filteredBatchLists = BatchList.find(
+            (product) => product.Batch === getInputValue
+          );
+          if (filteredBatchLists) {
+            BatchIuput.setValue(filteredBatchLists.Batch)
+          } else {
+            BatchIuput.setValue(getInputValue.toUpperCase())
+           
+          }
         }
+       
 
       },
 

@@ -331,13 +331,15 @@ sap.ui.define(
           ]);
          
           var getConvertUnit = "";
-          
+          console.log(getUnit.results)
+          console.log(matCodeBom)
           var FoundUnit = getUnit.results.find(sVal => sVal.UoM !== this._PassDB.Unit);
           if (FoundUnit) {
             getConvertUnit = FoundUnit.UoM
           }
-          
+          console.log(getConvertUnit)
           var getConvertQty = await  this._ConvertUom(this._PassDB.ProductCode,"",this._PassDB.Unit,getConvertUnit,1,0);
+          console.log(getConvertQty)
           // await new Promise((resolve, reject) => {
           //   var setPath =
           //     "/ConvertUoMSet(ProductCode='" +
@@ -418,13 +420,14 @@ sap.ui.define(
 
             }
             
-            
+
+            console.log(this._PassDB.Unit)
             if (this._PassDB.MRPController === "F60" && foundProduct) {
              
               weightPerUnit = parseFloat(foundProduct.L_KG);
               this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
             } else {
-
+              // console.log(this._PassDB.Unit)
               if (this._PassDB.Unit === "CAR" && foundProduct) {
        
                 weightPerUnit = parseFloat(foundProduct.L_KG);
@@ -452,29 +455,43 @@ sap.ui.define(
                  
                 }
                 this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-              }else if(this._PassDB.Unit === "KG"){
-      
-                if (parseFloat(getDen) > 0) {
-                  
-                  if(foundProduct){
-                    if(parseFloat(foundProduct.L_KG) > 0 ){
-                      weightPerUnit = parseFloat(foundProduct.L_KG);
+              }else if(this._PassDB.Unit === "KG" || this._PassDB.Unit === "EA"){
+                if(getConvertUnit === "KG") {
+                  if (parseFloat(getDen) > 0) {
+                    if(foundProduct){
+                      if(parseFloat(foundProduct.L_KG) > 0 ){
+                        weightPerUnit = parseFloat(foundProduct.L_KG);
+                      }else{
+                        weightPerUnit = parseFloat(getConvertQty);
+                      }
+  
                     }else{
                       weightPerUnit = parseFloat(getConvertQty);
+  
                     }
-
+  
+                    this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
                   }else{
-                    weightPerUnit = parseFloat(getConvertQty);
-
+                    
+                    this._PassDB["weightPerUnit"] = 0;
+                    this._PassDB["weightLower"] = 0;
+                    this._PassDB["weightHigher"] = 0;
+                  }
+                }else{
+                  if (parseFloat(getDen) > 0) {
+                   
+                    weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
+                    
+                    this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+                  } else {
+  
+                    this._PassDB["weightPerUnit"] = 0;
+                    this._PassDB["weightLower"] = 0;
+                    this._PassDB["weightHigher"] = 0;
                   }
 
-                  this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-                }else{
-                  
-                  this._PassDB["weightPerUnit"] = 0;
-                  this._PassDB["weightLower"] = 0;
-                  this._PassDB["weightHigher"] = 0;
                 }
+            
           
               }else {
            
@@ -1106,7 +1123,7 @@ sap.ui.define(
             method: "GET",
             urlParameters: urlParameter,
             success: function (oData, response) {
-             
+             console.log(oData)
               resolve(oData.results);
             },
             error: function (req, status, oError) {
@@ -1116,7 +1133,27 @@ sap.ui.define(
           });
         });
 
-        // oModel.setProperty("/attachList", await getAttach);
+        // var urlParameter2 = {
+        //   SAPObjectType: " ",
+        // };
+        
+        // var getAttach2 = new Promise((resolve, reject) => {
+        //   that._AttachModel.read("/A_DocumentInfoRecordAttch(DocumentInfoRecordDocType='ZM5',DocumentInfoRecordDocNumber='17000000048',DocumentInfoRecordDocVersion='00',DocumentInfoRecordDocPart='000')/DocumentInfoRecordToAttachmentNavigation", {
+        //     method: "GET",
+        //     success: function (oData, response) {
+        //       console.log()
+        //       resolve(oData.results);
+        //     },
+        //     error: function (req, status, oError) {
+        //       console.error(oError)
+        //       reject([]);
+        //     }
+        //   });
+        // });
+        // console.log(await getAttach2)
+        
+
+        oModel.setProperty("/attachList", await getAttach);
 
         this._attachFile.then(async function (oDialog) {
           that._attachFileDialgo = oDialog;

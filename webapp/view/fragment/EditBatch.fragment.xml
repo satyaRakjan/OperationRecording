@@ -3,6 +3,17 @@
 	<Dialog id="editBatchDialog" title="Edit Batch">
 		<content>
 			<VBox class="sapUiSmallMargin" id="addFlushingformContainer">
+				<!-- <Label id="_IDGenLabelCheckBox" required="true" text="All Plant" /> -->
+				<CheckBox id="checkAllPlant" text="All Plant" selected="false" select="checkAllPlantPress" />
+				<!-- <Input id="BatchIuput" valueStateText="โปรดระบุ Batch No."
+					suggestionItems="{path: 'GI>/BatchHelpList'}"
+					showSuggestion="false" valueHelpRequest="_onHelpRequest($event ,'Batch')"
+					showValueHelp="true" showTableSuggestionValueHelp="true" suggest="onSuggestBatch"
+					suggestionItemSelected="onChangeBatch" liveChange="onChangeBatch">
+					<suggestionItems>
+						<core:Item id="_IDGenListItemWC" text="{GI>Batch}" />
+					</suggestionItems>
+				</Input> -->
 				<Label id="_IDGenLabel1" required="true" text="Batch No" />
 				<Input id="BatchIuput" valueStateText="โปรดระบุ Batch No."
 					suggestionItems="{path: 'GI>/BatchHelpList'}"
