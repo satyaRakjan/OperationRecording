@@ -1118,12 +1118,11 @@ sap.ui.define(
         };
         var that = this;
         this._AttachModel = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
-        var getAttach = new Promise((resolve, reject) => {
+        var  getAttach = await new Promise((resolve, reject) => {
           that._AttachModel.callFunction("/GetAllOriginals", {
             method: "GET",
             urlParameters: urlParameter,
-            success: function (oData, response) {
-             console.log(oData)
+            success: async function (oData, response) {
               resolve(oData.results);
             },
             error: function (req, status, oError) {
@@ -1133,32 +1132,41 @@ sap.ui.define(
           });
         });
 
-        // var urlParameter2 = {
-        //   SAPObjectType: " ",
-        // };
+        var listAttach = [];
+
+        await Promise.all(Object.entries(getAttach).map(async ([key, sAttach]) => {
+          try {
+            const getStatus = await new Promise((resolve, reject) => {
+              that._AttachModel.read(`/A_DocumentInfoRecordAttch(DocumentInfoRecordDocType='${sAttach.DocumentInfoRecordDocType}',DocumentInfoRecordDocNumber='${sAttach.DocumentInfoRecordDocNumber}',DocumentInfoRecordDocVersion='${sAttach.DocumentInfoRecordDocVersion}',DocumentInfoRecordDocPart='${sAttach.DocumentInfoRecordDocPart}')`, {
+                method: "GET",
+                success: function (oData, response) {
+                  resolve(oData.ExternalDocumentStatus);
+                },
+                error: function (req, status, oError) {
+                  console.error(oError);
+                  reject("90");
+                }
+              });
+            });
         
-        // var getAttach2 = new Promise((resolve, reject) => {
-        //   that._AttachModel.read("/A_DocumentInfoRecordAttch(DocumentInfoRecordDocType='ZM5',DocumentInfoRecordDocNumber='17000000048',DocumentInfoRecordDocVersion='00',DocumentInfoRecordDocPart='000')/DocumentInfoRecordToAttachmentNavigation", {
-        //     method: "GET",
-        //     success: function (oData, response) {
-        //       console.log()
-        //       resolve(oData.results);
-        //     },
-        //     error: function (req, status, oError) {
-        //       console.error(oError)
-        //       reject([]);
-        //     }
-        //   });
-        // });
-        // console.log(await getAttach2)
+            console.log(getStatus);
+            if (getStatus === "10") {
+              listAttach.push(sAttach);
+            }
+          } catch (error) {
+            console.error('Error fetching status:', error);
+          }
+        }));
+        
+  
         
 
-        oModel.setProperty("/attachList", await getAttach);
+        oModel.setProperty("/attachList",  listAttach);
 
         this._attachFile.then(async function (oDialog) {
           that._attachFileDialgo = oDialog;
           var oDialogModel = new JSONModel({
-            attachList: await getAttach,
+            attachList:  listAttach,
           });
           oDialog.setModel(oDialogModel, "dialog");
           oDialog.open();

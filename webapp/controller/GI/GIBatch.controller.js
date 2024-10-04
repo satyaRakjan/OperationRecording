@@ -309,6 +309,7 @@ sap.ui.define(
         if (getComponent) {
           if (getComponent.results) {
             var oDataCopie = getComponent.results;
+            console.log(oDataCopie)
             var foundObject = oDataCopie.find(obj => obj.RequirementQty === this._PassDB.RequirementQty && obj.Unit === this._PassDB.Unit);
             if (foundObject) {
               oModel.setProperty("/GI", foundObject);
@@ -474,7 +475,7 @@ sap.ui.define(
               }
             }
             oModel.setProperty("/ComponentList", addTempToDataCopie);
-
+            console.log(addTempToDataCopie)
             if (sType === "Init") {
               if (selectMrp) {
                 that._setBidingForm(selectMrp);
@@ -6564,6 +6565,20 @@ sap.ui.define(
         var oBinding = oEvent.getParameter("itemsBinding");
         oBinding.filter(MaterialFilter, true);
       },
+      checkDuppicateComponent: async function (sMat) {
+        
+        var filterComponent = [
+          new Filter("ProductionOrder", "EQ", this._POId),
+        ];
+
+        var getComponent = await this.fetchOdata("ComponentListReserSet", filterComponent);
+        var filteredComponent = getComponent.results.filter(
+          (product) => product.ProductCode ===  sMat && product.OrderItem === "0000"
+        );
+
+        return filteredComponent;
+      },
+
       _getUpdateStruture: async function (sDailogName, sSetType, sSetPath, sGetObj, sSelected) {
         var oModel = this.getView().getModel("GIBatch");
         var productCodeList = oModel.getProperty("/ProductCodeList");
@@ -6571,6 +6586,14 @@ sap.ui.define(
         var getModel = callFunction.getDataModel(this.oBatchDialog, sSetType, sSetPath);
 
         if (sDailogName === "Code") {
+
+        
+          var checkComponent = await this.checkDuppicateComponent(sSelected.ProductCode);
+         if(checkComponent.length > 0){
+          MessageBox.error("Material Code. ใบนี้มีการสร้างไว้แล้ว โปรดกลับไปเพิ่ม Batch ที่ Material Code.: "+sSelected.ProductCode);
+
+          
+         }else{
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Material", sSelected.ProductCode);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MRPController", sSelected.MRPController);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ProdnSup", sSelected.ProdnSup);
@@ -6585,6 +6608,10 @@ sap.ui.define(
 
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Size", setSize);
           }
+         }
+          
+
+       
 
 
         } else if (sDailogName === "Stroage") {
@@ -6791,6 +6818,7 @@ sap.ui.define(
 
       },
       onChangeMaterial: async function (oEvent, sType, sIndex) {
+        
         var oInput = oEvent.getSource();
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {
@@ -6801,25 +6829,46 @@ sap.ui.define(
           oInput.setValue(getInputValue);
 
         }
-
         var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
         var oModel = this.getView().getModel("GIBatch");
         var productCodeList = oModel.getProperty("/ProductCodeList");
         var filteredProducts = productCodeList.find(
           (product) => product.ProductCode === getInputValue
         );
-        if (filteredProducts) {
-          oInput.setValueState("None");
-          this._getUpdateStruture("Code", sType, sIndex, getObject, filteredProducts);
-        } else {
-          // oInput.setValueState("Error");
-          // oInput.setValueStateText("ไม่มี Product Code นี้");
-          callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Material", getInputValue);
+        if(filteredProducts){
+          var checkComponent = await this.checkDuppicateComponent(filteredProducts.ProductCode);
+          if(checkComponent.length > 0){
+            MessageBox.error("Material Code. ใบนี้มีการสร้างไว้แล้ว โปรดกลับไปเพิ่ม Batch ที่ Material Code.: "+filteredProducts.ProductCode);
+            filteredProducts = productCodeList.find(
+              (product) => product.ProductCode ===  this._PCId
+            );
+            console.log(filteredProducts)
+            this._getUpdateStruture("Code", sType, sIndex, getObject, filteredProducts);
+            // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Material",  this._PCId);
+          }else{
+            if (filteredProducts) {
+              oInput.setValueState("None");
+              this._getUpdateStruture("Code", sType, sIndex, getObject, filteredProducts);
+            } else {
+              // oInput.setValueState("Error");
+              // oInput.setValueStateText("ไม่มี Product Code นี้");
+              callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Material", getInputValue);
+            }
+    
+          }
         }
+  
 
+
+
+
+   
+     
 
       },
       onChangeBatch: async function (oEvent, sType, sIndex) {
+   
+
         var oInput = oEvent.getSource();
         var getInputValue;
         if (oEvent.getParameter("selectedItem")) {

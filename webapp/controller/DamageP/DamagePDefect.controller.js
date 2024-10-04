@@ -396,7 +396,7 @@ sap.ui.define(
             // }else
             // 
      
-
+            console.log(resultArray)
             oModel.setProperty("/ComponentList", resultArray);
           })
           .catch(function (error) {
@@ -793,6 +793,10 @@ sap.ui.define(
             if (oVal.ItemNo === "") {
               oVal.ItemNo = that.generateRunningItemNo(getAllDefectList);
             }
+            if(oVal.DocDate === ""){
+              oVal.DocDate = that._PassDB.RequirementDate.replace(/-/g, "")
+              // DocDate: that._PassDB.RequirementDate.replace(/-/g, ""),
+            }
             oVal.PostingDate = formatDateInput.DateFormat(PostDate);
             if (oVal.GI === true || oVal.GI_CANCEL === true ) {
               // oVal.GI_CANCEL = true;
@@ -836,7 +840,7 @@ sap.ui.define(
             // delete oVal.temp;
             // oVal.Actual = oVal.Actual.toString();
           });
-          
+            console.log(PostDB)
           if (PostDB.length > 0) {
             
             var result = await that.createOdata(

@@ -3424,7 +3424,7 @@ sap.ui.define(
           var getDenGI = oModel.getProperty("/Den30ComponentGI");
           // var setDen = 0;
           var conVertUnit,setDV;
-
+          console.log(getOrderDetail)
           var setDen = 0;
           // var setDv = false;
           //&& this._PassDB.Unit === "L30"
