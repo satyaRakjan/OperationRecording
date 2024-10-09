@@ -283,6 +283,15 @@ sap.ui.define(
             //   return b.SortString.localeCompare(a.SortString);;
             // });
             // 
+            sortbom = sortbom.sort((a, b) => {
+              if (a.OrderItem < b.OrderItem) {
+                return -1;
+              }
+              if (a.OrderItem > b.OrderItem) {
+                return 1;
+              }
+              return 0; // equal
+            });
 
             notBom.forEach(obj2 => {
               const prefix = obj2.ProductCode.substring(0, 7);
@@ -295,6 +304,7 @@ sap.ui.define(
                 // 
               }
             });
+         
             sortbom = sortbom.sort((a, b) => {
               return b.SortString.localeCompare(a.SortString);;
             });
@@ -1257,7 +1267,7 @@ sap.ui.define(
         );
 
         var getSort = TableSelect.getSelectedKey();
-        
+        console.log(sObj)
         var newComponent = {
           OrderItem: "0000",
           ProductionOrder: this._currentPO,
@@ -1272,8 +1282,8 @@ sap.ui.define(
           Plant: sObj.Plant,
           MRPController: sObj.MRPController,
           SortString: getSort,
-          // ProdnSup: this._getPoCodeObject.getProperty("ProdnSup"),
-          // MatGrp: this._getPoCodeObject.getProperty("MatGrp"),
+          ProdnSup: sObj.ProdnSup ,
+          MatGrp: sObj.MatGrp ,
           GI: false,
           BatchFlag:sObj.BatchFlag,
           temp: true,

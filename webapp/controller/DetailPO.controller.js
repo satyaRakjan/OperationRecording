@@ -322,8 +322,19 @@ sap.ui.define(
 
           // var foundCal = CalWeightSet.results.find(sVal => sVal.Customer === this._PassDB.Customer.replace(/^0+/, ''));
           var getComponent = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", passPO)]);
-          var matCodeBom = getComponent.results.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
-        
+          var matCodeBom = getComponent.results.filter(val => parseFloat(val.RequirementQty) > 0);
+          matCodeBom = matCodeBom.sort((a, b) => {
+            if (a.OrderItem < b.OrderItem) {
+              return -1;
+            }
+            if (a.OrderItem > b.OrderItem) {
+              return 1;
+            }
+            return 0; // equal
+          });
+
+          matCodeBom = matCodeBom.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
+          console.log(matCodeBom)
           var getDen = "0.000";
 
           var getUnit = await this.fetchOdata("MatAddUoMSet", [
@@ -331,49 +342,13 @@ sap.ui.define(
           ]);
          
           var getConvertUnit = "";
-          console.log(getUnit.results)
-          console.log(matCodeBom)
+        
           var FoundUnit = getUnit.results.find(sVal => sVal.UoM !== this._PassDB.Unit);
           if (FoundUnit) {
             getConvertUnit = FoundUnit.UoM
           }
-          console.log(getConvertUnit)
           var getConvertQty = await  this._ConvertUom(this._PassDB.ProductCode,"",this._PassDB.Unit,getConvertUnit,1,0);
-          console.log(getConvertQty)
-          // await new Promise((resolve, reject) => {
-          //   var setPath =
-          //     "/ConvertUoMSet(ProductCode='" +
-          //     encodeURIComponent(this._PassDB.ProductCode) +
-          //     "',Plant='" +
-          //     encodeURIComponent(this._Plant) +
-          //     "',Batch='" +
-          //     encodeURIComponent("") +
-          //     "',UoMIn='" +
-          //     encodeURIComponent(this._PassDB.Unit) +
-          //     "',UoMOut='" +
-          //     encodeURIComponent(getConvertUnit) +
-          //     "',QuantityIn=" +
-          //     encodeURIComponent(1 + "m") +
-          //     ",TempDegree=" +
-          //     encodeURIComponent(0 + "m") +
-          //     ",Density=" +
-          //     encodeURIComponent(0 + "m") +
-          //     ",DenDV=" +
-          //     true +
-          //     ")";
-              
-          //   this._oModel.read(setPath, {
-          //     method: "GET",
-          //     success: (oData) => {
-          //         
-          //       resolve(oData.QuantityOut);
-          //     },
-          //     error: (oError) => {
-          //       console.error(oError);
-          //       reject(0);
-          //     },
-          //   });
-          // });
+
 
          
           if (matCodeBom) {

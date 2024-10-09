@@ -171,7 +171,7 @@ sap.ui.define(
           oModel.setProperty("/BatchGI",getComponentGI.Batch)
         }
 
-        var matCodeBom = getComponentGI.results.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
+        // var matCodeBom = getComponentGI.results.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
         
         if (this._POModel.OrderType === "BL01" && this._POModel.MRPController === "I03") {
         
@@ -736,7 +736,7 @@ sap.ui.define(
         //itemNo:
         var setScreenType = "";
         var getUnitUom = sModel.getProperty("/unitList");
-        var productCodeList = sModel.getProperty("/ProductCodeList");
+        // var productCodeList = sModel.getProperty("/ProductCodeList");
         if (sType === "default") {
           if (this._PassDB.MRPController === "I01" && this._POModel.OrderType.includes("BL") === true) {
             setScreenType = "02";
@@ -767,19 +767,19 @@ sap.ui.define(
           // setConvertUnit = getConvertList.UoM;
         }
 
-        var filteredProducts = productCodeList.find(
-          (product) =>
-            product.ProductCode === this._PCId
-        );
+        // var filteredProducts = productCodeList.find(
+        //   (product) =>
+        //     product.ProductCode === this._PCId
+        // );
 
-        var setMatGrp, setProdnSup;
-        if (filteredProducts) {
-          setMatGrp = filteredProducts.MatGrp
-          setProdnSup = filteredProducts.ProdnSup
-        } else {
-          setMatGrp = "";
-          setProdnSup = "";
-        }
+        // var setMatGrp, setProdnSup;
+        // if (filteredProducts) {
+        //   setMatGrp = filteredProducts.MatGrp
+        //   setProdnSup = filteredProducts.ProdnSup
+        // } else {
+        //   setMatGrp = "";
+        //   setProdnSup = "";
+        // }
 
         
         // unitList
@@ -816,8 +816,8 @@ sap.ui.define(
           Unit: this._PassDB.BaseUnit,
           BaseUnit: this._PassDB.BaseUnit,
           OrderType: this._POModel.OrderType,
-          ProdnSup: setProdnSup,
-          MatGrp: setMatGrp,
+          ProdnSup: this._PassDB.ProdnSup,
+          MatGrp: this._PassDB.MatGrp,
           ScreenType: setScreenType,
           ReqQty: this._PassDB.RequirementQty,
           WithdrawQty: "0.000",

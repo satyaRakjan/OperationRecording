@@ -595,13 +595,13 @@ sap.ui.define(
           var filteredProducts = productCodeList.find((product) => product.ProductCode === filterBatchHelps.ProductCode);
 
           if (filteredProducts) {
-            sObj.MRPController = filteredProducts.MRPController;
-            sObj.ProdnSup = filteredProducts.ProdnSup;
-            sObj.MatGrp = filteredProducts.MatGrp;
-            sObj.CWM = filteredProducts.CWM;
-            sObj.Unit = filteredProducts.Unit;
+            // sObj.MRPController = filteredProducts.MRPController;
+            // sObj.ProdnSup = filteredProducts.ProdnSup;
+            // sObj.MatGrp = filteredProducts.MatGrp;
+            // sObj.CWM = filteredProducts.CWM;
+            // sObj.Unit = filteredProducts.Unit;
             // sObj.BaseUnit = filteredProducts.Unit;
-            sObj.SelectUnit = filteredProducts.Unit;
+            // sObj.SelectUnit = filteredProducts.Unit;
             if (filteredProducts.CWM === true && filterBatchHelps.UoMParallel === "KG") {
               sObj.ParallelUoM = filterBatchHelps.UoMParallel;
               sObj.ConvertUnit = "";
@@ -633,6 +633,7 @@ sap.ui.define(
           sObj.Density30 = getDen30;
           // Density30: "0.000",
         }
+        console.log(sObj)
         return sObj;
       },
       removeDuplicateObjects: function (arr) {
@@ -811,22 +812,22 @@ sap.ui.define(
 
       _getNewStructure: function (sModel, sMat) {
         var oModel = this.getView().getModel("GIBatch");
-        var productCodeList = oModel.getProperty("/ProductCodeList");
+        // var productCodeList = oModel.getProperty("/ProductCodeList");
         var getListItem = oModel.getProperty("/ComponentList");
         var UnitList = oModel.getProperty("/unitList");
-        var filteredProducts = productCodeList.find(
-          (product) =>
-            product.ProductCode === sMat
-        );
+        // var filteredProducts = productCodeList.find(
+        //   (product) =>
+        //     product.ProductCode === sMat
+        // );
 
         var setMatGrp, setProdnSup, setUnitCon, setUnitUoM, setUnitConvert, setDL = "";
-        if (filteredProducts) {
-          setMatGrp = filteredProducts.MatGrp
-          setProdnSup = filteredProducts.ProdnSup
-        } else {
-          setMatGrp = "";
-          setProdnSup = "";
-        }
+        // if (filteredProducts) {
+        //   setMatGrp = filteredProducts.MatGrp
+        //   setProdnSup = filteredProducts.ProdnSup
+        // } else {
+        //   setMatGrp = "";
+        //   setProdnSup = "";
+        // }
         if (this._detectScreenType() === "01") {
           setDL = "D/L"
         }
@@ -883,8 +884,8 @@ sap.ui.define(
           BaseUnit: this._PassDB.BaseUnit,
           Unit: this._PassDB.BaseUnit,
           OrderType: this._ListPO.OrderType,
-          ProdnSup: setProdnSup,
-          MatGrp: setMatGrp,
+          ProdnSup: this._PassDB.ProdnSup ,
+          MatGrp:  this._PassDB.MatGrp,
           ScreenType: this._detectScreenType(),
           ReqQty: this._PassDB.RequirementQty,
           WithdrawQty: "0.000",
@@ -3632,7 +3633,7 @@ sap.ui.define(
             oInputHelp = new Input({
               enabled: false,
               showValueHelp: true,
-              valueHelpOnly: false,
+              valueHelpOnly: true,
               showSuggestion: true,
               suggestionItems: {
                 path: "GIBatch>/ProductCodeList",
@@ -3643,7 +3644,7 @@ sap.ui.define(
               valueHelpRequest: this.onValueHelpProductCode.bind(this),
               value: { path: callFunction.formatPath("01", sType, "Material"), formatter: customFormat.FormatZeroMatCode },
               valueLiveUpdate: true,
-              showClearIcon: true,
+              showClearIcon: false,
               suggestionItemSelected: function (oEvent) {
                 this.onChangeMaterial(oEvent, sType, sIndex);
               }.bind(this),
@@ -6589,11 +6590,13 @@ sap.ui.define(
 
         
           var checkComponent = await this.checkDuppicateComponent(sSelected.ProductCode);
+          console.log(checkComponent)
          if(checkComponent.length > 0){
           MessageBox.error("Material Code. ใบนี้มีการสร้างไว้แล้ว โปรดกลับไปเพิ่ม Batch ที่ Material Code.: "+sSelected.ProductCode);
 
           
          }else{
+          console.log(sSelected)
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Material", sSelected.ProductCode);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MRPController", sSelected.MRPController);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ProdnSup", sSelected.ProdnSup);
@@ -6641,10 +6644,10 @@ sap.ui.define(
               setUnitConvert = getConvertUnit.UoM;
             }
             // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BatchFlag", filteredProducts.BatchFlag);
-            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MRPController", filteredProducts.MRPController);
-            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ProdnSup", filteredProducts.ProdnSup);
-            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MatGrp", filteredProducts.MatGrp);
-            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "CWM", filteredProducts.CWM);
+            // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MRPController", filteredProducts.MRPController);
+            // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ProdnSup", filteredProducts.ProdnSup);
+            // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MatGrp", filteredProducts.MatGrp);
+            // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "CWM", filteredProducts.CWM);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Unit", filteredProducts.Unit);
             
             // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BaseUnit", filteredProducts.Unit);

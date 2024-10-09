@@ -480,19 +480,19 @@ sap.ui.define(
           }
         }
 
-        var filteredProducts = productCodeList.find(
-          (product) =>
-            product.ProductCode === this._PCId
-        );
+        // var filteredProducts = productCodeList.find(
+        //   (product) =>
+        //     product.ProductCode === this._PCId
+        // );
 
-        var setMatGrp, setProdnSup;
-        if (filteredProducts) {
-          setMatGrp = filteredProducts.MatGrp
-          setProdnSup = filteredProducts.ProdnSup
-        } else {
-          setMatGrp = "";
-          setProdnSup = "";
-        }
+        // var setMatGrp, setProdnSup;
+        // if (filteredProducts) {
+        //   setMatGrp = filteredProducts.MatGrp
+        //   setProdnSup = filteredProducts.ProdnSup
+        // } else {
+        //   setMatGrp = "";
+        //   setProdnSup = "";
+        // }
         //screenType this._detectScreenType()
         var defaultBatch = {
           Actual: "0.000",
@@ -524,8 +524,8 @@ sap.ui.define(
           Unit: this._PassDB.Unit,
           BaseUnit: this._PassDB.Unit,
           OrderType: this._POModel.OrderType,
-          ProdnSup: setProdnSup,
-          MatGrp: setMatGrp,
+          ProdnSup: this._PassDB.ProdnSup,
+          MatGrp: this._PassDB.MatGrp,
           ScreenType: "",
           ReqQty: this._PassDB.RequirementQty,
           WithdrawQty: "0.000",
