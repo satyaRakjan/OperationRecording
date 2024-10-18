@@ -412,7 +412,24 @@ sap.ui.define(
             TableFilterBatch.setModel(oModel);
             //ProduCode
             var ProductCodeDB = results[2].results;
-
+            var chekSplitPC = that._PCId.split("-").length;
+            console.log(chekSplitPC)
+            if(chekSplitPC === 2){
+              ProductCodeDB = ProductCodeDB.filter(product => {
+                // Split the ProductCode by "-" and check if it results in exactly three parts (meaning two hyphens)
+                return product.ProductCode.split("-").length === 2;
+              });
+            }else if(chekSplitPC === 3){
+              ProductCodeDB = ProductCodeDB.filter((product, index, array) => {
+                const [firstPart, , lastPart] = product.ProductCode.split("-");
+              
+                return array.some((otherProduct, otherIndex) => {
+                  const [otherFirstPart, , otherLastPart] = otherProduct.ProductCode.split("-");
+                  return otherIndex !== index && firstPart === otherFirstPart && lastPart === otherLastPart;
+                });
+            });
+            }
+      
             oModel.setProperty("/ProductCodeList", [...ProductCodeDB]);
 
             var TableFilterProduct = Fragment.byId(

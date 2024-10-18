@@ -71,7 +71,7 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
         },
         visibleDA: function (sPCode) {
             if (sPCode) {
-              if (sPCode.startsWith('I') || sPCode.startsWith('S')) {
+              if (sPCode.startsWith('I') || sPCode.startsWith('S') || sPCode.startsWith('R')) {
                 
                 return true;
               } else {

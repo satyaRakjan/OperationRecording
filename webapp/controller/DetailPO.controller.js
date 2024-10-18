@@ -372,6 +372,7 @@ sap.ui.define(
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
+                    console.log(oData)
                     resolve(oData.Density30);
                   },
                   error: (oError) => {

@@ -45,7 +45,7 @@
                     <ObjectAttribute id="PGType" active="true"
                         class="sapThemeFontSize HeadetTextSize"
                         title="Package Type"
-                        text="Can" />
+                        text="{Defect>/Defect/MatGrpDesc}" />
 
                     <!-- <Text id="text4" text="Package Type">
                         <layoutData>
@@ -65,7 +65,7 @@
                     </Text>
                     <ObjectNumber id="_IDGenObjectNumber1" class="sapUiSmallMarginBottom"
                         number="{path:'Defect>/ComponentList', formatter: '.calculateTotal'} / {path:'Defect>/Defect/RequirementQty', formatter: '.currencyFormatter'}"
-                        unit="PC" />
+                        unit="{Defect>/Defect/Unit}" />
 
                 </FlexBox>
 
