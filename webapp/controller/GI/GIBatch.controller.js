@@ -413,24 +413,41 @@ sap.ui.define(
             //ProduCode
             var ProductCodeDB = results[2].results;
             var chekSplitPC = that._PCId.split("-").length;
+            var setPODB = [];
             console.log(chekSplitPC)
             if(chekSplitPC === 2){
-              ProductCodeDB = ProductCodeDB.filter(product => {
+              setPODB = ProductCodeDB.filter(product => {
                 // Split the ProductCode by "-" and check if it results in exactly three parts (meaning two hyphens)
                 return product.ProductCode.split("-").length === 2;
               });
             }else if(chekSplitPC === 3){
-              ProductCodeDB = ProductCodeDB.filter((product, index, array) => {
+              setPODB = ProductCodeDB.filter((product, index, array) => {
                 const [firstPart, , lastPart] = product.ProductCode.split("-");
               
                 return array.some((otherProduct, otherIndex) => {
                   const [otherFirstPart, , otherLastPart] = otherProduct.ProductCode.split("-");
                   return otherIndex !== index && firstPart === otherFirstPart && lastPart === otherLastPart;
                 });
+                
+
             });
+  
+
+            // ProductCodeDB.push()
+
             }
-      
-            oModel.setProperty("/ProductCodeList", [...ProductCodeDB]);
+
+            const isPcidInResult = setPODB.some(product => product.ProductCode === that._PCId);
+
+            // Step 3: If not already in the array, push it
+              if (!isPcidInResult) {
+                const productToAdd = ProductCodeDB.find(product => product.ProductCode ===  that._PCId);
+                if (productToAdd) {
+                  setPODB.push(productToAdd);
+              }
+            }
+            console.log(setPODB)
+            oModel.setProperty("/ProductCodeList", [...setPODB]);
 
             var TableFilterProduct = Fragment.byId(
               that.createId("ProductCode"),
