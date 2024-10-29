@@ -361,7 +361,7 @@ sap.ui.define(
                       }
                     }
                     copieCurrent["secondary"] = true;
-                    awaitaccumulator.push(copieCurrent)
+                    // awaitaccumulator.push(copieCurrent)
                   } else {
                     copieCurrent["secondary"] = true;
                     awaitaccumulator.push(copieCurrent)

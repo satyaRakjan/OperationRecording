@@ -13,6 +13,9 @@
 		items="{path: 'dialog>/ToleranceList'}">
 		<ColumnListItem  id="_IDGenColumnListItemTolerance" vAlign="{dialog>vAlign}"   >
 			<cells>
+				<ObjectStatus id="_IDGenText2"
+				state="{parts:[{path: 'dialog>Under'},{path: 'dialog>Over'},{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'},{path: 'dialog>LastIndex'}], formatter: '.statusTolerance'}"
+				text="{parts:[{path: 'dialog>Under'},{path: 'dialog>Over'},{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'},{path: 'dialog>LastIndex'}], formatter: '.TextTolerance'}" />
 				<ObjectIdentifier id="_IDGenText1"
 				    titleActive="{dialog>titleActive}"
 					title="{path: 'dialog>ProductCode', formatter: '.formatter.FormatZeroMatCode'}" />
@@ -35,13 +38,15 @@
 					unit="{dialog>Unit}" />
 				<Text id="_IDGenTextSort"
 					text="{dialog>SortString}" />
-				<ObjectStatus id="_IDGenText2"
-					state="{parts:[{path: 'dialog>Under'},{path: 'dialog>Over'},{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'},{path: 'dialog>LastIndex'}], formatter: '.statusTolerance'}"
-					text="{parts:[{path: 'dialog>Under'},{path: 'dialog>Over'},{path: 'dialog>secondary'},{path: 'dialog>RequirementQty'},{path: 'dialog>WithdrawalQty'},{path: 'dialog>LastIndex'}], formatter: '.TextTolerance'}" />
-				<!-- <ObjectNumber id="_IDGenText6" number="" /> -->
+			
 			</cells>
 		</ColumnListItem>
 		<columns>
+			<Column id="_IDGenColumnTolerance1" >
+				<header>
+					<Text id="_IDGenTextTolerance" text="Status" />
+				</header>
+			</Column>
 			<Column id="_IDGenColumnTolerance">
 				<header>
 					<Text id="_IDGenTextMCH3" text="Item No" />
@@ -86,16 +91,12 @@
 				</header>
 			</Column>
 			<Column id="_IDGenColumnToleranceSort" popinDisplay="Inline" minScreenWidth="Tablet"
-				demandPopin="true">
+				demandPopin="true" hAlign="End">
 				<header>
 					<Text id="_IDGenTextToleranceSort" text="Sort String" />
 				</header>
 			</Column>
-			<Column id="_IDGenColumnTolerance1" hAlign="End">
-				<header>
-					<Text id="_IDGenTextTolerance" text="Status" />
-				</header>
-			</Column>
+		
 
 			<!-- <Column id="_IDGenColumnTolerance5" popinDisplay="Inline" minScreenWidth="Tablet"
 				demandPopin="true">
