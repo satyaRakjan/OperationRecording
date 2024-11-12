@@ -303,6 +303,28 @@
                                 </fb:control>
                             </fb:FilterGroupItem>
 
+                        <fb:FilterGroupItem
+                            id="_IDGenFilterProductCode"
+                            name="ProductCode"
+                            label="ProductCode"
+                            groupName="Group1"
+                            visibleInFilterBar="true"
+                        >
+                            <fb:control>
+                                <MultiComboBox
+                                    id="ProductCode"
+                                    name="ProductCode"
+                                    items="{path: 'ListPO>/ProductCode'}"
+                                >
+                                    <core:Item
+                                        id="_IDGenItemProductCode"
+                                        key="{ListPO>}"
+                                        text="{ListPO>}"
+                                    />
+                                </MultiComboBox>
+                            </fb:control>
+                        </fb:FilterGroupItem>
+
                         </fb:filterGroupItems>
 
                     </fb:FilterBar>

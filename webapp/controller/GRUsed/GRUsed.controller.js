@@ -327,7 +327,7 @@ sap.ui.define(
           getInputValue = oEvent.getParameter("value");
         }
 
-        var oFilter = new Filter("ProductCode", FilterOperator.Contains, getInputValue);
+        var oFilter = new Filter("ProductCode", FilterOperator.ConEtains, getInputValue);
         var oBinding = oEvent.getSource().getBinding("suggestionItems");
         oBinding.filter([oFilter]);
       
@@ -417,7 +417,7 @@ sap.ui.define(
         var aItems =  oModel.getProperty("/listItem");
         var bFound = aItems.find(function (oItem) {
           var sItemProductCode = oItem.ProductCode;
-          return sItemProductCode.includes(sValue);
+          return sItemProductCode === oInput.getLastValue();
         });
         // var ProductDes = this._getFragMentbyID("ProductDes");
 

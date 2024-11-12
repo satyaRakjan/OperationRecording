@@ -642,15 +642,16 @@ sap.ui.define(
       _onInputChange: function (oEvent) {
         var oInput = oEvent.getSource();
         var sValue = oInput.getValue(); // Remove leading zeros for comparison
+        console.log(oInput)
         var oModel =  this.oDialog.getModel("dialog");
         var oModelGR = this.getView().getModel("GR");
         var aItems =  oModel.getProperty("/listItem");
         var bFound = aItems.find(function (oItem) {
           var sItemProductCode = oItem.ProductCode;
-          return sItemProductCode.includes(sValue);
+          return sItemProductCode === oInput.getLastValue();
         });
         // var ProductDes = this._getFragMentbyID("ProductDes");
-
+        console.log(bFound)
         
         if (!bFound) {
           oInput.setValueState("Error");
