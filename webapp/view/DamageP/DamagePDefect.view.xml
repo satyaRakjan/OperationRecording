@@ -162,7 +162,7 @@
                                                                             class="sapUiSmallMarginBeginEnd"
                                                                             text="Cancel"
                                                                             type="Negative"
-                                                                            enabled="{= ${Defect>/PO/OrderStatus} !== 'TECO' }"
+                                                                            enabled="{= ${Defect>/PO/OrderStatus} !== 'TECO'  &amp;&amp; ${Defect>/PO/OrderStatus} !== 'CLSD' }"
                                                                             visible="{ parts: [{path: 'Defect>temp'},{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'},{path: 'Defect>NotPost'},{path: 'Defect>NotPostApp'}],formatter: '.visibleCancel'}"
                                                                             press="_handleCancelGI" />
                                                                         <Button
@@ -170,7 +170,7 @@
                                                                             id="_IDGenButtonEditCancel"
                                                                             text="New Item"
                                                                             type="Transparent"
-                                                                            enabled="{= ${Defect>/PO/OrderStatus} !== 'TECO' }"
+                                                                            enabled="{= ${Defect>/PO/OrderStatus} !== 'TECO'  &amp;&amp; ${Defect>/PO/OrderStatus} !== 'CLSD' }"
                                                                             visible="{ parts: [{path: 'Defect>temp'},{path: 'Defect>GI'},{path: 'Defect>GI_CANCEL'},{path: 'Defect>CancelConfirm'},{path: 'Defect>NotPost'},{path: 'Defect>NotPostApp'}],formatter: '.visibleEditCancel'}"
                                                                             press="_handleNewItem" />
                                                                         <Button
@@ -179,7 +179,7 @@
                                                                             text="Delete"
                                                                             icon="sap-icon://decline"
                                                                             type="Transparent"
-                                                                            enabled="{= ${Defect>/PO/OrderStatus} !== 'TECO' }"
+                                                                            enabled="{= ${Defect>/PO/OrderStatus} !== 'TECO'  &amp;&amp; ${Defect>/PO/OrderStatus} !== 'CLSD' }"
                                                                             visible="{= ${Defect>duplicate} === true }"
                                                                             press="_handleDeleteDup" />
                                                                         <StepInput

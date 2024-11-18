@@ -48,7 +48,7 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
           },
 
         formatActivity:function(sTECO,sState){
-            if(sTECO === "TECO"){
+            if(sTECO === "TECO" || sTECO === "CLSD"){
               return false
             }else{
                 if(sState === false){
@@ -57,6 +57,24 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
                     return false
                 }
             }
+        },
+        formatBtnType:function(sTECO){
+            if(sTECO){
+            var setTableType = (sTECO !== 'TECO' && sTECO !== 'CLSD') ? "DetailAndActive" : "Inactive";
+            
+                return setTableType
+            }else{
+                return "Inactive"
+            }
+            // if(sTECO === "TECO" || sTECO === "CLSD"){
+            // //   return false
+            // }else{
+            //     if(sState === false){
+            //         return true
+            //     }else if(sState === true){
+            //         return false
+            //     }
+            // }
         },
         formatDisplayActivity:function(sState){
             return sState;
@@ -82,7 +100,7 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
             }
           },
         formatActivityBatch: function(sOrderStatus,sOrderType,sMRPController,sState){
-            if(sOrderStatus === "TECO"){
+            if(sOrderStatus === "TECO" || sOrderStatus === "CLSD"){
               return false;
             }else{
                 if(sState === false){

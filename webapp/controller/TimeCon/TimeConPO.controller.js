@@ -18,6 +18,7 @@ sap.ui.define(
     "sap/ui/layout/GridData",
     "sap/ui/core/date/UI5Date",
     "sap/ui/model/odata/ODataUtils",
+    "zppe0021/baseController/formatValue",
   ],
   function (
     BaseController,
@@ -37,7 +38,8 @@ sap.ui.define(
     formatDateInput,
     GridData,
     UI5Date,
-    ODataUtils
+    ODataUtils,
+    customFormat
   ) {
     "use strict";
 
@@ -45,6 +47,7 @@ sap.ui.define(
     var oLocalStorage = jQuery.sap.storage(jQuery.sap.storage.Type.local);
 
     return BaseController.extend("zppe0021.controller.TimeCon.TimeConPO", {
+      formatter: customFormat,
       onInit() {
         this.oRouter = this.getOwnerComponent().getRouter();
 
@@ -1207,6 +1210,7 @@ sap.ui.define(
                   OperationActivityNo: oData.Operation,
                   ItemNo: oData.ItemNo,
                   Cancelled: true,
+                  ClrCancelled:false,
                 };
                 
 

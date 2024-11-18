@@ -122,9 +122,8 @@ sap.ui.define(
 
       },
       _refreshView: async function () {
-
         // this._PassDB = sPODetail;
-        if (this._PassDB.OrderStatus === "TECO") {
+        if (this._PassDB.OrderStatus === "TECO" || this._PassDB.OrderStatus === "CLSD" ) {
           MessageBox.information('"Change" is not allowed (ORD' + this._PassDB.ProductionOrder + ')')
         }
         var oModel = this.getView().getModel("DetailPo");
@@ -334,7 +333,6 @@ sap.ui.define(
           });
 
           matCodeBom = matCodeBom.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
-          console.log(matCodeBom)
           var getDen = "0.000";
 
           var getUnit = await this.fetchOdata("MatAddUoMSet", [
@@ -372,7 +370,6 @@ sap.ui.define(
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
-                    console.log(oData)
                     resolve(oData.Density30);
                   },
                   error: (oError) => {
@@ -397,7 +394,6 @@ sap.ui.define(
             }
             
 
-            console.log(this._PassDB.Unit)
             if (this._PassDB.MRPController === "F60" && foundProduct) {
              
               weightPerUnit = parseFloat(foundProduct.L_KG);
@@ -1125,7 +1121,6 @@ sap.ui.define(
               });
             });
         
-            console.log(getStatus);
             if (getStatus === "10") {
               listAttach.push(sAttach);
             }

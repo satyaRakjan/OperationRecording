@@ -785,6 +785,7 @@ sap.ui.define(
               TransactionType: "02",
               Material: obj.ProductCode,
               Cancelled: true,
+              ClrCancelled:false,
             };
             cancelArr.push(sendObj);
           } else if (oType == "Delete") {

@@ -1368,6 +1368,8 @@ sap.ui.define(
               TransactionType: "01",
               Material: obj.ProductCode,
               Cancelled: true,
+              ClrCancelled:false,
+              
             };
             cancelArr.push(sendObj);
 

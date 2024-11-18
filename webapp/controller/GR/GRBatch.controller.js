@@ -1264,7 +1264,8 @@ sap.ui.define(
       _setBidingForm: function (sMRP) {
         var oModel = this.getView().getModel("GRBatch");
         var OrderStatus = oModel.getProperty("/PO/OrderStatus");
-        var setTableType = OrderStatus !== 'TECO' ? "DetailAndActive" : "Inactive";
+        // var setTableType = OrderStatus !== 'TECO' ? "DetailAndActive" : "Inactive";
+        var setTableType = (OrderStatus !== 'TECO' && OrderStatus !== 'CLSD') ? "DetailAndActive" : "Inactive";
 
         var oTable = this.getView().byId("tableGRBatch");
         oTable.setMode("MultiSelect");
@@ -1551,7 +1552,7 @@ sap.ui.define(
               path: "GRBatch>/PO/OrderStatus",
               formatter: function (value) {
                 
-                if (value === "TECO") {
+                if (value === "TECO" || value === "CLSD") {
                   return false;
 
                 } else {
@@ -3980,6 +3981,7 @@ sap.ui.define(
                   ItemNo: oData.ItemNo,
                   OrderItem: oData.OrderItem,
                   Cancelled: true,
+                  ClrCancelled:false,
                 };
 
                 that._oModel.create(

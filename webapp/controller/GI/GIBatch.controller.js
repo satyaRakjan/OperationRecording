@@ -1865,7 +1865,10 @@ sap.ui.define(
       _setBidingForm: function (sMRP) {
         var oModel = this.getView().getModel("GIBatch");
         var OrderStatus = oModel.getProperty("/PoModel/OrderStatus");
-        var setTableType = OrderStatus !== 'TECO' ? "DetailAndActive" : "Inactive";
+        // var setTableType = OrderStatus !== 'TECO' ? "DetailAndActive" : "Inactive";
+        var setTableType = (OrderStatus !== 'TECO' && OrderStatus !== 'CLSD') ? "DetailAndActive" : "Inactive";
+
+        // value ===
         var oTable = this.getView().byId("tableGIBatch");
         oTable.setMode("MultiSelect");
 
@@ -2344,7 +2347,7 @@ sap.ui.define(
             enabled: {
               path: "GIBatch>/PoModel/OrderStatus",
               formatter: function (value) {
-                if (value === "TECO") {
+                if (value === "TECO" || value === "CLSD") {
                   return false;
 
                 } else {
@@ -7137,6 +7140,7 @@ sap.ui.define(
                   ItemNo: oData.ItemNo,
                   OrderItem: oData.OrderItem,
                   Cancelled: true,
+                  ClrCancelled:false,
                 };
 
                 that._oModel.create(

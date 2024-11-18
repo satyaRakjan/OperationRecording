@@ -20,7 +20,7 @@
                 </uxap:snappedHeading>
                 <uxap:actions>
                     <Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send "
-                        enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' }" type="Emphasized"
+                        enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' || ${GIBatch>/PoModel/OrderStatus} !== 'CLSD' }" type="Emphasized"
                         tooltip="Upload" press="_handlePost" />
                 </uxap:actions>
 
@@ -103,13 +103,13 @@
                                             <ToolbarSpacer id="_IDGenToolbarSpacer1" />
                                             <Button ariaHasPopup="Dialog" id="EditBtn"
                                                 tooltip="edit"
-                                                enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' }"
+                                                enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO'  &amp;&amp; ${GIBatch>/PoModel/OrderStatus} !== 'CLSD'  }"
                                                 icon="sap-icon://upload" text="Send Mode"
                                                 press="_handleEdit" visible="false" />
                                             <Button ariaHasPopup="Dialog" id="DeleteBtn"
                                                 tooltip="Delete Mode"
                                                 icon="sap-icon://delete" text="Delete"
-                                                enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' }"
+                                                enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO'  &amp;&amp; ${GIBatch>/PoModel/OrderStatus} !== 'CLSD' }"
                                                 press="_handleDelete" type="Reject" visible="true" />
                                         </OverflowToolbar>
                                     </headerToolbar>
@@ -129,7 +129,8 @@
                                     </infoToolbar>
                                     <items>
                                         <ColumnListItem id="tableColumnList" vAlign="Middle"
-                                            type="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' ? 'DetailAndActive' : 'Inactive' }"
+                                      
+                                            type="{parts:[{path: 'GIBatch>/PoModel/OrderStatus'}],formatter:'.formatter.formatBtnType'}"
                                             press="_onItemPress">
                                         </ColumnListItem>
                                     </items>
@@ -137,7 +138,7 @@
                                 <FlexBox id="BoxAddBatch" alignItems="Center"
                                     justifyContent="Center">
                                     <Button id="AddBatchBtn" icon="sap-icon://add" text="Add Batch" busy="true"
-                                        enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO' }"
+                                        enabled="{= ${GIBatch>/PoModel/OrderStatus} !== 'TECO'  &amp;&amp; ${GIBatch>/PoModel/OrderStatus} !== 'CLSD' }"
                                         press="_onAddBatch" />
                                 </FlexBox>
                             </VBox>

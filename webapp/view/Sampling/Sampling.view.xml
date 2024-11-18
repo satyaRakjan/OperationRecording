@@ -99,7 +99,7 @@
                                     justifyContent="End">
                                     <Button id="sendBtn" icon="sap-icon://upload" text="Send"
                                         type="Emphasized"
-                                        enabled="{= ${Sampling>/PO/OrderStatus} !== 'TECO' }"
+                                        enabled="{= ${Sampling>/PO/OrderStatus} !== 'TECO' &amp;&amp; ${Sampling>/PO/OrderStatus} !== 'CLSD' }"
                                         tooltip="Upload" press="_handlePost" />
                                 </FlexBox>
 

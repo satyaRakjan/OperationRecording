@@ -73,7 +73,7 @@
                             justifyContent="SpaceBetween">
                             <ObjectStatus id="_IDGenObjectStatussnappedHeading2" title="Total Qty"
                                 inverted="true" icon="sap-icon://edit"
-                                active="{= ${DetailPo>/ProductionOrder/OrderStatus} !== 'TECO' }"
+                                 active="{parts:[{path: 'DetailPo>/ProductionOrder/OrderStatus'},{path: 'Auth>/NoAuthQtyChg'}],formatter:'.formatter.formatActivity' }"
                                 text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}"
                                 press="onEditOrder" />
                             <!-- <ObjectStatus id="_IDGenObjectStatussnappedHeading2" title="Total
@@ -100,7 +100,7 @@
                 <uxap:actions>
                     <OverflowToolbar id="otbFooter" style="Clear">
                         <Button id="_IDGenOverflowToolbarButton0"
-                            enabled="{= ${DetailPo>/ProductionOrder/OrderStatus} !== 'TECO' }"
+                            enabled="{= ${DetailPo>/ProductionOrder/OrderStatus} !== 'TECO' &amp;&amp; ${DetailPo>/ProductionOrder/OrderStatus} !== 'CLSD' }"
                             text="Submit" type="Transparent"
                             press="onSubmitPress"
                             tooltip="Submit" />

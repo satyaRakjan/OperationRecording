@@ -109,7 +109,7 @@
                                         <ToolbarSpacer id="_IDGenToolbarSpacer1" />
                                         <Button ariaHasPopup="Dialog" type="Default"
                                             id="_IDGenButton1" text="Add"
-                                            enabled="{= ${DamageP>/PO/OrderStatus} !== 'TECO' }"
+                                            enabled="{= ${DamageP>/PO/OrderStatus} !== 'TECO' &amp;&amp; ${DamageP>/PO/OrderStatus} !== 'CLSD' }"
                                             tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
                                         <!-- <Button ariaHasPopup="Dialog" id="_IDGenButton"
                                             tooltip="edit" text="Edit"

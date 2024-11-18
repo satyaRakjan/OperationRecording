@@ -90,12 +90,12 @@
                                             <ToolbarSpacer id="_IDGenToolbarSpacer1" />
                                             <Button ariaHasPopup="Dialog" id="EditBtn"
                                                 tooltip="edit"
-                                                enabled="{= ${GRBatchUsed>/GRUsed/OrderStatus} !== 'TECO' }"
+                                                enabled="{= ${GRBatchUsed>/GRUsed/OrderStatus} !== 'TECO' &amp;&amp; ${GRBatchUsed>/GRUsed/OrderStatus} !== 'CLSD' }"
                                                 icon="sap-icon://upload" text="Send Mode"
                                                 press="_handleEdit" visible="false" />
                                             <Button ariaHasPopup="Dialog" id="DeleteBtn"
                                                 tooltip="Delete"
-                                                enabled="{= ${GRBatchUsed>/GRUsed/OrderStatus} !== 'TECO' }"
+                                                enabled="{= ${GRBatchUsed>/GRUsed/OrderStatus} !== 'TECO'  &amp;&amp; ${GRBatchUsed>/GRUsed/OrderStatus} !== 'CLSD' }"
                                                 icon="sap-icon://delete" text="Delete Mode"
                                                 press="_handleDelete" type="Reject" visible="true" />
                                         </OverflowToolbar>
@@ -117,7 +117,8 @@
 
                                     <items>
                                         <ColumnListItem id="tableColumnList" vAlign="Middle"
-                                            type="{= ${GRBatchUsed>/GRUsed/OrderStatus} !== 'TECO' ? 'DetailAndActive' : 'Inactive' }"
+                                        
+                                            type="{parts:[{path: 'GRBatchUsed>/GRUsed/OrderStatus'}],formatter:'.formatter.formatBtnType'}"
                                             press="_onItemPress">
 
                                         </ColumnListItem>
@@ -126,7 +127,7 @@
                                 <FlexBox id="BoxAddBatch" alignItems="Center"
                                     justifyContent="Center">
                                     <Button id="AddBatchBtn" icon="sap-icon://add" text="Add Batch"  busy="true"
-                                        enabled="{= ${GRBatchUsed>/GRUsed/OrderStatus} !== 'TECO' }"
+                                        enabled="{= ${GRBatchUsed>/GRUsed/OrderStatus} !== 'TECO'  &amp;&amp; ${GRBatchUsed>/GRUsed/OrderStatus} !== 'CLSD' }"
                                         press="_onAddBatch" />
                                 </FlexBox>
                             </VBox>

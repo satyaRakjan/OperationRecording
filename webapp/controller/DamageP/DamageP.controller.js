@@ -623,7 +623,6 @@ sap.ui.define(
           return sItemProductCode === oInput.getLastValue();
         });
         // var ProductDes = this._getFragMentbyID("ProductDes");
-        console.log(bFound)
         
         if (!bFound) {
           oInput.setValueState("Error");

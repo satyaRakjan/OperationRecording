@@ -71,7 +71,7 @@
                 </uxap:snappedTitleOnMobile> -->
 				<uxap:actions>
 					<Button id="_IDGenOverflowToolbarButton1" icon="sap-icon://upload" text="Send"
-						type="Emphasized" enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
+						type="Emphasized" enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' &amp;&amp; ${TimeConPO>/POInfo/OrderStatus} !== 'CLSD'}"
 						tooltip="Upload" press="_handlePost" />
 				</uxap:actions>
 			</uxap:ObjectPageDynamicHeaderTitle>
@@ -124,16 +124,16 @@
 
 										<Button ariaHasPopup="Dialog" type="Default"
 											id="AddBatchBtn" text="Add" busy="true"
-											enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
+											enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' &amp;&amp; ${TimeConPO>/POInfo/OrderStatus} !== 'CLSD' }"
 											tooltip="Add" icon="sap-icon://add" press="_handleAdd" />
 										<Button ariaHasPopup="Dialog" id="EditBtn"
 											tooltip="edit"
-											enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
+											enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' &amp;&amp; ${TimeConPO>/POInfo/OrderStatus} !== 'CLSD' }"
 											icon="sap-icon://upload" text="Send Mode"
 											press="_handleEdit" visible="false" />
 										<Button ariaHasPopup="Dialog" id="DeleteBtn"
 											tooltip="Delete"
-											enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
+											enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' &amp;&amp; ${TimeConPO>/POInfo/OrderStatus} !== 'CLSD' }"
 											icon="sap-icon://delete" text="Delete Mode"
 											press="_handleDelete" type="Reject" visible="true" />
 										<!-- <Button ariaHasPopup="Dialog" id="_IDGenEditBtn"
@@ -225,7 +225,8 @@
 								</columns>
 								<items>
 									<ColumnListItem id="_IDGenColumnListItem1" vAlign="Middle"
-										type="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' ? 'DetailAndActive' : 'Inactive' }"
+									
+										type="{parts:[{path: 'TimeConPO>/POInfo/OrderStatus'}],formatter:'.formatter.formatBtnType'}"
 										highlight="{ parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>Cancelled'},{path: 'TimeConPO>CancelConfirm'},{path: 'TimeConPO>temp'}],formatter: '.highlightFormatter'}"
 										detailPress="_onItemPress">
 										<cells>
@@ -271,7 +272,7 @@
 												constraints: { displayFormat: 'Date' }}" />
 											<Button id="_IDGenBtnCancel" text="Cancel"
 												type="Negative"
-												enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' }"
+												enabled="{= ${TimeConPO>/POInfo/OrderStatus} !== 'TECO' &amp;&amp; ${TimeConPO>/POInfo/OrderStatus} !== 'CLSD' }"
 												visible="{ parts: [{path: 'TimeConPO>Confirmation'},{path: 'TimeConPO>Cancelled'},{path: 'TimeConPO>CancelConfirm'}],formatter: '.visibleCancel'}"
 												press="_handleCancelGI" />
 

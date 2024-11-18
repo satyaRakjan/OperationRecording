@@ -2539,6 +2539,7 @@ sap.ui.define(
                   ItemNo: oData.ItemNo,
                   OrderItem: oData.OrderItem,
                   Cancelled: true,
+                  ClrCancelled:false,
                 };
 
                 that._oModel.create(
