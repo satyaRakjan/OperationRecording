@@ -505,16 +505,16 @@ sap.ui.define(
         var weightPerUnit = sWeightPerUnit;
         var CalWeightSet = sCalWeightSet;
         var matCodeBom = sMatCodeBom;
-      
-        var decimalLenght = 2;
+        console.log(weightPerUnit)
+        var decimalLenght = 100;
         if (sProductList.ProdSchProfile === "FL01") {
-          decimalLenght = 2;
+          decimalLenght = 100;
         }else if(sProductList.ProdSchProfile === "FL02"){
-          decimalLenght = 3;
+          decimalLenght = 1000;
 
         }
        
-        this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
+        // this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
         // 
 
         // if(this._PassD.Family)
@@ -712,6 +712,7 @@ sap.ui.define(
               //  
               //  weightPerUnit = weightPerUnit
             }
+            weightPerUnit =  Math.round( weightPerUnit * decimalLenght) / decimalLenght;
             if (weightRange.CalType == "1") {
               if (parseFloat(weightRange.Under) < 0) {
 
@@ -735,16 +736,19 @@ sap.ui.define(
 
             }
            
-            if (this._PassDB.Family === "FAMILY-10" || this._PassDB.Family === "FAMILY-13") {
-              // weightLower =weightLower.toFixed(decimalLenght);
-              // 
-              weightLower = weightPerUnit - (weightPerUnit * (0 / 100)) ;
-            }
+            // if (this._PassDB.Family === "FAMILY-10" || this._PassDB.Family === "FAMILY-13") {
+           
+            //   weightLower = weightPerUnit - (weightPerUnit * (0 / 100)) ;
+            // }
+            console.log(weightLower)
+            // var decimalWeight =
+            // this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
+            this._PassDB["weightPerUnit"] =  weightPerUnit;
+            this._PassDB["weightLower"] =  Math.round( weightLower * decimalLenght) / decimalLenght;
+            this._PassDB["weightHigher"] =  Math.round( weightHigher * decimalLenght) / decimalLenght;
 
-
-            this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
-            this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);
-            this._PassDB["weightHigher"] = weightHigher.toFixed(decimalLenght);
+            // this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);
+            // this._PassDB["weightHigher"] = weightHigher.toFixed(decimalLenght);
           }
         } else {
           this._PassDB["weightPerUnit"] = 0;

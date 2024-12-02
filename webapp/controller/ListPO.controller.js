@@ -162,7 +162,7 @@ sap.ui.define(
               var getProductCode = [];
               var conpieObj = [...data.results];
              
-
+              console.log(conpieObj)
               Object.entries(data.results).forEach(([key, value]) => {
                 if (value.CombinationOrder !== "") {
                   getCombine.push(value.CombinationOrder);
