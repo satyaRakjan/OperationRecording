@@ -1848,8 +1848,144 @@ sap.ui.define(
               ],
             });
             break;
+            case "ProductQty":
+              result = new FormElement({
+                label: new Label({
+                  text: oValForm.label,
+                }),
+                fields: [
+                  new Input({
+                    // value: {
+                    //   path: "/ProductQty",
+                    //   formatter: function (sValue) {
+                    //     return parseInt(sValue);
+                    //   },
+                    // },
+                    // liveChange: this.onChange.bind(this),
+                    type: "Number",
+                    description: "L",
+                    fieldWidth: "60%",
+                    editable: true,
+                  }),
+                ],
+              });
+              break;
+              case "ResidueQty":
+                result = new FormElement({
+                  label: new Label({
+                    text: oValForm.label,
+                  }),
+                  fields: [
+                    new Input({
+                      // value: {
+                      //   path: "/ProductQty",
+                      //   formatter: function (sValue) {
+                      //     return parseInt(sValue);
+                      //   },
+                      // },
+                      // liveChange: this.onChange.bind(this),
+                      type: "Number",
+                      description: "L",
+                      fieldWidth: "60%",
+                      editable: true,
+                    }),
+                  ],
+                });
+                break;
+                case "SolventTemp":
+                  result = new FormElement({
+                    label: new Label({
+                      text: oValForm.label,
+                    }),
+                    fields: [
+                      new Input({
+                        // value: {
+                        //   path: "/ProductQty",
+                        //   formatter: function (sValue) {
+                        //     return parseInt(sValue);
+                        //   },
+                        // },
+                        // liveChange: this.onChange.bind(this),
+                        type: "Number",
+                        description: "C",
+                        fieldWidth: "60%",
+                        editable: true,
+                      }),
+                    ],
+                  });
+                  break;
+                  case "LowervaporTemp":
+                    result = new FormElement({
+                      label: new Label({
+                        text: oValForm.label,
+                      }),
+                      fields: [
+                        new Input({
+                          // value: {
+                          //   path: "/ProductQty",
+                          //   formatter: function (sValue) {
+                          //     return parseInt(sValue);
+                          //   },
+                          // },
+                          // liveChange: this.onChange.bind(this),
+                          type: "Number",
+                          description: "C",
+                          fieldWidth: "60%",
+                          editable: true,
+                        }),
+                      ],
+                    });
+                    break;
+                    case "UppervaporTemp":
+                      result = new FormElement({
+                        label: new Label({
+                          text: oValForm.label,
+                        }),
+                        fields: [
+                          new Input({
+                            // value: {
+                            //   path: "/ProductQty",
+                            //   formatter: function (sValue) {
+                            //     return parseInt(sValue);
+                            //   },
+                            // },
+                            // liveChange: this.onChange.bind(this),
+                            type: "Number",
+                            description: "C",
+                            fieldWidth: "60%",
+                            editable: true,
+                          }),
+                        ],
+                      });
+                      break;
+                      case "Pressure":
+                        result = new FormElement({
+                          label: new Label({
+                            text: oValForm.label,
+                          }),
+                          fields: [
+                            new Input({
+                              // value: {
+                              //   path: "/ProductQty",
+                              //   formatter: function (sValue) {
+                              //     return parseInt(sValue);
+                              //   },
+                              // },
+                              // liveChange: this.onChange.bind(this),
+                              type: "Number",
+                              description: "Barg",
+                              fieldWidth: "60%",
+                              editable: true,
+                            }),
+                          ],
+                        });
+                        break;
         }
-
+        
+        
+        
+        
+        
         return result;
       },
     });

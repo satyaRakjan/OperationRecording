@@ -178,7 +178,7 @@ sap.ui.define(
           .then(
             async function (data) {
               var oDataCopie = [...data.Data.results];
-              
+              // console.log(oDataCopie)
               var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode  && obj1.OrderItem === obj2.OrderItem));
               var setObjetArray = ""
               if (filteredArray.length > 0) {

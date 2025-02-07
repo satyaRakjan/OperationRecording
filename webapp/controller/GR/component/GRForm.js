@@ -286,18 +286,124 @@ sap.ui.define([], function () {
       unit: false,
       headerText: false,
     },
+  
+
+  ];
+
+  var Scale = [
+    {
+      label: "Item No",
+      valueID: "ItemNo",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Status",
+      valueID: "Status",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Stroage Location",
+      valueID: "Location",
+      unit: "StorageUnit",
+      headerText: false,
+    },
+    {
+      label: "Batch",
+      valueID: "Batch",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Density @30C",
+      valueID: "Density30",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Requirement Qty",
+      valueID: "RequirementQty",
+      unit: true,
+      unitPath: { path: "GRBatch>Unit" },
+      headerText: false,
+    },
     // {
-    //   label: "Loss/Gain Qty",
-    //   valueID: "LossGainQty",
-    //   unit: true,
+    //   label: "Entry Unit",
+    //   valueID: "SelectUnit",
+    //   unit: false,
     //   headerText: false,
     // },
+    {
+      label: "Before",
+      valueID: "VolumeBefore",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "After",
+      valueID: "VolumeAfter",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "L/G Qty",
+      valueID: "LossGainQty",
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Receipt Qty",
+      valueID: "Qty",
+      unit: true,
+      unitPath: { path: "GRBatch>Unit" },
+      headerText: false,
+    },
+
     // {
-    //   label: "Loss/Gain Percent",
-    //   valueID: "LossGainPercent",
+    //   label: "Convert Qty",
+    //   valueID: "ConvertQty",
     //   unit: true,
+    //   unitPath: { path: "GRBatch>ConvertUnit" },
     //   headerText: false,
     // },
+    {
+      label: "Qty in Parallel",
+      valueID: "ParallelQty",
+      unitPath: { path: "GRBatch>ParallelUoM" },
+      unit: true,
+      headerText: false,
+    },
+    {
+      label: "Reason of Movement",
+      valueID: "ReasonMovent",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "Remark",
+      valueID: "ItemText",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "CreateBy",
+      valueID: "CreateBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "ChangeBy",
+      valueID: "ChangeBy",
+      unit: false,
+      headerText: false,
+    },
+    {
+      label: "PostingDate",
+      valueID: "PostingDate",
+      unit: false,
+      headerText: false,
+    },
   ];
 
   return {
@@ -316,7 +422,11 @@ sap.ui.define([], function () {
         Form.push({
           form: Measurement,
         });
-      } else {
+      }else if (MRP === "03") {
+        Form.push({
+          form: Scale,
+        });
+      }  else {
         Form.push({
           form: GR,
         });

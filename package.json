@@ -11,7 +11,7 @@
     "main": "webapp/index.html",
     "devDependencies": {
         "@sap/ux-ui5-tooling": "^1.13.3",
-        "@ui5/cli": "^3.8.0",
+        "@ui5/cli": "^3.11.5",
         "rimraf": "^3.0.2",
         "ui5-task-flatten-library": "0.2.5"
     },

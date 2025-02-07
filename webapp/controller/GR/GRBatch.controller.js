@@ -2843,26 +2843,64 @@ sap.ui.define(
                         formatter: this._setUnitConvert.bind(this),
                       }
                     }),
-                    // new sap.m.RadioButton({
-                    //   text: {
-                    //     parts: [
-                    //       { value: "SelectUnit" },
-                    //       { path: callFunction.formatPath("02", sType, "ConvertUnit") },
-                    //       { path: callFunction.formatPath("02", sType, "ParallelUoM") },
-                    //       { path: callFunction.formatPath("02", sType, "CWM") },
-                    //       { path: callFunction.formatPath("02", sType, "ScreenType") },
-                    //       { path: callFunction.formatPath("02", sType, "Unit") },
-                    //       { path: callFunction.formatPath("02", sType, "BaseUnit") },
-                    //     ],
-                    //     formatter: this._setUnitUom.bind(this),
-                    //   }
-                    // }),
+          
                   ]
 
                 })
               ],
             });
             break;
+            case "VolumeBefore":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: setEnable,
+                  // value: {
+                  //   path: callFunction.formatPath("02", sType, "VolumeBefore"), type: 'sap.ui.model.type.Float',
+                  //   formatOptions: customFormat.formatComma2Digit(),
+                  // },
+                  // liveChange: function (oEvent) {
+                  //   this.onChange(oEvent, 'VolumeBefore', sType, sIndex);
+                  // }.bind(this),
+                  // change: function (oEvent) {
+                  //   this.onSubmit(oEvent, 'VolumeBefore', sType, sIndex);
+                  // }.bind(this),
+                
+                  editable: true,
+                  // valueLiveUpdate: true,
+                }),
+              ],
+            });
+            break;
+          case "VolumeAfter":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  enabled: setEnable,
+                  // value: {
+                  //   path: callFunction.formatPath("02", sType, "VolumeAfter"), type: 'sap.ui.model.type.Float',
+                  //   formatOptions: customFormat.formatComma2Digit(),
+                  // },
+                  // liveChange: function (oEvent) {
+                  //   this.onChange(oEvent, 'VolumeAfter', sType, sIndex);
+                  // }.bind(this),
+                  // change: function (oEvent) {
+                  //   this.onSubmit(oEvent, 'VolumeAfter', sType, sIndex);
+                  // }.bind(this),
+                  
+                  editable: true,
+                  
+                }),
+              ],
+            });
+            break;
+            
         }
 
         return result;
@@ -3389,24 +3427,7 @@ sap.ui.define(
             setQty = sQty;
             setUnitIn = sUnit;
           }
-          // if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
-          //   if (sCWM === true && sParallelUoM === "KG") {
-          //     setUnitIn = sParallelUoM
-          //     setQty = sParallelQty;
-          //   } else {
-          //     setUnitIn = sConvertUnit
-          //     setQty = sConvertQty;
-          //   }
-          //   setUnitOut = sUnit
-          // } else if (sUnit === sSelectUnit) {
-          //   if (sCWM === true && sParallelUoM === "KG") {
-          //     setUnitOut = sParallelUoM
-          //   } else {
-          //     setUnitOut = sConvertUnit
-          //   }
-          //   setQty = sQty;
-          //   setUnitIn = sUnit;
-          // }
+
         } else if (sScreenType === "02") {
           setBatch = sLastBatch;
           if (sCWM === true && sParallelUoM === "KG") {
@@ -3591,10 +3612,6 @@ sap.ui.define(
                     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", sConvertUnit);
                   }
                  
-
-
-   
-
                 }
 
               }
@@ -3608,19 +3625,7 @@ sap.ui.define(
                 callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", setUnitOut);
               }
             }
-            // if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
-            //   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", conVertUnit);
-            //   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Unit", setUnitOut);
-
-            // } else if (sUnit === sSelectUnit) {
-            //   if (sCWM === true && setUnitOut === "KG") {
-            //     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", conVertUnit);
-            //     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", setUnitOut);
-            //   } else {
-            //     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", conVertUnit);
-            //     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", setUnitOut);
-            //   }
-            // }
+ 
           } else if (sScreenType === "02") {
           
             if (sCWM === true && setUnitOut === "KG") {

@@ -57,7 +57,14 @@ sap.ui.define(
           .then(
             function (data) {
               var copieData = [...data.results];
-            
+              // copieData = copieData.sort(function (a, b) {
+              //   return a.Plant - b.Plant;
+              // });
+              if(copieData.length > 0){
+                copieData = copieData.sort((a, b) => a.Plant.localeCompare(b.Plant));
+
+              }
+
               oModel.setProperty("/filterPlant", copieData);
               this.getView().getModel("Main").refresh(true);
             }.bind(this)

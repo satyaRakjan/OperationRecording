@@ -261,7 +261,9 @@ sap.ui.define(
         var getProductList = this.fetchOdata("ProductListSet", filterMaterial);
         var getBatchMCH1 = this.fetchOdata("BatchHelp1Set", []);
 
-        var getMatPerson = this.fetchOdata("FluhsingCodeSet", [new Filter("Plant", "EQ", this._Plant),
+        var getMatPerson = this.fetchOdata("FluhsingCodeSet",
+        [new Filter("Plant", "EQ", this._Plant),
+        new Filter("Order", "EQ", this._currentPO),
         new Filter("Person", "EQ", this._POModel.Responsible),
         new Filter("TransType", "EQ", "03"),
         ]);
@@ -430,7 +432,8 @@ sap.ui.define(
         var that = this;
         Promise.all(oDataPromises)
           .then(function (results) {
-
+            console.log(results)
+            
             var ProductMatPerson = results[0].results;
             var ProductCodeList = results[1].results;
 
@@ -454,7 +457,9 @@ sap.ui.define(
               var gatDefault = ProductCodeList.find((component) => {
                 return component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom;
               });
-
+              // console.log(that._PassDB)
+              // console.log(gatDefault)
+              
               if (gatDefault) {
                 gatDefault["InOut"] = "2";
                 ProductMatPerson.unshift(gatDefault)

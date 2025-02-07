@@ -309,7 +309,6 @@ sap.ui.define(
         if (getComponent) {
           if (getComponent.results) {
             var oDataCopie = getComponent.results;
-            console.log(oDataCopie)
             var foundObject = oDataCopie.find(obj => obj.RequirementQty === this._PassDB.RequirementQty && obj.Unit === this._PassDB.Unit);
             if (foundObject) {
               oModel.setProperty("/GI", foundObject);
@@ -414,7 +413,6 @@ sap.ui.define(
             var ProductCodeDB = results[2].results;
             var chekSplitPC = that._PCId.split("-").length;
             var setPODB = [];
-            console.log(chekSplitPC)
             if(chekSplitPC === 2){
               setPODB = ProductCodeDB.filter(product => {
                 // Split the ProductCode by "-" and check if it results in exactly three parts (meaning two hyphens)
@@ -446,7 +444,6 @@ sap.ui.define(
                   setPODB.push(productToAdd);
               }
             }
-            console.log(setPODB)
             oModel.setProperty("/ProductCodeList", [...setPODB]);
 
             var TableFilterProduct = Fragment.byId(
@@ -509,7 +506,6 @@ sap.ui.define(
               }
             }
             oModel.setProperty("/ComponentList", addTempToDataCopie);
-            console.log(addTempToDataCopie)
             if (sType === "Init") {
               if (selectMrp) {
                 that._setBidingForm(selectMrp);
@@ -667,7 +663,6 @@ sap.ui.define(
           sObj.Density30 = getDen30;
           // Density30: "0.000",
         }
-        console.log(sObj)
         return sObj;
       },
       removeDuplicateObjects: function (arr) {
@@ -2382,7 +2377,7 @@ sap.ui.define(
         var getBtn = oEvent.getSource();
 
         var Material;
-        if (this._detectScreenType() === "03") {
+        if (this._detectScreenType() === "03" || this._detectScreenType() === "04") {
           Material = this._FormElement(AddbatchForm, 0, 0, 0);
           // Unit = this._FormElement(AddbatchForm, 0, 5, 1);
         }
@@ -3701,14 +3696,19 @@ sap.ui.define(
               press: this.ChangeMatBtn.bind(this),
               text: "Change",
             });
-            if (this._detectScreenType() === "03" && sType === "addNew") {
-              oInputHelp.setLayoutData(
-                new GridData({
-                  span: "XL1 L2 M3 S8",
-                })
-              );
-              setFeildMat.push(oInputHelp);
-              setFeildMat.push(changeBtn);
+            if (this._detectScreenType() === "03" || this._detectScreenType() === "04") {
+              if( sType === "addNew"){
+                oInputHelp.setLayoutData(
+                  new GridData({
+                    span: "XL1 L2 M3 S8",
+                  })
+                );
+                setFeildMat.push(oInputHelp);
+                setFeildMat.push(changeBtn);
+              }else{
+                setFeildMat.push(oInputHelp);
+              }
+          
             } else {
               setFeildMat.push(oInputHelp);
             }
@@ -6627,13 +6627,11 @@ sap.ui.define(
 
         
           var checkComponent = await this.checkDuppicateComponent(sSelected.ProductCode);
-          console.log(checkComponent)
          if(checkComponent.length > 0){
           MessageBox.error("Material Code. ใบนี้มีการสร้างไว้แล้ว โปรดกลับไปเพิ่ม Batch ที่ Material Code.: "+sSelected.ProductCode);
 
           
          }else{
-          console.log(sSelected)
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Material", sSelected.ProductCode);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MRPController", sSelected.MRPController);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ProdnSup", sSelected.ProdnSup);
@@ -6882,7 +6880,6 @@ sap.ui.define(
             filteredProducts = productCodeList.find(
               (product) => product.ProductCode ===  this._PCId
             );
-            console.log(filteredProducts)
             this._getUpdateStruture("Code", sType, sIndex, getObject, filteredProducts);
             // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Material",  this._PCId);
           }else{
@@ -7345,7 +7342,6 @@ sap.ui.define(
         Promise.all(upDateList)
           .then(async function (aData) {
             var postArray = aData.filter((element) => element !== null);
-
             if (postArray.length > 0) {
               var result = await that.createOdata(
                 "ZPPE002LogSet",
@@ -7373,6 +7369,7 @@ sap.ui.define(
             }
           })
           .catch(function (err) {
+            console.log(err)
             console.error(err);
           });
       },

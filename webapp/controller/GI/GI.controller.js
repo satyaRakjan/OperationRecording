@@ -711,7 +711,7 @@ sap.ui.define(
       },
       middleCalDiff: function (sSecond, sReq, sWitdraw) {
         if (sSecond === true) {
-          return ""
+          return 100;
         } else {
 
           var PercentDiff = ((parseFloat(sWitdraw) - parseFloat(sReq)) / parseFloat(sReq)) * 100;

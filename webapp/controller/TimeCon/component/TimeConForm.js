@@ -14,7 +14,7 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "No. of Employee (PSP)",
+      label: "No. of Employee (Internal)",
       valueID: "EmpPSP",
       unit: false,
       headerText: false,
@@ -67,6 +67,39 @@ sap.ui.define([], function () {
       unit: false,
       headerText: "Finished Date/Time",
     },
+    {
+      label: "Product Qty",
+      valueID: "ProductQty",
+      unit: false,
+      headerText: "Additional Data",
+    }, {
+      label: "Residue  Qty",
+      valueID: "ResidueQty",
+      unit: false,
+      headerText: "Additional Data",
+    },{
+      label: "Solvent Temp",
+      valueID: "SolventTemp",
+      unit: false,
+      headerText: "Additional Data",
+    },{
+      label: "Lower vapor Temp",
+      valueID: "LowervaporTemp",
+      unit: false,
+      headerText: "Additional Data",
+    },{
+      label: "Upper  vapor Temp",
+      valueID: "UppervaporTemp",
+      unit: false,
+      headerText: "Additional Data",
+    },{
+      label: "Pressure",
+      valueID: "Pressure",
+      unit: false,
+      headerText: "Additional Data",
+    }
+
+    
   ];
 
   return {

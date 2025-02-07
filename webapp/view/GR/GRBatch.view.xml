@@ -73,6 +73,8 @@
                                     <items>
                                         <IconTabFilter id="_IDGenIconTabFilter2" key="02"
                                             text="Measurement" />
+                                        <IconTabFilter id="_IDGenIconTabFilter3" key="03"
+                                            text="Scale" />
                                         <IconTabFilter id="_IDGenIconTabFilter1" key="01"
                                             text="Net Qty" />
                                     </items>

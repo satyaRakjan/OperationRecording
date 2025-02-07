@@ -13,10 +13,10 @@ builder:
     - name: deploy-to-abap
       afterTask: generateCachebusterInfo
       configuration:
-        ignoreCertError: true
+        ignoreCertError: false
         # log: 4
         target:
-          url: https://fiorids4.sap.psp.co.th/
+          url: env:fiori_url
           scp: false
           client: "100"
           auth: basic
