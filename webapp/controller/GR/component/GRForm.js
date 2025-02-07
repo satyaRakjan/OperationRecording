@@ -335,14 +335,14 @@ sap.ui.define([], function () {
     //   headerText: false,
     // },
     {
-      label: "Before",
-      valueID: "VolumeBefore",
+      label: "Volume Before",
+      valueID: "VolBefore",
       unit: false,
       headerText: false,
     },
     {
-      label: "After",
-      valueID: "VolumeAfter",
+      label: "Volume After",
+      valueID: "VolAfter",
       unit: false,
       headerText: false,
     },

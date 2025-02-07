@@ -29,7 +29,7 @@ server:
         ignoreCertError: true
         backend:
           - path: /sap/opu/odata/sap/ZPPE002_SRV
-            url: https://fiorids4.sap.psp.co.th
+            url: https://fiorids4.sap.psp.co.th/
             client: "300"
           - path: /sap
             url: https://fiorids4.sap.psp.co.th
