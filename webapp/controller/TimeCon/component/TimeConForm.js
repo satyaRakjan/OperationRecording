@@ -73,7 +73,7 @@ sap.ui.define([], function () {
       unit: false,
       headerText: "Additional Data",
     }, {
-      label: "Residue  Qty",
+      label: "Residue Qty",
       valueID: "ResidueQty",
       unit: false,
       headerText: "Additional Data",
@@ -83,13 +83,13 @@ sap.ui.define([], function () {
       unit: false,
       headerText: "Additional Data",
     },{
-      label: "Lower vapor Temp",
-      valueID: "LowervaporTemp",
+      label: "Lower Vapor Temp",
+      valueID: "LowerTemp",
       unit: false,
       headerText: "Additional Data",
     },{
-      label: "Upper  vapor Temp",
-      valueID: "UppervaporTemp",
+      label: "Upper Vapor Temp",
+      valueID: "UpperTemp",
       unit: false,
       headerText: "Additional Data",
     },{

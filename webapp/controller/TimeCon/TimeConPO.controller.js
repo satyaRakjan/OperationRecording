@@ -401,6 +401,12 @@ sap.ui.define(
           EmpPSP: 0,
           EmpOut: 0,
           temp: true,
+          ProductQty:0,
+          ResidueQty:0,
+          SolventTemp:0,
+          LowerTemp:0,
+          UpperTemp:0,
+          Pressure:0,
         };
         var batchForm = Fragment.byId(
           this.createId("addBatchDialog"),
@@ -509,50 +515,7 @@ sap.ui.define(
 
 
 
-        // if (setStartDate.getTime() == setEndDate.getTime()) {
-        //   EndTime.setValueState("Error");
-        //   EndTime.setValueStateText(
-        //     "Start Date/Time และ Finished Date/Time ไม่ควรเท่ากัน"
-        //   );
-        //   checkValidate.push(false);
-        // } else if (setEndDate.getTime() < setStartDate.getTime()) {
-        //   EndTime.setValueState("Error");
-        //   EndTime.setValueStateText(
-        //     "Finished Date/Time ไม่ควรน้อยกว่า Start Date/Time"
-        //   );
-        //   checkValidate.push(false);
-        // } else {
-        //   EndTime.setValueState("None");
-        //   checkValidate.push(true);
-        // }
-
-        // var currentDateTime = new Date();
-        // if (setStartDate.getTime() > currentDateTime) {
-        //   StartTime.setValueState("Error");
-        //   StartTime.setValueStateText("ห้ามระบุ Date/Time มากกว่า Date/Time ปัจจุบัน");
-        //   checkValidate.push(false);
-        // } else {
-        //   StartTime.setValueState("None");
-        //   checkValidate.push(true);
-        // }
-
-        // if (setEndDate.getTime() > currentDateTime) {
-        //   EndTime.setValueState("Error");
-        //   EndTime.setValueStateText("ห้ามระบุ Date/Time มากกว่า Date/Time ปัจจุบัน");
-        //   checkValidate.push(false);
-        // } else {
-        //   EndTime.setValueState("None");
-        //   checkValidate.push(true);
-        // }
-
-        // if (isNaN(BatchObj.BreakTime) || BatchObj.BreakTime < 0) {
-        //   BreakTime.setValueState("Error");
-        //   BreakTime.setValueStateText("โปรดระบุ Break Time");
-        //   checkValidate.push(false);
-        // } else {
-        //   BreakTime.setValueState("None");
-        //   checkValidate.push(true);
-        // }
+       
 
         var allTrue = checkValidate.every(function (value) {
           return value === true;
@@ -685,20 +648,7 @@ sap.ui.define(
           }
         }
       },
-      // highlightFormatter: function (sGI) {
-      //   if (sGI !== "0000000000") {
-      //     return sap.ui.core.MessageType.Success;
-      //   } else {
-      //     return sap.ui.core.MessageType.Warning;
-      //   }
-      // },
-      // statusFormatter: function (sGI) {
-      //   if (sGI !== "0000000000") {
-      //     return "Approved";
-      //   } else {
-      //     return "Pending";
-      //   }
-      // },
+     
       _formatTime: function (sEvent) {
         
         // Split the time string into hours, minutes, and seconds
@@ -927,6 +877,13 @@ sap.ui.define(
           copieObject.BreakTime = copieObject.BreakTime.toString();
           copieObject.EmpPSP = copieObject.EmpPSP.toString();
           copieObject.EmpOut = copieObject.EmpOut.toString();
+          copieObject.ProductQty = copieObject.ProductQty.toString();
+          copieObject.ResidueQty = copieObject.ResidueQty.toString();
+          copieObject.SolventTemp = copieObject.SolventTemp.toString();
+          copieObject.LowerTemp = copieObject.LowerTemp.toString();
+          copieObject.UpperTemp = copieObject.UpperTemp.toString();
+          copieObject.Pressure = copieObject.Pressure.toString();
+         
           if (sType === "Post") {
             if (
               copieObject.Confirmation === "0000000000" ||
@@ -1077,33 +1034,7 @@ sap.ui.define(
         });
 
 
-        // if (postlist.length > 0) {
-        //   var result = await that.createOdata(
-        //     "ConfirmationListSet",
-        //     { ConfirmationItem: postlist },
-        //     sType
-        //   );
-        //   if (sType == "Post") {
-        //     result.forEach((msg, index) => {
-        //       var tempModel = that._TempModel;
-        //       var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Operation + obj.ItemNo) === msg.key)
-        //       
-        //       if (foudObject !== -1) {
-        //         tempModel.splice(foudObject, 1);
-        //         that._UpdateTemp(tempModel);
-        //       }
-        //       getNotis.push(msg);
-
-        //       if (postlist.length == index + 1) {
-        //         that._handleRefresh(oModel);
-        //       }
-        //     });
-        //   }
-        // }
-        // if (getNotis.length > 0) {
-        //   that._handleRefresh(oModel);
-
-        // }
+    
       },
       doMessageboxAction: function (sType, item, oSelectedObject) {
 
@@ -1773,28 +1704,29 @@ sap.ui.define(
                   value: {
                     path: "/EmpPSP", type: 'sap.ui.model.type.Integer'
                   },
-                  type: "Number",
-                  liveChange: function (oEvent) {
-                    var input = oEvent.getSource();
-                    var value = input.getValue();
+                  // type: "Number",
+                  liveChange: this.liveChangeEmp.bind(this),
+                  // liveChange: function (oEvent) {
+                  //   var input = oEvent.getSource();
+                  //   var value = input.getValue();
 
-                    // Ensure only integer values
-                    if (!/^\d*$/.test(value)) {
-                      value = value.replace(/[^\d]/g, ''); // Remove non-digit characters
-                    }
-                    if (value.length > 3) {
-                      input.setValueState("Warning")
-                      input.setValueStateText("Entry is too long. Please use only 3 digits.");
-                      value = value.substring(0, 3); // Keep only the first 3 digits
-                    } else if (value.length == 0) {
-                      input.setValueState("None")
-                      value = 0;
-                    } else {
-                      input.setValueState("None")
-                    }
-                    input.setValue(value);
+                  //   // Ensure only integer values
+                  //   if (!/^\d*$/.test(value)) {
+                  //     value = value.replace(/[^\d]/g, ''); // Remove non-digit characters
+                  //   }
+                  //   if (value.length > 3) {
+                  //     input.setValueState("Warning")
+                  //     input.setValueStateText("Entry is too long. Please use only 3 digits.");
+                  //     value = value.substring(0, 3); // Keep only the first 3 digits
+                  //   } else if (value.length == 0) {
+                  //     input.setValueState("None")
+                  //     value = 0;
+                  //   } else {
+                  //     input.setValueState("None")
+                  //   }
+                  //   input.setValue(value);
 
-                  },
+                  // },
                 }),
               ],
             });
@@ -1809,27 +1741,28 @@ sap.ui.define(
                   value: {
                     path: "/EmpOut", type: 'sap.ui.model.type.Integer'
                   },
-                  liveChange: function (oEvent) {
-                    var input = oEvent.getSource();
-                    var value = input.getValue();
+                  liveChange: this.liveChangeEmp.bind(this),
+                  // liveChange: function (oEvent) {
+                  //   var input = oEvent.getSource();
+                  //   var value = input.getValue();
 
-                    // Ensure only integer values
-                    if (!/^\d*$/.test(value)) {
-                      value = value.replace(/[^\d]/g, ''); // Remove non-digit characters
-                    }
-                    if (value.length > 3) {
-                      input.setValueState("Warning")
-                      input.setValueStateText("Entry is too long. Please use only 3 digits.");
-                      value = value.substring(0, 3); // Keep only the first 3 digits
-                    } else if (value.length == 0) {
-                      input.setValueState("None")
-                      value = 0;
-                    } else {
-                      input.setValueState("None")
-                    }
-                    input.setValue(value);
-                  },
-                  type: "Number",
+                  //   // Ensure only integer values
+                  //   if (!/^\d*$/.test(value)) {
+                  //     value = value.replace(/[^\d]/g, ''); // Remove non-digit characters
+                  //   }
+                  //   if (value.length > 3) {
+                  //     input.setValueState("Warning")
+                  //     input.setValueStateText("Entry is too long. Please use only 3 digits.");
+                  //     value = value.substring(0, 3); // Keep only the first 3 digits
+                  //   } else if (value.length == 0) {
+                  //     input.setValueState("None")
+                  //     value = 0;
+                  //   } else {
+                  //     input.setValueState("None")
+                  //   }
+                  //   input.setValue(value);
+                  // },
+                  // type: "Number",
                 }),
               ],
             });
@@ -1855,14 +1788,11 @@ sap.ui.define(
                 }),
                 fields: [
                   new Input({
-                    // value: {
-                    //   path: "/ProductQty",
-                    //   formatter: function (sValue) {
-                    //     return parseInt(sValue);
-                    //   },
-                    // },
-                    // liveChange: this.onChange.bind(this),
-                    type: "Number",
+                    value: {
+                      path: "/ProductQty",
+                      type: 'sap.ui.model.type.Integer'
+                    },
+                    liveChange: this.liveChangeDecimal.bind(this),
                     description: "L",
                     fieldWidth: "60%",
                     editable: true,
@@ -1877,14 +1807,11 @@ sap.ui.define(
                   }),
                   fields: [
                     new Input({
-                      // value: {
-                      //   path: "/ProductQty",
-                      //   formatter: function (sValue) {
-                      //     return parseInt(sValue);
-                      //   },
-                      // },
-                      // liveChange: this.onChange.bind(this),
-                      type: "Number",
+                      value: {
+                        path: "/ResidueQty",
+                       type: 'sap.ui.model.type.Integer'
+                      },
+                      liveChange: this.liveChangeDecimal.bind(this),
                       description: "L",
                       fieldWidth: "60%",
                       editable: true,
@@ -1899,14 +1826,12 @@ sap.ui.define(
                     }),
                     fields: [
                       new Input({
-                        // value: {
-                        //   path: "/ProductQty",
-                        //   formatter: function (sValue) {
-                        //     return parseInt(sValue);
-                        //   },
-                        // },
-                        // liveChange: this.onChange.bind(this),
-                        type: "Number",
+                        value: {
+                          path: "/SolventTemp",
+                          type: 'sap.ui.model.type.Float'
+                        },
+                        // type :"Number",
+                        liveChange: this.liveChageTemp.bind(this),
                         description: "C",
                         fieldWidth: "60%",
                         editable: true,
@@ -1914,21 +1839,19 @@ sap.ui.define(
                     ],
                   });
                   break;
-                  case "LowervaporTemp":
+                  case "LowerTemp":
                     result = new FormElement({
                       label: new Label({
                         text: oValForm.label,
                       }),
                       fields: [
                         new Input({
-                          // value: {
-                          //   path: "/ProductQty",
-                          //   formatter: function (sValue) {
-                          //     return parseInt(sValue);
-                          //   },
-                          // },
-                          // liveChange: this.onChange.bind(this),
-                          type: "Number",
+                          value: {
+                            path: "/LowerTemp",
+                            type: 'sap.ui.model.type.Float'
+                          },
+                          // type :"Number",
+                          liveChange: this.liveChageTemp.bind(this),
                           description: "C",
                           fieldWidth: "60%",
                           editable: true,
@@ -1936,21 +1859,19 @@ sap.ui.define(
                       ],
                     });
                     break;
-                    case "UppervaporTemp":
+                    case "UpperTemp":
                       result = new FormElement({
                         label: new Label({
                           text: oValForm.label,
                         }),
                         fields: [
                           new Input({
-                            // value: {
-                            //   path: "/ProductQty",
-                            //   formatter: function (sValue) {
-                            //     return parseInt(sValue);
-                            //   },
-                            // },
-                            // liveChange: this.onChange.bind(this),
-                            type: "Number",
+                            value: {
+                              path: "/UpperTemp",
+                              type: 'sap.ui.model.type.Float'
+                            },
+                            // type :"Number",
+                            liveChange: this.liveChageTemp.bind(this),
                             description: "C",
                             fieldWidth: "60%",
                             editable: true,
@@ -1965,14 +1886,15 @@ sap.ui.define(
                           }),
                           fields: [
                             new Input({
-                              // value: {
-                              //   path: "/ProductQty",
-                              //   formatter: function (sValue) {
-                              //     return parseInt(sValue);
-                              //   },
-                              // },
-                              // liveChange: this.onChange.bind(this),
-                              type: "Number",
+                              value: {
+                                path: "/Pressure",
+                                type: 'sap.ui.model.type.Float'
+                                // formatter: function (sValue) {
+                                //   return parseInt(sValue);
+                                // },
+                              },
+                              // type :"Number",
+                              liveChange: this.liveChageTemp.bind(this),
                               description: "Barg",
                               fieldWidth: "60%",
                               editable: true,
@@ -1981,12 +1903,53 @@ sap.ui.define(
                         });
                         break;
         }
-        
-        
-        
-        
-        
         return result;
+      },
+      liveChageTemp:function (oEvent) {
+        var input = oEvent.getSource();
+        var value = input.getValue();
+        if (value.length == 0) {
+          input.setValueState("None")
+          value = 0;
+        }
+        input.setValue(value);
+      },
+      liveChangeEmp: function (oEvent) {
+        var input = oEvent.getSource();
+        var value = input.getValue();
+        console.log(input)
+        // Ensure only integer values
+        if (!/^\d*$/.test(value)) {
+          value = value.replace(/[^\d]/g, ''); // Remove non-digit characters
+        }
+        if (value.length > 3) {
+          input.setValueState("Warning")
+          input.setValueStateText("Entry is too long. Please use only 3 digits.");
+          value = value.substring(0, 3); // Keep only the first 3 digits
+        } else if (value.length == 0) {
+          input.setValueState("None")
+          value = 0;
+        } else {
+          input.setValueState("None")
+        }
+        input.setValue(value);
+      },
+      liveChangeDecimal: function (oEvent) {
+        var input = oEvent.getSource();
+        var value = input.getValue();
+        // Ensure only integer values
+        if (!/^\d*$/.test(value)) {
+          value = value.replace(/[^\d]/g, ''); // Remove non-digit characters
+        }
+       if (value.length == 0) {
+          input.setValueState("None")
+          value = 0;
+        } else{
+        //   if (value.startsWith("0")) {
+        //     return value.replace(/^0+/, '');
+        // }
+        }
+        input.setValue(value);
       },
     });
   }
