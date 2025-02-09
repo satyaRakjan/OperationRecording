@@ -204,6 +204,33 @@
 										minScreenWidth="Desktop" demandPopin="true">
 										<Text id="_IDGenTextRemark" text="Remark" />
 									</Column>
+
+									<Column id="_IDGenColumnProductQty" popinDisplay="Inline"
+										minScreenWidth="Desktop" demandPopin="true">
+										<Text id="_IDGenTextProductQty" text="Product Qty" />
+									</Column>
+									<Column id="_IDGenColumnResidueQty" popinDisplay="Inline"
+										minScreenWidth="Desktop" demandPopin="true">
+										<Text id="_IDGenTextResidueQty" text="Residue Qty" />
+									</Column>
+									<Column id="_IDGenColumnSolventTemp" popinDisplay="Inline"
+										minScreenWidth="Desktop" demandPopin="true">
+										<Text id="_IDGenTextSolventTemp" text="Solvent Temp" />
+									</Column>
+									<Column id="_IDGenColumnLowerTemp" popinDisplay="Inline"
+										minScreenWidth="Desktop" demandPopin="true">
+										<Text id="_IDGenTextLowerTemp" text="Lower Vapor Temp" />
+									</Column>
+									<Column id="_IDGenColumnUpperTemp" popinDisplay="Inline"
+										minScreenWidth="Desktop" demandPopin="true">
+										<Text id="_IDGenTextUpperTemp" text="Upper Vapor Temp" />
+									</Column>
+									<Column id="_IDGenColumnPressure" popinDisplay="Inline"
+										minScreenWidth="Desktop" demandPopin="true">
+										<Text id="_IDGenTextPressure" text="Pressure" />
+									</Column>
+
+
 									<Column id="_IDGenColumnCreateBy" popinDisplay="Inline"
 										minScreenWidth="Desktop" demandPopin="true">
 										<Text id="_IDGenTextCreateBy" text="CreateBy" />
@@ -263,6 +290,20 @@
 												text="{parts:[ {path:'TimeConPO>ExeStartDate'},{path:'TimeConPO>ExeStartTime'},{path:'TimeConPO>ExeEndDate'},{path:'TimeConPO>ExeEndTime'},{path:'TimeConPO>BreakTime'}], formatter: '._formatProcessTime'}" />
 											<Text id="_IDGenTextDisplayRemark"
 												text="{TimeConPO>Remark}" />
+											
+											<Text id="_IDGenTextDisplayProductQty"
+												text="{TimeConPO>ProductQty}" />
+											<Text id="_IDGenTextDisplayResidueQty"
+												text="{TimeConPO>ResidueQty}" />
+											<Text id="_IDGenTextDisplaySolventTemp"
+												text="{TimeConPO>SolventTemp}" />
+											<Text id="_IDGenTextDisplayLowerTemp"
+												text="{TimeConPO>LowerTemp}" />
+											<Text id="_IDGenTextDisplayUpperTemp"
+												text="{TimeConPO>UpperTemp}" />
+											<Text id="_IDGenTextDisplayPressure"
+												text="{TimeConPO>Pressure}" />
+
 											<Text id="_IDGenTextDisplayCreateBy"
 												text="{TimeConPO>CreateBy}" />
 											<Text id="_IDGenTextDisplayChangeBy"
