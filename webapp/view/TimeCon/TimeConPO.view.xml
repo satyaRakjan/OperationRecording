@@ -291,19 +291,31 @@
 											<Text id="_IDGenTextDisplayRemark"
 												text="{TimeConPO>Remark}" />
 											
-											<Text id="_IDGenTextDisplayProductQty"
-												text="{TimeConPO>ProductQty}" />
-											<Text id="_IDGenTextDisplayResidueQty"
-												text="{TimeConPO>ResidueQty}" />
-											<Text id="_IDGenTextDisplaySolventTemp"
-												text="{TimeConPO>SolventTemp}" />
-											<Text id="_IDGenTextDisplayLowerTemp"
-												text="{TimeConPO>LowerTemp}" />
-											<Text id="_IDGenTextDisplayUpperTemp"
-												text="{TimeConPO>UpperTemp}" />
-											<Text id="_IDGenTextDisplayPressure"
-												text="{TimeConPO>Pressure}" />
-
+											<ObjectNumber id="_IDGenTextDisplayProductQty"
+												number="{TimeConPO>ProductQty}" />
+											<ObjectNumber id="_IDGenTextDisplayResidueQty"
+												number="{TimeConPO>ResidueQty}" />
+											<ObjectNumber id="_IDGenTextDisplaySolventTemp"
+												number="{path: 'TimeConPO>SolventTemp', 
+												type: 'sap.ui.model.type.Float',
+												formatOptions: { minFractionDigits: 1, maxFractionDigits: 1, showMeasure: false }
+												}" />
+											<ObjectNumber id="_IDGenTextDisplayLowerTemp"
+												number="{path: 'TimeConPO>LowerTemp', 
+												type: 'sap.ui.model.type.Float',
+												formatOptions: { minFractionDigits: 1, maxFractionDigits: 1, showMeasure: false }
+												} " />
+											<ObjectNumber id="_IDGenTextDisplayUpperTemp"
+												number="{path: 'TimeConPO>UpperTemp', 
+												type: 'sap.ui.model.type.Float',
+												formatOptions: { minFractionDigits: 1, maxFractionDigits: 1, showMeasure: false }
+												}" />
+											<ObjectNumber id="_IDGenTextDisplayPressure"
+											 number="{path: 'TimeConPO>Pressure', 
+												type: 'sap.ui.model.type.Float',
+												formatOptions:
+												 { minFractionDigits: 2, maxFractionDigits: 2, showMeasure: false }
+												}" />
 											<Text id="_IDGenTextDisplayCreateBy"
 												text="{TimeConPO>CreateBy}" />
 											<Text id="_IDGenTextDisplayChangeBy"

@@ -33,6 +33,12 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
         groupingSeparator: ",",
         decimalSeparator: "."
     };
+    var formatComma1Digit = {
+        groupingEnabled: true, minIntegerDigits: 1, maxIntegerDigits: 99,
+        minFractionDigits: 0, maxFractionDigits: 1,
+        groupingSeparator: ",",
+        decimalSeparator: "."
+    };
     var formatComma2 = {
         groupingEnabled: true, minIntegerDigits: 1, maxIntegerDigits: 99,
         minFractionDigits: 0, maxFractionDigits: 0,
@@ -135,7 +141,12 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
             return formatComma;
         },
         formatComma2Digit: function () {
+            formatComma1Digit
             return formatComma2Digit;
+        },
+        formatComma1Digit: function () {
+            
+            return formatComma1Digit;
         },
         formatCommaWithOutDecimal: function () {
             return formatComma2;

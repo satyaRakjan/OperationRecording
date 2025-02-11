@@ -1401,8 +1401,21 @@ sap.ui.define(
           "batchForm"
         );
         var getApprove = oCell.getProperty("Confirmation");
+        // console.log(getApprove)
+
         var getCancel = oCell.getProperty("Cancelled");
-        if (getApprove === "0000000000" || getApprove === "" || getCancel === false) {
+        var checkEdit = false;
+        if(getApprove === "0000000000" || getApprove === ""){
+          checkEdit = true;
+        }else{
+          if(getCancel === false){
+            checkEdit = false;
+          }else if(getCancel === true){
+            checkEdit = true;
+          }
+        }
+       
+        if (checkEdit === true) {
           var getFormat = this._setFormatForm(oCell, "Edit");
 
           var oDialogModel = new JSONModel({ ...oCell.getObject() });
@@ -1833,7 +1846,8 @@ sap.ui.define(
                         name:oValForm.valueID,
                         value: {
                           path: "/SolventTemp",
-                          type: 'sap.ui.model.type.Float'
+                          type: 'sap.ui.model.type.Float',
+                          formatOptions: customFormat.formatComma1Digit(),
                         },
                         // type :"Number",
                         change: this.ChageTemp.bind(this),
@@ -1854,7 +1868,8 @@ sap.ui.define(
                           name:oValForm.valueID,
                           value: {
                             path: "/LowerTemp",
-                            type: 'sap.ui.model.type.Float'
+                            type: 'sap.ui.model.type.Float',
+                            formatOptions: customFormat.formatComma1Digit(),
                           },
                           // type :"Number",
                           change: this.ChageTemp.bind(this),
@@ -1875,7 +1890,8 @@ sap.ui.define(
                             name:oValForm.valueID,
                             value: {
                               path: "/UpperTemp",
-                              type: 'sap.ui.model.type.Float'
+                              type: 'sap.ui.model.type.Float',
+                              formatOptions: customFormat.formatComma1Digit(),
                             },
                             // type :"Number",
                             change: this.ChageTemp.bind(this),
@@ -1896,7 +1912,8 @@ sap.ui.define(
                               name:oValForm.valueID,
                               value: {
                                 path: "/Pressure",
-                                type: 'sap.ui.model.type.Float'
+                                type: 'sap.ui.model.type.Float',
+                                formatOptions: customFormat.formatComma2Digit(),
                                 // formatter: function (sValue) {
                                 //   return parseInt(sValue);
                                 // },
