@@ -763,92 +763,111 @@ sap.ui.define([], function () {
       }
       
       var Form = [];
-      switch (true) {
-        case setDefault === "R01":
-          Form.push({
-            form: BaseOil,
-            default: "01",
-          });
+      switch (setDefault) {
+        case "R01":
+        case "01":
+          Form.push({ form: BaseOil, default: "01" });
           break;
-        case setDefault === "01":
-          Form.push({
-            form: BaseOil,
-            default: "01",
-          });
+      
+        case "R02":
+        case "03":
+          Form.push({ form: Additive, default: "03" });
           break;
-        case setDefault === "R02":
-          Form.push({
-            form: Additive,
-            default: "03",
-          });
+      
+        case "P01":
+        case "S01":
+        case "I01":
+        case "I02":
+        case "04":
+          Form.push({ form: Packaging, default: "04" });
           break;
-        case setDefault === "03":
-          Form.push({
-            form: Additive,
-            default: "03",
-          });
+      
+        case "02":
+          Form.push({ form: Mass, default: "02" });
           break;
-        case setDefault === "P01":
-          Form.push({
-            form: Packaging,
-            default: "04",
-          });
-          break;
-        case setDefault === "04":
-          Form.push({
-            form: Packaging,
-            default: "04",
-          });
-          break;
-        case setDefault === "S01":
-          Form.push({
-            form: Packaging,
-            default: "04",
-          });
-          break;
-        case setDefault === "I01":
-          Form.push({
-            form: Packaging,
-            default: "04",
-          });
-          break;
-        case setDefault === "I02":
-          Form.push({
-            form: Packaging,
-            default: "04",
-          });
-          break;
-        // case MRP === "F30":
-        //   Form.push({
-        //     form: Packaging,
-        //     default: "04",
-        //   });
-        //   break;
-        case setDefault.startsWith("F"):
-          Form.push({
-            form: Packaging,
-            default: "04",
-          });
-          break;
-        // case MRP === "F20":
-        //   Form.push({
-        //     form: Packaging,
-        //     default: "04",
-        //   });
-        //   break;
-        case setDefault === "02":
-          Form.push({
-            form: Mass,
-            default: "02",
-          });
-          break;
+      
         default:
-          Form.push({
-            form: Packaging,
-            default: "04",
-          });
+          if (setDefault.startsWith("F")) {
+            Form.push({ form: Packaging, default: "04" });
+          } else {
+            Form.push({ form: Packaging, default: "04" }); // Default case
+          }
       }
       return Form;
+      // switch (true) {
+      //   case setDefault === "R01":
+      //     Form.push({
+      //       form: BaseOil,
+      //       default: "01",
+      //     });
+      //     break;
+      //   case setDefault === "01":
+      //     Form.push({
+      //       form: BaseOil,
+      //       default: "01",
+      //     });
+      //     break;
+      //   case setDefault === "R02":
+      //     Form.push({
+      //       form: Additive,
+      //       default: "03",
+      //     });
+      //     break;
+      //   case setDefault === "03":
+      //     Form.push({
+      //       form: Additive,
+      //       default: "03",
+      //     });
+      //     break;
+      //   case setDefault === "P01":
+      //     Form.push({
+      //       form: Packaging,
+      //       default: "04",
+      //     });
+      //     break;
+      //   case setDefault === "04":
+      //     Form.push({
+      //       form: Packaging,
+      //       default: "04",
+      //     });
+      //     break;
+      //   case setDefault === "S01":
+      //     Form.push({
+      //       form: Packaging,
+      //       default: "04",
+      //     });
+      //     break;
+      //   case setDefault === "I01":
+      //     Form.push({
+      //       form: Packaging,
+      //       default: "04",
+      //     });
+      //     break;
+      //   case setDefault === "I02":
+      //     Form.push({
+      //       form: Packaging,
+      //       default: "04",
+      //     });
+      //     break;
+      //   case setDefault.startsWith("F"):
+      //     Form.push({
+      //       form: Packaging,
+      //       default: "04",
+      //     });
+      //     break;
+      //   case setDefault === "02":
+      //     Form.push({
+      //       form: Mass,
+      //       default: "02",
+      //     });
+      //     break;
+      //   default:
+      //     Form.push({
+      //       form: Packaging,
+      //       default: "04",
+      //     });
+      // }
+      // return Form;
     },
   };
 });

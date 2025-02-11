@@ -164,11 +164,15 @@ sap.ui.define(
       _reFetchOrder: async function (sType) {
         var oModel = this.getView().getModel("GRBatch");
         var getComponentGI = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", this._currentPO)]);
+        console.log(getComponentGI)
         
-        
-        if(getComponentGI){
-          
-          oModel.setProperty("/BatchGI",getComponentGI.Batch)
+        if(getComponentGI.results.length > 0){
+         var matCodeBom = getComponentGI.results.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
+         console.log(matCodeBom) 
+         if(matCodeBom){
+            oModel.setProperty("/BatchGI",matCodeBom.Batch)
+
+          }
         }
 
         // var matCodeBom = getComponentGI.results.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
@@ -400,11 +404,11 @@ sap.ui.define(
             TableFilterStroage.setModel(oModel);
             ///batch
             var batchDB = results[2].results;
-            var batchGI = oModel.setProperty("/BatchGI");
-            
+            var batchGI = oModel.getProperty("/BatchGI");
+            console.log(batchGI)
             if(batchGI)
             batchDB.sort((a, b) => {
-              if (b.Batch === batchGI) {
+              if (b.Batch === batchGI.batch) {
             
                 return 1; // Move b to first
               } else {
@@ -847,6 +851,8 @@ sap.ui.define(
           BatchFlag: this._PassDB.BatchFlag,
           temp: true,
           BTU: false,
+          VolAfter:"0.000",
+          VolBefore:"0.000",
           
         };
         
@@ -975,6 +981,7 @@ sap.ui.define(
           SelectUnit: this._PassDB.Unit,
           CWM: this._PassDB.CWM,
           temp: true,
+          ManualL30: false,
         };
         
         var batchForm = Fragment.byId(
@@ -2586,6 +2593,7 @@ sap.ui.define(
                   enabled: {
                     path: "/ManualL30",
                   },
+                  
                   description: setUnit,
                   fieldWidth: "60%",
                 }),
@@ -3275,7 +3283,7 @@ sap.ui.define(
                 }
               } else {
                 inputControl.setValueStateText(
-                  "Before Used ต้องน้อยกว่า After Used"
+                  "Volume Before ต้องน้อยกว่า Volume After"
                 );
                 inputControl.setValueState("Error");
               }
@@ -3295,7 +3303,7 @@ sap.ui.define(
                 }
               } else {
                 inputControl.setValueStateText(
-                  "After Used ต้องมากกว่า Before Used"
+                  "Volume After ต้องมากกว่า Volume Before"
                 );
                 inputControl.setValueState("Error");
               }

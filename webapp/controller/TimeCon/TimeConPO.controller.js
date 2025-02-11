@@ -1701,6 +1701,7 @@ sap.ui.define(
               }),
               fields: [
                 new Input({
+                  name:oValForm.valueID,
                   value: {
                     path: "/EmpPSP", type: 'sap.ui.model.type.Integer'
                   },
@@ -1738,6 +1739,7 @@ sap.ui.define(
               }),
               fields: [
                 new Input({
+                  name:oValForm.valueID,
                   value: {
                     path: "/EmpOut", type: 'sap.ui.model.type.Integer'
                   },
@@ -1788,11 +1790,12 @@ sap.ui.define(
                 }),
                 fields: [
                   new Input({
+                    name:oValForm.valueID,
                     value: {
                       path: "/ProductQty",
-                      type: 'sap.ui.model.type.Integer'
+                      type: 'sap.ui.model.type.Float'
                     },
-                    liveChange: this.liveChangeDecimal.bind(this),
+                    change: this.ChageTemp.bind(this),
                     description: "L",
                     fieldWidth: "60%",
                     editable: true,
@@ -1807,11 +1810,12 @@ sap.ui.define(
                   }),
                   fields: [
                     new Input({
+                      name:oValForm.valueID,
                       value: {
                         path: "/ResidueQty",
-                       type: 'sap.ui.model.type.Integer'
+                       type: 'sap.ui.model.type.Float'
                       },
-                      liveChange: this.liveChangeDecimal.bind(this),
+                      change: this.ChageTemp.bind(this),
                       description: "L",
                       fieldWidth: "60%",
                       editable: true,
@@ -1826,12 +1830,13 @@ sap.ui.define(
                     }),
                     fields: [
                       new Input({
+                        name:oValForm.valueID,
                         value: {
                           path: "/SolventTemp",
                           type: 'sap.ui.model.type.Float'
                         },
                         // type :"Number",
-                        liveChange: this.liveChageTemp.bind(this),
+                        change: this.ChageTemp.bind(this),
                         description: "C",
                         fieldWidth: "60%",
                         editable: true,
@@ -1846,12 +1851,13 @@ sap.ui.define(
                       }),
                       fields: [
                         new Input({
+                          name:oValForm.valueID,
                           value: {
                             path: "/LowerTemp",
                             type: 'sap.ui.model.type.Float'
                           },
                           // type :"Number",
-                          liveChange: this.liveChageTemp.bind(this),
+                          change: this.ChageTemp.bind(this),
                           description: "C",
                           fieldWidth: "60%",
                           editable: true,
@@ -1866,12 +1872,13 @@ sap.ui.define(
                         }),
                         fields: [
                           new Input({
+                            name:oValForm.valueID,
                             value: {
                               path: "/UpperTemp",
                               type: 'sap.ui.model.type.Float'
                             },
                             // type :"Number",
-                            liveChange: this.liveChageTemp.bind(this),
+                            change: this.ChageTemp.bind(this),
                             description: "C",
                             fieldWidth: "60%",
                             editable: true,
@@ -1886,6 +1893,7 @@ sap.ui.define(
                           }),
                           fields: [
                             new Input({
+                              name:oValForm.valueID,
                               value: {
                                 path: "/Pressure",
                                 type: 'sap.ui.model.type.Float'
@@ -1894,7 +1902,7 @@ sap.ui.define(
                                 // },
                               },
                               // type :"Number",
-                              liveChange: this.liveChageTemp.bind(this),
+                              change: this.ChageTemp.bind(this),
                               description: "Barg",
                               fieldWidth: "60%",
                               editable: true,
@@ -1905,19 +1913,38 @@ sap.ui.define(
         }
         return result;
       },
-      liveChageTemp:function (oEvent) {
+      ChageTemp:function (oEvent) {
         var input = oEvent.getSource();
-        var value = input.getValue();
-        if (value.length == 0) {
-          input.setValueState("None")
-          value = 0;
+        var getName = input.getName();
+        var getValue = oEvent.getParameter("value");
+        var sNewValue;
+        console.log(getName)
+        if(getName === "ProductQty" || getName === "ResidueQty"){
+          getValue.replace(/[^0-9.]/g, '');
+          sNewValue = getValue;
+        }else{
+          if(getName === "Pressure"){
+            sNewValue = parseFloat(getValue).toFixed(2);
+
+          }else{
+            sNewValue = parseFloat(getValue).toFixed(1);
+
+          }
+
         }
-        input.setValue(value);
+
+
+        if (isNaN(sNewValue)) {
+          sNewValue = 0.000;
+        } else {
+          sNewValue = sNewValue;
+        }
+        input.setValue(sNewValue);
       },
+      
       liveChangeEmp: function (oEvent) {
         var input = oEvent.getSource();
         var value = input.getValue();
-        console.log(input)
         // Ensure only integer values
         if (!/^\d*$/.test(value)) {
           value = value.replace(/[^\d]/g, ''); // Remove non-digit characters
@@ -1934,23 +1961,7 @@ sap.ui.define(
         }
         input.setValue(value);
       },
-      liveChangeDecimal: function (oEvent) {
-        var input = oEvent.getSource();
-        var value = input.getValue();
-        // Ensure only integer values
-        if (!/^\d*$/.test(value)) {
-          value = value.replace(/[^\d]/g, ''); // Remove non-digit characters
-        }
-       if (value.length == 0) {
-          input.setValueState("None")
-          value = 0;
-        } else{
-        //   if (value.startsWith("0")) {
-        //     return value.replace(/^0+/, '');
-        // }
-        }
-        input.setValue(value);
-      },
+
     });
   }
 );

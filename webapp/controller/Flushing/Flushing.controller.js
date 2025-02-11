@@ -234,39 +234,22 @@ sap.ui.define(
         this.BtnAdd = this.getView().byId("AddBatchBtn");
         this.BtnAdd.setBusy(true);
 
-        var oModel = this.getView().getModel("Flushing");
+        this.oModel = this.getView().getModel("Flushing");
 
-        oModel.setProperty("/ComponentList", []);
-        oModel.setProperty("/ComponentTemp", this._TempModel);
-        //_FetchSlocData
-        var filterMaterial = [
-          new Filter("Plant", "EQ", this._Plant),
-
-        ];
+        this.oModel.setProperty("/ComponentList", []);
+        this.oModel.setProperty("/ComponentTemp", this._TempModel);
+   
         // oFilter.push(new Filter("MatType", FilterOperator.NotStartsWith, "ZI"));
-        var filterBatch = [
-          new Filter("Plant", "EQ", this._Plant),
-          // new Filter("UoM", "NotStartsWith", "*"),
-        ];
+    
         var oFilter = [
           new Filter("Order", "EQ", this._currentPO),
           new Filter("TransType", "EQ", "03"),
         ];
 
 
-
-
         var getOdata = this.fetchOdata("ZPPE002LogSet", oFilter);
-        var getBatchHelpList = this.fetchOdata("BatchHelpSet", filterBatch);
-        var getProductList = this.fetchOdata("ProductListSet", filterMaterial);
-        var getBatchMCH1 = this.fetchOdata("BatchHelp1Set", []);
-
-        var getMatPerson = this.fetchOdata("FluhsingCodeSet",
-        [new Filter("Plant", "EQ", this._Plant),
-        new Filter("Order", "EQ", this._currentPO),
-        new Filter("Person", "EQ", this._POModel.Responsible),
-        new Filter("TransType", "EQ", "03"),
-        ]);
+  
+   
 
         var getReason = this.fetchOdata("GetReasonMvtSet", [
           new Filter("TransType", "EQ", "03"),
@@ -275,243 +258,361 @@ sap.ui.define(
 
 
 
-        var filterPlant = [new Filter("Plant", "EQ", this._Plant)];
+        this.filterPlant = [new Filter("Plant", "EQ", this._Plant)];
+    
+
+
+        var that = this;
+      
+
+        getReason
+          .then(
+            function (data) {
+              var oDataCopie = [...data.results];
+              // 
+              that.oModel.setProperty("/ReasonMovement", oDataCopie);
+
+            }.bind(this)
+          )
+          .catch(function (oError) {
+
+          });
+
+
+        
+          getOdata
+          .then(
+            function (data) {
+              var oDataCopie = [...data.results];
+
+              var Order = that._currentPO,
+                ComponentTemp = that.oModel
+                  .getProperty("/ComponentTemp")
+                  .filter(function (component) {
+                    return component.Order === Order;
+                  });
+  
+  
+  
+              that.oModel.setProperty("/PO", that._PassDB);
+              var addTempToDataCopie = oDataCopie.concat([...ComponentTemp]);
+  
+              that.oModel.setProperty("/ComponentList", addTempToDataCopie);
+              that.refreshTable(that.oModel);
+              that.BtnAdd.setBusy(false);
+  
+              that.getTable.setBusy(false);
+
+            }.bind(this)
+          )
+          .catch(function (oError) {
+
+          });
+
+
+   
+      },
+      helpFetchMat:async function(sObj){
+        this.TableFilterProduct = Fragment.byId(
+          this.createId("ProductCode"),
+          "ProductCodeDialog"
+        );
+    
+  
+        this.TableFilterProduct.setBusy(true);
+        var that = this;
+
+        try {
+            let getMatPerson = await this.fetchOdata("FluhsingCodeSet",
+              [new Filter("Plant", "EQ", this._Plant),
+              new Filter("Order", "EQ", this._currentPO),
+              new Filter("Person", "EQ", this._POModel.Responsible),
+              new Filter("TransType", "EQ", "03"),
+            ]);
+            let ProductMatPerson = getMatPerson.results;
+
+            if (ProductMatPerson.length > 0) {
+              ProductMatPerson.sort((a, b) => a.Seq - b.Seq);
+              
+              that.oModel.setProperty("/ProductCodeGR", ProductMatPerson);
+              that.oModel.setProperty("/ProductCodeList", ProductMatPerson);
+              that.TableFilterProduct.setModel(that.oModel);
+              that.TableFilterProduct.setBusy(false);
+            } else {
+              let getProductList = this.fetchOdata("ProductListSet", this.filterPlant);
+              let ProductCodeList = getProductList.results;
+          
+              if (that._PassDB.OrderType === "FL01") {
+                ProductCodeList.sort((a, b) => {
+                  return b.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom ? 1 : -1;
+                });
+          
+                let gatDefault = ProductCodeList.find(component => 
+                  component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom
+                );
+          
+                if (gatDefault) {
+                  gatDefault["InOut"] = "2";
+                  ProductMatPerson.unshift(gatDefault);
+                }
+              }
+          
+              that.oModel.setProperty("/ProductCodeGI", ProductCodeList);
+              that.oModel.setProperty("/ProductCodeList", ProductCodeList);
+              that.TableFilterProduct.setModel(that.oModel);
+              that.TableFilterProduct.setBusy(false);
+            } 
+
+        } catch (error) {
+          that.TableFilterProduct.setBusy(false);
+          console.error(error);
+        }
+
+
+
+        // var oDataPromises = [
+        //   getMatPerson,
+        //   getProductList,
+        //   // getBatchMCH1,
+        // ]
+
+
+
+        // await Promise.all(oDataPromises)
+        //   .then(function (results) {
+        //     console.log(results)
+            
+        //     var ProductMatPerson = results[0].results;
+        //     var ProductCodeList = results[1].results;
+
+        //     if (ProductMatPerson.length > 0) {
+        //       ProductMatPerson = ProductMatPerson.sort(function (a, b) {
+        //         return a.Seq - b.Seq;
+        //       });
+        //     }
+
+        //     if (that._PassDB.OrderType === "FL01") {
+        //       ProductCodeList.sort((a, b) => {
+        //         if (b.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom) {
+
+        //           return 1; // Move b to first
+        //         } else {
+        //           return -1;
+        //         }
+
+        //       });
+
+        //       var gatDefault = ProductCodeList.find((component) => {
+        //         return component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom;
+        //       });
+
+              
+        //       if (gatDefault) {
+        //         gatDefault["InOut"] = "2";
+        //         ProductMatPerson.unshift(gatDefault)
+        //       }
+
+
+        //     }
+        //     that.oModel.setProperty("/ProductCodeGR", ProductMatPerson);
+        //     that.oModel.setProperty("/ProductCodeGI", ProductCodeList);
+        //     var setMode;
+        //     if(ProductMatPerson.length > 0){
+        //       setMode = that.oModel.getProperty("/ProductCodeGR");
+        //     }else{
+        //       setMode = that.oModel.getProperty("/ProductCodeGI");
+        //     }
+        //     that.oModel.setProperty("/ProductCodeList", setMode);
+
+
+        //     that.TableFilterProduct.setModel(that.oModel);
+        //     that.TableFilterProduct.setBusy(false);
+        //     // var MCH1 = results[2].results;
+        //     // that.oModel.setProperty("/BatchHelpMCH1", MCH1);
+        //     // var TableFilterBatchMCH1 = Fragment.byId(
+        //     //   that.createId("filterBatchMCH1"),
+        //     //   "BatchpMCHDialog"
+        //     // );
+        //     // TableFilterBatchMCH1.setModel(that.oModel);
+
+        //   })
+        //   .catch(function (error) {
+        //     that.TableFilterProduct.setBusy(false);
+        //     console.error(error)
+
+        //   });
+  
+
+      },
+      helpFetchSloc:async function(sObj){
+        this.locationIN = Fragment.byId(this.createId("filterStroageGR"),"StorageLocationDialogGR");
+        this.locationOut = Fragment.byId(this.createId("filterStroage"),"StorageLocationDialog");
+        this.locationIN.setBusy(true);
+        this.locationOut.setBusy(true);
+        
         var filterMapPerson = [
           new Filter("Plant", "EQ", this._Plant),
           new Filter("Person", "EQ", this._POModel.Responsible),
           new Filter("TransType", "EQ", "03"),
         ];
-
-        // if (sMaterial.BatchFlag == true) {
-        //   getStorageList
-        //     .then(
-        //       function (data) {
-        //         var oDataCopie = [...data.results];
-        //         
-        //         oModel.setProperty("/StorageList", oDataCopie);
-        //         var TableFilterStroage = Fragment.byId(
-        //           this.createId("filterStroage"),
-        //           "StorageLocationDialog"
-        //         );
-        //         TableFilterStroage.setModel(oModel);
-        //       }.bind(this)
-        //     )
-        //     .catch(function (oError) {
-        //       MessageBox.error(oError);
-        //       console.error(oError);
-        //     });
-        // } else {
-        //   getStockList
-        //     .then(
-        //       function (data) {
-        //         var oDataCopie = [...data.results];
-        //         
-        //         oModel.setProperty("/StorageList", oDataCopie);
-        //         var TableFilterStroage = Fragment.byId(
-        //           this.createId("filterStroage"),
-        //           "StorageLocationDialog"
-        //         );
-        //         TableFilterStroage.setModel(oModel);
-        //         // TableFilterStroage.refresh(true);
-        //       }.bind(this)
-        //     )
-        //     .catch(function (oError) {
-        //       MessageBox.error(oError);
-        //       
-        //     });
-        // }
-
-
-        var setMapPersonHelp = this.fetchOdata("MapPersonLocationSet", filterMapPerson);
-        var getStorageListGR = this.fetchOdata("SlocHelpSet", filterPlant);
-        var getStorageList = this.fetchOdata("BatchHelpSet", filterPlant);
-        var getStockList = this.fetchOdata("StockHelpSet", [new Filter("Plant", "EQ", this._Plant)]);
-        // ,new Filter("ProductCode", "EQ", "J000102-00000")
-        var PromisesLocation = [
-          setMapPersonHelp,
-          getStorageListGR,
-          getStorageList,
-          getStockList
-        ]
-
         var that = this;
-        Promise.all(PromisesLocation)
-          .then(function (results) {
-
-            var sLocDB;
-            var mapSLoc = [...results[0].results];
-
-            if (mapSLoc.length > 0) {
-              // mapSLoc.forEach(item => {
-              //   item.StorageLocation = item.Location;
-              // });
-              sLocDB = mapSLoc;
-            } else {
-              sLocDB = results[1].results;
+        try {
+          if(sObj.InOut === true){
+            let setMapPersonHelp = await this.fetchOdata("MapPersonLocationSet", filterMapPerson);
+            let mapSlocList = setMapPersonHelp.results;
+            if (mapSlocList.length > 0) {
+              that.oModel.setProperty("/StorageListGR", mapSlocList);
+            }else{
+              let getStorageListGR = await this.fetchOdata("SlocHelpSet",  this.filterPlant);
+              let slocGRList = getStorageListGR.results;
+              if (slocGRList.length > 0) {
+                that.oModel.setProperty("/StorageListGR", slocGRList);
+              }
             }
-            oModel.setProperty("/StorageListGR", sLocDB);
+            that.locationIN.setModel(that.oModel);
+            that.locationIN.setBusy(false);
+            that.locationOut.setBusy(false);
+          }else if(sObj.InOut === false){
 
-            var TableFilterBatch = Fragment.byId(
-              that.createId("filterStroageGR"),
-              "StorageLocationDialogGR"
-            );
+              if(sObj.BatchFlag === true){
+                let getStorageList = await this.fetchOdata("BatchHelpSet",  [new Filter("Plant", "EQ", this._Plant)
+                  ,new Filter("ProductCode", "EQ", sObj.Material)
+                ]);
+                let slocList = getStorageList.results;
+                that.oModel.setProperty("/StorageListTrue", slocList);
+                that.oModel.setProperty("/StorageList", slocList);
+                that.locationOut.setModel(that.oModel);
+                that.locationIN.setBusy(false);
+                that.locationOut.setBusy(false);
+              }else if(sObj.BatchFlag === false){
+                let getStockList = await this.fetchOdata("StockHelpSet", [new Filter("Plant", "EQ", this._Plant)
+                  ,new Filter("ProductCode", "EQ", sObj.Material)
+                ]);
+                let slocOutList = getStockList.results;
+                that.oModel.setProperty("/StorageListFalse", slocOutList);
+                that.oModel.setProperty("/StorageList", slocOutList);
+                that.locationOut.setModel(that.oModel);
+                that.locationIN.setBusy(false);
+                that.locationOut.setBusy(false);
+              }
+     
+  
+  
+          }
 
-            TableFilterBatch.setModel(oModel);
+          // that.TableFilterBatch.setModel(that.oModel);
 
-            oModel.setProperty("/StorageListTrue", results[2].results);
-            oModel.setProperty("/StorageListFalse", results[3].results);
+          
+        } catch (error) {
+          console.log(error)
+          that.locationIN.setBusy(false);
+          that.locationOut.setBusy(false);
+        }
+      
 
-          })
-          .catch(function (error) {
-            console.error(error)
+        // var setMapPersonHelp = this.fetchOdata("MapPersonLocationSet", filterMapPerson);
+        // var getStorageListGR = this.fetchOdata("SlocHelpSet",  this.filterPlant);
+        // var getStorageList = this.fetchOdata("BatchHelpSet",  this.filterPlant);
+       
 
-          });
+        // var PromisesLocation = [
+        //   setMapPersonHelp,
+        //   getStorageListGR,
+        //   getStorageList,
+        //   getStockList
+        // ]
 
+        // var that = this;
+        // Promise.all(PromisesLocation)
+        //   .then(function (results) {
 
+        //     var sLocDB;
+        //     var mapSLoc = [...results[0].results];
 
-        // getStorageListGR
-        //   .then(
-        //     function (data) {
-        //       var oDataCopie = [...data.results];
-        //       
-        //       oModel.setProperty("/StorageListGR", oDataCopie);
+        //     if (mapSLoc.length > 0) {
 
-        //       var TableFilterBatch = Fragment.byId(
-        //         this.createId("filterStroageGR"),
-        //         "StorageLocationDialogGR"
-        //       );
+        //       sLocDB = mapSLoc;
+        //     } else {
+        //       sLocDB = results[1].results;
+        //     }
+        //     that.oModel.setProperty("/StorageListGR", sLocDB);
 
-        //       TableFilterBatch.setModel(oModel);
-        //     }.bind(this)
-        //   )
-        //   .catch(function (oError) {
-        //     console.error(oError);
+        //     var TableFilterBatch = Fragment.byId(
+        //       that.createId("filterStroageGR"),
+        //       "StorageLocationDialogGR"
+        //     );
+
+        //     TableFilterBatch.setModel(that.oModel);
+
+        //     that.oModel.setProperty("/StorageListTrue", results[2].results);
+        //     that.oModel.setProperty("/StorageListFalse", results[3].results);
+
+        //   })
+        //   .catch(function (error) {
+        //     console.error(error)
+
         //   });
 
-        getBatchHelpList
-          .then(
-            function (data) {
-              var oDataCopie = [...data.results];
 
-              oModel.setProperty("/BatchHelpList", oDataCopie);
-              var TableFilterBatch = Fragment.byId(
-                this.createId("filterBatch"),
-                "BatchNoDialog"
-              );
+          // var oModel = this.getView().getModel("Flushing");
+          // var StorageListTrue = oModel.getProperty("/StorageListTrue");
+          // var StorageListFalse = oModel.getProperty("/StorageListFalse");
+  
+  
+        
+  
+          // if (sMaterial.BatchFlag === true) {
+          //   // getStorageList
+          //   oModel.setProperty("/StorageList", StorageListTrue);
+          //   var TableFilterStroage = Fragment.byId(
+          //     this.createId("filterStroage"),
+          //     "StorageLocationDialog"
+          //   );
+          //   TableFilterStroage.setModel(oModel);
+  
+          // } else {
+          //   oModel.setProperty("/StorageList", StorageListFalse);
+          //   var TableFilterStroage = Fragment.byId(
+          //     this.createId("filterStroage"),
+          //     "StorageLocationDialog"
+          //   );
+          //   TableFilterStroage.setModel(oModel);
+  
+          // }
 
-              TableFilterBatch.setModel(oModel);
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            console.error(oError);
-          });
+      },
 
-        getReason
-          .then(
-            function (data) {
-              // var setDefault = [{ ReasonMvt: "", ReasonMvtDesc: "" }]
-              var oDataCopie = [...data.results];
-              // 
-              // var merageArr = setDefault.concat(oDataCopie)
-              oModel.setProperty("/ReasonMovement", oDataCopie);
-
-            }.bind(this)
-          )
-          .catch(function (oError) {
-            // MessageBox.error(oError);
-
-          });
-
-
-        var oDataPromises = [
-          getMatPerson,
-          getProductList,
-          getBatchMCH1,
-          getOdata,
-        ]
+      helpFetchBatch:async function(sObj){
+        this.outBatch = Fragment.byId(this.createId("filterBatch"),"BatchNoDialog");
+        this.inBatch = Fragment.byId(this.createId("filterBatchMCH1"),"BatchpMCHDialog");
+        this.outBatch.setBusy(true);
+        this.inBatch.setBusy(true);
         var that = this;
-        Promise.all(oDataPromises)
-          .then(function (results) {
-            console.log(results)
-            
-            var ProductMatPerson = results[0].results;
-            var ProductCodeList = results[1].results;
+        // oFilter.push(new Filter("ProductCode", FilterOperator.Contains, getObject.Material));
+        try {
+          if(sObj.InOut === true){
+            let getBatchMCH1 = await this.fetchOdata("BatchHelp1Set", []);
+            let batchINList = getBatchMCH1.results;
+            that.oModel.setProperty("/BatchHelpMCH1", batchINList);
+            that.inBatch.setModel(that.oModel);
 
-            if (ProductMatPerson.length > 0) {
-              ProductMatPerson = ProductMatPerson.sort(function (a, b) {
-                return a.Seq - b.Seq;
-              });
-            }
+            that.outBatch.setBusy(false);
+            that.inBatch.setBusy(false);
+          }else if(sObj.InOut === false){
+            let getBatchHelpList = await this.fetchOdata("BatchHelpSet", [ new Filter("Plant", "EQ", this._Plant)
+              ,new Filter("ProductCode", "EQ",  sObj.Material)]);
+            let batchOUTList = getBatchHelpList.results;
+            that.oModel.setProperty("/BatchHelpList", batchOUTList);
+            that.outBatch.setModel(that.oModel);
 
-            if (that._PassDB.OrderType === "FL01") {
-              ProductCodeList.sort((a, b) => {
-                if (b.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom) {
-
-                  return 1; // Move b to first
-                } else {
-                  return -1;
-                }
-
-              });
-
-              var gatDefault = ProductCodeList.find((component) => {
-                return component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom;
-              });
-              // console.log(that._PassDB)
-              // console.log(gatDefault)
-              
-              if (gatDefault) {
-                gatDefault["InOut"] = "2";
-                ProductMatPerson.unshift(gatDefault)
-              }
-
-
-            }
-            //EDIT  oModel.setProperty("/ProductCodeGR", ProductMatPerson);
-            oModel.setProperty("/ProductCodeGR", ProductMatPerson);
-
-            oModel.setProperty("/ProductCodeGI", ProductCodeList);
-            oModel.setProperty("/ProductCodeList", ProductCodeList);
-            var TableFilterProduct = Fragment.byId(
-              that.createId("ProductCode"),
-              "ProductCodeDialog"
-            );
-
-            TableFilterProduct.setModel(oModel);
-
-
-            var MCH1 = results[2].results;
-            oModel.setProperty("/BatchHelpMCH1", MCH1);
-            var TableFilterBatchMCH1 = Fragment.byId(
-              that.createId("filterBatchMCH1"),
-              "BatchpMCHDialog"
-            );
-            TableFilterBatchMCH1.setModel(oModel);
-
-            var oDataDB = results[3].results;
-
-            var Order = that._currentPO,
-              ComponentTemp = oModel
-                .getProperty("/ComponentTemp")
-                .filter(function (component) {
-                  return component.Order === Order;
-                });
-
-
-
-            oModel.setProperty("/PO", that._PassDB);
-            var addTempToDataCopie = oDataDB.concat([...ComponentTemp]);
-
-            oModel.setProperty("/ComponentList", addTempToDataCopie);
-            that.refreshTable(oModel);
-            that.BtnAdd.setBusy(false);
-
-            that.getTable.setBusy(false);
-          })
-          .catch(function (error) {
-            console.error(error)
-
-          });
+            that.outBatch.setBusy(false);
+            that.inBatch.setBusy(false);
+          }
+        }catch (error) {
+            console.log(error)
+            that.outBatch.setBusy(false);
+            that.inBatch.setBusy(false);
+          }
       },
 
       fetchOdata: function (EntityName, oFilter) {
@@ -919,11 +1020,12 @@ sap.ui.define(
           .getObject();
         sObj.ItemNo = this.generateRunningItemNo(batchModel, "addNew");
         sObj.InOut = batchInOut.getState();
-        this._FetchMaterialData(sObj.InOut);
+        this.helpFetchMat(sObj);
 
 
         sObj.ScreenType = batchScreen.getSelectedKey();
         if (sObj.InOut === true) {
+          this.helpFetchBatch(sObj);
           if (this._PassDB.OrderType === "BL01" && this._PassDB.MRPController === "I03") {
             sObj.Batch = this._PassDB.BatchNo;
           }
@@ -1130,26 +1232,25 @@ sap.ui.define(
             getContent = sForm;
             UpdateIndex = 0;
           }
-          var checkMat, checkBatch, checlSloc;
+          // var checkMat, checkBatch, checlSloc;
 
 
-          if (val.InOut === true) {
-            checkMat = ProductCodeGR.find(obj => obj.ProductCode === val.Material);
-            // checkLocation =  StroageList.find(obj => obj.StorageLocation === val.Location);
-          } else if (val.InOut === false) {
-            checkMat = ProductCodeList.find(obj => obj.ProductCode === val.Material);
-          }
+          // if (val.InOut === true) {
+          //   checkMat = ProductCodeGR.find(obj => obj.ProductCode === val.Material);
+          // } else if (val.InOut === false) {
+          //   checkMat = ProductCodeList.find(obj => obj.ProductCode === val.Material);
+          // }
 
           if (val.Material !== "") {
-            if (checkMat) {
-              this._FormElement(getContent, 0, 1).getAggregation("items")[0].setValueState("None");
-              checkValidate.push(true);
-            } else {
-              checkValidate.push(false);
-              this._FormElement(getContent, 0, 1).getAggregation("items")[0].setValueState("Error");
-              this._FormElement(getContent, 0, 1).getAggregation("items")[0].setValueStateText("ไม่มี Material. นี้ในรายการ");
+            // if (checkMat) {
+            //   this._FormElement(getContent, 0, 1).getAggregation("items")[0].setValueState("None");
+            //   checkValidate.push(true);
+            // } else {
+            //   checkValidate.push(false);
+            //   this._FormElement(getContent, 0, 1).getAggregation("items")[0].setValueState("Error");
+            //   this._FormElement(getContent, 0, 1).getAggregation("items")[0].setValueStateText("ไม่มี Material. นี้ในรายการ");
 
-            }
+            // }
           } else {
             checkValidate.push(
               this._returnValidate(
@@ -1164,22 +1265,21 @@ sap.ui.define(
 
           if (val.Location !== "") {
             if (val.InOut === false) {
-              if (val.BatchFlag === true) {
-                StorageListTrue
-                checlSloc = StorageListTrue.find(obj => obj.StorageLocation === val.Location);
-              } else if (val.BatchFlag === false) {
-                checlSloc = StorageListFalse.find(obj => obj.StorageLocation === val.Location);
-              }
+              // if (val.BatchFlag === true) {
+                
+              //   checlSloc = StorageListTrue.find(obj => obj.StorageLocation === val.Location);
+              // } else if (val.BatchFlag === false) {
+              //   checlSloc = StorageListFalse.find(obj => obj.StorageLocation === val.Location);
+              // }
 
-              if (checlSloc) {
-                checkValidate.push(true);
-                this._FormElement(getContent, 0, 2).setValueState("None");
-              } else {
-                checkValidate.push(false);
-                this._FormElement(getContent, 0, 2).setValueState("Error");
-                this._FormElement(getContent, 0, 2).setValueStateText("ไม่มี Location. นี้ในรายการ");
-              }
-              // checkMat = ProductCodeList.find(obj => obj.ProductCode === val.Material);
+              // if (checlSloc) {
+              //   checkValidate.push(true);
+              //   this._FormElement(getContent, 0, 2).setValueState("None");
+              // } else {
+              //   checkValidate.push(false);
+              //   this._FormElement(getContent, 0, 2).setValueState("Error");
+              //   this._FormElement(getContent, 0, 2).setValueStateText("ไม่มี Location. นี้ในรายการ");
+              // }
             }
 
 
@@ -1199,43 +1299,44 @@ sap.ui.define(
           if (val.BatchFlag === true) {
             if (val.Batch !== "") {
               if (val.InOut === true) {
-                checkBatch = BatchHelpMCH1.find(obj => obj.Batch === val.Batch);
-                if (checkBatch) {
+                // checkBatch = BatchHelpMCH1.find(obj => obj.Batch === val.Batch);
+                // if (checkBatch) {
+                //   this._FormElement(getContent, 0, 3).setValueState("None");
+                //   checkValidate.push(true);
+                // } else {
+               
+
+                // }
+                if (val.Batch.toUpperCase() === "N/A") {
                   this._FormElement(getContent, 0, 3).setValueState("None");
                   checkValidate.push(true);
                 } else {
-                  if (val.Batch.toUpperCase() === "N/A") {
-                    this._FormElement(getContent, 0, 3).setValueState("None");
-                    checkValidate.push(true);
-                  } else {
-                    matchBatch.push(val);
-                    // checkValidate.push(
-                    //   this._returnValidate(
-                    //     this._FormElement(getContent, 0, 3),
-                    //     "string",
-                    //     "",
-                    //     "ไม่มี Batch No. นี้ในรายการ"
-                    //   )
-                    // );
-                  }
-
+                  matchBatch.push(val);
+   
                 }
               } else if (val.InOut === false) {
-                checkBatch = BatchHelpList.find(obj => obj.Batch === val.Batch);
-                if (checkBatch) {
-                  this._FormElement(getContent, 0, 3).setValueState("None");
-                  checkValidate.push(true);
-                } else {
-                  // matchBatch.push(val);
-                  checkValidate.push(
-                    this._returnValidate(
-                      this._FormElement(getContent, 0, 3),
-                      "string",
-                      "",
-                      "ไม่มี Batch No. นี้ในรายการ"
-                    )
-                  );
-                }
+                // checkBatch = BatchHelpList.find(obj => obj.Batch === val.Batch);
+                // if (checkBatch) {
+                //   this._FormElement(getContent, 0, 3).setValueState("None");
+                //   checkValidate.push(true);
+                // } else {
+                //   checkValidate.push(
+                //     this._returnValidate(
+                //       this._FormElement(getContent, 0, 3),
+                //       "string",
+                //       "",
+                //       "ไม่มี Batch No. นี้ในรายการ"
+                //     )
+                //   );
+                // }
+                // checkValidate.push(
+                //   this._returnValidate(
+                //     this._FormElement(getContent, 0, 3),
+                //     "string",
+                //     "",
+                //     "ไม่มี Batch No. นี้ในรายการ"
+                //   )
+                // );
               }
             } else {
               checkValidate.push(
@@ -1636,12 +1737,7 @@ sap.ui.define(
         }
       },
 
-      // _handleEdit: function (oEvent) {
-      //   var FlushingPage = this.getView().byId("Flushing"),
-      //     footerState = FlushingPage.getShowFooter() ? false : true;
-      //   FlushingPage.setShowFooter(footerState);
-      //   // TableGI.setMode("MultiSelect");
-      // },
+
       _onCancel: function (oEvent) {
         var FlushingPage = this.getView().byId("Flushing"),
           TableFlushing = this.getView().byId("tableFlushing");
@@ -1682,9 +1778,8 @@ sap.ui.define(
           setPath = 0;
           setType = "Edit";
           getObject = this.getDataModel(setType, setPath);
-
-
         }
+        this.helpFetchBatch(getObject);
         if (getObject.InOut === false) {
           oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
 
@@ -1747,7 +1842,7 @@ sap.ui.define(
           setType = "Edit";
           getObject = this.getDataModel(setType, setPath);
         }
-
+        this.helpFetchSloc(getObject);
         if (getObject.InOut === false) {
           oFilter.push(new Filter("ProductCode", FilterOperator.Contains, getObject.Material));
           oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
@@ -1788,7 +1883,8 @@ sap.ui.define(
           setType = "Edit";
           getObject = this.getDataModel(setType, setPath);
         }
-        this._FetchMaterialData(getObject.InOut);
+        this.helpFetchMat(getObject);
+
         if (getCodeGR.length > 0) {
           if (getObject.InOut === true) {
             MaterialFilter.push(new Filter("InOut", FilterOperator.EQ, "1"));
@@ -1934,7 +2030,7 @@ sap.ui.define(
       },
       _getNewStructure: async function (sDailogName, sSetType, sSetPath, sGetObj, sSelected) {
         var batchForm,getContent;
-  
+
         // 
         // 
         // _FormElement
@@ -2014,8 +2110,9 @@ sap.ui.define(
      
 
 
-          this._FetchSlocData(sSelected);
-          this._FetchMaterialData(getModel.InOut);
+          // helpFetchSloc
+          this.helpFetchMat(sGetObj);
+          this.helpFetchSloc(sGetObj);
 
         } else if (sDailogName === "Stroage") {
           this.upDateModel(sSetType, sSetPath, "Location", sSelected.StorageLocation);
@@ -2064,13 +2161,13 @@ sap.ui.define(
 
             
 
-            this._FetchMaterialData(sGetObj.InOut);
-            this._FetchSlocData(sSelected);
-
+            this.helpFetchMat(sGetObj);
+            this.helpFetchSloc(sGetObj);
+            this.helpFetchBatch(sGetObj);
 
           }
         } else if (sDailogName === "BatchMCH1") {
-
+          this.helpFetchBatch(sGetObj);
           this.upDateModel(sSetType, sSetPath, "Batch", sSelected.Batch);
           if (sSetType === "EditPath") {
             // this.upDateModel(sSetType, sSetPath, "Material", sSelected.ProductCode);
@@ -2125,94 +2222,8 @@ sap.ui.define(
 
         // }
       },
-      _FetchMaterialData: function (sInOut) {
-        var oModel = this.getView().getModel("Flushing");
-        var matGI = oModel.getProperty("/ProductCodeGI");
-        var matGR = oModel.getProperty("/ProductCodeGR");
-        var setMode;
-
-
-        if (matGR.length > 0) {
-          setMode = oModel.getProperty("/ProductCodeGR");
-
-        } else {
-          setMode = oModel.getProperty("/ProductCodeGI");
-
-        }
-
-
-        oModel.setProperty("/ProductCodeList", setMode);
-        var TableFilterProduct = Fragment.byId(
-          this.createId("ProductCode"),
-          "ProductCodeDialog"
-        );
-
-        TableFilterProduct.setModel(oModel);
-      },
-      _FetchSlocData: function (sMaterial) {
-        var oModel = this.getView().getModel("Flushing");
-        var StorageListTrue = oModel.getProperty("/StorageListTrue");
-        var StorageListFalse = oModel.getProperty("/StorageListFalse");
-
-
-        // var setFilter = [
-        //   new Filter("Plant", "EQ", this._Plant),
-        // ];
-        // var getStorageList = this.fetchOdata("BatchHelpSet", setFilter);
-
-        // var getStockList = this.fetchOdata("StockHelpSet", setFilter);
-
-        if (sMaterial.BatchFlag === true) {
-          // getStorageList
-          oModel.setProperty("/StorageList", StorageListTrue);
-          var TableFilterStroage = Fragment.byId(
-            this.createId("filterStroage"),
-            "StorageLocationDialog"
-          );
-          TableFilterStroage.setModel(oModel);
-          //   .then(
-          //     function (data) {
-          //       var oDataCopie = [...data.results];
-          //       
-          //       oModel.setProperty("/StorageList", oDataCopie);
-          //       var TableFilterStroage = Fragment.byId(
-          //         this.createId("filterStroage"),
-          //         "StorageLocationDialog"
-          //       );
-          //       TableFilterStroage.setModel(oModel);
-          //     }.bind(this)
-          //   )
-          //   .catch(function (oError) {
-          //     MessageBox.error(oError);
-          //     console.error(oError);
-          //   });
-        } else {
-          oModel.setProperty("/StorageList", StorageListFalse);
-          var TableFilterStroage = Fragment.byId(
-            this.createId("filterStroage"),
-            "StorageLocationDialog"
-          );
-          TableFilterStroage.setModel(oModel);
-          // getStockList
-          //   .then(
-          //     function (data) {
-          //       var oDataCopie = [...data.results];
-          //       
-          //       oModel.setProperty("/StorageList", oDataCopie);
-          //       var TableFilterStroage = Fragment.byId(
-          //         this.createId("filterStroage"),
-          //         "StorageLocationDialog"
-          //       );
-          //       TableFilterStroage.setModel(oModel);
-          //       // TableFilterStroage.refresh(true);
-          //     }.bind(this)
-          //   )
-          //   .catch(function (oError) {
-          //     MessageBox.error(oError);
-          //     
-          //   });
-        }
-      },
+     
+ 
       onChangeMaterial: async function (oEvent, sType, sIndex) {
         var oInput = oEvent.getSource();
         var getInputValue;
@@ -2376,8 +2387,8 @@ sap.ui.define(
         var getObject = this.getDataModel(sType, sIndex);
         var sTerm = oEvent.getParameter("suggestValue");
         var aFilters = [];
-
-        if (getObjeact.InOut === false) {
+        this.helpFetchSloc(getObject);
+        if (getObject.InOut === false) {
           if (getObject.Material) {
             aFilters.push(new Filter("ProductCode", FilterOperator.EQ, getObject.Material));
           } else {
@@ -2397,7 +2408,7 @@ sap.ui.define(
         var oModel = this.getView().getModel("Flushing");
         var getCodeGR = oModel.getProperty("/ProductCodeGR");
         var getObject = this.getDataModel(sType, sIndex);
-
+        this.helpFetchMat(getObject);
         var oFilter = [];
         var MatTyepFilter = [];
         var MaterialFilter = [];
@@ -2435,6 +2446,7 @@ sap.ui.define(
       },
       onSuggestBatch: function (oEvent, sType, sIndex) {
         var getObject = this.getDataModel(sType, sIndex);
+        this.helpFetchBatch(getObject);
         var sTerm = oEvent.getParameter("suggestValue");
         var aFilters = [];
         var MatTyepFilter = [];
