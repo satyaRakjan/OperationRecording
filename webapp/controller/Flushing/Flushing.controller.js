@@ -339,7 +339,7 @@ sap.ui.define(
               that.TableFilterProduct.setModel(that.oModel);
               that.TableFilterProduct.setBusy(false);
             } else {
-              let getProductList = this.fetchOdata("ProductListSet", this.filterPlant);
+              let getProductList = await this.fetchOdata("ProductListSet", this.filterPlant);
               let ProductCodeList = getProductList.results;
           
               if (that._PassDB.OrderType === "FL01") {
@@ -1020,10 +1020,11 @@ sap.ui.define(
           .getObject();
         sObj.ItemNo = this.generateRunningItemNo(batchModel, "addNew");
         sObj.InOut = batchInOut.getState();
-        this.helpFetchMat(sObj);
 
 
         sObj.ScreenType = batchScreen.getSelectedKey();
+        this.helpFetchMat(sObj);
+
         if (sObj.InOut === true) {
           this.helpFetchBatch(sObj);
           if (this._PassDB.OrderType === "BL01" && this._PassDB.MRPController === "I03") {
@@ -1242,6 +1243,8 @@ sap.ui.define(
           // }
 
           if (val.Material !== "") {
+              this._FormElement(getContent, 0, 1).getAggregation("items")[0].setValueState("None");
+              checkValidate.push(true);
             // if (checkMat) {
             //   this._FormElement(getContent, 0, 1).getAggregation("items")[0].setValueState("None");
             //   checkValidate.push(true);
@@ -1280,6 +1283,8 @@ sap.ui.define(
               //   this._FormElement(getContent, 0, 2).setValueState("Error");
               //   this._FormElement(getContent, 0, 2).setValueStateText("ไม่มี Location. นี้ในรายการ");
               // }
+                checkValidate.push(true);
+                this._FormElement(getContent, 0, 2).setValueState("None");
             }
 
 
@@ -1299,6 +1304,8 @@ sap.ui.define(
           if (val.BatchFlag === true) {
             if (val.Batch !== "") {
               if (val.InOut === true) {
+                  this._FormElement(getContent, 0, 3).setValueState("None");
+                  checkValidate.push(true);
                 // checkBatch = BatchHelpMCH1.find(obj => obj.Batch === val.Batch);
                 // if (checkBatch) {
                 //   this._FormElement(getContent, 0, 3).setValueState("None");
@@ -1311,10 +1318,12 @@ sap.ui.define(
                   this._FormElement(getContent, 0, 3).setValueState("None");
                   checkValidate.push(true);
                 } else {
-                  matchBatch.push(val);
+                  // matchBatch.push(val);
    
                 }
               } else if (val.InOut === false) {
+                  this._FormElement(getContent, 0, 3).setValueState("None");
+                  checkValidate.push(true);
                 // checkBatch = BatchHelpList.find(obj => obj.Batch === val.Batch);
                 // if (checkBatch) {
                 //   this._FormElement(getContent, 0, 3).setValueState("None");
