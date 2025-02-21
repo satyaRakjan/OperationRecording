@@ -174,7 +174,7 @@
 									<Column id="_IDGenColumnEmPsP" popinDisplay="Inline"
 										minScreenWidth="Desktop"
 										demandPopin="true">
-										<Text id="_IDGenTextEmPsP" text="No. of Employee (PSP)" />
+										<Text id="_IDGenTextEmPsP" text="No. of Employee (Internal)" />
 									</Column>
 									<Column id="_IDGenColumnEmOS" popinDisplay="Inline"
 										minScreenWidth="Desktop"

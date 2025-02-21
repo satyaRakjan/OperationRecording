@@ -1806,7 +1806,8 @@ sap.ui.define(
                     name:oValForm.valueID,
                     value: {
                       path: "/ProductQty",
-                      type: 'sap.ui.model.type.Float'
+                      type: 'sap.ui.model.type.Float',
+                      formatOptions: customFormat.formatComma(),
                     },
                     change: this.ChageTemp.bind(this),
                     description: "L",
@@ -1826,7 +1827,8 @@ sap.ui.define(
                       name:oValForm.valueID,
                       value: {
                         path: "/ResidueQty",
-                       type: 'sap.ui.model.type.Float'
+                       type: 'sap.ui.model.type.Float',
+                       formatOptions: customFormat.formatComma(),
                       },
                       change: this.ChageTemp.bind(this),
                       description: "L",
@@ -1937,8 +1939,8 @@ sap.ui.define(
         var sNewValue;
         console.log(getName)
         if(getName === "ProductQty" || getName === "ResidueQty"){
-          getValue.replace(/[^0-9.]/g, '');
-          sNewValue = getValue;
+          sNewValue = oEvent.getParameter("value").replace(/[^0-9.]/g, '');
+          // getValue.replace(/[^0-9.]/g, '');
         }else{
           if(getName === "Pressure"){
             sNewValue = parseFloat(getValue).toFixed(2);

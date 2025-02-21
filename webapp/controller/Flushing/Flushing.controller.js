@@ -330,7 +330,7 @@ sap.ui.define(
               new Filter("TransType", "EQ", "03"),
             ]);
             let ProductMatPerson = getMatPerson.results;
-
+            console.log(ProductMatPerson)
             if (ProductMatPerson.length > 0) {
               ProductMatPerson.sort((a, b) => a.Seq - b.Seq);
               
@@ -350,7 +350,7 @@ sap.ui.define(
                 let gatDefault = ProductCodeList.find(component => 
                   component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom
                 );
-          
+                console.log(gatDefault)
                 if (gatDefault) {
                   gatDefault["InOut"] = "2";
                   ProductMatPerson.unshift(gatDefault);
