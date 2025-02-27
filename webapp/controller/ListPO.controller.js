@@ -137,7 +137,7 @@ sap.ui.define(
       },
       refreshView:  function (sFilter) {
         var oModel = this.getView().getModel("ListPO");
-
+        console.log(sFilter)
         var getOdata = this.fetchOdata(
           "ProductionOrderListSet",
           false,

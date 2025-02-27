@@ -313,60 +313,156 @@ sap.ui.define(
    
       },
       helpFetchMat:async function(sObj){
+        console.log(sObj)
+    
         this.TableFilterProduct = Fragment.byId(
           this.createId("ProductCode"),
           "ProductCodeDialog"
         );
     
-  
+        let filteredIn, filteredOut,getProductList,ProductCodeGR,ProductCodeGI;
         this.TableFilterProduct.setBusy(true);
         var that = this;
+        let getMatPerson = await this.fetchFluhsingCodeSet();
+        if(getMatPerson.length > 0){
+          if(sObj.InOut === true){
+            filteredIn = getMatPerson.filter(item => item.InOut === "1");
+            console.log(filteredIn)
+            if (!filteredIn || filteredIn.length === 0) {
+              ProductCodeGI = await this.fetchProductListSet();
+              ProductCodeGR = [];
+              getProductList = ProductCodeGI;
+            }else{
+              ProductCodeGI  = [];
+              ProductCodeGR = filteredIn;
+              getProductList = ProductCodeGR;
 
-        try {
-            let getMatPerson = await this.fetchOdata("FluhsingCodeSet",
-              [new Filter("Plant", "EQ", this._Plant),
-              new Filter("Order", "EQ", this._currentPO),
-              new Filter("Person", "EQ", this._POModel.Responsible),
-              new Filter("TransType", "EQ", "03"),
-            ]);
-            let ProductMatPerson = getMatPerson.results;
-            console.log(ProductMatPerson)
-            if (ProductMatPerson.length > 0) {
-              ProductMatPerson.sort((a, b) => a.Seq - b.Seq);
-              
-              that.oModel.setProperty("/ProductCodeGR", ProductMatPerson);
-              that.oModel.setProperty("/ProductCodeList", ProductMatPerson);
-              that.TableFilterProduct.setModel(that.oModel);
-              that.TableFilterProduct.setBusy(false);
-            } else {
-              let getProductList = await this.fetchOdata("ProductListSet", this.filterPlant);
-              let ProductCodeList = getProductList.results;
-          
-              if (that._PassDB.OrderType === "FL01") {
-                ProductCodeList.sort((a, b) => {
-                  return b.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom ? 1 : -1;
-                });
-          
-                let gatDefault = ProductCodeList.find(component => 
-                  component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom
-                );
-                console.log(gatDefault)
-                if (gatDefault) {
-                  gatDefault["InOut"] = "2";
-                  ProductMatPerson.unshift(gatDefault);
-                }
-              }
-          
-              that.oModel.setProperty("/ProductCodeGI", ProductCodeList);
-              that.oModel.setProperty("/ProductCodeList", ProductCodeList);
-              that.TableFilterProduct.setModel(that.oModel);
-              that.TableFilterProduct.setBusy(false);
-            } 
+            }
 
-        } catch (error) {
-          that.TableFilterProduct.setBusy(false);
-          console.error(error);
+          }else if(sObj.InOut === false){
+            if(that._PassDB.OrderType === "FL01"){
+              let FetchProductCode = await this.fetchProductListSet();
+              FetchProductCode.sort((a, b) => {
+                 return b.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom ? 1 : -1;
+               });
+
+               let gatDefault = FetchProductCode.find(component => 
+                 component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom
+               );
+               console.log(gatDefault)
+               if (gatDefault) {
+                 gatDefault["InOut"] = "2";
+                 getMatPerson.unshift(gatDefault);
+               }
+
+             }
+
+            filteredOut = getMatPerson.filter(item => item.InOut === "2");
+      
+            if (!filteredOut || filteredOut.length === 0) {
+              ProductCodeGI = await this.fetchProductListSet();
+              ProductCodeGR = [];
+              getProductList = ProductCodeGI;
+            }else{
+              ProductCodeGI  = [];
+              ProductCodeGR = filteredOut;
+              getProductList = ProductCodeGR;
+            }
+         
+          
+          }
+
+        }else{
+          if(sObj.InOut === false){
+            if(that._PassDB.OrderType === "FL01"){
+              let FetchProductCode = await this.fetchProductListSet();
+              FetchProductCode.sort((a, b) => {
+                 return b.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom ? 1 : -1;
+               });
+
+               let gatDefault = FetchProductCode.find(component => 
+                 component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom
+               );
+               console.log(gatDefault)
+               if (gatDefault) {
+                 gatDefault["InOut"] = "2";
+                 getMatPerson.push(gatDefault);
+               }
+               ProductCodeGI  = [];
+               ProductCodeGR = getMatPerson;
+               getProductList = ProductCodeGR;
+
+             }else{
+              ProductCodeGI = await this.fetchProductListSet();
+              ProductCodeGR = [];
+              getProductList = ProductCodeGI;
+             }
+          }else{
+            ProductCodeGI = await this.fetchProductListSet();
+            ProductCodeGR = [];
+            getProductList = ProductCodeGI;
+          }
+       
         }
+
+        that.oModel.setProperty("/ProductCodeGR", ProductCodeGR);
+        that.oModel.setProperty("/ProductCodeGI", ProductCodeGI);
+        that.oModel.setProperty("/ProductCodeList", getProductList);
+
+        that.TableFilterProduct.setModel(that.oModel);
+        that.TableFilterProduct.setBusy(false);
+
+        // console.log(that._PassDB.OrderType)
+        // if(sObj.InOut === true){
+
+        // }else if(sObj.InOut === false){
+          
+        // }
+        // try {
+        //     let getMatPerson = await this.fetchOdata("FluhsingCodeSet",
+        //       [new Filter("Plant", "EQ", this._Plant),
+        //       new Filter("Order", "EQ", this._currentPO),
+        //       new Filter("Person", "EQ", this._POModel.Responsible),
+        //       new Filter("TransType", "EQ", "03"),
+        //     ]);
+        //     let ProductMatPerson = getMatPerson.results;
+        //     console.log(ProductMatPerson)
+        //     if (ProductMatPerson.length > 0) {
+        //       ProductMatPerson.sort((a, b) => a.Seq - b.Seq);
+              
+        //       that.oModel.setProperty("/ProductCodeGR", ProductMatPerson);
+        //       that.oModel.setProperty("/ProductCodeList", ProductMatPerson);
+        //       that.TableFilterProduct.setModel(that.oModel);
+        //       that.TableFilterProduct.setBusy(false);
+        //     } else {
+        //       let getProductList = await this.fetchOdata("ProductListSet", this.filterPlant);
+        //       let ProductCodeList = getProductList.results;
+          
+        //       if (that._PassDB.OrderType === "FL01") {
+        //         ProductCodeList.sort((a, b) => {
+        //           return b.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom ? 1 : -1;
+        //         });
+          
+        //         let gatDefault = ProductCodeList.find(component => 
+        //           component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom
+        //         );
+        //         console.log(gatDefault)
+        //         if (gatDefault) {
+        //           gatDefault["InOut"] = "2";
+        //           ProductMatPerson.unshift(gatDefault);
+        //         }
+        //       }
+          
+        //       that.oModel.setProperty("/ProductCodeGI", ProductCodeList);
+        //       that.oModel.setProperty("/ProductCodeList", ProductCodeList);
+        //       that.TableFilterProduct.setModel(that.oModel);
+        //       that.TableFilterProduct.setBusy(false);
+        //     } 
+
+        // } catch (error) {
+        //   that.TableFilterProduct.setBusy(false);
+        //   console.error(error);
+        // }
 
 
 
@@ -442,6 +538,33 @@ sap.ui.define(
 
         //   });
   
+
+      },
+      fetchFluhsingCodeSet:async function(){
+        try {
+          let getMatPerson = await this.fetchOdata("FluhsingCodeSet",
+            [new Filter("Plant", "EQ", this._Plant),
+            new Filter("Order", "EQ", this._currentPO),
+            new Filter("Person", "EQ", this._POModel.Responsible),
+            new Filter("TransType", "EQ", "03"),
+          ]);
+          let ProductMatPerson = getMatPerson.results;
+          return ProductMatPerson;
+        } catch (error) {
+          console.error(error); 
+          return [];
+        }
+
+      },
+      fetchProductListSet:async function(){
+        try {
+          let getProductList = await this.fetchOdata("ProductListSet", this.filterPlant);
+          let ProductCodeList = getProductList.results;
+          return ProductCodeList;
+        } catch (error) {
+          console.error(error); 
+          return [];
+        }
 
       },
       helpFetchSloc:async function(sObj){
@@ -1893,7 +2016,7 @@ sap.ui.define(
           getObject = this.getDataModel(setType, setPath);
         }
         this.helpFetchMat(getObject);
-
+        console.log(getCodeGR)
         if (getCodeGR.length > 0) {
           if (getObject.InOut === true) {
             MaterialFilter.push(new Filter("InOut", FilterOperator.EQ, "1"));

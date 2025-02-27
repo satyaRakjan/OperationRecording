@@ -413,22 +413,25 @@ sap.ui.define(
             var ProductCodeDB = results[2].results;
             var chekSplitPC = that._PCId.split("-").length;
             var setPODB = [];
+            console.log(ProductCodeDB)
+            console.log(chekSplitPC)
             if(chekSplitPC === 2){
-              setPODB = ProductCodeDB.filter(product => {
-                // Split the ProductCode by "-" and check if it results in exactly three parts (meaning two hyphens)
-                return product.ProductCode.split("-").length === 2;
-              });
+              setPODB = ProductCodeDB.filter(item => (item.ProductCode.match(/-/g) || []).length === 1);
+              // setPODB = ProductCodeDB.filter(product => {
+              //   return product.ProductCode.split("-").length === 2;
+              // });
             }else if(chekSplitPC === 3){
-              setPODB = ProductCodeDB.filter((product, index, array) => {
-                const [firstPart, , lastPart] = product.ProductCode.split("-");
-              
-                return array.some((otherProduct, otherIndex) => {
-                  const [otherFirstPart, , otherLastPart] = otherProduct.ProductCode.split("-");
-                  return otherIndex !== index && firstPart === otherFirstPart && lastPart === otherLastPart;
-                });
-                
+              setPODB = ProductCodeDB.filter(item => (item.ProductCode.match(/-/g) || []).length === 2);
 
-            });
+
+              // setPODB = ProductCodeDB.filter((product, index, array) => {
+              //   const [firstPart, , lastPart] = product.ProductCode.split("-");
+              
+              //   return array.some((otherProduct, otherIndex) => {
+              //     const [otherFirstPart, , otherLastPart] = otherProduct.ProductCode.split("-");
+              //     return otherIndex !== index && firstPart === otherFirstPart && lastPart === otherLastPart;
+              //   });
+              // });
   
 
             // ProductCodeDB.push()
