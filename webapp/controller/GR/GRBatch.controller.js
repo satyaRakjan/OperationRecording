@@ -241,6 +241,7 @@ sap.ui.define(
             function (data) {
              
               var getData = data.results;
+              console.log(getData)
               if (getData.length > 0) {
                 var OriginObject = getData.find(item => item.ProductionOrder === that._POId);
 
@@ -439,8 +440,7 @@ sap.ui.define(
 
             //DB
             var oDataDB = results[5].results;
-
-            
+            console.log(oDataDB)
             if (that.haveReqQty === true && that._POModel.BatchNo !== "" && that._PassDB.BatchFlag === true) {
               var getBatch = [...oDataDB].filter(function (obj) {
                 return (
@@ -547,18 +547,12 @@ sap.ui.define(
             // 
             sObj.LastBatch = getLastBatch.Batch;
             sObj.DensityLast = getLastBatch.Density;
-            // var getLastDen = await this.findDensity(filterBatchHelps.ProductCode, sObj.Plant, sObj.Batch);
-       
 
-            // if (parseFloat(getLastDen) > 0) {
-            //   sObj.DensityLast = getLastDen;
+          }else if(sObj.ScreenType === "03"){
+            var getLastBatch = await this.findLastBatch(sObj.Order,sObj.Material, sObj.Plant, sObj.Location);
+            sObj.DensityLast = getLastBatch.Density;
 
-            // } else {
-            //   var getDenStandard = await this.findDenStd(filterBatchHelps.ProductCode);
-            //   sObj.DensityLast = getDenStandard;
-
-            // }
-          }
+          } 
           sObj.Density30 = await this.Density30(sObj.Material, sObj.Plant, sObj.Batch);
         }
         return sObj;
@@ -748,11 +742,13 @@ sap.ui.define(
             setScreenType = "01";
           }
         }
+        let setUnit = "";
         var setConvertUnit = "";
         var setParallelUom = "";
         var getConvertList = getUnitUom.find((obj) => obj.UoM !== this._PassDB.Unit);
-       
+        console.log(this._PassDB)
         if (this._PassDB.CWM === true) {
+          setUnit = this._PassDB.BaseUnit
           setParallelUom = "KG";
           if (getConvertList && this._detectScreenType() === "01") {
             var getConvertListUniq = getUnitUom.find((obj) => obj.UoM !== this._PassDB.BaseUnit && obj.UoM !== "KG");
@@ -764,6 +760,8 @@ sap.ui.define(
              }
            }
         } else {
+          setUnit = this._PassDB.Unit
+
           if (getConvertList) {
             setConvertUnit = getConvertList.UoM;
           }
@@ -817,8 +815,8 @@ sap.ui.define(
           Size: "0.000",
           Temperature: "0.00",
           TransType: "02",
-          Unit: this._PassDB.BaseUnit,
-          BaseUnit: this._PassDB.BaseUnit,
+          Unit:  setUnit,
+          BaseUnit:  this._PassDB.BaseUnit,
           OrderType: this._POModel.OrderType,
           ProdnSup: this._PassDB.ProdnSup,
           MatGrp: this._PassDB.MatGrp,
@@ -888,8 +886,9 @@ sap.ui.define(
         var getConvertList = UnitList.find((obj) => obj.UoM !== this._PassDB.BaseUnit && obj.UoM !== "");
         var setParallelUoM = "";
         var setConvertUnit = "";
-
+        let setUnit = "";
         if (this._PassDB.CWM === true) {
+          setUnit = this._PassDB.BaseUnit;
           if (checkBaseUnit === true) {
             if (this._PassDB.Unit === "KG") {
               setParallelUoM = this._PassDB.Unit;
@@ -912,6 +911,7 @@ sap.ui.define(
             }
           }
         } else {
+          setUnit = this._PassDB.Unit;
           if (getConvertList) {
             setConvertUnit = getConvertList.UoM
           } else {
@@ -949,8 +949,8 @@ sap.ui.define(
           OrderType: this._POModel.OrderType,
           ProdnSup: this._PassDB.ProdnSup,
           MatGrp: this._PassDB.MatGrp,
-          Unit: this._PassDB.Unit,
-          BaseUnit: this._PassDB.Unit,
+          Unit: setUnit,
+          BaseUnit: this._PassDB.BaseUnit,
           ScreenType: this._detectScreenType(),
           ReqQty: this._PassDB.RequirementQty,
           WithdrawQty: "0.000",
@@ -1382,6 +1382,12 @@ sap.ui.define(
             } else if (val.valueID === "ManualL30") {
 
             } else if (val.valueID === "BTU") {
+              setColumn = new Column({
+                header: new Text({ text: val.label }),
+                demandPopin: true,
+                popinDisplay: "Inline",
+                minScreenWidth: "Desktop",
+              });
 
             } else if (val.valueID === "SUMGI") {
 
@@ -1485,7 +1491,12 @@ sap.ui.define(
               } else if (val.valueID === "ManualL30") {
 
               } else if (val.valueID === "BTU") {
-
+                setRow = new sap.m.CheckBox({
+                  selected: {
+                    path: "GRBatch>BTU",
+                  },
+                  enabled:false
+                });
               } else if (val.valueID === "SUMGI") {
 
               }else if (val.valueID === "DensityBom") {
@@ -1771,7 +1782,7 @@ sap.ui.define(
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-                
+                  console.log(oData)
                 resolve(oData);
               },
               error: (oError) => {
@@ -3093,23 +3104,32 @@ sap.ui.define(
 
       },
       _setUnitConvert: function (sType, sConvertUnit, sCWM, sScreenType, sUnit, sBaseUnit) {
- 
-        if (sType === "ConvertQty") {
-          result = sConvertUnit
-        } else if (sType === "ParallelQty") {
-          if (sCWM === true && sParallelUoM === "KG") {
-            result = sParallelUoM
-          }
-        } else if (sType === "SelectUnit") {
-          if (sCWM === true && sParallelUoM === "KG") {
-            result = sParallelUoM
-
+        if (sCWM === true) {
+          return true;
+        } else {
+          if (sType === "ParallelUoM") {
+            return false;
           } else {
-            result = sConvertUnit
-
+            return true;
           }
 
         }
+        // if (sType === "ConvertQty") {
+        //   result = sConvertUnit
+        // } else if (sType === "ParallelQty") {
+        //   if (sCWM === true && sParallelUoM === "KG") {
+        //     result = sParallelUoM
+        //   }
+        // } else if (sType === "SelectUnit") {
+        //   if (sCWM === true && sParallelUoM === "KG") {
+        //     result = sParallelUoM
+
+        //   } else {
+        //     result = sConvertUnit
+
+        //   }
+
+        // }
 
       },
       _setUnitUom: function (sType, sConvertUnit, sParallelUoM, sCWM, sScreenType, sUnit, sBaseUnit) {
@@ -3531,6 +3551,7 @@ sap.ui.define(
       ) {
         var oModel = this.getView().getModel("GRBatch");
         var setUnitOut, setUnitIn, setQty, setBatch;
+        console.log(sCWM)
         if (sScreenType === "01" || sScreenType === "03" ) {
           setBatch = sBatch;
           if (sParallelUoM === sSelectUnit) {
@@ -3573,7 +3594,6 @@ sap.ui.define(
           var getDenGI = oModel.getProperty("/Den30ComponentGI");
           // var setDen = 0;
           var conVertUnit,setDV;
-          console.log(getOrderDetail)
           var setDen = 0;
           // var setDv = false;
           //&& this._PassDB.Unit === "L30"

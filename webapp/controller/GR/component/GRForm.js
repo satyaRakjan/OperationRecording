@@ -322,6 +322,12 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
+      label: "Last Batch",
+      valueID: "LastBatch",
+      unit: false,
+      headerText: false,
+    },
+    {
       label: "Requirement Qty",
       valueID: "RequirementQty",
       unit: true,
@@ -347,11 +353,18 @@ sap.ui.define([], function () {
       headerText: false,
     },
     {
-      label: "L/G Qty",
-      valueID: "LossGainQty",
-      unit: true,
+      label: "Blend TopUp",
+      valueID: "BTU",
+      unit: false,
+      unitPath:"",
       headerText: false,
     },
+    // {
+    //   label: "L/G Qty",
+    //   valueID: "LossGainQty",
+    //   unit: true,
+    //   headerText: false,
+    // },
     {
       label: "Receipt Qty",
       valueID: "Qty",
@@ -359,14 +372,6 @@ sap.ui.define([], function () {
       unitPath: { path: "GRBatch>Unit" },
       headerText: false,
     },
-
-    // {
-    //   label: "Convert Qty",
-    //   valueID: "ConvertQty",
-    //   unit: true,
-    //   unitPath: { path: "GRBatch>ConvertUnit" },
-    //   headerText: false,
-    // },
     {
       label: "Qty in Parallel",
       valueID: "ParallelQty",

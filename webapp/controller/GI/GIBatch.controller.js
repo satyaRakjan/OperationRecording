@@ -421,17 +421,23 @@ sap.ui.define(
               //   return product.ProductCode.split("-").length === 2;
               // });
             }else if(chekSplitPC === 3){
-              setPODB = ProductCodeDB.filter(item => (item.ProductCode.match(/-/g) || []).length === 2);
+              // setPODB = ProductCodeDB.filter(item => (item.ProductCode.match(/-/g) || []).length === 2);
 
 
-              // setPODB = ProductCodeDB.filter((product, index, array) => {
-              //   const [firstPart, , lastPart] = product.ProductCode.split("-");
-              
-              //   return array.some((otherProduct, otherIndex) => {
-              //     const [otherFirstPart, , otherLastPart] = otherProduct.ProductCode.split("-");
-              //     return otherIndex !== index && firstPart === otherFirstPart && lastPart === otherLastPart;
-              //   });
-              // });
+               let foundPart = ProductCodeDB.filter((product, index, array) => {
+                // product.ProductCode.split("-");
+                const [firstPart, , lastPart] = product.ProductCode.split("-");
+                ;
+                return array.some((otherProduct, otherIndex) => {
+                  const [otherFirstPart, , otherLastPart] = that._PCId.split("-");
+                  return otherIndex !== index && firstPart === otherFirstPart && lastPart === otherLastPart;
+                });  
+
+              });
+              if(foundPart && foundPart.length > 0){ 
+                setPODB = foundPart.filter(item => (item.ProductCode.match(/-/g) || []).length === 2);
+
+              }
   
 
             // ProductCodeDB.push()
@@ -3913,7 +3919,7 @@ sap.ui.define(
                   ],
                   formatter: this.visibleFieldInput.bind(this)
                 },
-
+                
                 description: { path: callFunction.formatPath("01", sType, "BaseUnit") },
                 fieldWidth: "60%",
               }),
@@ -6642,6 +6648,7 @@ sap.ui.define(
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "CWM", sSelected.CWM);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Unit", sSelected.Unit);
           callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "SelectUnit", sSelected.Unit);
+          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BaseUnit", sSelected.Unit);
           if (sGetObj.ScreenType === "03") {
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BaseUnit", sSelected.Unit);
 
@@ -6730,6 +6737,7 @@ sap.ui.define(
         }
 
         this._PassValueToCalConvert(getModel, sSetPath, sSetType);
+        oModel.refresh(true);
       },
 
       _onFilterConfirm: async function (oEvent, oDailogName) {

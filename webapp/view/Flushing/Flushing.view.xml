@@ -228,12 +228,12 @@
                                                 unit="{Flushing>Unit}" />
                                             <ObjectNumber id="_IDGenTextDisplayParallel"
                                                 number="{parts: [{value: 'Parallel'},{path:'Flushing>Qty'},{ path:'Flushing>Actual'},{ path: 'Flushing>ConvertQty'},{ path: 'Flushing>ParallelQty' },{ path: 'Flushing>CWM' },{ path: 'Flushing>Unit'}
-                                                ,{ path: 'Flushing>BaseUnit' }, { path: 'Flushing>ConvertUnit' }, { path: 'Flushing>ParallelUoM' },{ path: 'Flushing>ScreenType' }, { value: '0' }, { value: 'view' }],formatter:'.visibleConvert'}"
-                                                unit="{parts: [{path: 'Flushing>CWM'},{path: 'Flushing>ConvertUnit'},{path: 'Flushing>ParallelUoM'}], formatter: '.formatterConvertUnit'}" />
+                                                ,{ path: 'Flushing>BaseUnit' }, { path: 'Flushing>ConvertUnit' }, { path: 'Flushing>ParallelUoM' },{ path: 'Flushing>ScreenType' },{ path: 'Flushing>BatchFlag' },{ value: '0' }, { value: 'view' }],formatter:'.visibleConvert'}"
+                                                unit="{parts: [{path: 'Flushing>CWM'},{path: 'Flushing>ConvertUnit'},{path: 'Flushing>ParallelUoM'},{path: 'Flushing>BatchFlag'}], formatter: '.formatterConvertUnit'}" />
                                             <ObjectNumber id="_IDGenTextDisplayConvert"
                                                 number="{parts: [{value: 'ConvertQty'},{path:'Flushing>Qty'},{ path:'Flushing>Actual'},{ path: 'Flushing>ConvertQty'},{ path: 'Flushing>ParallelQty' },{ path: 'Flushing>CWM' },{ path: 'Flushing>Unit'}
-                                                ,{ path: 'Flushing>BaseUnit' }, { path: 'Flushing>ConvertUnit' }, { path: 'Flushing>ParallelUoM' },{ path: 'Flushing>ScreenType' }, { value: '0' }, { value: 'view' }],formatter:'.visibleConvert'}"
-                                                unit="{parts: [{path: 'Flushing>CWM'},{path: 'Flushing>ConvertUnit'},{path: 'Flushing>ParallelUoM'}], formatter: '.formatterConvertUnit'}" />
+                                                ,{ path: 'Flushing>BaseUnit' }, { path: 'Flushing>ConvertUnit' }, { path: 'Flushing>ParallelUoM' },{ path: 'Flushing>ScreenType' },{ path: 'Flushing>BatchFlag' }, { value: '0' }, { value: 'view' }],formatter:'.visibleConvert'}"
+                                                unit="{parts: [{path: 'Flushing>CWM'},{path: 'Flushing>ConvertUnit'},{path: 'Flushing>ParallelUoM'},{path: 'Flushing>BatchFlag'}], formatter: '.formatterConvertUnit'}" />
                                             <ObjectNumber id="_IDGenTextDisplayBefore"
                                                 number="{
                                                     path:'Flushing>MeterBefore',

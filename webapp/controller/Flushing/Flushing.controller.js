@@ -1347,6 +1347,7 @@ sap.ui.define(
         } else {
           addBatchModel = this.oBatchDialog.getModel();
           BatchObj = [addBatchModel.getObject("/")];
+          console.log(BatchObj)
         }
         Object.entries(BatchObj).forEach(([key, val], index) => {
           if (sType === "addNew") {
@@ -2221,11 +2222,25 @@ sap.ui.define(
           this.upDateModel(sSetType, sSetPath, "Unit", sSelected.Unit);
           this.upDateModel(sSetType, sSetPath, "SelectUnit", sSelected.Unit);
           this.upDateModel(sSetType, sSetPath, "BaseUnit", sSelected.Unit);
-          
+          if( sSelected.BatchFlag === false){
+            if (sSelected.CWM === true ) {
+              this.upDateModel(sSetType, sSetPath, "ParallelUoM","KG");
+  
+              // this.upDateModel(sSetType, sSetPath, "ParallelUoM", sSelected.UoMParallel);
+              // this.upDateModel(sSetType, sSetPath, "ConvertUnit", "");
+            } else {
+              this.upDateModel(sSetType, sSetPath, "ConvertUnit", sSelected.Unit);
+  
+          }
+      
+          }
           //  getDen = await this.findDensity(getModel.Material,getModel.Plant,getModel.Batch);
           //  this.upDateModel(sSetType, sSetPath, "Density", getDen);
           // this.upDateModel(sSetType, sSetPath, "BaseUnit", sSelected.BaseUnit);
-  
+          var filteredProducts = productCodeList.find(
+            (product) => product.ProductCode === sSelected.ProductCode
+          );
+          console.log(filteredProducts)
           
           var unitModel = new sap.ui.model.json.JSONModel(uniqueArray);
           var getConvertUnit = uniqueArray.find((obj) => obj.UoM !== sSelected.Unit);
@@ -3269,6 +3284,7 @@ sap.ui.define(
               sGetObj.InOut,
               sGetObj.ScreenType,
               sGetObj.SelectUnit,
+              sGetObj.BatchFlag,
               sIndex,
               sType)
             resolve();
@@ -3291,6 +3307,7 @@ sap.ui.define(
           sGetObj.InOut,
           sGetObj.ScreenType,
           sGetObj.SelectUnit,
+          sGetObj.BatchFlag,
           sIndex,
           sType)
       },
@@ -3595,6 +3612,7 @@ sap.ui.define(
         sInOut,
         sScreenType,
         sSelectUnit,
+        sBatchFlag,
         sIndex,
         sType
       ) {
@@ -3602,7 +3620,7 @@ sap.ui.define(
         var setQty, setUnitIn, setUnitOut;
         if (sInOut === true) {
           if (sParallelUoM === sSelectUnit || sSelectUnit === sConvertUnit) {
-            if (sCWM === true && sParallelUoM === "KG") {
+            if (sCWM === true  && sParallelUoM === "KG") {
               setUnitIn = sParallelUoM
               setQty = sParallelQty;
             } else {
@@ -3673,7 +3691,7 @@ sap.ui.define(
 
           }
         }
-
+        console.log(setUnitOut)
         var conVertUnit = await this.convertUom(
           sMat,
           sPlant,
@@ -3694,17 +3712,21 @@ sap.ui.define(
 
 
             } else if (sUnit === sSelectUnit) {
-              if (sCWM === true && setUnitOut === "KG") {
+              if (sCWM === true   && setUnitOut === "KG") {
                 this.upDateModel(sType, sIndex, "ParallelUoM", setUnitOut);
                 this.upDateModel(sType, sIndex, "ParallelQty", conVertUnit);
+                // this.upDateModel(sType, sIndex, "ConvertQty", "0.000");
+                // this.upDateModel( sType, sIndex, "ConvertUnit", "");
               } else {
                 this.upDateModel(sType, sIndex, "ConvertQty", conVertUnit);
                 this.upDateModel(sType, sIndex, "ConvertUnit", setUnitOut);
+                // this.upDateModel(sType, sIndex, "ParallelQty", "0.000");
+                // this.upDateModel( sType, sIndex, "ParallelUoM", "");
               }
             }
           } else if (sInOut === false) {
             if (sScreenType === "04") {
-              if (sCWM === true) {
+              if (sCWM === true ) {
                 if (sParallelUoM === sSelectUnit) {
                   this.upDateModel(sType, sIndex, "Qty", conVertUnit);
                   if (sParallelUoM === sConvertUnit) {
@@ -3725,6 +3747,7 @@ sap.ui.define(
   
                   }
                 } else if (sConvertUnit === sSelectUnit) {
+               
                   this.upDateModel( sType, sIndex, "Qty", conVertUnit);
                   if (sConvertUnit === "KG") {
                     this.upDateModel(sType, sIndex, "ConvertQty", "0.000");
@@ -3850,7 +3873,7 @@ sap.ui.define(
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-
+                console.log(oData)
                 resolve(oData.QuantityOut);
               },
               error: (oError) => {
@@ -3880,7 +3903,7 @@ sap.ui.define(
           return setUnitOut;
         }
       },
-      formatterConvertUnit: function (sCWM, sConvertUnit, sParallelUnit) {
+      formatterConvertUnit: function (sCWM, sConvertUnit, sParallelUnit,sBatchFlag) {
         // var filteredProducts = this.getCMW(sMaterial);
         var setUnitUnitOut;
         // if (filteredProducts) {
@@ -3906,7 +3929,7 @@ sap.ui.define(
 
         return setUnitQtyOut;
       },
-      visibleFieldInput: function (sProperty, sUse, sInOut, sScreenType, sSelectUnit, sUnit, sParallelUoM, sConvertUnit, sCWM) {
+      visibleFieldInput: function (sProperty, sUse, sInOut, sScreenType, sSelectUnit, sUnit, sParallelUoM, sConvertUnit, sCWM,BatchFlag) {
         var result;
         if (sProperty === "Qty") {
           if (sUse === "Enabled") {
@@ -3957,7 +3980,7 @@ sap.ui.define(
             }
           } else if (sUse === "Visible") {
 
-            if (sCWM === true && sParallelUoM === "KG") {
+            if (sCWM === true &&sParallelUoM === "KG") {
               result = true
             } else {
               result = false
@@ -3967,7 +3990,7 @@ sap.ui.define(
         } else if (sProperty === "SelectUnit") {
           if (sUse === "Visible") {
             if (sScreenType === "01") {
-              if (sCWM === true && sParallelUoM === "KG") {
+              if (sCWM === true  && sParallelUoM === "KG") {
                 result = true;
               } else {
                 if (sCWM === false && sConvertUnit.length > 0) {
@@ -3981,7 +4004,7 @@ sap.ui.define(
         }
         return result;
       },
-      visibleConvert: function (sType, sQty, sActual, sConvertQty, sParallelQty, sCWM, sUnit, sBaseUnit, sConvertUnit, sParallelUoM, sInOut, sScreenType) {
+      visibleConvert: function (sType, sQty, sActual, sConvertQty, sParallelQty, sCWM, sUnit, sBaseUnit, sConvertUnit, sParallelUoM, sInOut, sScreenType,sBatchFlag) {
         var result = 0;
         if (sInOut === false && sScreenType === "02") {
           result = sQty;
@@ -3989,24 +4012,25 @@ sap.ui.define(
         } else {
           if (sType === "ConvertQty") {
             result = sConvertQty;
-          } else {
-            if (sParallelUoM === "KG" && sCWM === true) {
-              result = sParallelQty;
-            } else {
-              result = sConvertQty;
-            }
+          } else if(sType === "Parallel") {
+             result = sParallelQty;
+            // if (sParallelUoM === "KG" && sBatchFlag === true && sCWM === true) {
+            //   result = sParallelQty;
+            // } else {
+            //   result = sConvertQty;
+            // }
           }
 
         }
 
         return customFormat.FormatCurrency(result);
       },
-      _setUnitUom: function (sType, sConvertUnit, sParallelUoM, sCWM, sScreenType, sUnit, sBaseUnit) {
+      _setUnitUom: function (sType, sConvertUnit, sParallelUoM, sCWM, sScreenType, sUnit, sBaseUnit,sBatchFlag) {
         var result;
         if (sType === "ConvertQty") {
           result = sConvertUnit
         } else if (sType === "ParallelQty") {
-          if (sCWM === true && sParallelUoM === "KG") {
+          if (sCWM === true  && sParallelUoM === "KG") {
             result = sParallelUoM
           }
         } else if (sType === "SelectUnit") {
@@ -4028,7 +4052,7 @@ sap.ui.define(
         // }
         return result;
       },
-      _setUnitConvert: function (sType, sConvertUnit, sCWM, sScreenType, sUnit, sBaseUnit) {
+      _setUnitConvert: function (sType, sConvertUnit, sCWM, sScreenType, sUnit, sBaseUnit,sBatchFlag) {
         if (sCWM === true) {
           return true;
         } else {
@@ -4341,6 +4365,9 @@ sap.ui.define(
                   {
                     path: this.formatPath(sType, "CWM"),
                   },
+                  {
+                    path: this.formatPath(sType, "BatchFlag"),
+                  },
                 ],
                 formatter: this.visibleFieldInput.bind(this)
               },
@@ -4389,6 +4416,9 @@ sap.ui.define(
                       },
                       {
                         path: this.formatPath(sType, "CWM"),
+                      },
+                      {
+                        path: this.formatPath(sType, "BatchFlag"),
                       },
 
 
@@ -4541,6 +4571,9 @@ sap.ui.define(
                     path: this.formatPath(sType, "ScreenType"),
                   },
                   {
+                    path: this.formatPath(sType, "BatchFlag"),
+                  },
+                  {
                     value: sIndex,
                   },
                   {
@@ -4588,6 +4621,9 @@ sap.ui.define(
                   {
                     path: this.formatPath(sType, "CWM"),
                   },
+                  {
+                    path: this.formatPath(sType, "BatchFlag"),
+                  },
                 ], formatter: this.visibleFieldInput.bind(this)
               },
             });
@@ -4606,6 +4642,7 @@ sap.ui.define(
                   { path: this.formatPath(sType, "ScreenType") },
                   { path: this.formatPath(sType, "Unit") },
                   { path: this.formatPath(sType, "BaseUnit") },
+                  { path: this.formatPath(sType, "BatchFlag") },
                 ],
                 formatter: this._setUnitUom.bind(this),
               },
@@ -4673,6 +4710,9 @@ sap.ui.define(
                   {
                     path: this.formatPath(sType, "CWM"),
                   },
+                  {
+                    path: this.formatPath(sType, "BatchFlag"),
+                  },
                 ],
                 formatter: this.visibleFieldInput.bind(this)
               },
@@ -4724,6 +4764,9 @@ sap.ui.define(
                   {
                     path: this.formatPath(sType, "CWM"),
                   },
+                  {
+                    path: this.formatPath(sType, "BatchFlag"),
+                  },
                 ],
                 formatter: this.visibleFieldInput.bind(this)
               },
@@ -4768,6 +4811,9 @@ sap.ui.define(
                   },
                   {
                     path: this.formatPath(sType, "CWM"),
+                  },
+                  {
+                    path: this.formatPath(sType, "BatchFlag"),
                   },
                 ],
                 formatter: this.visibleFieldInput.bind(this)
@@ -5187,6 +5233,9 @@ sap.ui.define(
                   {
                     path: this.formatPath(sType, "CWM"),
                   },
+                  {
+                    path: this.formatPath(sType, "BatchFlag"),
+                  },
                 ],
                 formatter: this.visibleFieldInput.bind(this)
               },
@@ -5217,6 +5266,7 @@ sap.ui.define(
                           { path: this.formatPath(sType, "ScreenType") },
                           { path: this.formatPath(sType, "Unit") },
                           { path: this.formatPath(sType, "BaseUnit") },
+                          {path: this.formatPath(sType, "BatchFlag"), },
                         ],
                         formatter: this._setUnitConvert.bind(this),
                       }
@@ -5232,6 +5282,7 @@ sap.ui.define(
                           { path: this.formatPath(sType, "ScreenType") },
                           { path: this.formatPath(sType, "Unit") },
                           { path: this.formatPath(sType, "BaseUnit") },
+                          {path: this.formatPath(sType, "BatchFlag"),},
                         ],
                         formatter: this._setUnitConvert.bind(this),
                       }

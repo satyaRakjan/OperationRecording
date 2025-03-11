@@ -178,9 +178,12 @@ sap.ui.define(
           .then(
             async function (data) {
               var oDataCopie = [...data.Data.results];
+              console.log(oDataCopie)
+
               // console.log(oDataCopie)
               var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode  && obj1.OrderItem === obj2.OrderItem));
-              var setObjetArray = ""
+              var setObjetArray = "";
+              console.log(filteredArray)
               if (filteredArray.length > 0) {
                 var setFormatCompont = this.formatComponent(filteredArray);
                 var merageArr = oDataCopie.concat(setFormatCompont);
@@ -190,61 +193,50 @@ sap.ui.define(
                 setObjetArray = oDataCopie;
                 // oModel.setProperty("/ComponentList", oDataCopie);
               }
-            
               var bom = setObjetArray.filter(val => parseFloat(val.RequirementQty) > 0);
               var notBom = setObjetArray.filter(val => parseFloat(val.RequirementQty) === 0);
-              var sortbom = bom.sort((a, b) => parseInt(a.OrderItem) - parseInt(b.OrderItem));
+              var sortbom = [...bom];
+              sortbom = sortbom.sort((a, b) => {
+                if (a.OrderItem < b.OrderItem) {
+                  return -1;
+                }
+                if (a.OrderItem > b.OrderItem) {
+                  return 1;
+                }
+                return 0; // equal
+              });
+
               notBom.forEach(obj2 => {
                 const prefix = obj2.ProductCode.substring(0, 7);
-              
+                
                 const found = sortbom.findIndex(obj1 => obj1.ProductCode.substring(0, 7) === prefix);
                 if (found > -1) {
                   sortbom.splice(found + 1, 0, obj2);
+                } else {
+                  sortbom.push(obj2);
+                  // 
                 }
               });
-              var copieSort = bom.concat(notBom);
-              // const sumWithdrawalQty = copieSort.reduce(async (accumulator, currentValue) => {
-              //   const awaitaccumulator = await accumulator;
-              //   var copieCurrent = { ...currentValue }
-              //   const codePrefix = copieCurrent.ProductCode.substring(0, 7); // Get the first 7 characters
-              //   const existingItemIndex = awaitaccumulator.findIndex(item => item.ProductCode.startsWith(codePrefix));
-              //   if (existingItemIndex > -1) {
-              //     var getObecjt = awaitaccumulator[existingItemIndex];
-              //     if (getObecjt) {
-              //       if (getObecjt.Unit !== copieCurrent.Unit) {
-              //         
-              //         
-              //         var conVertUnit = await that.convertUom(
-              //           copieCurrent.ProductCode,
-              //           that._PassDB.Plant,
-              //           copieCurrent.Batch,
-              //           copieCurrent.Unit,
-              //           getObecjt.Unit,
-              //           parseFloat(copieCurrent.WithdrawalQty),
-              //           0,
-              //           0,
-              //         );
-              //         getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(conVertUnit);
-              //         copieCurrent.Unit = "";
-              //         copieCurrent.RequirementQty = "";
-              //         copieCurrent.WithdrawalQty = "";
-              //       } else {
-              //         getObecjt.WithdrawalQty = parseFloat(getObecjt.WithdrawalQty) + parseFloat(copieCurrent.WithdrawalQty);
-              //         copieCurrent.Unit = "";
-              //         copieCurrent.RequirementQty = "";
-              //         copieCurrent.WithdrawalQty = "";
-              //       }
-              //     }
-              //     copieCurrent["secondary"] = true;
-              //     awaitaccumulator.push(copieCurrent)
-              //   } else {
-              //     copieCurrent["secondary"] = false;
-              //     awaitaccumulator.push(copieCurrent)
-              //   }
 
-              //   return awaitaccumulator;
-              // }, Promise.resolve([]));
-              // oModel.setProperty("/ToleranceList", await sumWithdrawalQty);
+              // sortbom = sortbom.sort((a, b) => {
+              //   return b.SortString.localeCompare(a.SortString);;
+              // });
+              var copieSort = [...sortbom];
+  
+
+              // var sortbom = bom.sort((a, b) => parseInt(a.OrderItem) - parseInt(b.OrderItem));
+              // notBom.forEach(obj2 => {
+              //   const prefix = obj2.ProductCode.substring(0, 7);
+              
+              //   const found = sortbom.findIndex(obj1 => obj1.ProductCode.substring(0, 7) === prefix);
+              //   if (found > -1) {
+              //     sortbom.splice(found + 1, 0, obj2);
+              //   }
+              // });
+           
+              // var copieSort = bom.concat(notBom);
+
+              // console.log(copieSort)
               oModel.setProperty("/ComponentList", copieSort);
               oModel.refresh(true)
               this.getTable.setBusy(false);
