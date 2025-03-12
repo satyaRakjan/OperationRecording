@@ -353,7 +353,7 @@ sap.ui.define(
         new Filter("ProductCode", "EQ", this._PCId)];
         var getComponent = this.fetchOdata("ComponentListGRSet", filterComponent);
         var that = this;
-
+        
         // oModel.setProperty("/PO", that._POModel);
         getComponent
           .then(

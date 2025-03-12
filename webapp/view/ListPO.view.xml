@@ -665,11 +665,11 @@
                             />
                             <Text
                                 id="_IDGenTextDisplayStart"
-                                text="{path: 'ListPO>BasicStart'}"
+                                text="{path: 'ListPO>BasicStart',type: 'sap.ui.model.odata.type.Time', constraints: { displayFormat: 'Time' }}"
                             />
                             <Text
                                 id="_IDGenTextDisplayFinish"
-                                text="{path: 'ListPO>BasicFinish'}"
+                                text="{path: 'ListPO>BasicFinish',type: 'sap.ui.model.odata.type.Time', constraints: { displayFormat: 'Time' }}"
                             />
                             <Text
                                 id="_IDGenTextDisplayOrderType"
