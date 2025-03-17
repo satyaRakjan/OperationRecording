@@ -505,12 +505,14 @@ sap.ui.define(
         var weightPerUnit = sWeightPerUnit;
         var CalWeightSet = sCalWeightSet;
         var matCodeBom = sMatCodeBom;
-        console.log(weightPerUnit)
         var decimalLenght = 100;
+        let setFixed = 0;
         if (sProductList.ProdSchProfile === "FL01") {
           decimalLenght = 100;
+          setFixed = 2;
         }else if(sProductList.ProdSchProfile === "FL02"){
           decimalLenght = 1000;
+          setFixed = 3;
 
         }
        
@@ -743,9 +745,9 @@ sap.ui.define(
             console.log(weightLower)
             // var decimalWeight =
             // this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
-            this._PassDB["weightPerUnit"] =  weightPerUnit;
-            this._PassDB["weightLower"] =  Math.round( weightLower * decimalLenght) / decimalLenght;
-            this._PassDB["weightHigher"] =  Math.round( weightHigher * decimalLenght) / decimalLenght;
+            this._PassDB["weightPerUnit"] =  weightPerUnit.toFixed(setFixed);
+            this._PassDB["weightLower"] =  (Math.round(weightLower * decimalLenght) / decimalLenght).toFixed(setFixed);
+            this._PassDB["weightHigher"] =  (Math.round(weightHigher * decimalLenght) / decimalLenght).toFixed(setFixed);
 
             // this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);
             // this._PassDB["weightHigher"] = weightHigher.toFixed(decimalLenght);

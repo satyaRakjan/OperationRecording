@@ -9,7 +9,7 @@
 		search="_onValueHelpSearch($event ,'WC')"
 		confirm="_onValueHelpClose($event ,'WC')"
 		cancel="._onValueHelpClose($event ,'WC')">
-		<StandardListItem id="_IDGenStandardListItem1"
+		<StandardListItem id="_IDGenStandardListItem1WC"
 			iconDensityAware="true"
 			iconInset="true"
 			title="{Main>WorkCenter}"

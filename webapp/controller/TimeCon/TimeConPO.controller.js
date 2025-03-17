@@ -60,6 +60,7 @@ sap.ui.define(
           ProductCodeList: [],
           messageNoti: [],
           WorkCenterList: [],
+          FractionList:[],
         });
         this.getView().setModel(oModel, "TimeConPO");
         this.oRouter
@@ -106,6 +107,16 @@ sap.ui.define(
         this._SelectWorkCenter = Fragment.load({
           id: this.createId("filterWorkCenter"),
           name: "zppe0021.view.fragment.selectWorkCenter",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+               
+        this._FractionDialog = Fragment.load({
+          id: this.createId("FractionDialog"),
+          name: "zppe0021.view.fragment.FractionHelp",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -209,7 +220,18 @@ sap.ui.define(
         oModel.setProperty("/POInfo", this._ListPO);
         oModel.setProperty("/TimeCon", this._PassDB);
         var getOdata = this.fetchOdata("ConfirmationListSet", oFilter);
+        
+        var getFraction = this.fetchOdata("FractionHelpSet", [
+        ]);
+
+        var getWorkCenterList = this.fetchOdata("WorkCenterInitSet", [
+          new Filter("Plant", "EQ", this._Plant),
+          new Filter("Responsible", "EQ", this._ListPO.Responsible),
+
+        ]);
+
         var that = this;
+        
         getOdata
           .then(
             function (data) {
@@ -235,12 +257,27 @@ sap.ui.define(
             MessageBox.error(oError);
             console.error(oError);
           });
-        
-        var getWorkCenterList = this.fetchOdata("WorkCenterInitSet", [
-          new Filter("Plant", "EQ", this._Plant),
-          new Filter("Responsible", "EQ", this._ListPO.Responsible),
 
-        ]);
+
+        getFraction
+          .then(
+            function (data) {
+              var oDataCopie = [...data.Data.results];
+              
+              oModel.setProperty("/FractionList", oDataCopie);
+              var TableFilterStroage = Fragment.byId(
+                this.createId("FractionDialog"),
+                "FractionDialog"
+              );
+              TableFilterStroage.setModel(oModel);
+            }.bind(this)
+          )
+          .catch(function (oError) {
+            MessageBox.error(oError);
+            
+          });
+        
+    
 
         getWorkCenterList
           .then(
@@ -407,6 +444,7 @@ sap.ui.define(
           LowerTemp:0,
           UpperTemp:0,
           Pressure:0,
+          Fraction:""
         };
         var batchForm = Fragment.byId(
           this.createId("addBatchDialog"),
@@ -1308,6 +1346,14 @@ sap.ui.define(
           oDialog.open(sInputValue);
         });
       },
+      onValueHelpFraction: function (oEvent) {
+
+        var sInputValue = oEvent.getSource().getValue();
+        this._FractionDialog.then(function (oDialog) {
+          // oDialog.getBinding("items").filter(oFilter);
+          oDialog.open(sInputValue);
+        });
+      },
       _onFilterSearch: function (oEvent, oDailogName) {
         var sValue = oEvent.getParameter("value");
 
@@ -1318,6 +1364,8 @@ sap.ui.define(
             new Filter("Description", FilterOperator.Contains, sValue)
           );
           oFilter = new sap.ui.model.Filter(oFilter, false);
+        }else if(oDailogName == "Fraction"){
+          oFilter.push(new Filter("Fraction", FilterOperator.Contains, sValue))
         }
 
         var oBinding = oEvent.getParameter("itemsBinding");
@@ -1336,6 +1384,30 @@ sap.ui.define(
 
         input.setValue(input.getValue().toUpperCase());
       },
+      onChangeWorkCenter: function (oEvent) {
+        var oInput = oEvent.getSource();
+        var getInputValue;
+        var batchDialogModel = this.oBatchDialog.getModel();
+        if (oEvent.getParameter("selectedItem")) {
+          getInputValue = oEvent.getParameter("selectedItem").getText();
+        } else if (oEvent.getParameter("value")) {
+          getInputValue = oEvent.getParameter("value");
+          oInput.setValue(getInputValue);
+        }
+        batchDialogModel.setProperty("/ActWorkCenter",getInputValue);
+      },
+      onChangeFraction: function (oEvent) {
+        var oInput = oEvent.getSource();
+        var getInputValue;
+        var batchDialogModel = this.oBatchDialog.getModel();
+        if (oEvent.getParameter("selectedItem")) {
+          getInputValue = oEvent.getParameter("selectedItem").getText();
+        } else if (oEvent.getParameter("value")) {
+          getInputValue = oEvent.getParameter("value");
+          oInput.setValue(getInputValue);
+        }
+        batchDialogModel.setProperty("/Fraction",getInputValue);
+      },
       _onFilterConfirm: function (oEvent, oDailogName) {
         var oSelectedItem = oEvent.getParameter("selectedContexts");
         var batchDialogModel = this.oBatchDialog.getModel();
@@ -1344,7 +1416,13 @@ sap.ui.define(
           return;
         }
         var getBatchObj = oSelectedItem[0].getObject();
-        batchDialogModel.setProperty("/ActWorkCenter", getBatchObj.WorkCenter);
+        if(oDailogName === "Fraction"){
+          batchDialogModel.setProperty("/Fraction", getBatchObj.Fraction);
+
+        }else if (oDailogName === "WC"){
+          batchDialogModel.setProperty("/ActWorkCenter", getBatchObj.WorkCenter);
+
+        }
         
       },
       _handleRefresh: function (oModel) {
@@ -1686,6 +1764,9 @@ sap.ui.define(
                   text: "{TimeConPO>WorkCenter}",
                 }),
               },
+              suggestionItemSelected: function (oEvent) {
+                this.onChangeWorkCenter(oEvent);
+              }.bind(this),
               liveChange: function (oEvent) {
                 this.onLiveChange(oEvent);
               }.bind(this),
@@ -1929,6 +2010,40 @@ sap.ui.define(
                           ],
                         });
                         break;
+                        case "Fraction":
+                          oInputHelp = new Input({
+                            showValueHelp: true,
+                            showSuggestion: true,
+                            suggestionItems: {
+                              path: "TimeConPO>/FractionList",
+                              template: new sap.ui.core.Item({
+                                text: "{TimeConPO>Fraction}",
+                              }),
+                            },
+                            valueHelpRequest: this.onValueHelpFraction.bind(this),
+                            value: {
+                              path: "/Fraction",
+                            },
+                            valueLiveUpdate: true,
+                            showClearIcon: true,
+                            suggestionItemSelected: function (oEvent) {
+                              this.onChangeFraction(oEvent);
+                            }.bind(this),
+                            liveChange: function (oEvent) {
+                              this.onChangeFraction(oEvent);
+                            }.bind(this),
+                            change: function (oEvent) {
+                              this.onChangeFraction(oEvent);
+                            }.bind(this),
+                          });
+                          result = new FormElement({
+                            label: new Label({
+                              text: oValForm.label,
+                            }),
+                            fields: [oInputHelp],
+                          });
+              
+                          break;
         }
         return result;
       },

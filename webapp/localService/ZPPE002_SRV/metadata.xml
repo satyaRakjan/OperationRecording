@@ -378,14 +378,14 @@
                 <Property Name="OwnerShipName" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Owner Ship Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="UDCode" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="UD Code" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
                 <Property Name="UDDesc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="UD Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <NavigationProperty Name="NavOrderDetail" Relationship="ZPPE002_SRV.AssoOrderDetail" FromRole="FromRole_AssoOrderDetail" ToRole="ToRole_AssoOrderDetail"/>
-                <NavigationProperty Name="GRPKDetail" Relationship="ZPPE002_SRV.AssoGRPKDetail" FromRole="FromRole_AssoGRPKDetail" ToRole="ToRole_AssoGRPKDetail"/>
-                <NavigationProperty Name="AdditionalDetail" Relationship="ZPPE002_SRV.AssoAdditionalDetail" FromRole="FromRole_AssoAdditionalDetail" ToRole="ToRole_AssoAdditionalDetail"/>
-                <NavigationProperty Name="TimeDetail" Relationship="ZPPE002_SRV.AssoTimeDetail" FromRole="FromRole_AssoTimeDetail" ToRole="ToRole_AssoTimeDetail"/>
-                <NavigationProperty Name="DamageDetail" Relationship="ZPPE002_SRV.AssoDamageDetail" FromRole="FromRole_AssoDamageDetail" ToRole="ToRole_AssoDamageDetail"/>
-                <NavigationProperty Name="FlushingDetail" Relationship="ZPPE002_SRV.AssoFlushingDetail" FromRole="FromRole_AssoFlushingDetail" ToRole="ToRole_AssoFlushingDetail"/>
-                <NavigationProperty Name="GIDetail" Relationship="ZPPE002_SRV.AssoGIDetail" FromRole="FromRole_AssoGIDetail" ToRole="ToRole_AssoGIDetail"/>
                 <NavigationProperty Name="GRDetail" Relationship="ZPPE002_SRV.AssoGRDetail" FromRole="FromRole_AssoGRDetail" ToRole="ToRole_AssoGRDetail"/>
+                <NavigationProperty Name="GIDetail" Relationship="ZPPE002_SRV.AssoGIDetail" FromRole="FromRole_AssoGIDetail" ToRole="ToRole_AssoGIDetail"/>
+                <NavigationProperty Name="FlushingDetail" Relationship="ZPPE002_SRV.AssoFlushingDetail" FromRole="FromRole_AssoFlushingDetail" ToRole="ToRole_AssoFlushingDetail"/>
+                <NavigationProperty Name="DamageDetail" Relationship="ZPPE002_SRV.AssoDamageDetail" FromRole="FromRole_AssoDamageDetail" ToRole="ToRole_AssoDamageDetail"/>
+                <NavigationProperty Name="TimeDetail" Relationship="ZPPE002_SRV.AssoTimeDetail" FromRole="FromRole_AssoTimeDetail" ToRole="ToRole_AssoTimeDetail"/>
+                <NavigationProperty Name="AdditionalDetail" Relationship="ZPPE002_SRV.AssoAdditionalDetail" FromRole="FromRole_AssoAdditionalDetail" ToRole="ToRole_AssoAdditionalDetail"/>
+                <NavigationProperty Name="GRPKDetail" Relationship="ZPPE002_SRV.AssoGRPKDetail" FromRole="FromRole_AssoGRPKDetail" ToRole="ToRole_AssoGRPKDetail"/>
+                <NavigationProperty Name="NavOrderDetail" Relationship="ZPPE002_SRV.AssoOrderDetail" FromRole="FromRole_AssoOrderDetail" ToRole="ToRole_AssoOrderDetail"/>
             </EntityType>
             <EntityType Name="GIDetail" sap:content-version="1">
                 <Key>
@@ -860,8 +860,8 @@
                 <Property Name="Density30" Type="Edm.Decimal" Nullable="false" Precision="9" Scale="4" sap:unicode="false" sap:label="Density30C" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="VolBefore" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Volume Before" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="VolAfter" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Volume After" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <NavigationProperty Name="TimeRefOrder" Relationship="ZPPE002_SRV.AssoTimeRefOrder" FromRole="FromRole_AssoTimeRefOrder" ToRole="ToRole_AssoTimeRefOrder"/>
                 <NavigationProperty Name="ItemRefOrder" Relationship="ZPPE002_SRV.AssoCreateRefOrder" FromRole="FromRole_AssoCreateRefOrder" ToRole="ToRole_AssoCreateRefOrder"/>
+                <NavigationProperty Name="TimeRefOrder" Relationship="ZPPE002_SRV.AssoTimeRefOrder" FromRole="FromRole_AssoTimeRefOrder" ToRole="ToRole_AssoTimeRefOrder"/>
             </EntityType>
             <EntityType Name="AdditionalDetail" sap:content-version="1">
                 <Key>
@@ -989,18 +989,18 @@
             </EntityType>
             <EntityType Name="Tolerance" sap:content-version="1">
                 <Key>
-                    <PropertyRef Name="MRPController"/>
                     <PropertyRef Name="Division"/>
-                    <PropertyRef Name="SortString"/>
+                    <PropertyRef Name="MRPController"/>
                     <PropertyRef Name="OrderType"/>
+                    <PropertyRef Name="SortString"/>
                     <PropertyRef Name="Plant"/>
                 </Key>
-                <Property Name="MRPController" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="MRP Controller" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Division" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Division" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="SortString" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Sort String" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MRPController" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="MRP Controller" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="OrderType" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Order Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="SortString" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Sort String" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Under" Type="Edm.String" Nullable="false" MaxLength="13" sap:unicode="false" sap:label="Low Tolerance Num." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Over" Type="Edm.String" Nullable="false" MaxLength="13" sap:unicode="false" sap:label="Over Tolerance Num." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="MessageFlag" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="Indicator" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
@@ -1228,6 +1228,7 @@
                 <Property Name="AppvDate" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="AppvTime" Type="Edm.Time" Nullable="false" Precision="0" sap:unicode="false" sap:label="Time" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="AppvBy" Type="Edm.String" Nullable="false" MaxLength="12" sap:unicode="false" sap:label="User Name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Fraction" Type="Edm.String" Nullable="false" MaxLength="25" sap:unicode="false" sap:label="Fraction" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ProductQty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Product Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ResidueQty" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Residue Qty" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="SolventTemp" Type="Edm.Decimal" Nullable="false" Precision="6" Scale="2" sap:unicode="false" sap:label="Solvent Temp" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -1551,6 +1552,12 @@
                 <Property Name="L_KG" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="ProdType" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
+            <EntityType Name="FractionHelp" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Fraction"/>
+                </Key>
+                <Property Name="Fraction" Type="Edm.String" Nullable="false" MaxLength="25" sap:unicode="false" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
             <ComplexType Name="Return">
                 <Property Name="Type" Type="Edm.String" Nullable="false" MaxLength="1" sap:label="Message type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Id" Type="Edm.String" Nullable="false" MaxLength="20" sap:label="Message Class" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
@@ -1656,16 +1663,16 @@
                 <End Type="ZPPE002_SRV.CostFlushDetail" Multiplicity="*" Role="ToRole_AssoCostFlushDetail"/>
                 <ReferentialConstraint>
                     <Principal Role="FromRole_AssoCostFlushDetail">
-                        <PropertyRef Name="WorkCenter"/>
-                        <PropertyRef Name="CostCenter"/>
-                        <PropertyRef Name="Plant"/>
                         <PropertyRef Name="ScheduledDate"/>
+                        <PropertyRef Name="Plant"/>
+                        <PropertyRef Name="CostCenter"/>
+                        <PropertyRef Name="WorkCenter"/>
                     </Principal>
                     <Dependent Role="ToRole_AssoCostFlushDetail">
-                        <PropertyRef Name="WorkCenter"/>
-                        <PropertyRef Name="CostCenter"/>
-                        <PropertyRef Name="Plant"/>
                         <PropertyRef Name="ScheduledDate"/>
+                        <PropertyRef Name="Plant"/>
+                        <PropertyRef Name="CostCenter"/>
+                        <PropertyRef Name="WorkCenter"/>
                     </Dependent>
                 </ReferentialConstraint>
             </Association>
@@ -1725,6 +1732,7 @@
                 <EntitySet Name="UpdateStatusSet" EntityType="ZPPE002_SRV.UpdateStatus" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
                 <EntitySet Name="OrderOriginalSet" EntityType="ZPPE002_SRV.OrderOriginal" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
                 <EntitySet Name="FluhsingCodeSet" EntityType="ZPPE002_SRV.FluhsingCode" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
+                <EntitySet Name="FractionHelpSet" EntityType="ZPPE002_SRV.FractionHelp" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:addressable="false" sap:content-version="1"/>
                 <EntitySet Name="ProductionOrderListSet" EntityType="ZPPE002_SRV.ProductionOrderList" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
                 <EntitySet Name="WorkCenterInitSet" EntityType="ZPPE002_SRV.WorkCenterInit" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
                 <EntitySet Name="ComponentListReserSet" EntityType="ZPPE002_SRV.ComponentListReser" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>

@@ -1,0 +1,25 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:f="sap.ui.layout.form" xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core">
+	<TableSelectDialog
+		id="FractionDialog"
+		noDataText="No Fraction Found"
+		title="Fraction"
+		search="_onFilterSearch($event ,'Fraction')"
+		confirm="_onFilterConfirm($event ,'Fraction')"
+		cancel="_onFilterConfirm($event ,'Fraction')"
+		items="{path: '/FractionList'}">
+		<ColumnListItem id="_IDGenColumnListItem1FractionDialog" vAlign="Middle">
+			<cells>
+				<Text id="_IDGenTextFraction" text="{Fraction}" />
+
+			</cells>
+		</ColumnListItem>
+		<columns>
+			<Column id="_IDGenColumn1FractionDialog">
+				<header>
+					<Text id="_IDGenText3FractionDialog" text="Fraction" />
+				</header>
+			</Column>
+		</columns>
+	</TableSelectDialog>
+</core:FragmentDefinition>

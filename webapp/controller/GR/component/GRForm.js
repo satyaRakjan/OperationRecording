@@ -110,6 +110,12 @@ sap.ui.define([], function () {
       unit: false,
       headerText: false,
     },
+    {
+      label: "Fraction",
+      valueID: "RefItem",
+      unit: false,
+      headerText: false,
+    }
   ];
   //02
   //Measurement
@@ -409,6 +415,12 @@ sap.ui.define([], function () {
       unit: false,
       headerText: false,
     },
+    {
+      label: "RefItem",
+      valueID: "RefItem",
+      unit: false,
+      headerText: false,
+    }
   ];
 
   return {

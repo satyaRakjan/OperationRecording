@@ -280,23 +280,61 @@ sap.ui.define(
           var day = sItem.DocDate.substr(6, 2);
           var setNewDate = new Date(year, month - 1, day);
           var formatDate = customFormat.DateFormat2(setNewDate);
-
-       
+        //   {
+        //     "ProductionOrder": "120000002332",
+        //     "TransType": "",
+        //     "OrderItem": "0001",
+        //     "ProductCode": "FE00364-L0116",
+        //     "ProductName": "T.GEN DGO LT 75W-85 (12/1 LT)TH(Not Use)",
+        //     "RequirementQty": "10",
+        //     "WithdrawalQty": "10",
+        //     "Unit": "CAR",
+        //     "BaseUnit": "CAR",
+        //     "RequirementDate": "2024-07-01",
+        //     "Plant": "2003",
+        //     "MRPController": "F40",
+        //     "GR": false,
+        //     "BatchFlag": true,
+        //     "MatGrp": "F009",
+        //     "CWM": false,
+        //     "Status": "Pending",
+        //     "ProdnSup": "PF"
+        // }
+          console.log(sItem)
           var setObj = {
-            BatchFlag: true,
-            CWM: sItem.CWM,
-            GR: false,
-            MRPController: sItem.MRPController,
-            Plant: sItem.Plant,
+            // BatchFlag: true,
+            // CWM: sItem.CWM,
+            // GR: false,
+            // MRPController: sItem.MRPController,
+            // Plant: sItem.Plant,
+            // ProductCode: sItem.Material,
+            // ProductName: "",
+            // ProductionOrder: sItem.Order,
+            // RequirementDate: formatDate,
+            // RequirementQty: 0,
+            // SortString: "",
+            // Unit: sItem.Unit,
+            // WithdrawalQty: "",
+            // temp: true,
+
+            OrderItem: "0000",
+            ProductionOrder: sItem.Order,
             ProductCode: sItem.Material,
             ProductName: "",
-            ProductionOrder: sItem.Order,
-            RequirementDate: formatDate,
-            RequirementQty: 0,
-            SortString: "",
+            CWM: sItem.CWM,
+            RequirementQty: "0.000",
+            WithdrawalQty: "0.000",
+            BaseUnit: sItem.Unit,
             Unit: sItem.Unit,
-            WithdrawalQty: "",
-            temp: true
+            RequirementDate: formatDate,
+            Plant: sItem.Plant,
+            MRPController: sItem.MRPController,
+            ProdnSup: sItem.ProdnSup,
+            MatGrp:sItem.MatGrp,
+            GI: false,
+            BatchFlag: sItem.BatchFlag,
+            temp: true,
+
           };
           setFormat.push(setObj);
         });

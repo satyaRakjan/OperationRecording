@@ -63,7 +63,8 @@ sap.ui.define(
           BatchHelpMCH1: [],
           messageNoti: [],
           unitList: [],
-          ReasonMovement: []
+          ReasonMovement: [],
+          FractionList:[]
         });
 
         this.getView().setModel(oModel, "GRBatch");
@@ -125,6 +126,17 @@ sap.ui.define(
           oView.addDependent(oDialog);
           return oDialog;
         });
+
+        
+        this._FractionDialog = Fragment.load({
+          id: this.createId("FractionDialog"),
+          name: "zppe0021.view.fragment.FractionHelp",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
       },
       _onProductMatched:async function (oEvent) {
         this._PlantId = oEvent.getParameter("arguments").Plant;
@@ -146,18 +158,7 @@ sap.ui.define(
         this.haveReqQty = parseFloat(this._PassDB.RequirementQty) > 0 ? true : false;
         this._onClearMsg();
 
-      //  var conVertUnit = await callFunction.convertUom(
-      //     this._oModel,
-      //     "ID00833-00000",
-      //     "2003",
-      //     "C23L27001",
-      //     "L30",
-      //     "KG",
-      //     parseFloat(20.000),
-      //     parseFloat(0.8556),
-      //     true
-      //   );
-      //   
+
 
         this._reFetchOrder("Init");
       },
@@ -336,6 +337,9 @@ sap.ui.define(
           new Filter("TransType", "EQ", "02"),
         ]);
 
+        var getFraction = this.fetchOdata("FractionHelpSet", [
+        ]);
+
         var oDataPromises = [
           setMapPersonHelp,
           setSlocHelp,
@@ -344,6 +348,7 @@ sap.ui.define(
           getUnit,
           getOdata,
           getStockList,
+          getFraction
         ];
         // var getStorageList = this.fetchOdata("SlocHelpSet", [
         //   new Filter("Plant", "EQ", this._PlantId),
@@ -359,7 +364,6 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.results];
-       
               var foundObject = oDataCopie.find(obj => obj.RequirementQty === this._PassDB.RequirementQty && obj.Unit === this._PassDB.Unit);
               if (foundObject) {
 
@@ -438,9 +442,20 @@ sap.ui.define(
             // uniqueArray.push(noSelcetObject);
             oModel.setProperty("/unitList", uniqueArray);
 
+            let Fraction = results[7].results;
+            oModel.setProperty("/FractionList", [...Fraction]);
+            var TableFilterStroage = Fragment.byId(
+              that.createId("FractionDialog"),
+              "FractionDialog"
+            );
+            TableFilterStroage.setModel(oModel);
+
+
             //DB
             var oDataDB = results[5].results;
-            console.log(oDataDB)
+     
+
+
             if (that.haveReqQty === true && that._POModel.BatchNo !== "" && that._PassDB.BatchFlag === true) {
               var getBatch = [...oDataDB].filter(function (obj) {
                 return (
@@ -841,6 +856,7 @@ sap.ui.define(
           ParallelUoM: setParallelUom,
           OrderItem: this._PassDB.OrderItem,
           ReasonMvt: "",
+          ReasonMvtDesc: "",
           SelectUnit: this._PassDB.Unit,
           DensityLast: "0.000",
           QtyObsBefore: "0.0000",
@@ -851,6 +867,7 @@ sap.ui.define(
           BTU: false,
           VolAfter:"0.000",
           VolBefore:"0.000",
+          RefItem: "",
           
         };
         
@@ -929,6 +946,7 @@ sap.ui.define(
           DocDate: this._PassDB.RequirementDate.replace(/-/g, ""),
           GI: false,
           GI_CANCEL: false,
+          CancelConfirm: false,
           GainLoss: "0.000",
           ItemNo: this.generateRunningItemNo(getListItem),
           ItemText: "",
@@ -946,11 +964,11 @@ sap.ui.define(
           Size: "0.000",
           Temperature: "0.00",
           TransType: "02",
+          Unit: setUnit,
+          BaseUnit: this._PassDB.BaseUnit,
           OrderType: this._POModel.OrderType,
           ProdnSup: this._PassDB.ProdnSup,
           MatGrp: this._PassDB.MatGrp,
-          Unit: setUnit,
-          BaseUnit: this._PassDB.BaseUnit,
           ScreenType: this._detectScreenType(),
           ReqQty: this._PassDB.RequirementQty,
           WithdrawQty: "0.000",
@@ -969,12 +987,11 @@ sap.ui.define(
           ConvertUnit: setConvertUnit,
           ParallelQty: "0.000",
           ParallelUoM: setParallelUoM,
-          CancelConfirm: false,
           OrderItem: this._PassDB.OrderItem,
-          QtyObsBefore: "0.000",
-          QtyObsAfter: "0.000",
           ReasonMvt: "",
           ReasonMvtDesc: "",
+          QtyObsBefore: "0.000",
+          QtyObsAfter: "0.000",
           VolAfter:"0.000",
           VolBefore:"0.000",
           Density30:"0.000",
@@ -982,8 +999,11 @@ sap.ui.define(
           CWM: this._PassDB.CWM,
           temp: true,
           ManualL30: false,
+          BatchFlag: this._PassDB.BatchFlag,
+          RefItem:""
         };
-        
+        console.log(this._PassDB)
+        console.log(newBatch)
         var batchForm = Fragment.byId(
           this.createId("addBatchDialog"),
           "addBatchForm"
@@ -1179,9 +1199,15 @@ sap.ui.define(
             // BatchNo.setValueState("None");
             // checkValidate.push(true);
           } else {
-            BatchNo.setValueState("Error");
-            BatchNo.setValueStateText("โปรดระบุ Batch No.");
-            checkValidate.push(false);
+            if(this._POModel.OrderType === "DT03"){
+
+            }else{
+              BatchNo.setValueState("Error");
+
+              BatchNo.setValueStateText("โปรดระบุ Batch No.");
+              checkValidate.push(false);
+            }
+    
           }
         }else{
           that._createBatch(checkValidate, BatchObj, oModel, sType);
@@ -3026,6 +3052,40 @@ sap.ui.define(
               });
               
               break;
+              case "RefItem":
+                oInputHelp = new Input({
+                  showValueHelp: true,
+                  showSuggestion: true,
+                  suggestionItems: {
+                    path: "GRBatch>/FractionList",
+                    template: new sap.ui.core.Item({
+                      text: "{GRBatch>Fraction}",
+                    }),
+                  },
+                  valueHelpRequest: this.onValueHelpFraction.bind(this),
+                  value: {
+                    path: "/RefItem",
+                  },
+                  valueLiveUpdate: true,
+                  showClearIcon: true,
+                  suggestionItemSelected: function (oEvent) {
+                    this.onChangeFraction(oEvent, sType, sIndex);
+                  }.bind(this),
+                  liveChange: function (oEvent) {
+                    this.onChangeFraction(oEvent, sType, sIndex);
+                  }.bind(this),
+                  change: function (oEvent) {
+                    this.onChangeFraction(oEvent, sType, sIndex);
+                  }.bind(this),
+                });
+                result = new FormElement({
+                  label: new Label({
+                    text: oValForm.label,
+                  }),
+                  fields: [oInputHelp],
+                });
+    
+                break;
             
         }
 
@@ -3549,9 +3609,9 @@ sap.ui.define(
         sIndex,
         sType
       ) {
+
         var oModel = this.getView().getModel("GRBatch");
         var setUnitOut, setUnitIn, setQty, setBatch;
-        console.log(sCWM)
         if (sScreenType === "01" || sScreenType === "03" ) {
           setBatch = sBatch;
           if (sParallelUoM === sSelectUnit) {
@@ -3598,6 +3658,7 @@ sap.ui.define(
           // var setDv = false;
           //&& this._PassDB.Unit === "L30"
           if(this._PassDB.BatchFlag === false){
+
             setDV = true;
             conVertUnit = await callFunction.convertUom(
               this._oModel,
@@ -3613,11 +3674,10 @@ sap.ui.define(
 
           }else if(this._PassDB.BatchFlag === true){
             if(getOrderDetail.OrderType.startsWith("DP") && this._PassDB.Unit === "L30"){
-      
               setDV = true;
               if(parseFloat(sDensity30) === 0){
                 setDen = getDenGI;
-                
+
                 conVertUnit = await callFunction.convertUom(
                   this._oModel,
                   sMat,
@@ -3832,6 +3892,15 @@ sap.ui.define(
         });
       },
 
+      onValueHelpFraction: function (oEvent) {
+
+        var sInputValue = oEvent.getSource().getValue();
+        this._FractionDialog.then(function (oDialog) {
+          // oDialog.getBinding("items").filter(oFilter);
+          oDialog.open(sInputValue);
+        });
+      },
+
       _onFilterSearch: function (oEvent, oDailogName) {
         var sValue = oEvent.getParameter("value");
         var oFilter = [];
@@ -3839,12 +3908,17 @@ sap.ui.define(
         if (oDailogName == "Stroage") {
           oFilter.push(new Filter("Description", FilterOperator.Contains, sValue))
           oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
+
         } else if (oDailogName == "BatchMCH1") {
           oFilter.push(new Filter("Batch", FilterOperator.Contains, sValue));
           oFilter.push(new Filter("StorageLocation", FilterOperator.Contains, sValue));
           oFilter.push(new Filter("Description", FilterOperator.Contains, sValue));
+
+        }else if(oDailogName == "Fraction"){
+          oFilter.push(new Filter("Fraction", FilterOperator.Contains, sValue))
         }
         MaterialFilter.push(new sap.ui.model.Filter(oFilter, false));
+
         var oBinding = oEvent.getParameter("itemsBinding");
         oBinding.filter(MaterialFilter, true);
       },
@@ -3852,49 +3926,41 @@ sap.ui.define(
         var oModel = this.getView().getModel("GRBatch");
         var productCodeList = oModel.getProperty("/ProductCodeList");
         var getModel = callFunction.getDataModel(this.oBatchDialog, sSetType, sSetPath);
-        if (sDailogName === "Code") {
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Material", sSelected.ProductCode);
-          // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BatchFlag", sSelected.BatchFlag);
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MRPController", sSelected.MRPController);
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ProdnSup", sSelected.ProdnSup);
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MatGrp", sSelected.MatGrp);
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "CWM", sSelected.CWM);
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Unit", sSelected.Unit);
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "SelectUnit", sSelected.Unit);
-          // callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "BaseUnit", sSelected.Unit);
-
-
-        } else if (sDailogName === "Stroage") {
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Location", sSelected.StorageLocation);
-        } else if (sDailogName == "BatchMCH1") {
-         
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Batch", sSelected.Batch);
-
+        if(sDailogName === "Fraction"){
+          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "RefItem", sSelected.Fraction);
+        }else{
+          if (sDailogName === "Code") {
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Material", sSelected.ProductCode);
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MRPController", sSelected.MRPController);
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "ProdnSup", sSelected.ProdnSup);
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "MatGrp", sSelected.MatGrp);
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "CWM", sSelected.CWM);
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Unit", sSelected.Unit);
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "SelectUnit", sSelected.Unit);
+  
+  
+          } else if (sDailogName === "Stroage") {
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Location", sSelected.StorageLocation);
+          } else if (sDailogName == "BatchMCH1") {
+           
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Batch", sSelected.Batch);
+  
+          }
+          if (sGetObj.ScreenType === "02") {
+  
+      
+            var lastBatch = await this.findLastBatch(sGetObj.Order,sGetObj.Material, sGetObj.Plant, sGetObj.Location);
+           
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "LastBatch", lastBatch.Batch);
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "DensityLast", lastBatch.Density);
+  
+  
+          }
+          var getDen30 = await this.Density30(sGetObj.Material, sGetObj.Plant, sGetObj.Batch);
+          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Density30", getDen30);
+          this._PassValueToCalConvert(getModel, sSetPath, sSetType);
         }
-        if (sGetObj.ScreenType === "02") {
-
-          // batchDialogModel.setProperty("/LastBatch", setLastBatch.Batch);
-          // batchDialogModel.setProperty("/DensityLast", setLastBatch.Density);
-
-          var lastBatch = await this.findLastBatch(sGetObj.Order,sGetObj.Material, sGetObj.Plant, sGetObj.Location);
-         
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "LastBatch", lastBatch.Batch);
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "DensityLast", lastBatch.Density);
-
-          // var getLastDen = await this.findDensity(sGetObj.Material, sGetObj.Plant, sGetObj.Batch);
-         
-          // if (parseFloat(getLastDen) > 0) {
-          //   callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "DensityLast", lastBatch.Density);
-
-          // } else {
-          //   var getDenStandard = await this.findDenStd(sGetObj.Material);
-          //   callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "DensityLast", getDenStandard);
-
-          // }
-        }
-        var getDen30 = await this.Density30(sGetObj.Material, sGetObj.Plant, sGetObj.Batch);
-        callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Density30", getDen30);
-        this._PassValueToCalConvert(getModel, sSetPath, sSetType);
+       
       },
       _onFilterConfirm: async function (oEvent, oDailogName) {
         var oSelectedItem = oEvent.getParameter("selectedContexts");
@@ -3915,6 +3981,17 @@ sap.ui.define(
           this._getUpdateStruture(oDailogName, setType, setPath, getObject, getSelected);
         }
 
+      },
+      onChangeFraction: function (oEvent, sType, sIndex) {
+        var oInput = oEvent.getSource();
+        var getInputValue;
+        if (oEvent.getParameter("selectedItem")) {
+          getInputValue = oEvent.getParameter("selectedItem").getText();
+        } else if (oEvent.getParameter("value")) {
+          getInputValue = oEvent.getParameter("value");
+          oInput.setValue(getInputValue);
+        }
+        callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "RefItem", getInputValue);
       },
       onChangeSloc: function (oEvent, sType, sIndex) {
         var oInput = oEvent.getSource();
@@ -3950,13 +4027,11 @@ sap.ui.define(
         } else {
           if (getInputValue) {
             this._getUpdateStruture("BatchMCH1", sType, sIndex, getObject, {Batch:getInputValue});
-            // callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Batch", getInputValue);
 
           }
 
         }
         this._PassValueToCalConvert(getObject, sIndex, sType);
-        //  _PassValueToCalConvert: function (sGetObj, sIndex, sType) {
       },
       _handleEdit: function (oEvent) {
         var EditBtn = this.getView().byId("EditBtn"),

@@ -68,6 +68,12 @@ sap.ui.define([], function () {
       headerText: "Finished Date/Time",
     },
     {
+      label: "Fraction",
+      valueID: "Fraction",
+      unit: false,
+      headerText: "Additional Data",
+    },
+    {
       label: "Product Qty",
       valueID: "ProductQty",
       unit: false,

@@ -204,7 +204,10 @@
 										minScreenWidth="Desktop" demandPopin="true">
 										<Text id="_IDGenTextRemark" text="Remark" />
 									</Column>
-
+									<Column id="_IDGenColumnFraction" popinDisplay="Inline"
+										minScreenWidth="Desktop" demandPopin="true">
+										<Text id="_IDGenTextFraction" text="Fraction" />
+									</Column>
 									<Column id="_IDGenColumnProductQty" popinDisplay="Inline"
 										minScreenWidth="Desktop" demandPopin="true">
 										<Text id="_IDGenTextProductQty" text="Product Qty" />
@@ -291,6 +294,8 @@
 											<Text id="_IDGenTextDisplayRemark"
 												text="{TimeConPO>Remark}" />
 											
+											<ObjectNumber id="_IDGenTextDisplayFraction"
+												number="{TimeConPO>Fraction}" />
 											<ObjectNumber id="_IDGenTextDisplayProductQty"
 												number="{TimeConPO>ProductQty}" />
 											<ObjectNumber id="_IDGenTextDisplayResidueQty"

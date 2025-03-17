@@ -465,6 +465,8 @@ sap.ui.define(
           var setNewDate = new Date(year, month - 1, day);
           var formatDate = formatValue.DateFormat2(setNewDate);
 
+         
+
           var setObj = {
             BaseUnit: sItem.BaseUnit,
             Batch: "",
@@ -1295,16 +1297,7 @@ sap.ui.define(
           .storage(jQuery.sap.storage.Type.local)
           .put("ObjModel", newComponent);
 
-        // var setPO;
-        // if (
-        //   this._getPoCodeObject.getProperty("MRPController").startsWith("I")
-        // ) {
-        //   setPO = this._currentPO;
 
-        // } else {
-        //   setPO = this._POModel.ProductionOrder;
-
-        // }
 
         this.oRouter.navTo("RouteGIBatch", {
           Plant: this._Plant,

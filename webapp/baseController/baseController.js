@@ -109,7 +109,7 @@ sap.ui.define([], function () {
                                 resolve(oData.QuantityOut);
                             },
                             error: (oError) => {
-                                
+                                console.log(oError);
                                 reject(0.000);
                             },
                         });

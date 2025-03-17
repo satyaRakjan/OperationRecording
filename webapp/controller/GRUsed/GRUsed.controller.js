@@ -197,7 +197,25 @@ sap.ui.define(
           var setNewDate = new Date(year, month - 1, day);
           var formatDate = customFormat.DateFormat2(setNewDate);
 
+          // OrderItem: "0000",
+          // ProductionOrder: this._POId,
+          // ProductCode: getObject.ProductCode,
+          // ProductName: getObject.ProductDesc,
+          // CWM: getObject.CWM,
+          // RequirementQty: "0.000",
+          // WithdrawalQty: "0.000",
+          // Unit: getObject.Unit,
+          // RequirementDate: this._PassDB.ScheduledDate,
+          // Plant: getObject.Plant,
+          // MRPController:getObject.MRPController,
+          // ProdnSup: getObject.ProdnSup,
+          // MatGrp: getObject.MatGrp,
+          // GI: false,
+          // BatchFlag: getObject.BatchFlag,
+          // temp: true,
+
           var setObj = {
+            OrderItem: sItem.OrderItem,
             BatchFlag: true,
             CWM: sItem.CWM,
             GR: false,
