@@ -275,13 +275,20 @@ sap.ui.define(
 
 
         var selectMrp = GIForm.findFormName(this._PassDB.MRPController)[0];
-
+        let setDefault = "04" ;
         var getSelectedIcontab = this.getView().byId("ScreenType");
         if (sType === "Init") {
-          if (selectMrp) {
-            getSelectedIcontab.setSelectedKey(selectMrp.default);
+          if(this._PlantId === "R002"){
+            getSelectedIcontab.setSelectedKey("04");
+            setDefault = "04";
+          }else{
+            if (selectMrp) {
+              getSelectedIcontab.setSelectedKey(selectMrp.default);
+              setDefault =selectMrp.default;
+            }
           }
-        }
+          }
+         
 
         this._parts = this._PCId.split("-");
         var oFilter = [
@@ -487,9 +494,9 @@ sap.ui.define(
               } else {
                 defaultBatch = that._getNewStructure(false, that._PCId);
                 defaultBatch["Batch"] = that._PassDB.Batch;
-                var DefualtMrp = GIForm.findFormName(that._PassDB.MRPController)[0].default;
+                // var DefualtMrp = GIForm.findFormName(that._PassDB.MRPController)[0].default;
                 if (selectMrp) {
-                  defaultBatch["ScreenType"] = DefualtMrp;
+                  defaultBatch["ScreenType"] = setDefault;
                 }
                 defaultBatch = await that.upDateDefaultBatch(oModel, defaultBatch);
 

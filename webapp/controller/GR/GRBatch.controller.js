@@ -147,7 +147,7 @@ sap.ui.define(
         this._POModel = oLocalStorage.get("ListPOModel");
         this._TempModel = oLocalStorage.get("TempModel").GR;
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-
+        console.log(this._PassDB)
         if (this._Combine !== " ") {
           this._currentPO = oEvent.getParameter("arguments").Combine;
         } else {
@@ -280,15 +280,47 @@ sap.ui.define(
         oModel.setProperty("/ComponentTemp", []);
         oModel.setProperty("/ComponentTemp", this._TempModel);
 
-        var setDefualtScreenType;
-        if (
-          this._PassDB.MRPController === "I01" &&
-          this._POModel.OrderType.includes("BL") === true
-        ) {
-          setDefualtScreenType = "02";
-        } else {
-          setDefualtScreenType = "01";
+        var setDefualtScreenType = "01";;
+        if(this._PlantId === "R002"){
+          switch (this._POModel.OrderType) {
+            case 'DT01':
+              if( this._PassDB.MRPController === "R09"){
+                setDefualtScreenType = "03";
+              }
+            break;
+            case 'DT03':
+              if( this._PassDB.MRPController === "I04"){
+                setDefualtScreenType = "03";
+              }
+            break;
+            case 'BL01':
+            case 'BL03':
+              setDefualtScreenType = "03";
+              break;
+            case 'FL01':
+              if( this._PassDB.MRPController === "I04"){
+                setDefualtScreenType = "01";
+              }
+            break;
+            case 'PC01':
+              if( this._PassDB.MRPController === "I04"){
+                setDefualtScreenType = "01";
+              }
+            break;
+            default:
+              setDefualtScreenType = "01";
+          }
+        }else{
+          if (
+            this._PassDB.MRPController === "I01" &&
+            this._POModel.OrderType.includes("BL") === true
+          ) {
+            setDefualtScreenType = "02";
+          } else {
+            setDefualtScreenType = "01";
+          }
         }
+      
 
 
         var oFilter = [
@@ -430,10 +462,11 @@ sap.ui.define(
             TableFilterBatch.setModel(oModel);
             //Material
             var ProductCodeDB = results[3].results;
-            
-            oModel.setProperty("/ProductCodeList", [...ProductCodeDB]);
 
+            oModel.setProperty("/ProductCodeList", [...ProductCodeDB]);
+            let matType = ProductCodeDB.filter(obj => obj.ProductCode === that._PCId);
             //Unit
+            console.log(matType)
             var oDataUnit = results[4].results;
            
             // var setDefaultUnit = [{ UoM: "", UoMText: "" }];
@@ -751,12 +784,50 @@ sap.ui.define(
         var getUnitUom = sModel.getProperty("/unitList");
         // var productCodeList = sModel.getProperty("/ProductCodeList");
         if (sType === "default") {
-          if (this._PassDB.MRPController === "I01" && this._POModel.OrderType.includes("BL") === true) {
-            setScreenType = "02";
-          } else {
-            setScreenType = "01";
+          if(this._PlantId === "R002"){
+            switch (this._POModel.OrderType) {
+              case 'DT01':
+                if( this._PassDB.MRPController === "R09"){
+                  setScreenType = "03";
+                }
+              break;
+              case 'DT03':
+                if( this._PassDB.MRPController === "I04"){
+                  setScreenType = "03";
+                }
+              break;
+              case 'BL01':
+              case 'BL03':
+                setScreenType = "03";
+                break;
+              case 'FL01':
+                if( this._PassDB.MRPController === "I04"){
+                  setScreenType = "01";
+                }
+              break;
+              case 'PC01':
+                if( this._PassDB.MRPController === "I04"){
+                  setScreenType = "01";
+                }
+              break;
+              default:
+                setScreenType = "01";
+            }
+          }else{
+            if (
+              this._PassDB.MRPController === "I01" &&
+              this._POModel.OrderType.includes("BL") === true
+            ) {
+              setScreenType = "02";
+            } else {
+              setScreenType = "01";
+            }
           }
+     
         }
+
+    
+
         let setUnit = "";
         var setConvertUnit = "";
         var setParallelUom = "";
@@ -1051,6 +1122,8 @@ sap.ui.define(
         var oModel = this.getView().getModel("GRBatch");
         var ComponentList = oModel.getProperty("/ComponentList");
         var ComponentTemp = oModel.getProperty("/ComponentTemp");
+        var productCodeList = oModel.getProperty("/ProductCodeList");
+
         var BatchHelpList = oModel.getProperty("/BatchHelpMCH1");
         var that = this;
 
@@ -1199,9 +1272,42 @@ sap.ui.define(
             // BatchNo.setValueState("None");
             // checkValidate.push(true);
           } else {
-            if(this._POModel.OrderType === "DT03"){
 
-            }else{
+      
+            if(this._PlantId === "R002"){
+              console.log(this._POModel)
+              if(this._POModel.OrderType === "DT03"){
+                BatchNo.setValueState("None");
+                checkValidate.push(true);
+                that._createBatch(checkValidate, BatchObj, oModel, sType);
+
+              }else if(this._POModel.OrderType === "DT01"){
+                let matType = productCodeList.find(obj => obj.ProductCode === that._PCId);
+                console.log(matType)
+                if(matType && matType.MatType === "ZC1"){
+                  BatchNo.setValueState("None");
+                  checkValidate.push(true);
+                  that._createBatch(checkValidate, BatchObj, oModel, sType);
+
+                }else if(matType &&  matType.MatType === "ZG1"){
+                  BatchNo.setValueState("None");
+                  checkValidate.push(true);
+                  that._createBatch(checkValidate, BatchObj, oModel, sType);
+                
+                }else{
+                  BatchNo.setValueState("Error");
+
+                  BatchNo.setValueStateText("โปรดระบุ Batch No.");
+                  checkValidate.push(false);
+                }
+              }else{
+                BatchNo.setValueState("Error");
+
+                BatchNo.setValueStateText("โปรดระบุ Batch No.");
+                checkValidate.push(false);
+              }
+            }
+            else{
               BatchNo.setValueState("Error");
 
               BatchNo.setValueStateText("โปรดระบุ Batch No.");
@@ -3862,6 +3968,29 @@ sap.ui.define(
             }
           }
 
+ 
+          if(this._PlantId === "R002"){
+            if(this._POModel.OrderType === "DT03" && sCWM === true  ){
+              callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", sQty);
+              callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
+  
+            }else if(this._POModel.OrderType === "DT01" && sCWM === true){
+              var oModel = this.getView().getModel("GRBatch");
+              var productCodeList = oModel.getProperty("/ProductCodeList");
+              let matType = productCodeList.find(obj => obj.ProductCode === this._PCId);
+              if(matType && matType.MatType === "ZC1"){
+                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", sQty);
+                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
+
+              }else if(matType && matType.MatType === "ZG1"){
+                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", sQty);
+                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
+              }
+            }
+          }
+
+          
+
 
         }
         return conVertUnit;
@@ -4384,6 +4513,7 @@ sap.ui.define(
 
                   if (copieObject.CWM === true) {
                     if (copieObject.ParallelUoM && parseFloat(copieObject.ParallelQty) === 0) {
+                      
                       // if (copieObject.Batch === "N/A") {
                       //   upDateList.push(copieObject);
                       // } else {
