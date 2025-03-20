@@ -333,6 +333,7 @@ sap.ui.define(
           });
 
           matCodeBom = matCodeBom.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
+          console.log(matCodeBom)
           var getDen = "0.000";
 
           var getUnit = await this.fetchOdata("MatAddUoMSet", [
@@ -342,6 +343,8 @@ sap.ui.define(
           var getConvertUnit = "";
         
           var FoundUnit = getUnit.results.find(sVal => sVal.UoM !== this._PassDB.Unit);
+          console.log(getUnit)
+          console.log(FoundUnit)
           if (FoundUnit) {
             getConvertUnit = FoundUnit.UoM
           }
@@ -370,6 +373,7 @@ sap.ui.define(
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
+                    console.log(oData)
                     resolve(oData.Density30);
                   },
                   error: (oError) => {
@@ -450,17 +454,24 @@ sap.ui.define(
                     this._PassDB["weightHigher"] = 0;
                   }
                 }else{
-                  if (parseFloat(getDen) > 0) {
-                   
-                    weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
-                    
+                  if(foundProduct.ProdSchProfile === "FL02"){
+                    weightPerUnit = parseFloat(foundProduct.L_KG);
+                      
                     this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-                  } else {
-  
-                    this._PassDB["weightPerUnit"] = 0;
-                    this._PassDB["weightLower"] = 0;
-                    this._PassDB["weightHigher"] = 0;
+                  }else{
+                    if (parseFloat(getDen) > 0) {
+                    
+                      weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
+                      
+                      this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+                    } else {
+    
+                      this._PassDB["weightPerUnit"] = 0;
+                      this._PassDB["weightLower"] = 0;
+                      this._PassDB["weightHigher"] = 0;
+                    }
                   }
+           
 
                 }
             
@@ -474,7 +485,7 @@ sap.ui.define(
                   if (parseFloat(getDen) > 0) {
                    
                     weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
-                    
+         
                     this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
                   } else {
   
