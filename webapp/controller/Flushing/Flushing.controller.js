@@ -1237,7 +1237,7 @@ sap.ui.define(
         var getCanncel = oCell.getProperty("GI_CANCEL");
         if (getApprove === true || getCanncel === true) {
           MessageBox.warning(
-            "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้"
+            "รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถแก้ไขได้"
           );
         } else {
 
@@ -3115,24 +3115,30 @@ sap.ui.define(
         }
         return Enable;
       },
-      FormatterEnabled: function (sMaterial, sDefault) {
+
+      FormatterEnabled: async function (sMaterial, sDefault,sType,sIndex) {
+        var getObject = this.getDataModel(sType, sIndex);
+        console.log(getObject)
+        await this.helpFetchMat(getObject);
         if (sMaterial) {
           var oModel = this.getView().getModel("Flushing");
           var productCodeList = oModel.getProperty("/ProductCodeList");
           var filteredProducts = productCodeList.find(
             (product) => product.ProductCode === sMaterial
           );
-
+          console.log(sMaterial)
+          console.log(filteredProducts)
           var result;
-          if (sDefault === true) {
-            result = true
+          if (filteredProducts) {
+            result = filteredProducts.BatchFlag;
           } else {
-            if (filteredProducts) {
-              result = filteredProducts.BatchFlag;
-            } else {
-              result = false;
-            }
+            result = false;
           }
+          // if (sDefault === true) {
+          //   result = true
+          // } else {
+      
+          // }
 
           return result;
         }
@@ -4277,6 +4283,13 @@ sap.ui.define(
                   {
                     path: this.formatPath(sType, "DeafaultType"),
                   },
+                  {
+                    value: sType,
+                  },
+                  {
+                    value: sIndex,
+                  },
+                  
                 ],
                 formatter: this.FormatterEnabled.bind(this),
               },

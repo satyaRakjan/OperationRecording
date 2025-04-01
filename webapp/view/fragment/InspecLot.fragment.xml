@@ -1,0 +1,35 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:f="sap.ui.layout.form"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core">
+	<TableSelectDialog
+		id="InspecLotDialog"
+		noDataText="No Inspectionlot Found"
+		title="Inspectionlot"
+		search="_onFilterSearch"
+		confirm="_onFilterConfirm"
+		cancel="_onFilterConfirm"
+		items="{path: '/InspectionLot'}">
+		<ColumnListItem id="_IDGenColumnListItem1InspecLotDialog" vAlign="Middle">
+			<cells>
+				<Text id="_IDGenTextInspecLot" text="{InspecNo}" />
+				<Text id="_IDGenTextInspecMat" text="{ProductCode}" />
+				<Text id="_IDGenTextInspecBatch" text="{BatchNo}" />
+			</cells>
+		</ColumnListItem>
+		<columns>
+			<Column id="_IDGenColumn1InspecLotDialog">
+				<header>
+					<Text id="_IDGenText3InspecLotDialog" text="Inspec No." />
+				</header>
+			</Column>
+			<Column id="_IDGenColumn1InspecLotMat">
+					<Text id="_IDGenText3InspecLoMat" text="Material" />
+			</Column>
+			<Column id="_IDGenColumn1InspecLotBatch">
+					<Text id="_IDGenText3InspecLoBatch" text="Batch" />
+			</Column>
+		</columns>
+	</TableSelectDialog>
+</core:FragmentDefinition>

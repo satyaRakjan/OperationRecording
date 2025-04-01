@@ -8,7 +8,7 @@ sap.ui.define(
     "sap/ui/core/Fragment",
     "sap/m/MessageBox",
     "sap/ui/core/library",
-    "sap/ui/core/routing/History"
+    "sap/ui/core/routing/History",
   ],
   /**
    * @param {typeof sap.ui.core.mvc.Controller} Controller
@@ -64,6 +64,15 @@ sap.ui.define(
         this._filterUser = Fragment.load({
           id: this.createId("filterUser"),
           name: "zppe0021.view.fragment.filterUser",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+        this._InspecLotDialog = Fragment.load({
+          id: this.createId("InspecLotDialog"),
+          name: "zppe0021.view.fragment.InspecLot",
           controller: this,
         }).then(function (oDialog) {
           oView.addDependent(oDialog);
@@ -702,6 +711,130 @@ sap.ui.define(
           Date: this._SchedDate,
         });
       },
+
+      onPressQueueNoLink: async function (oEvent) {
+        var that =  this;
+        var oModel = this.getView().getModel("ListPO");
+        var oCell = oEvent.getSource().getBindingContext("ListPO");
+        let getObj = oCell.getObject();
+        console.log(getObj)
+        let setObjLot = {};
+        let formattedDate = "00.00.0000";
+        var getInspectLot = await this.fetchOdata("GetInspectionlotSet", false, [
+          new Filter("ProductionOrder", "EQ", getObj.ProductionOrder),
+        ]);
+        if( getInspectLot.results.length > 0){
+          if(getInspectLot && getInspectLot.results.length > 1){
+
+   
+            let oDialogModel = new JSONModel({"InspectionLot":getInspectLot.results});
+
+            this._InspecLotDialog.then(
+              function (oDialog) {
+                this.oBatchDialog = oDialog;
+                oDialog.setModel(oDialogModel);
+                oDialog.open();
+              }.bind(this)
+            );
+    
+
+          }else{
+            setObjLot = getInspectLot.results[0];
+              const isoDate = setObjLot.StartDate;
+              const date = new Date(isoDate);
+              if (!isNaN(Date.parse(date))) {
+                const day = String(date.getUTCDate()).padStart(2, '0');
+                const month = String(date.getUTCMonth() + 1).padStart(2, '0'); // Months are zero-indexed
+                const year = date.getUTCFullYear();
+    
+                 formattedDate = `${day}.${month}.${year}`;
+
+              } else {
+              }
+              //222000000230
+              var oCrossAppNav = sap.ushell.Container.getService("CrossApplicationNavigation")
+              var hash = oCrossAppNav.hrefForExternal({
+                      target: {
+                          semanticObject: 'ZQME002R',
+                          action: 'ZQME002R'
+                      },
+                      params: {
+                        
+                          "Art":setObjLot.InspecType ,
+                          "SampleType": setObjLot.MaterialAuth ,
+                          "InspectionLot":setObjLot.InspecNo,
+                          "Plant":setObjLot.Plant ,
+                          "QueueDate":formattedDate,
+                          "RepFlag":  "X"
+                      }
+                  });
+  
+                  var url = window.location.href.split('#')[0] + hash;
+  
+  
+                  sap.m.URLHelper.redirect(url, true);
+          }
+        }else{
+          MessageBox.information("ไม่เจอรายการ InspectionLot. ");
+        }
+    
+    },
+    _onFilterSearch: function (oEvent) {
+      console.log(oEvent)
+      var oFilter = [];
+      var sValue = oEvent.getParameter("value");
+      oFilter.push(new Filter("InspecNo", FilterOperator.Contains, sValue))
+      var oBinding = oEvent.getParameter("itemsBinding");
+
+      oBinding.filter(oFilter, true);
+    },
+    _onFilterConfirm: async function (oEvent, oDailogName) {
+      var oSelectedItem = oEvent.getParameter("selectedContexts");
+      let  setObjLot = {};
+      let formattedDate = "00.00.0000";
+      oEvent.getSource().getBinding("items").filter([]);
+      if (!oSelectedItem) {
+        return;
+      }
+      if (oSelectedItem) {
+        setObjLot = oSelectedItem[0].getObject();
+        console.log(setObjLot)
+        const isoDate = setObjLot.StartDate;
+        const date = new Date(isoDate);
+        if (!isNaN(Date.parse(date))) {
+          const day = String(date.getUTCDate()).padStart(2, '0');
+          const month = String(date.getUTCMonth() + 1).padStart(2, '0'); // Months are zero-indexed
+          const year = date.getUTCFullYear();
+
+           formattedDate = `${day}.${month}.${year}`;
+
+        } else {
+        }
+        //222000000230
+        var oCrossAppNav = sap.ushell.Container.getService("CrossApplicationNavigation")
+        var hash = oCrossAppNav.hrefForExternal({
+                target: {
+                    semanticObject: 'ZQME002R',
+                    action: 'ZQME002R'
+                },
+                params: {
+                  
+                    "Art":setObjLot.InspecType ,
+                    "SampleType": setObjLot.MaterialAuth ,
+                    "InspectionLot":setObjLot.InspecNo,
+                    "Plant":setObjLot.Plant ,
+                    "QueueDate":formattedDate,
+                    "RepFlag":  "X"
+                }
+            });
+
+            var url = window.location.href.split('#')[0] + hash;
+
+
+            sap.m.URLHelper.redirect(url, true);
+
+      }
+    }
     });
   }
 );

@@ -454,11 +454,12 @@ sap.ui.define(
                     this._PassDB["weightHigher"] = 0;
                   }
                 }else{
-                  if(foundProduct.ProdSchProfile === "FL02"){
-                    weightPerUnit = parseFloat(foundProduct.L_KG);
+                  // if(foundProduct.ProdSchProfile === "FL02"){
+                  //   weightPerUnit = parseFloat(foundProduct.L_KG);
                       
-                    this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-                  }else{
+                  //   this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+                  // }else{
+                  // }
                     if (parseFloat(getDen) > 0) {
                     
                       weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
@@ -470,7 +471,7 @@ sap.ui.define(
                       this._PassDB["weightLower"] = 0;
                       this._PassDB["weightHigher"] = 0;
                     }
-                  }
+               
            
 
                 }

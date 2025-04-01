@@ -408,7 +408,7 @@ sap.ui.define(
         var getCanncel = oCell.getProperty("GI_CANCEL");
         if (getApprove === true || getCanncel === true) {
           MessageBox.warning(
-            "รายการนี้มีการนำไปออกเอกสารแล้วไม่สารมารถแก้ไขได้"
+            "รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถแก้ไขได้"
           );
         } else {
           var getFormat = this._setFormatForm(oCell.getObject(), "Edit", oCell.getProperty("ScreenType"), 0);

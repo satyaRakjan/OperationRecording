@@ -608,6 +608,18 @@
                     </Column>
 
                     <Column
+                        id="_IDGenColumnInSpecLot"
+                        popinDisplay="Inline"
+                        minScreenWidth="Desktop"
+                        demandPopin="true"
+                    >
+                        <Text
+                            id="_IDGenInSpecLot"
+                            text="Inspection Lot"
+                        />
+                    </Column>
+
+                    <Column
                         id="_IDGenColumnUDCode"
                         popinDisplay="Inline"
                         minScreenWidth="Desktop"
@@ -766,6 +778,13 @@
                                 id="_IDGenTextDisplayOrderPlane"
                                 text="{ListPO>PlanGrp}"
                             />
+                            <!-- <Text
+                                id="_IDGenTextDisplayInspecLot"
+                                text="{ListPO>PlanGrp}"
+                            /> -->
+                            <Link id="_IDGenLink"
+                                text="Result"
+                                press="onPressQueueNoLink" />
                             <Text
                                 id="_IDGenTextDisplayUDCode"
                                 text="{ListPO>UDCode}"
