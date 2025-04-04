@@ -598,7 +598,9 @@ sap.ui.define(
 
           }else if(sObj.ScreenType === "03"){
             var getLastBatch = await this.findLastBatch(sObj.Order,sObj.Material, sObj.Plant, sObj.Location);
+            sObj.LastBatch = getLastBatch.Batch;
             sObj.DensityLast = getLastBatch.Density;
+            console.log(getLastBatch)
 
           } 
           sObj.Density30 = await this.Density30(sObj.Material, sObj.Plant, sObj.Batch);
@@ -945,6 +947,7 @@ sap.ui.define(
         return defaultBatch
       },
       _onAddBatch: async function () {
+
         var oModel = this.getView().getModel("GRBatch");
         var newBatch = this._BlankBatch("AddNew", oModel);
         newBatch.ScreenType = this._detectScreenType();
@@ -1006,6 +1009,8 @@ sap.ui.define(
             setConvertUnit = "";
           }
         }
+  
+
 
         var newBatch = {
           Actual: "0.000",
@@ -1931,6 +1936,7 @@ sap.ui.define(
           if (typeof this.oBatchDialog !== "undefined") {
             var batchDialogModel = this.oBatchDialog.getModel();
             if (setLastBatch) {
+              console.log(setLastBatch)
               batchDialogModel.setProperty("/LastBatch", setLastBatch.Batch);
               batchDialogModel.setProperty("/DensityLast", setLastBatch.Density);
               // this.findDensity(sProductCode, sPlant, setLastBatch)
@@ -3386,6 +3392,7 @@ sap.ui.define(
         return new Promise((resolve) => {
           setTimeout(() => {
             this.calculateConvert(
+              sGetObj.DensityLast,
               sGetObj.Density30,
               sGetObj.ConvertUnit,
               sGetObj.ParallelUoM,
@@ -3411,6 +3418,7 @@ sap.ui.define(
       _PassValueToCalConvert: function (sGetObj, sIndex, sType) {
        
         this.calculateConvert(
+          sGetObj.DensityLast,
           sGetObj.Density30,
           sGetObj.ConvertUnit,
           sGetObj.ParallelUoM,
@@ -3703,8 +3711,8 @@ sap.ui.define(
           return 0
         }
 
-      },
-      calculateConvert: async function (sDensity30,sConvertUnit, sParallelUoM, sQty, sActual, sParallelQty, sConvertQty, sCWM,
+      },  
+      calculateConvert: async function (sDenLast,sDensity30,sConvertUnit, sParallelUoM, sQty, sActual, sParallelQty, sConvertQty, sCWM,
         sUnit,
         sMat,
         sPlant,
@@ -3718,6 +3726,9 @@ sap.ui.define(
 
         var oModel = this.getView().getModel("GRBatch");
         var setUnitOut, setUnitIn, setQty, setBatch;
+
+        let setDen = 0;
+
         if (sScreenType === "01" || sScreenType === "03" ) {
           setBatch = sBatch;
           if (sParallelUoM === sSelectUnit) {
@@ -3742,7 +3753,7 @@ sap.ui.define(
             setUnitIn = sUnit;
           }
 
-        } else if (sScreenType === "02") {
+        } else if (sScreenType === "02" ) {
           setBatch = sLastBatch;
           if (sCWM === true && sParallelUoM === "KG") {
             setUnitOut = sParallelUoM
@@ -3752,6 +3763,39 @@ sap.ui.define(
           setQty = sQty;
           //sUnit LOB
           setUnitIn = sUnit;
+     
+        
+        }
+
+        if(sLastBatch.length > 0){
+          setBatch = sLastBatch;
+          console.log(sDenLast)
+          setDen = sDenLast;
+
+        }
+
+        if(sCWM === true && parseFloat(setDen) === 0){
+          if(sPlant === "R002"){
+            console.log(this._POModel.OrderType)
+            if(this._POModel.OrderType === "DT01" || this._POModel.OrderType === "DT03" || this._POModel.OrderType === "BL01"){
+              let getDen = await this.findDensity(sMat, sPlant, sBatch);
+              console.log(getDen)
+              if(parseFloat(getDen) === 0){
+                let denSTD = await this.findDenStd(sMat);
+                console.log(denSTD)
+                setDen = denSTD;
+
+              }else{
+                setDen = getDen;
+
+
+              }
+          
+              // this.findDensity(sProductCode, sPlant, setLastBatch)
+            }
+           
+          }
+
         }
 
         if (setUnitOut) {
@@ -3760,7 +3804,7 @@ sap.ui.define(
           var getDenGI = oModel.getProperty("/Den30ComponentGI");
           // var setDen = 0;
           var conVertUnit,setDV;
-          var setDen = 0;
+          //  setDen = 0;
           // var setDv = false;
           //&& this._PassDB.Unit === "L30"
           if(this._PassDB.BatchFlag === false){
@@ -3798,7 +3842,6 @@ sap.ui.define(
                 // setDen = getDenGI;
                 // setDv = true;
               }else{
-                setDen = 0;
                 conVertUnit = await callFunction.convertUom(
                   this._oModel,
                   sMat,
@@ -3814,7 +3857,6 @@ sap.ui.define(
           
               // oModel.setProperty("/Den30ComponentGI",getMatDen30 )
             }else if(getOrderDetail.OrderType === "FL01" && getOrderDetail.Unit === "L30"){
-              setDen = 0;
               setDV = false;
               conVertUnit = await callFunction.convertUom(
                 this._oModel,
@@ -3828,8 +3870,7 @@ sap.ui.define(
                 false
               );
             }else{
-              setDen = 0;
-              
+                console.log(setDen)
               setDV = true;
               conVertUnit = await callFunction.convertUom(
                 this._oModel,
@@ -3954,7 +3995,7 @@ sap.ui.define(
                 this._oModel,
                 sMat,
                 sPlant,
-                sBatch,
+                setBatch,
                 setUnitIn,
                 "KG",
                 parseFloat(setQty),
@@ -3970,23 +4011,42 @@ sap.ui.define(
 
  
           if(this._PlantId === "R002"){
-            if(this._POModel.OrderType === "DT03" && sCWM === true  ){
-              callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", sQty);
-              callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
-  
-            }else if(this._POModel.OrderType === "DT01" && sCWM === true){
-              var oModel = this.getView().getModel("GRBatch");
-              var productCodeList = oModel.getProperty("/ProductCodeList");
-              let matType = productCodeList.find(obj => obj.ProductCode === this._PCId);
-              if(matType && matType.MatType === "ZC1"){
-                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", sQty);
-                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
+            console.log(conVertQty)
+            if(sCWM === true && parseFloat(conVertQty) === 0){
+              let getDenBatch = await this.findDenStd(this._PCId);
+              var conVertQtyZero = await callFunction.convertUom(
+                this._oModel,
+                sMat,
+                sPlant,
+                setBatch,
+                setUnitIn,
+                "KG",
+                parseFloat(setQty),
+                parseFloat(getDenBatch),
+                setDV
+              );
 
-              }else if(matType && matType.MatType === "ZG1"){
-                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", sQty);
-                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
-              }
+              callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", conVertQtyZero);
+              callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
+
             }
+            // if(this._POModel.OrderType === "DT03" && sCWM === true){
+            //   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", sQty);
+            //   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
+  
+            // }else if(this._POModel.OrderType === "DT01" && sCWM === true){
+            //   var oModel = this.getView().getModel("GRBatch");
+            //   var productCodeList = oModel.getProperty("/ProductCodeList");
+            //   let matType = productCodeList.find(obj => obj.ProductCode === this._PCId);
+            //   if(matType && matType.MatType === "ZC1"){
+            //     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", sQty);
+            //     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
+
+            //   }else if(matType && matType.MatType === "ZG1"){
+            //     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", sQty);
+            //     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
+            //   }
+            // }
           }
 
           
@@ -4075,19 +4135,24 @@ sap.ui.define(
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Batch", sSelected.Batch);
   
           }
-          if (sGetObj.ScreenType === "02") {
+          console.log(sGetObj)
+          if (sGetObj.ScreenType === "02" || sGetObj.ScreenType === "03") {
   
       
             var lastBatch = await this.findLastBatch(sGetObj.Order,sGetObj.Material, sGetObj.Plant, sGetObj.Location);
-           
+            console.log(lastBatch)
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "LastBatch", lastBatch.Batch);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "DensityLast", lastBatch.Density);
   
   
           }
+          
           var getDen30 = await this.Density30(sGetObj.Material, sGetObj.Plant, sGetObj.Batch);
-          callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Density30", getDen30);
-          this._PassValueToCalConvert(getModel, sSetPath, sSetType);
+          if(getDen30){
+            callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Density30", getDen30);
+            this._PassValueToCalConvert(getModel, sSetPath, sSetType);
+          }
+   
         }
        
       },
@@ -4132,7 +4197,9 @@ sap.ui.define(
           getInputValue = getInputValue.toUpperCase();
           oInput.setValue(getInputValue);
         }
+        var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
         callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Location", getInputValue);
+        this._getUpdateStruture(" ", sType, sIndex, getObject, {});
       },
       onChangeBatch: async function (oEvent, sType, sIndex) {
         var oInput = oEvent.getSource();
@@ -4209,7 +4276,7 @@ sap.ui.define(
                 };
                 // copieObject.PostingDate = customFormat.DateFormat(PostDate);
                 copieObject.Density = copieObject.Density.toString();
-                copieObject.Density30 = copieObject.Density.toString();
+                copieObject.Density30 = copieObject.Density30.toString();
                 copieObject.DensityLast = copieObject.DensityLast.toString();
                 copieObject.Actual = copieObject.Actual.toString();
                 copieObject.MeterAfter = copieObject.MeterAfter.toString();

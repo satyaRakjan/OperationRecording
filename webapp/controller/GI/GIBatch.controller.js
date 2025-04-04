@@ -2900,7 +2900,7 @@ sap.ui.define(
         sType
       ) {
         var setQty, setUnitIn, setUnitOut, setConvertUnitOut, setConvertUnitIn;
-
+        let setDen = 0;
         if (sScreenType === "03") {
           if (sTank === true && sUnitBase !== "L30") {
 
@@ -2940,6 +2940,18 @@ sap.ui.define(
             setQty = sQty;
             setUnitIn = sUnit;
           }
+          console.log(this._ListPO.OrderType)
+          if(sCWM === true && parseFloat(sDen) === 0){
+            if(sPlant === "R002"){
+              if(this._ListPO.OrderType === "DT01" || this._ListPO.OrderType === "DT03"){
+                let denSTD = await this.findDenStd(sMat);
+
+                setDen = denSTD;
+              }
+             
+            }
+
+          }
 
 
         } else if (sScreenType === "02") {
@@ -2966,8 +2978,8 @@ sap.ui.define(
           setQty = sQty;
           setUnitIn = "L30";
         }
-
-
+        console.log(setDen)
+       
         var conVertUnit = await this.convertUom(
           sMat,
           sPlant,
@@ -2976,7 +2988,7 @@ sap.ui.define(
           setUnitOut,
           parseFloat(setQty),
           parseFloat(sTemp).toFixed(2),
-          parseFloat(0),
+          parseFloat(setDen),
         );
 
         if (typeof this.oBatchDialog !== "undefined" && typeof conVertUnit !== "undefined") {
@@ -3003,7 +3015,7 @@ sap.ui.define(
                     sConvertUnit,
                     parseFloat(setQty),
                     parseFloat(sTemp).toFixed(2),
-                    parseFloat(0),
+                    parseFloat(setDen),
                   );
                   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", conVertQty);
                   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", sConvertUnit);
@@ -3026,7 +3038,7 @@ sap.ui.define(
                     "KG",
                     parseFloat(setQty),
                     parseFloat(sTemp).toFixed(2),
-                    parseFloat(0),
+                    parseFloat(setDen),
                   );
                   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", conVertQty);
                   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
@@ -3052,7 +3064,7 @@ sap.ui.define(
                     sConvertUnit,
                     parseFloat(setQty),
                     parseFloat(sTemp).toFixed(2),
-                    parseFloat(0),
+                    parseFloat(setDen),
                   );
                   if(conVertQty){
                     callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", conVertQty);
@@ -3534,6 +3546,30 @@ sap.ui.define(
           // 
           // var Density = await getDensity;
           return Density;
+        }
+
+      },
+      findDenStd: async function (sMaterial) {
+        try {
+          var getDenStandard = new Promise((resolve, reject) => {
+            var setPath =
+              "/GetStdDensitySet(Material='" +
+              String(sMaterial) +
+              "')";
+            this._oModel.read(setPath, {
+              method: "GET",
+              success: (oData) => {
+                resolve(oData.Density);
+              },
+              error: (oError) => {
+                reject(0);
+              },
+            });
+          });
+          return getDenStandard
+        } catch (error) {
+          MessageBox.Error(error);
+          return 0
         }
 
       },
@@ -6472,7 +6508,7 @@ sap.ui.define(
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
-                    
+                    console.log(oData)
                     resolve(oData.QuantityOut);
                   },
                   error: (oError) => {
