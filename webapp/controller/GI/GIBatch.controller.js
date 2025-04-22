@@ -176,16 +176,18 @@ sap.ui.define(
         this._TempModel = oLocalStorage.get("TempModel").GI;
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
 
+        console.log(this._PassDB.MRPController)
         if (this._Combine !== " " && this._PassDB.MRPController.startsWith("I")) {
           this._currentPO = oEvent.getParameter("arguments").Combine;
         } else if (this._Combine !== " " && this._PassDB.MRPController.startsWith("F")) {
           this._currentPO = oEvent.getParameter("arguments").Combine;
         } else {
+          console.log(false)
           this._currentPO = oEvent.getParameter("arguments").PO;
         }
 
 
-
+        
 
         this._reFetchOrder("Init");
 

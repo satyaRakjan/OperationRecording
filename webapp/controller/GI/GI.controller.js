@@ -117,7 +117,7 @@ sap.ui.define(
           this._currentPO = oEvent.getParameter("arguments").PO;
 
         }
-
+        console.log(this._currentPO)
         this._TempModel = oLocalStorage.get("TempModel").GI.filter(obj => obj.Order === this._currentPO);
         
         this._POModel = oLocalStorage.get("ListPOModel");
@@ -228,7 +228,7 @@ sap.ui.define(
           function (data) {
             
             var oDataCopie = [...data.Data.results];
-            
+
             // var found = oDataCopie.filter(val => val.ProductCode === "000000004000000001");
             // 
             oModel.setProperty("/ProductCodeList", oDataCopie);
@@ -257,7 +257,8 @@ sap.ui.define(
             oModel.setProperty("/Tolerance", ToleranceDB);
 
             var oDataCopie = [...results[1].Data.results];
-            
+            console.log(oDataCopie)
+
             oLocalStorage.put("ComponentGI", oDataCopie);
 
 
