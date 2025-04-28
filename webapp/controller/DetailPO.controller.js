@@ -543,7 +543,7 @@ sap.ui.define(
      
           if (this._PassDB.Division.length > 0) {
             foundCal = CalWeightSet.results.filter(sVal => sVal.Division === this._PassDB.Division);
-            if (foundCal.length > 0) {
+            if ( foundCal && foundCal.length > 0) {
               if (sProductList.ProdType.length > 0) {
                 foundPrdType = foundCal.filter(sVal => sVal.ProdType === sProductList.ProdType);
                 if (foundPrdType.length > 0) {
@@ -639,7 +639,7 @@ sap.ui.define(
 
           } else {
             foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "");
-            if (foundCal.length > 0) {
+            if (foundCal && foundCal.length > 0) {
               if (sProductList.ProdType.length > 0) {
                 foundPrdType = foundCal.filter(sVal => sVal.ProdType === sProductList.ProdType);
                 if (foundPrdType.length > 0) {
@@ -701,21 +701,24 @@ sap.ui.define(
 
           let weightRange = null;
           
-          if (foundCal.length === 1) {
+          if (foundCal && foundCal.length === 1) {
             weightRange = foundCal[0];
           } else {
-            for (let i = 0; i < foundCal.length; i++) {
-              let range = foundCal[i];
-              let weightFrom = parseFloat(range.WeightFrom);
-              let weightTo = parseFloat(range.WeightTo);
-
-              if (weightPerUnit >= weightFrom && weightPerUnit <= weightTo) {
-                weightRange = range;
-                // 
-              } else {
-                // 
-              }
+            if(foundCal){
+              for (let i = 0; i < foundCal.length; i++) {
+                let range = foundCal[i];
+                let weightFrom = parseFloat(range.WeightFrom);
+                let weightTo = parseFloat(range.WeightTo);
+  
+                if (weightPerUnit >= weightFrom && weightPerUnit <= weightTo) {
+                  weightRange = range;
+                  // 
+                } else {
+                  // 
+                }
+              } 
             }
+      
           }
           
           if (weightRange) {

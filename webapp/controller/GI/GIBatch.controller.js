@@ -181,8 +181,9 @@ sap.ui.define(
           this._currentPO = oEvent.getParameter("arguments").Combine;
         } else if (this._Combine !== " " && this._PassDB.MRPController.startsWith("F")) {
           this._currentPO = oEvent.getParameter("arguments").Combine;
+        }else if (this._Combine !== " " && this._PassDB.MRPController === "R09") {
+          this._currentPO = oEvent.getParameter("arguments").Combine;
         } else {
-          console.log(false)
           this._currentPO = oEvent.getParameter("arguments").PO;
         }
 

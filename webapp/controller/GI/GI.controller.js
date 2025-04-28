@@ -309,6 +309,39 @@ sap.ui.define(
             sortbom = sortbom.sort((a, b) => {
               return b.SortString.localeCompare(a.SortString);;
             });
+
+                  //   sortbom.push({
+      //     "ProductionOrder": "110000002442",
+      //     "OrderItem": "0010",
+      //     "ProductCode": "RB01007-00000",
+      //     "ProductName": "Test",
+      //     "CWM": true,
+      //     "Batch": "",
+      //     "RequirementQty": "817.643",
+      //     "WithdrawalQty": 242.10000000000002,
+      //     "Unit": "KG",
+      //     "BaseUnit": "L30",
+      //     "RequirementDate": "2024-06-27",
+      //     "Plant": "2001",
+      //     "MRPController": "R01",
+      //     "GI": false,
+      //     "BatchFlag": true,
+      //     "SortString": "SOAP",
+      //     "RefOrderItem": "",
+      //     "Status": "Approve",
+      //     "ProdnSup": "",
+      //     "MatGrp": "R001",
+      //     "Over": "3.0",
+      //     "Under": "-3.0",
+      //     "titleActive": false,
+      //     "vAlign": "Middle",
+      //     "selected": false,
+      //     "LastIndex": false,
+      //     "secondary": false,
+      //     "Bom": true
+      // }) 
+
+
             var copieSort = [...sortbom];
             if (ToleranceDB.length > 0) {
               const sumWithdrawalQty = copieSort.reduce(async (accumulator, currentValue) => {

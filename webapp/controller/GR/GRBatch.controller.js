@@ -1190,8 +1190,8 @@ sap.ui.define(
             }
          }
         }else if(BatchObj.ScreenType === "03"){
-          var VolBefore = this._FormElement(sForm, 0, 4);
-          var VolAfter = this._FormElement(sForm, 0, 5);
+          var VolBefore = this._FormElement(sForm, 0, 5);
+          var VolAfter = this._FormElement(sForm, 0, 6);
           if(parseFloat(BatchObj.VolBefore) > 0 && parseFloat(BatchObj.VolAfter) > 0){
             if(parseFloat(BatchObj.VolBefore) > parseFloat(BatchObj.VolAfter)){
               checkValidate.push(false);
@@ -1213,6 +1213,20 @@ sap.ui.define(
           
             // checkValidate.push(false);
          
+          }
+          console.log(BatchObj.BTU)
+          if(BatchObj.BTU === true){
+            if(parseFloat(BatchObj.VolBefore) > 0){
+              checkValidate.push(true);
+
+              VolAfter.setValueState("None");
+              VolBefore.setValueState("None");
+    
+            }else{
+              checkValidate.push(false);
+              VolBefore.setValueState("Error");
+              VolBefore.setValueStateText("กรณีเลือก Blend TopUp ,Volume Before ต่้องมากกว่า 0");
+            }
           }
           
 
