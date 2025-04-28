@@ -723,8 +723,7 @@ sap.ui.define(
         var getInspectLot = await this.fetchOdata("GetInspectionlotSet", false, [
           new Filter("ProductionOrder", "EQ", getObj.ProductionOrder),
         ]);
-        if( getInspectLot.results.length > 0){
-          if(getInspectLot && getInspectLot.results.length > 1){
+          if(getInspectLot && getInspectLot.results.length > 0){
 
    
             let oDialogModel = new JSONModel({"InspectionLot":getInspectLot.results});
@@ -737,43 +736,44 @@ sap.ui.define(
               }.bind(this)
             );
     
+          //   if( getInspectLot.results.length > 0){
 
-          }else{
-            setObjLot = getInspectLot.results[0];
-              const isoDate = setObjLot.StartDate;
-              const date = new Date(isoDate);
-              if (!isNaN(Date.parse(date))) {
-                const day = String(date.getUTCDate()).padStart(2, '0');
-                const month = String(date.getUTCMonth() + 1).padStart(2, '0'); // Months are zero-indexed
-                const year = date.getUTCFullYear();
+          // }else{
+          //   setObjLot = getInspectLot.results[0];
+          //     const isoDate = setObjLot.StartDate;
+          //     const date = new Date(isoDate);
+          //     if (!isNaN(Date.parse(date))) {
+          //       const day = String(date.getUTCDate()).padStart(2, '0');
+          //       const month = String(date.getUTCMonth() + 1).padStart(2, '0'); // Months are zero-indexed
+          //       const year = date.getUTCFullYear();
     
-                 formattedDate = `${day}.${month}.${year}`;
+          //        formattedDate = `${day}.${month}.${year}`;
 
-              } else {
-              }
-              //222000000230
-              var oCrossAppNav = sap.ushell.Container.getService("CrossApplicationNavigation")
-              var hash = oCrossAppNav.hrefForExternal({
-                      target: {
-                          semanticObject: 'ZQME002R',
-                          action: 'ZQME002R'
-                      },
-                      params: {
+          //     } else {
+          //     }
+          //     //222000000230
+          //     var oCrossAppNav = sap.ushell.Container.getService("CrossApplicationNavigation")
+          //     var hash = oCrossAppNav.hrefForExternal({
+          //             target: {
+          //                 semanticObject: 'ZQME002R',
+          //                 action: 'ZQME002R'
+          //             },
+          //             params: {
                         
-                          "Art":setObjLot.InspecType ,
-                          "SampleType": setObjLot.MaterialAuth ,
-                          "InspectionLot":setObjLot.InspecNo,
-                          "Plant":setObjLot.Plant ,
-                          "QueueDate":formattedDate,
-                          "RepFlag":  "X"
-                      }
-                  });
+          //                 "Art":setObjLot.InspecType ,
+          //                 "SampleType": setObjLot.MaterialAuth ,
+          //                 "InspectionLot":setObjLot.InspecNo,
+          //                 "Plant":setObjLot.Plant ,
+          //                 "QueueDate":formattedDate,
+          //                 "RepFlag":  "X"
+          //             }
+          //         });
   
-                  var url = window.location.href.split('#')[0] + hash;
+          //         var url = window.location.href.split('#')[0] + hash;
   
   
-                  sap.m.URLHelper.redirect(url, true);
-          }
+          //         sap.m.URLHelper.redirect(url, true);
+          // }
         }else{
           MessageBox.information("ไม่เจอรายการ InspectionLot. ");
         }

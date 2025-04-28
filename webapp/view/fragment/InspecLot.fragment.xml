@@ -16,6 +16,7 @@
 				<Text id="_IDGenTextInspecLot" text="{InspecNo}" />
 				<Text id="_IDGenTextInspecMat" text="{ProductCode}" />
 				<Text id="_IDGenTextInspecBatch" text="{BatchNo}" />
+				<Text id="_IDGenTextInspecUDStatus" text="{UDStatus}" />
 			</cells>
 		</ColumnListItem>
 		<columns>
@@ -30,6 +31,12 @@
 			<Column id="_IDGenColumn1InspecLotBatch">
 					<Text id="_IDGenText3InspecLoBatch" text="Batch" />
 			</Column>
+			<Column id="_IDGenColumn1InspecLotUDStatus">
+				<Text id="_IDGenText3UDStatus" text="UDStatus" />
+			</Column>
+
+
+			
 		</columns>
 	</TableSelectDialog>
 </core:FragmentDefinition>

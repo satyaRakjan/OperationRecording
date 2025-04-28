@@ -630,7 +630,7 @@
                             text="UD Code"
                         />
                     </Column>
-                    <Column
+                    <!-- <Column
                         id="_IDGenColumnUDCodeDes"
                         popinDisplay="Inline"
                         minScreenWidth="Desktop"
@@ -640,7 +640,7 @@
                             id="_IDGenPUDCodeDes"
                             text="UD Description"
                         />
-                    </Column>
+                    </Column> -->
 
                     <Column
                         id="_IDGenColumnProcessStatus"
@@ -787,12 +787,12 @@
                                 press="onPressQueueNoLink" />
                             <Text
                                 id="_IDGenTextDisplayUDCode"
-                                text="{ListPO>UDCode}"
+                                text="{ListPO>UDCode} :{ListPO>UDDesc}"
                             />
-                            <Text
+                            <!-- <Text
                                 id="_IDGenTextDisplayUDCodeDes"
                                 text="{ListPO>UDDesc}"
-                            />
+                            /> -->
                             <commons:MicroProcessFlow id="_IDGenMicroProcessFlow1">
                                 <commons:content>
                                     <commons:MicroProcessFlowItem
