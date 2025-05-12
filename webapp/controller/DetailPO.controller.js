@@ -540,18 +540,22 @@ sap.ui.define(
 
           var foundCal = [], foundCustomer, NofoundCustomer, foundPrdType;
 
-     
+          console.log(this._PassDB.Division)
           if (this._PassDB.Division.length > 0) {
             foundCal = CalWeightSet.results.filter(sVal => sVal.Division === this._PassDB.Division);
+              console.log(foundCal)
             if ( foundCal && foundCal.length > 0) {
+              console.log( sProductList.ProdType)
               if (sProductList.ProdType.length > 0) {
                 foundPrdType = foundCal.filter(sVal => sVal.ProdType === sProductList.ProdType);
+                console.log(foundPrdType)
                 if (foundPrdType.length > 0) {
                   foundCal = foundPrdType;
                   if (this._PassDB.OwnerShip.length > 0) {
                     foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
                   } else {
-                    foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
+
+                    // foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 } else {
                   if (this._PassDB.OwnerShip.length > 0) {
