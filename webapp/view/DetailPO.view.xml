@@ -35,15 +35,34 @@
                         <FlexBox id="_IDGenFlexBox2" alignItems="Center"
                             justifyContent="SpaceBetween">
 
-                            <ObjectStatus id="_IDGenObjectStatus2" title="Total Qty" inverted="true"
+                            <ObjectStatus id="_IDGenObjectStatus2" title="Total Qty" class="sapUiSmallMarginEnd sapUiSmallMarginBottom" inverted="true"
                                 icon="sap-icon://edit"
                                 active="{parts:[{path: 'DetailPo>/ProductionOrder/OrderStatus'},{path: 'Auth>/NoAuthQtyChg'}],formatter:'.formatter.formatActivity' }"
                                 text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}"
                                 press="onEditOrder" />
-                            <ObjectStatus id="_IDGenObjectStatus3" title="Delivery Qty"
+                            <ObjectStatus id="_IDGenObjectStatus3" class="sapUiSmallMarginEnd sapUiSmallMarginBottom" title="Delivery Qty"
                                 inverted="true" state="Success"
                                 text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
                         </FlexBox>
+
+                        <!-- <HBox id="_IDGenHBox4" alignItems="Center" justifyContent="Start">
+                            <Text id="_IDGenTitle" class="sapThemeFontSize HeadetTextSize" text="Filling Status:"/>
+                            <Switch id="_IDGenSwitch" state="true" change="onSwitchChange" />
+                            <Text id="_IDGenText16" text="Continue" class="sapUiTinyMarginBegin" />
+
+                        </HBox>
+
+                        <FlexBox id="_IDGenFlexBox5" alignItems="Center" justifyContent="SpaceBetween">
+
+                            <VBox id="_IDGenVBox6" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                            <ObjectStatus id="_IDGenObjectStatus" title="Est. L/G Qty" text="123.45" class="sapMObjectStatusSmall"/>
+                        </VBox>
+
+                        <VBox id="_IDGenVBox7" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                            <ObjectStatus id="_IDGenObjectStatus8" title="L/G" text="99.99%"  class="sapMObjectStatusSmall"/>
+                        </VBox>
+
+                        </FlexBox> -->
                     </VBox>
                 </uxap:expandedHeading>
 
@@ -71,7 +90,7 @@
                         </VBox>
                         <FlexBox id="_IDGenFlexBoxsnappedHeading2" alignItems="Center"
                             justifyContent="SpaceBetween">
-                            <ObjectStatus id="_IDGenObjectStatussnappedHeading2" title="Total Qty"
+                            <ObjectStatus id="_IDGenObjectStatussnappedHeading2" class="sapUiSmallMarginEnd sapUiSmallMarginBottom" title="Total Qty"
                                 inverted="true" icon="sap-icon://edit"
                                  active="{parts:[{path: 'DetailPo>/ProductionOrder/OrderStatus'},{path: 'Auth>/NoAuthQtyChg'}],formatter:'.formatter.formatActivity' }"
                                 text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}"
@@ -80,9 +99,28 @@
                             Qty" active="true" inverted="true" icon="sap-icon://edit"
                              text="{DetailPo>/ProductionOrder/Quantity} {DetailPo>/ProductionOrder/Unit}" press="onEditOrder"/> -->
                             <ObjectStatus id="_IDGenObjectStatussnappedHeading3"
-                                title="Delivery Qty" inverted="true" state="Success"
+                                title="Delivery Qty" class="sapUiSmallMarginEnd sapUiSmallMarginBottom" inverted="true" state="Success"
                                 text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
                         </FlexBox>
+<!-- 
+                        <HBox id="_IDGenHBox6" alignItems="Center" justifyContent="Start">
+                            <Text id="_IDGenText19" class="sapThemeFontSize HeadetTextSize" text="Filling Status:"/>
+                            <Switch id="_IDGenSwitch2" state="true" change="onSwitchChange" />
+                            <Text id="_IDGenText20" text="Continue" class="sapUiTinyMarginBegin" />
+
+                        </HBox>
+
+                        <FlexBox id="_IDGenFlexBox6" alignItems="Center" justifyContent="SpaceBetween">
+
+                            <VBox id="_IDGenVBox10" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                            <ObjectStatus id="_IDGenObjectStatus14" title="Est. L/G Qty" text="123.45" class="sapMObjectStatusSmall"/>
+                        </VBox>
+
+                        <VBox id="_IDGenVBox13" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                            <ObjectStatus id="_IDGenObjectStatus15" title="L/G" text="99.99%"  class="sapMObjectStatusSmall"/>
+                        </VBox>
+
+                    </FlexBox> -->
                     </VBox>
                 </uxap:snappedHeading>
 
