@@ -117,7 +117,7 @@ sap.ui.define(
           this._currentPO = oEvent.getParameter("arguments").PO;
 
         }
-        console.log(this._currentPO)
+        (this._currentPO)
         this._TempModel = oLocalStorage.get("TempModel").GI.filter(obj => obj.Order === this._currentPO);
         
         this._POModel = oLocalStorage.get("ListPOModel");
@@ -257,7 +257,7 @@ sap.ui.define(
             oModel.setProperty("/Tolerance", ToleranceDB);
 
             var oDataCopie = [...results[1].Data.results];
-            console.log(oDataCopie)
+            (oDataCopie)
 
             oLocalStorage.put("ComponentGI", oDataCopie);
 
@@ -865,7 +865,7 @@ sap.ui.define(
           filterHelpBatch.push(new Filter("Plant", "EQ", oContext.Plant))
         }
         try {
-          console.log(filterHelpBatch)
+          (filterHelpBatch)
           var getBatchHelpList = await this.fetchOdata("BatchHelpSet", filterHelpBatch);
           // You can now use getBatchHelpList here
           var setBatchList =[];
@@ -1019,7 +1019,7 @@ sap.ui.define(
         // callFunction.getDataModel(this.oBatchDialog, setType, setPath);
         var oModel = this.getView().getModel("GI");
         var BatchList = oModel.getProperty("/BatchHelpList");
-        console.log(BatchList)
+        (BatchList)
         if (typeof getInputValue === 'undefined') {
         }else{
           var filteredBatchLists = BatchList.find(
@@ -1208,7 +1208,7 @@ sap.ui.define(
         } else if (oEvent.getParameter("value")) {
           getInputValue = oEvent.getParameter("value");
         }
-        console.log(getInputValue)
+        (getInputValue)
         var oFilter = new Filter("ProductCode", FilterOperator.Contains, getInputValue);
         var oBinding = oEvent.getSource().getBinding("suggestionItems");
         oBinding.filter([oFilter]);
@@ -1303,7 +1303,7 @@ sap.ui.define(
         );
 
         var getSort = TableSelect.getSelectedKey();
-        console.log(sObj)
+        (sObj)
         var newComponent = {
           OrderItem: "0000",
           ProductionOrder: this._currentPO,

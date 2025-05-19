@@ -146,7 +146,7 @@ sap.ui.define(
       },
       refreshView:  function (sFilter) {
         var oModel = this.getView().getModel("ListPO");
-        console.log(sFilter)
+        (sFilter)
         var getOdata = this.fetchOdata(
           "ProductionOrderListSet",
           false,
@@ -171,7 +171,7 @@ sap.ui.define(
               var getProductCode = [];
               var conpieObj = [...data.results];
              
-              console.log(conpieObj)
+              (conpieObj)
               Object.entries(data.results).forEach(([key, value]) => {
                 if (value.CombinationOrder !== "") {
                   getCombine.push(value.CombinationOrder);
@@ -717,7 +717,7 @@ sap.ui.define(
         var oModel = this.getView().getModel("ListPO");
         var oCell = oEvent.getSource().getBindingContext("ListPO");
         let getObj = oCell.getObject();
-        console.log(getObj)
+        (getObj)
         let setObjLot = {};
         let formattedDate = "00.00.0000";
         var getInspectLot = await this.fetchOdata("GetInspectionlotSet", false, [
@@ -780,7 +780,7 @@ sap.ui.define(
     
     },
     _onFilterSearch: function (oEvent) {
-      console.log(oEvent)
+      (oEvent)
       var oFilter = [];
       var sValue = oEvent.getParameter("value");
       oFilter.push(new Filter("InspecNo", FilterOperator.Contains, sValue))
@@ -798,7 +798,7 @@ sap.ui.define(
       }
       if (oSelectedItem) {
         setObjLot = oSelectedItem[0].getObject();
-        console.log(setObjLot)
+        (setObjLot)
         const isoDate = setObjLot.StartDate;
         const date = new Date(isoDate);
         if (!isNaN(Date.parse(date))) {

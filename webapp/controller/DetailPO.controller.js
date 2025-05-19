@@ -333,7 +333,7 @@ sap.ui.define(
           });
 
           matCodeBom = matCodeBom.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
-          console.log(matCodeBom)
+          (matCodeBom)
           var getDen = "0.000";
 
           var getUnit = await this.fetchOdata("MatAddUoMSet", [
@@ -343,8 +343,8 @@ sap.ui.define(
           var getConvertUnit = "";
         
           var FoundUnit = getUnit.results.find(sVal => sVal.UoM !== this._PassDB.Unit);
-          console.log(getUnit)
-          console.log(FoundUnit)
+          (getUnit)
+          (FoundUnit)
           if (FoundUnit) {
             getConvertUnit = FoundUnit.UoM
           }
@@ -373,7 +373,7 @@ sap.ui.define(
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
-                    console.log(oData)
+                    (oData)
                     resolve(oData.Density30);
                   },
                   error: (oError) => {
@@ -403,7 +403,7 @@ sap.ui.define(
               weightPerUnit = parseFloat(foundProduct.L_KG);
               this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
             } else {
-              // console.log(this._PassDB.Unit)
+              // (this._PassDB.Unit)
               if (this._PassDB.Unit === "CAR" && foundProduct) {
        
                 weightPerUnit = parseFloat(foundProduct.L_KG);
@@ -519,6 +519,7 @@ sap.ui.define(
         var matCodeBom = sMatCodeBom;
         var decimalLenght = 100;
         let setFixed = 0;
+        (sProductList.ProdSchProfile)
         if (sProductList.ProdSchProfile === "FL01") {
           decimalLenght = 100;
           setFixed = 2;
@@ -531,7 +532,7 @@ sap.ui.define(
         // this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
         // 
 
-        // if(this._PassD.Family)
+        // if(this._PassDB.Family)
         // this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
         //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
 
@@ -540,15 +541,15 @@ sap.ui.define(
 
           var foundCal = [], foundCustomer, NofoundCustomer, foundPrdType;
 
-          console.log(this._PassDB.Division)
+          (this._PassDB.Division)
           if (this._PassDB.Division.length > 0) {
             foundCal = CalWeightSet.results.filter(sVal => sVal.Division === this._PassDB.Division);
-              console.log(foundCal)
+            ( this._PassDB.Division)
+            (foundCal)
             if ( foundCal && foundCal.length > 0) {
-              console.log( sProductList.ProdType)
               if (sProductList.ProdType.length > 0) {
-                foundPrdType = foundCal.filter(sVal => sVal.ProdType === sProductList.ProdType);
-                console.log(foundPrdType)
+                foundPrdType = foundCal.filter(sVal => sVal.FamilyPSP === this._PassDB.Family);
+                (foundPrdType)
                 if (foundPrdType.length > 0) {
                   foundCal = foundPrdType;
                   if (this._PassDB.OwnerShip.length > 0) {
@@ -560,6 +561,7 @@ sap.ui.define(
                 } else {
                   if (this._PassDB.OwnerShip.length > 0) {
                     foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                    (foundCal)
                     // foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
                     // if (foundCustomer.length > 0) {
                     //   foundCal = foundCustomer
@@ -576,6 +578,7 @@ sap.ui.define(
 
               } else {
                 if (this._PassDB.OwnerShip.length > 0) {
+                  (foundCal)
                   foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
                   // foundCustomer = foundCal.filter(sVal => sVal.Customer === this._PassDB.OwnerShip.replace(/^0+/, ''));
                   // if (foundCustomer.length > 0) {
@@ -587,15 +590,16 @@ sap.ui.define(
                   //   }
                   // }
                 } else {
-                  foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
+                  (foundCal)
+                  // foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                 }
               }
 
             } else {
               foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "");
-
+              (foundCal)
               if (sProductList.ProdType.length > 0) {
-                foundPrdType = foundCal.filter(sVal => sVal.ProdType === sProductList.ProdType);
+                foundPrdType = foundCal.filter(sVal => sVal.FamilyPSP === this._PassDB.Family);
                 if (foundPrdType.length > 0) {
                   foundCal = foundPrdType;
                   if (this._PassDB.OwnerShip.length > 0) {
@@ -645,7 +649,7 @@ sap.ui.define(
             foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "");
             if (foundCal && foundCal.length > 0) {
               if (sProductList.ProdType.length > 0) {
-                foundPrdType = foundCal.filter(sVal => sVal.ProdType === sProductList.ProdType);
+                foundPrdType = foundCal.filter(sVal => sVal.FamilyPSP === this._PassDB.Family);
                 if (foundPrdType.length > 0) {
                   foundCal = foundPrdType;
                   if (this._PassDB.OwnerShip.length > 0) {
@@ -761,15 +765,17 @@ sap.ui.define(
            
             //   weightLower = weightPerUnit - (weightPerUnit * (0 / 100)) ;
             // }
-            console.log(weightLower)
-            // var decimalWeight =
-            // this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
-            this._PassDB["weightPerUnit"] =  weightPerUnit.toFixed(setFixed);
-            this._PassDB["weightLower"] =  (Math.round(weightLower * decimalLenght) / decimalLenght).toFixed(setFixed);
-            this._PassDB["weightHigher"] =  (Math.round(weightHigher * decimalLenght) / decimalLenght).toFixed(setFixed);
+            (weightLower)
+           
+            // this._PassDB["weightPerUnit"] =  weightPerUnit.toFixed(setFixed);
+            // this._PassDB["weightLower"] =  (Math.round(weightLower * decimalLenght) / decimalLenght).toFixed(setFixed);
+            // this._PassDB["weightHigher"] =  (Math.round(weightHigher * decimalLenght) / decimalLenght).toFixed(setFixed);
+           
+            this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(setFixed);
+            this._PassDB["weightLower"] =   Math.round((weightLower + Number.EPSILON) * decimalLenght) / decimalLenght;
+            this._PassDB["weightHigher"] =   Math.round((weightHigher + Number.EPSILON) * decimalLenght) / decimalLenght;
+           
 
-            // this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);
-            // this._PassDB["weightHigher"] = weightHigher.toFixed(decimalLenght);
           }
         } else {
           this._PassDB["weightPerUnit"] = 0;

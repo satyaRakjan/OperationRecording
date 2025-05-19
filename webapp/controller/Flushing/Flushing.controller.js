@@ -313,7 +313,7 @@ sap.ui.define(
    
       },
       helpFetchMat:async function(sObj){
-        console.log(sObj)
+        (sObj)
     
         this.TableFilterProduct = Fragment.byId(
           this.createId("ProductCode"),
@@ -327,7 +327,7 @@ sap.ui.define(
         if(getMatPerson.length > 0){
           if(sObj.InOut === true){
             filteredIn = getMatPerson.filter(item => item.InOut === "1");
-            console.log(filteredIn)
+            (filteredIn)
             if (!filteredIn || filteredIn.length === 0) {
               ProductCodeGI = await this.fetchProductListSet();
               ProductCodeGR = [];
@@ -349,7 +349,7 @@ sap.ui.define(
                let gatDefault = FetchProductCode.find(component => 
                  component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom
                );
-               console.log(gatDefault)
+               (gatDefault)
                if (gatDefault) {
                  gatDefault["InOut"] = "2";
                  getMatPerson.unshift(gatDefault);
@@ -383,7 +383,7 @@ sap.ui.define(
                let gatDefault = FetchProductCode.find(component => 
                  component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom
                );
-               console.log(gatDefault)
+               (gatDefault)
                if (gatDefault) {
                  gatDefault["InOut"] = "2";
                  getMatPerson.push(gatDefault);
@@ -412,7 +412,7 @@ sap.ui.define(
         that.TableFilterProduct.setModel(that.oModel);
         that.TableFilterProduct.setBusy(false);
 
-        // console.log(that._PassDB.OrderType)
+        // (that._PassDB.OrderType)
         // if(sObj.InOut === true){
 
         // }else if(sObj.InOut === false){
@@ -426,7 +426,7 @@ sap.ui.define(
         //       new Filter("TransType", "EQ", "03"),
         //     ]);
         //     let ProductMatPerson = getMatPerson.results;
-        //     console.log(ProductMatPerson)
+        //     (ProductMatPerson)
         //     if (ProductMatPerson.length > 0) {
         //       ProductMatPerson.sort((a, b) => a.Seq - b.Seq);
               
@@ -446,7 +446,7 @@ sap.ui.define(
         //         let gatDefault = ProductCodeList.find(component => 
         //           component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom
         //         );
-        //         console.log(gatDefault)
+        //         (gatDefault)
         //         if (gatDefault) {
         //           gatDefault["InOut"] = "2";
         //           ProductMatPerson.unshift(gatDefault);
@@ -476,7 +476,7 @@ sap.ui.define(
 
         // await Promise.all(oDataPromises)
         //   .then(function (results) {
-        //     console.log(results)
+        //     (results)
             
         //     var ProductMatPerson = results[0].results;
         //     var ProductCodeList = results[1].results;
@@ -627,7 +627,7 @@ sap.ui.define(
 
           
         } catch (error) {
-          console.log(error)
+          (error)
           that.locationIN.setBusy(false);
           that.locationOut.setBusy(false);
         }
@@ -732,7 +732,7 @@ sap.ui.define(
             that.inBatch.setBusy(false);
           }
         }catch (error) {
-            console.log(error)
+            (error)
             that.outBatch.setBusy(false);
             that.inBatch.setBusy(false);
           }
@@ -1347,7 +1347,7 @@ sap.ui.define(
         } else {
           addBatchModel = this.oBatchDialog.getModel();
           BatchObj = [addBatchModel.getObject("/")];
-          console.log(BatchObj)
+          (BatchObj)
         }
         Object.entries(BatchObj).forEach(([key, val], index) => {
           if (sType === "addNew") {
@@ -2017,7 +2017,7 @@ sap.ui.define(
           getObject = this.getDataModel(setType, setPath);
         }
         this.helpFetchMat(getObject);
-        console.log(getCodeGR)
+        (getCodeGR)
         if (getCodeGR.length > 0) {
           if (getObject.InOut === true) {
             MaterialFilter.push(new Filter("InOut", FilterOperator.EQ, "1"));
@@ -2240,7 +2240,7 @@ sap.ui.define(
           var filteredProducts = productCodeList.find(
             (product) => product.ProductCode === sSelected.ProductCode
           );
-          console.log(filteredProducts)
+          (filteredProducts)
           
           var unitModel = new sap.ui.model.json.JSONModel(uniqueArray);
           var getConvertUnit = uniqueArray.find((obj) => obj.UoM !== sSelected.Unit);
@@ -3118,7 +3118,7 @@ sap.ui.define(
 
       FormatterEnabled: async function (sMaterial, sDefault,sType,sIndex) {
         var getObject = this.getDataModel(sType, sIndex);
-        console.log(getObject)
+        (getObject)
         await this.helpFetchMat(getObject);
         if (sMaterial) {
           var oModel = this.getView().getModel("Flushing");
@@ -3126,8 +3126,8 @@ sap.ui.define(
           var filteredProducts = productCodeList.find(
             (product) => product.ProductCode === sMaterial
           );
-          console.log(sMaterial)
-          console.log(filteredProducts)
+          (sMaterial)
+          (filteredProducts)
           var result;
           if (filteredProducts) {
             result = filteredProducts.BatchFlag;
@@ -3697,7 +3697,7 @@ sap.ui.define(
 
           }
         }
-        console.log(setUnitOut)
+        (setUnitOut)
         var conVertUnit = await this.convertUom(
           sMat,
           sPlant,
@@ -3879,7 +3879,7 @@ sap.ui.define(
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-                console.log(oData)
+                (oData)
                 resolve(oData.QuantityOut);
               },
               error: (oError) => {

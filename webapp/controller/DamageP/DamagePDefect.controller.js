@@ -149,7 +149,7 @@ sap.ui.define(
         var oModel = this.getView().getModel("Defect");
         // oModel.setProperty("/PO", this._POModel);
         oModel.setProperty("/Defect", this._PassDB);
-        console.log(this._PassDB)
+        (this._PassDB)
         oModel.setProperty("/ComponentTemp", this._TempModel.filter(obj => obj.Order === this._POId && obj.Material === this._PCId));
         var componentTemp = oModel.getProperty("/ComponentTemp");
         var oDataPromises = [];
@@ -250,7 +250,7 @@ sap.ui.define(
             }
 
             var oDataMasterHelp = results[1].results;
-            console.log(oDataMasterHelp)
+            (oDataMasterHelp)
             var merageData = oDataMasterHelp.concat(oDataLog);
             oModel.setProperty("/masterHelpList", oDataMasterHelp);
             var resultMap = {};
@@ -396,7 +396,7 @@ sap.ui.define(
             // }else
             // 
      
-            console.log(resultArray)
+            (resultArray)
             oModel.setProperty("/ComponentList", resultArray);
           })
           .catch(function (error) {
@@ -841,7 +841,7 @@ sap.ui.define(
             // delete oVal.temp;
             // oVal.Actual = oVal.Actual.toString();
           });
-            console.log(PostDB)
+            (PostDB)
           if (PostDB.length > 0) {
             
             var result = await that.createOdata(
@@ -926,7 +926,7 @@ sap.ui.define(
         if(sNew === true){
           return false;
         }else{
-          console.log(sGI)
+          (sGI)
           if (sGI === true) {
             if (GI_CANCEL === false && CancelConfirm === false) {
               return false;

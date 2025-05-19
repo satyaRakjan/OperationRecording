@@ -178,12 +178,12 @@ sap.ui.define(
           .then(
             async function (data) {
               var oDataCopie = [...data.Data.results];
-              console.log(oDataCopie)
+              (oDataCopie)
 
-              // console.log(oDataCopie)
+              // (oDataCopie)
               var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode  && obj1.OrderItem === obj2.OrderItem));
               var setObjetArray = "";
-              console.log(filteredArray)
+              (filteredArray)
               if (filteredArray.length > 0) {
                 var setFormatCompont = this.formatComponent(filteredArray);
                 var merageArr = oDataCopie.concat(setFormatCompont);
@@ -236,7 +236,7 @@ sap.ui.define(
            
               // var copieSort = bom.concat(notBom);
 
-              // console.log(copieSort)
+              // (copieSort)
               oModel.setProperty("/ComponentList", copieSort);
               oModel.refresh(true)
               this.getTable.setBusy(false);
@@ -300,7 +300,7 @@ sap.ui.define(
         //     "Status": "Pending",
         //     "ProdnSup": "PF"
         // }
-          console.log(sItem)
+          (sItem)
           var setObj = {
             // BatchFlag: true,
             // CWM: sItem.CWM,
@@ -672,7 +672,7 @@ sap.ui.define(
       _onInputChange: function (oEvent) {
         var oInput = oEvent.getSource();
         var sValue = oInput.getValue(); // Remove leading zeros for comparison
-        console.log(oInput)
+        (oInput)
         var oModel =  this.oDialog.getModel("dialog");
         var oModelGR = this.getView().getModel("GR");
         var aItems =  oModel.getProperty("/listItem");
@@ -681,7 +681,7 @@ sap.ui.define(
           return sItemProductCode === oInput.getLastValue();
         });
         // var ProductDes = this._getFragMentbyID("ProductDes");
-        console.log(bFound)
+        (bFound)
         
         if (!bFound) {
           oInput.setValueState("Error");

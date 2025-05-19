@@ -147,7 +147,7 @@ sap.ui.define(
         this._POModel = oLocalStorage.get("ListPOModel");
         this._TempModel = oLocalStorage.get("TempModel").GR;
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
-        console.log(this._PassDB)
+        (this._PassDB)
         if (this._Combine !== " ") {
           this._currentPO = oEvent.getParameter("arguments").Combine;
         } else {
@@ -165,11 +165,11 @@ sap.ui.define(
       _reFetchOrder: async function (sType) {
         var oModel = this.getView().getModel("GRBatch");
         var getComponentGI = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", this._currentPO)]);
-        console.log(getComponentGI)
+        (getComponentGI)
         
         if(getComponentGI.results.length > 0){
          var matCodeBom = getComponentGI.results.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
-         console.log(matCodeBom) 
+         (matCodeBom) 
          if(matCodeBom){
             oModel.setProperty("/BatchGI",matCodeBom.Batch)
 
@@ -242,7 +242,7 @@ sap.ui.define(
             function (data) {
              
               var getData = data.results;
-              console.log(getData)
+              (getData)
               if (getData.length > 0) {
                 var OriginObject = getData.find(item => item.ProductionOrder === that._POId);
 
@@ -442,7 +442,7 @@ sap.ui.define(
             ///batch
             var batchDB = results[2].results;
             var batchGI = oModel.getProperty("/BatchGI");
-            console.log(batchGI)
+            (batchGI)
             if(batchGI)
             batchDB.sort((a, b) => {
               if (b.Batch === batchGI.batch) {
@@ -466,7 +466,7 @@ sap.ui.define(
             oModel.setProperty("/ProductCodeList", [...ProductCodeDB]);
             let matType = ProductCodeDB.filter(obj => obj.ProductCode === that._PCId);
             //Unit
-            console.log(matType)
+            (matType)
             var oDataUnit = results[4].results;
            
             // var setDefaultUnit = [{ UoM: "", UoMText: "" }];
@@ -600,7 +600,7 @@ sap.ui.define(
             var getLastBatch = await this.findLastBatch(sObj.Order,sObj.Material, sObj.Plant, sObj.Location);
             sObj.LastBatch = getLastBatch.Batch;
             sObj.DensityLast = getLastBatch.Density;
-            console.log(getLastBatch)
+            (getLastBatch)
 
           } 
           sObj.Density30 = await this.Density30(sObj.Material, sObj.Plant, sObj.Batch);
@@ -834,7 +834,7 @@ sap.ui.define(
         var setConvertUnit = "";
         var setParallelUom = "";
         var getConvertList = getUnitUom.find((obj) => obj.UoM !== this._PassDB.Unit);
-        console.log(this._PassDB)
+        (this._PassDB)
         if (this._PassDB.CWM === true) {
           setUnit = this._PassDB.BaseUnit
           setParallelUom = "KG";
@@ -1078,8 +1078,8 @@ sap.ui.define(
           BatchFlag: this._PassDB.BatchFlag,
           RefItem:""
         };
-        console.log(this._PassDB)
-        console.log(newBatch)
+        (this._PassDB)
+        (newBatch)
         var batchForm = Fragment.byId(
           this.createId("addBatchDialog"),
           "addBatchForm"
@@ -1214,7 +1214,7 @@ sap.ui.define(
             // checkValidate.push(false);
          
           }
-          console.log(BatchObj.BTU)
+          (BatchObj.BTU)
           if(BatchObj.BTU === true){
             if(parseFloat(BatchObj.VolBefore) > 0){
               checkValidate.push(true);
@@ -1232,7 +1232,7 @@ sap.ui.define(
 
         }
 
-        console.log(BatchObj)
+        (BatchObj)
 
         var checkBatch;
         checkBatch = BatchHelpList.find(obj => obj.Batch === BatchObj.Batch);
@@ -1294,7 +1294,7 @@ sap.ui.define(
 
       
             if(this._PlantId === "R002"){
-              console.log(this._POModel)
+              (this._POModel)
               if(this._POModel.OrderType === "DT03"){
                 BatchNo.setValueState("None");
                 checkValidate.push(true);
@@ -1302,7 +1302,7 @@ sap.ui.define(
 
               }else if(this._POModel.OrderType === "DT01"){
                 let matType = productCodeList.find(obj => obj.ProductCode === that._PCId);
-                console.log(matType)
+                (matType)
                 if(matType && matType.MatType === "ZC1"){
                   BatchNo.setValueState("None");
                   checkValidate.push(true);
@@ -1866,7 +1866,7 @@ sap.ui.define(
         if (typeof this.oBatchDialog !== "undefined") {
           var batchDialogModel = this.oBatchDialog.getModel();
           batchDialogModel.setProperty("/Qty", result);
-          // console.log(batchDialogModel.getObject())
+          // (batchDialogModel.getObject())
           var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
           this._PassValueToCalConvert(getObject, sIndex, sType);
 
@@ -1880,13 +1880,13 @@ sap.ui.define(
         if (isNaN(result)) {
           result = 0;
         }
-        console.log(result)
+        (result)
         if (typeof this.oBatchDialog !== "undefined") {
           var batchDialogModel = this.oBatchDialog.getModel();
           batchDialogModel.setProperty("/LossGainQty", result);
-          // console.log(batchDialogModel.getObject())
+          // (batchDialogModel.getObject())
           // var getObject = callFunction.getDataModel(this.oBatchDialog, sType, sIndex);
-          // console.log(getObject)
+          // (getObject)
           // this._PassValueToCalConvert(getObject, sIndex, sType);
 
    
@@ -1933,7 +1933,7 @@ sap.ui.define(
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-                  console.log(oData)
+                  (oData)
                 resolve(oData);
               },
               error: (oError) => {
@@ -1950,7 +1950,7 @@ sap.ui.define(
           if (typeof this.oBatchDialog !== "undefined") {
             var batchDialogModel = this.oBatchDialog.getModel();
             if (setLastBatch) {
-              console.log(setLastBatch)
+              (setLastBatch)
               batchDialogModel.setProperty("/LastBatch", setLastBatch.Batch);
               batchDialogModel.setProperty("/DensityLast", setLastBatch.Density);
               // this.findDensity(sProductCode, sPlant, setLastBatch)
@@ -3783,20 +3783,20 @@ sap.ui.define(
 
         if(sLastBatch.length > 0){
           setBatch = sLastBatch;
-          console.log(sDenLast)
+          (sDenLast)
           setDen = sDenLast;
 
         }
 
         if(sCWM === true && parseFloat(setDen) === 0){
           if(sPlant === "R002"){
-            console.log(this._POModel.OrderType)
+            (this._POModel.OrderType)
             if(this._POModel.OrderType === "DT01" || this._POModel.OrderType === "DT03" || this._POModel.OrderType === "BL01"){
               let getDen = await this.findDensity(sMat, sPlant, sBatch);
-              console.log(getDen)
+              (getDen)
               if(parseFloat(getDen) === 0){
                 let denSTD = await this.findDenStd(sMat);
-                console.log(denSTD)
+                (denSTD)
                 setDen = denSTD;
 
               }else{
@@ -3884,7 +3884,7 @@ sap.ui.define(
                 false
               );
             }else{
-                console.log(setDen)
+                (setDen)
               setDV = true;
               conVertUnit = await callFunction.convertUom(
                 this._oModel,
@@ -4016,7 +4016,7 @@ sap.ui.define(
                 parseFloat(setDen),
                 setDV
               );
-              console.log(conVertQty)
+              (conVertQty)
               callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", conVertQty);
               callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
 
@@ -4025,7 +4025,7 @@ sap.ui.define(
 
  
           if(this._PlantId === "R002"){
-            console.log(conVertQty)
+            (conVertQty)
             if(sCWM === true && parseFloat(conVertQty) === 0){
               let getDenBatch = await this.findDenStd(this._PCId);
               var conVertQtyZero = await callFunction.convertUom(
@@ -4149,12 +4149,12 @@ sap.ui.define(
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "Batch", sSelected.Batch);
   
           }
-          console.log(sGetObj)
+          (sGetObj)
           if (sGetObj.ScreenType === "02" || sGetObj.ScreenType === "03") {
   
       
             var lastBatch = await this.findLastBatch(sGetObj.Order,sGetObj.Material, sGetObj.Plant, sGetObj.Location);
-            console.log(lastBatch)
+            (lastBatch)
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "LastBatch", lastBatch.Batch);
             callFunction.upDateModel(this.oBatchDialog, sSetType, sSetPath, "DensityLast", lastBatch.Density);
   

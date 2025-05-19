@@ -1009,16 +1009,16 @@
             <EntityType Name="CalWeight" sap:content-version="1">
                 <Key>
                     <PropertyRef Name="Division"/>
+                    <PropertyRef Name="FamilyPSP"/>
                     <PropertyRef Name="OrderType"/>
                     <PropertyRef Name="Plant"/>
                     <PropertyRef Name="Customer"/>
-                    <PropertyRef Name="ProdType"/>
                 </Key>
                 <Property Name="Division" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Division" sap:creatable="false" sap:updatable="false"/>
+                <Property Name="FamilyPSP" Type="Edm.String" Nullable="false" MaxLength="20" sap:unicode="false" sap:label="Family PSP" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="OrderType" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Order Type" sap:creatable="false" sap:updatable="false"/>
                 <Property Name="Plant" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false"/>
                 <Property Name="Customer" Type="Edm.String" Nullable="false" MaxLength="50" sap:unicode="false" sap:label="Customer" sap:creatable="false" sap:updatable="false"/>
-                <Property Name="ProdType" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Production Type" sap:creatable="false" sap:updatable="false"/>
                 <Property Name="WeightFrom" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="3" sap:unicode="false" sap:label="Weight Range From" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="WeightTo" Type="Edm.Decimal" Nullable="false" Precision="15" Scale="3" sap:unicode="false" sap:label="Weight Range To" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Under" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:label="Under" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>

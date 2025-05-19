@@ -1479,7 +1479,7 @@ sap.ui.define(
           "batchForm"
         );
         var getApprove = oCell.getProperty("Confirmation");
-        // console.log(getApprove)
+        // (getApprove)
 
         var getCancel = oCell.getProperty("Cancelled");
         var checkEdit = false;
@@ -2052,7 +2052,7 @@ sap.ui.define(
         var getName = input.getName();
         var getValue = oEvent.getParameter("value");
         var sNewValue;
-        console.log(getName)
+        (getName)
         if(getName === "ProductQty" || getName === "ResidueQty"){
           sNewValue = oEvent.getParameter("value").replace(/[^0-9.]/g, '');
           // getValue.replace(/[^0-9.]/g, '');

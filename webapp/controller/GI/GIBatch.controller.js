@@ -176,7 +176,7 @@ sap.ui.define(
         this._TempModel = oLocalStorage.get("TempModel").GI;
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
 
-        console.log(this._PassDB.MRPController)
+        (this._PassDB.MRPController)
         if (this._Combine !== " " && this._PassDB.MRPController.startsWith("I")) {
           this._currentPO = oEvent.getParameter("arguments").Combine;
         } else if (this._Combine !== " " && this._PassDB.MRPController.startsWith("F")) {
@@ -423,8 +423,8 @@ sap.ui.define(
             var ProductCodeDB = results[2].results;
             var chekSplitPC = that._PCId.split("-").length;
             var setPODB = [];
-            console.log(ProductCodeDB)
-            console.log(chekSplitPC)
+            (ProductCodeDB)
+            (chekSplitPC)
             if(chekSplitPC === 2){
               setPODB = ProductCodeDB.filter(item => (item.ProductCode.match(/-/g) || []).length === 1);
               // setPODB = ProductCodeDB.filter(product => {
@@ -2943,7 +2943,7 @@ sap.ui.define(
             setQty = sQty;
             setUnitIn = sUnit;
           }
-          console.log(this._ListPO.OrderType)
+          (this._ListPO.OrderType)
           if(sCWM === true && parseFloat(sDen) === 0){
             if(sPlant === "R002"){
               if(this._ListPO.OrderType === "DT01" || this._ListPO.OrderType === "DT03"){
@@ -2981,7 +2981,7 @@ sap.ui.define(
           setQty = sQty;
           setUnitIn = "L30";
         }
-        console.log(setDen)
+        (setDen)
        
         var conVertUnit = await this.convertUom(
           sMat,
@@ -6511,7 +6511,7 @@ sap.ui.define(
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
-                    console.log(oData)
+                    (oData)
                     resolve(oData.QuantityOut);
                   },
                   error: (oError) => {
@@ -7426,7 +7426,7 @@ sap.ui.define(
             }
           })
           .catch(function (err) {
-            console.log(err)
+            (err)
             console.error(err);
           });
       },
