@@ -25,6 +25,7 @@ sap.ui.define(
           ProductList: [],
           attachList: [],
           SpecList: [],
+          EstimateList:"",
           Manufacture: "",
           Expiration: "",
         });
@@ -92,6 +93,7 @@ sap.ui.define(
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
         this._PassDB = jQuery.sap.storage(jQuery.sap.storage.Type.local).get("ListPOModel");
+        console.log(this._PassDB)
         this._ListPO = jQuery.sap.storage(jQuery.sap.storage.Type.local).get("ProductionOrderList");
         var setFilter = [
           new Filter("Plant", "EQ", this._Plant),
@@ -205,6 +207,32 @@ sap.ui.define(
             // MessageBox.error(error);
             console.error(error);
           });
+          console.log( that._PassDB)
+            let getEstimateList =  that.fetchOdata("GainLossSet", [
+                  new Filter("ProductionOrder", "EQ", that._PassDB.ProductionOrder),
+                  new Filter("OrderType", "EQ",that._PassDB.OrderType),
+                  // new Filter("Estimate", "EQ", "X"),
+                  
+             ], false);
+
+                getEstimateList.then(
+                  function (data) {
+                    console.log(data)
+                    // let getLossG = data.results.filter(function (sVal) { return sVal.Estimate != "X" });
+                    let getEstimate = data.results.filter(function (sVal) { return sVal.Estimate === "X" });
+                    // oModel.setProperty("/LossGainList", getLossG);
+                    if(getEstimate && getEstimate.length > 0){
+                     oModel.setProperty("/EstimateList", getEstimate[0]);
+                     console.log(getEstimate[0])
+
+                    }
+
+
+                  }.bind(this)
+                )
+                .catch(function (oError) {
+
+                });
 
 
 
@@ -414,8 +442,7 @@ sap.ui.define(
                 } else {
                   if (parseFloat(getDen) > 0) {
                     weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
-                    
-                    weightPerUnit = weightPerUnit;
+                    weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
                     this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
                   } else {
                     this._PassDB["weightPerUnit"] = 0;
@@ -429,7 +456,7 @@ sap.ui.define(
                 weightPerUnit = parseFloat(foundProduct.L_KG)  
                 if (parseFloat(getDen) > 0) {
                   weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
-                 
+                  weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
                 }
                 this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
               }else if(this._PassDB.Unit === "KG" || this._PassDB.Unit === "EA"){
@@ -464,7 +491,7 @@ sap.ui.define(
                     if (parseFloat(getDen) > 0) {
                     
                       weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
-                      
+                      weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
                       this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
                     } else {
     
@@ -487,7 +514,7 @@ sap.ui.define(
                   if (parseFloat(getDen) > 0) {
                    
                     weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
-         
+                    weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
                     this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
                   } else {
   
@@ -714,13 +741,13 @@ sap.ui.define(
            
             //   weightLower = weightPerUnit - (weightPerUnit * (0 / 100)) ;
             // }
-            console.log(weightLower)
             // var decimalWeight =
             // this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
+            
+            let DisplayWeightPerUnit =   Math.round((weightPerUnit + Number.EPSILON) * decimalLenght) / decimalLenght;
+              // let DisplayWeightPerUnit =  Math.round(weightPerUnit * decimalLenght) / decimalLenght;
 
-            let DisplayWeightPerUnit =  Math.round(weightPerUnit * decimalLenght) / decimalLenght;
-
-            this._PassDB["weightPerUnit"] =  DisplayWeightPerUnit.toFixed(setFixed);
+            this._PassDB["weightPerUnit"] =  DisplayWeightPerUnit;
             this._PassDB["weightLower"] =  Math.round((weightLower + Number.EPSILON) * decimalLenght) / decimalLenght;
             this._PassDB["weightHigher"] =  Math.round((weightHigher + Number.EPSILON) * decimalLenght) / decimalLenght;
             // this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);

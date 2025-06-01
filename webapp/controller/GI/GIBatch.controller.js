@@ -612,10 +612,25 @@ sap.ui.define(
         // var componentGI = oLocalStorage.get("ComponentGI");
         // && parseFloat(val.RequirementQty) > 0
         var getWitdraw = componentGI.results.filter(val => val.ProductCode.substring(0, 7) === prefix);
-
+        console.log(getWitdraw)
         var summedResult = getWitdraw.reduce((acc, item) => {
-          acc.RequirementQty += parseFloat(item.RequirementQty);
-          acc.WithdrawalQty += parseFloat(item.WithdrawalQty);
+          if(this.haveReqQty === true){
+            if( this._PassDB.OrderItem  === item.OrderItem ){
+              acc.RequirementQty += parseFloat(item.RequirementQty);
+              acc.WithdrawalQty += parseFloat(item.WithdrawalQty);
+            }
+          
+            if( parseFloat(this._PassDB.RequirementQt )  === "0.000" ){
+                acc.RequirementQty += parseFloat(item.RequirementQty);
+                acc.WithdrawalQty += parseFloat(item.WithdrawalQty);
+            }
+          }else{
+              acc.RequirementQty += parseFloat(item.RequirementQty);
+              acc.WithdrawalQty += parseFloat(item.WithdrawalQty);
+          }
+
+      
+        
           return acc;
         }, { RequirementQty: 0, WithdrawalQty: 0 });
         if (getWitdraw) {

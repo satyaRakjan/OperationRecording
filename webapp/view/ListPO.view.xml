@@ -476,6 +476,19 @@
                             text="Batch"
                         />
                     </Column>
+                    <!-- <Column
+                        id="_IDGenColumnITMDBatch"
+                        popinDisplay="Inline"
+                        minScreenWidth="Desktop"
+                        demandPopin="true"
+                    >
+                        <Text
+                            id="_IDGenTextITMDBatch"
+                            text="ITMDBatch"
+                        />
+                    </Column> -->
+
+                    
                     <Column
                         id="_IDGenColumnLocation"
                         popinDisplay="Inline"
@@ -710,6 +723,10 @@
                                 id="_IDGenTextDisplay6"
                                 text="{ListPO>BatchNo}"
                             />
+                            <!-- <Text
+                                id="_IDGenTextITMDBatch2"
+                                text="{ListPO>ITMDBatch}"
+                            /> -->
                             <Text
                                 id="_IDGenTextDisplayLocation"
                                 text="{ListPO>Location}"

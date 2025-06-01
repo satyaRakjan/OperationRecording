@@ -303,7 +303,7 @@ sap.ui.define(
               }
             break;
             case 'PC01':
-              if( this._PassDB.MRPController === "I04"){
+              if( this._PassDB.MRPController === "P01"){
                 setDefualtScreenType = "01";
               }
             break;
@@ -488,8 +488,8 @@ sap.ui.define(
             var oDataDB = results[5].results;
      
 
-
             if (that.haveReqQty === true && that._POModel.BatchNo !== "" && that._PassDB.BatchFlag === true) {
+              console.log(oDataDB)
               var getBatch = [...oDataDB].filter(function (obj) {
                 return (
                   obj.DeleteFlag === false && obj.Batch === that._POModel.BatchNo
@@ -505,6 +505,7 @@ sap.ui.define(
                 
                 defaultBatch = await that.upDateDefaultBatch(oModel, defaultBatch);
 
+                                console.log(defaultBatch)
 
               }
             }
@@ -785,6 +786,7 @@ sap.ui.define(
         var setScreenType = "";
         var getUnitUom = sModel.getProperty("/unitList");
         // var productCodeList = sModel.getProperty("/ProductCodeList");
+        console.log(this._POModel.OrderType)
         if (sType === "default") {
           if(this._PlantId === "R002"){
             switch (this._POModel.OrderType) {
@@ -808,7 +810,8 @@ sap.ui.define(
                 }
               break;
               case 'PC01':
-                if( this._PassDB.MRPController === "I04"){
+                console.log(this._PassDB.MRPController)
+                if( this._PassDB.MRPController === "P01" ){
                   setScreenType = "01";
                 }
               break;
@@ -826,6 +829,8 @@ sap.ui.define(
             }
           }
      
+        }else{
+          setScreenType = this._detectScreenType();
         }
 
     
@@ -834,7 +839,7 @@ sap.ui.define(
         var setConvertUnit = "";
         var setParallelUom = "";
         var getConvertList = getUnitUom.find((obj) => obj.UoM !== this._PassDB.Unit);
-        console.log(this._PassDB)
+        console.log(setScreenType)
         if (this._PassDB.CWM === true) {
           setUnit = this._PassDB.BaseUnit
           setParallelUom = "KG";
@@ -1295,7 +1300,7 @@ sap.ui.define(
       
             if(this._PlantId === "R002"){
               console.log(this._POModel)
-              if(this._POModel.OrderType === "DT03"){
+              if(this._POModel.OrderType === "DT03" || this._POModel.OrderType ===  "PC01"){
                 BatchNo.setValueState("None");
                 checkValidate.push(true);
                 that._createBatch(checkValidate, BatchObj, oModel, sType);
@@ -3791,7 +3796,7 @@ sap.ui.define(
         if(sCWM === true && parseFloat(setDen) === 0){
           if(sPlant === "R002"){
             console.log(this._POModel.OrderType)
-            if(this._POModel.OrderType === "DT01" || this._POModel.OrderType === "DT03" || this._POModel.OrderType === "BL01"){
+            if(this._POModel.OrderType === "DT01" || this._POModel.OrderType === "DT03" || this._POModel.OrderType === "BL01"  || this._POModel.OrderType === "PC01"){
               let getDen = await this.findDensity(sMat, sPlant, sBatch);
               console.log(getDen)
               if(parseFloat(getDen) === 0){
