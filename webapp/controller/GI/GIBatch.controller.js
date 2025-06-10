@@ -2888,7 +2888,7 @@ sap.ui.define(
         var setQty, setUnitIn, setUnitOut, setConvertUnitOut, setConvertUnitIn;
         let setDen = 0;
         if (sScreenType === "03") {
-          if (sTank === true && sUnitBase !== "L30") {
+          if (sCWM === true && sTank === true && sUnitBase !== "L30") {
             setQty = sUse;
             setUnitIn = sUnitBase;
             setUnitOut = sUnitBase
