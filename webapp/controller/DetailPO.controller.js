@@ -25,9 +25,14 @@ sap.ui.define(
           ProductList: [],
           attachList: [],
           SpecList: [],
-          EstimateList:"",
+          EstimateList: "",
           Manufacture: "",
           Expiration: "",
+          UpdateStatus: {
+            CONT: false,
+            SUBM: false,
+            TECO: false,
+          }
         });
         this.getView().setModel(oModel, "DetailPo");
         // this.getView().setModel(this._oModel);
@@ -52,6 +57,18 @@ sap.ui.define(
           oView.addDependent(oDialog);
           return oDialog;
         });
+
+        this._editFillBatch = Fragment.load({
+          id: this.createId("editFillBatch"),
+          name: "zppe0021.view.fragment.editFillBatch",
+          controller: this,
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+
+
+
 
         this._SpeceDetail = Fragment.load({
           id: this.createId("SpeceDetail"),
@@ -93,8 +110,9 @@ sap.ui.define(
         this._WorkCenter = oEvent.getParameter("arguments").WorkCenter;
         this._SchedDate = oEvent.getParameter("arguments").Date;
         this._PassDB = jQuery.sap.storage(jQuery.sap.storage.Type.local).get("ListPOModel");
-        console.log(this._PassDB)
         this._ListPO = jQuery.sap.storage(jQuery.sap.storage.Type.local).get("ProductionOrderList");
+        var that = this;
+
         var setFilter = [
           new Filter("Plant", "EQ", this._Plant),
           new Filter("ProductionOrder", "EQ", this._POId),
@@ -103,7 +121,9 @@ sap.ui.define(
           "ProductionOrderListSet",
           setFilter
         );
-        var that = this;
+
+
+
         getOdata
           .then(
             function (data) {
@@ -125,13 +145,27 @@ sap.ui.define(
       },
       _refreshView: async function () {
         // this._PassDB = sPODetail;
-        if (this._PassDB.OrderStatus === "TECO" || this._PassDB.OrderStatus === "CLSD" ) {
+        if (this._PassDB.OrderStatus === "TECO" || this._PassDB.OrderStatus === "CLSD") {
           MessageBox.information('"Change" is not allowed (ORD' + this._PassDB.ProductionOrder + ')')
         }
+        let setOrder = this._PassDB.ProductionOrder;
+        if (this._Combine === " ") {
+        } else {
+          setOrder = this._Combine;
+
+        }
+
+        var UpdateStatus = await this.findUpdateStatus(setOrder);
+        // let temp = ...UpdateStatus;
         var oModel = this.getView().getModel("DetailPo");
+        oModel.setProperty("/UpdateStatus", UpdateStatus);
+        oModel.setProperty("/UpdateStatusTemp", { ...UpdateStatus });
+
+        console.log( this._PassDB)
         oModel.setProperty("/ProductionOrder", this._PassDB);
         this._HeaderPage = this.getView().byId("DetailPO");
         this._HeaderPage.setBusy(true);
+
 
 
         var getProductList = this.fetchOdata("ProductListSet", [
@@ -146,11 +180,11 @@ sap.ui.define(
             "',Batch='" +
             encodeURIComponent(this._PassDB.BatchNo) +
             "')";
-         
+
           this._oModel.read(setPath, {
             method: "GET",
             success: (oData) => {
-             
+
               resolve(oData);
             },
             error: (oError) => {
@@ -167,7 +201,7 @@ sap.ui.define(
             oModel.setProperty("/ProductList", getMaterial);
 
             if (getMaterial.length > 0) {
-             
+
               if (getMaterial[0].EraEXP === "ค.ศ.") {
                 that._PassDB["EraEXP"] = "Gregorian";
 
@@ -202,44 +236,44 @@ sap.ui.define(
             oModel.setProperty("/Manufacture", getExp.Manufacture);
             oModel.setProperty("/Expiration", getExp.Expiration);
             oModel.setProperty("/ProductionOrder", that._PassDB);
-           
+
           }).catch(function (error) {
             // MessageBox.error(error);
             console.error(error);
           });
-          console.log( that._PassDB)
-            let getEstimateList =  that.fetchOdata("GainLossSet", [
-                  new Filter("ProductionOrder", "EQ", that._PassDB.ProductionOrder),
-                  new Filter("OrderType", "EQ",that._PassDB.OrderType),
-                  // new Filter("Estimate", "EQ", "X"),
-                  
-             ], false);
+        console.log(that._PassDB)
+        let getEstimateList = that.fetchOdata("GainLossSet", [
+          new Filter("ProductionOrder", "EQ", that._PassDB.ProductionOrder),
+          new Filter("OrderType", "EQ", that._PassDB.OrderType),
+          // new Filter("Estimate", "EQ", "X"),
 
-                getEstimateList.then(
-                  function (data) {
-                    console.log(data)
-                    // let getLossG = data.results.filter(function (sVal) { return sVal.Estimate != "X" });
-                    let getEstimate = data.results.filter(function (sVal) { return sVal.Estimate === "X" });
-                    // oModel.setProperty("/LossGainList", getLossG);
-                    if(getEstimate && getEstimate.length > 0){
-                     oModel.setProperty("/EstimateList", getEstimate[0]);
-                     console.log(getEstimate[0])
+        ], false);
 
-                    }
+        getEstimateList.then(
+          function (data) {
+            console.log(data)
+            // let getLossG = data.results.filter(function (sVal) { return sVal.Estimate != "X" });
+            let getEstimate = data.results.filter(function (sVal) { return sVal.Estimate === "X" });
+            // oModel.setProperty("/LossGainList", getLossG);
+            if (getEstimate && getEstimate.length > 0) {
+              oModel.setProperty("/EstimateList", getEstimate[0]);
+              console.log(getEstimate[0])
+
+            }
 
 
-                  }.bind(this)
-                )
-                .catch(function (oError) {
+          }.bind(this)
+        )
+          .catch(function (oError) {
 
-                });
+          });
 
 
 
 
 
         oModel.refresh(true)
-      
+
         if (this._PassDB.OrderType === "FL01") {
           // var getConvertQty = await  this._ConvertUom("ID00471-00000","BL-2418121","LOB","L30","205.000","0.8626");
           // 
@@ -275,7 +309,7 @@ sap.ui.define(
 
 
       },
-      _ConvertUom: async function (sMatCode,sBatch,sUnit,sConvertUnit,sQty,sDen) {
+      _ConvertUom: async function (sMatCode, sBatch, sUnit, sConvertUnit, sQty, sDen) {
         try {
           var getConvertQty = await new Promise((resolve, reject) => {
             var setPath =
@@ -298,11 +332,11 @@ sap.ui.define(
               ",DenDV=" +
               true +
               ")";
-              
+
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-                  
+
                 resolve(oData.QuantityOut);
               },
               error: (oError) => {
@@ -311,13 +345,13 @@ sap.ui.define(
               },
             });
           });
-  
+
           return getConvertQty
         } catch (error) {
-            return 0
+          return 0
         }
-                  
- 
+
+
       },
       _CalWeight: async function (sModel) {
         try {
@@ -327,7 +361,7 @@ sap.ui.define(
             new Filter("OrderType", "EQ", this._PassDB.OrderType),
           ]);
           console.log(CalWeightSet)
-       
+
           var oModel = this.getView().getModel("DetailPo");
           var getProductList = oModel.getProperty("/ProductList");
           var passPO;
@@ -337,7 +371,7 @@ sap.ui.define(
               return val.ProductionOrder === getCombined;
             });
 
-           
+
             passPO = this._Combine;
 
 
@@ -368,24 +402,24 @@ sap.ui.define(
           var getUnit = await this.fetchOdata("MatAddUoMSet", [
             new Filter("Material", "EQ", this._PassDB.ProductCode),
           ]);
-         
+
           var getConvertUnit = "";
-        
+
           var FoundUnit = getUnit.results.find(sVal => sVal.UoM !== this._PassDB.Unit);
           console.log(getUnit)
           console.log(FoundUnit)
           if (FoundUnit) {
             getConvertUnit = FoundUnit.UoM
           }
-          var getConvertQty = await  this._ConvertUom(this._PassDB.ProductCode,"",this._PassDB.Unit,getConvertUnit,1,0);
+          var getConvertQty = await this._ConvertUom(this._PassDB.ProductCode, "", this._PassDB.Unit, getConvertUnit, 1, 0);
 
 
-         
+
           if (matCodeBom) {
             this._PassDB["matCodeBom"] = matCodeBom.ProductCode;
             this._PassDB["PlantBom"] = matCodeBom.Plant;
             this._PassDB["BatchBom"] = matCodeBom.Batch;
-           
+
             if (matCodeBom.Batch) {
               //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
 
@@ -398,7 +432,7 @@ sap.ui.define(
                   "',Batch='" +
                   encodeURIComponent(matCodeBom.Batch) +
                   "')";
-               
+
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
@@ -417,117 +451,118 @@ sap.ui.define(
             } else {
               getDen = 0;
             }
-            
-            //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
+
             this._PassDB["originDen"] = getDen;
             this._PassDB["DA"] = getDen;
             if (parseFloat(getDen) > 0) {
               this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
 
             }
-            
-
-            if (this._PassDB.MRPController === "F60" && foundProduct) {
-             
+            if (foundProduct) {
               weightPerUnit = parseFloat(foundProduct.L_KG);
               this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+
             } else {
-              // console.log(this._PassDB.Unit)
-              if (this._PassDB.Unit === "CAR" && foundProduct) {
-       
-                weightPerUnit = parseFloat(foundProduct.L_KG);
-                if (matCodeBom.BaseUnit === "KG") {
-                  weightPerUnit = parseFloat(foundProduct.L_KG);
-                  this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-                } else {
-                  if (parseFloat(getDen) > 0) {
-                    weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
-                    weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
-                    this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-                  } else {
-                    this._PassDB["weightPerUnit"] = 0;
-                    this._PassDB["weightLower"] = 0;
-                    this._PassDB["weightHigher"] = 0;
-                  }
-                }
-
-              } else if (this._PassDB.Unit === "L30" && foundProduct) {
-               
-                weightPerUnit = parseFloat(foundProduct.L_KG)  
-                if (parseFloat(getDen) > 0) {
-                  weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
-                  weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
-                }
-                this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-              }else if(this._PassDB.Unit === "KG" || this._PassDB.Unit === "EA"){
-                if(getConvertUnit === "KG") {
-                  if (parseFloat(getDen) > 0) {
-                    if(foundProduct){
-                      if(parseFloat(foundProduct.L_KG) > 0 ){
-                        weightPerUnit = parseFloat(foundProduct.L_KG);
-                      }else{
-                        weightPerUnit = parseFloat(getConvertQty);
-                      }
-  
-                    }else{
-                      weightPerUnit = parseFloat(getConvertQty);
-  
-                    }
-  
-                    this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-                  }else{
-                    
-                    this._PassDB["weightPerUnit"] = 0;
-                    this._PassDB["weightLower"] = 0;
-                    this._PassDB["weightHigher"] = 0;
-                  }
-                }else{
-                  // if(foundProduct.ProdSchProfile === "FL02"){
-                  //   weightPerUnit = parseFloat(foundProduct.L_KG);
-                      
-                  //   this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-                  // }else{
-                  // }
-                    if (parseFloat(getDen) > 0) {
-                    
-                      weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
-                      weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
-                      this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-                    } else {
-    
-                      this._PassDB["weightPerUnit"] = 0;
-                      this._PassDB["weightLower"] = 0;
-                      this._PassDB["weightHigher"] = 0;
-                    }
-               
-           
-
-                }
-            
-          
-              }else {
-           
-                if (matCodeBom.BaseUnit === "KG") {
-                  weightPerUnit = parseFloat(getConvertQty);
-                  this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-                } else {
-                  if (parseFloat(getDen) > 0) {
-                   
-                    weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
-                    weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
-                    this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
-                  } else {
-  
-                    this._PassDB["weightPerUnit"] = 0;
-                    this._PassDB["weightLower"] = 0;
-                    this._PassDB["weightHigher"] = 0;
-                  }
-  
-                }
-              }
-
-
+              this._PassDB["weightPerUnit"] = 0;
+              this._PassDB["weightLower"] = 0;
+              this._PassDB["weightHigher"] = 0;
             }
+
+            // if (this._PassDB.MRPController === "F60" && foundProduct) {
+
+            //   weightPerUnit = parseFloat(foundProduct.L_KG);
+            //   this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+            // } else {
+            //   if (this._PassDB.Unit === "CAR" && foundProduct) {
+
+            //     weightPerUnit = parseFloat(foundProduct.L_KG);
+            //     if (matCodeBom.BaseUnit === "KG") {
+            //       weightPerUnit = parseFloat(foundProduct.L_KG);
+            //       this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+            //     } else {
+            //       if (parseFloat(getDen) > 0) {
+            //         weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
+            //         weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
+            //         this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+            //       } else {
+            //         this._PassDB["weightPerUnit"] = 0;
+            //         this._PassDB["weightLower"] = 0;
+            //         this._PassDB["weightHigher"] = 0;
+            //       }
+            //     }
+
+            //   } else if (this._PassDB.Unit === "L30" && foundProduct) {
+
+            //     weightPerUnit = parseFloat(foundProduct.L_KG)
+            //     if (parseFloat(getDen) > 0) {
+            //       weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
+            //       weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
+            //     }
+            //     this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+            //   } else if (this._PassDB.Unit === "KG" || this._PassDB.Unit === "EA") {
+            //     if (getConvertUnit === "KG") {
+            //       if (parseFloat(getDen) > 0) {
+            //         if (foundProduct) {
+            //           if (parseFloat(foundProduct.L_KG) > 0) {
+            //             weightPerUnit = parseFloat(foundProduct.L_KG);
+            //           } else {
+            //             weightPerUnit = parseFloat(getConvertQty);
+            //           }
+
+            //         } else {
+            //           weightPerUnit = parseFloat(getConvertQty);
+
+            //         }
+
+            //         this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+            //       } else {
+
+            //         this._PassDB["weightPerUnit"] = 0;
+            //         this._PassDB["weightLower"] = 0;
+            //         this._PassDB["weightHigher"] = 0;
+            //       }
+            //     } else {
+
+            //       if (parseFloat(getDen) > 0) {
+
+            //         weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
+            //         weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
+            //         this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+            //       } else {
+
+            //         this._PassDB["weightPerUnit"] = 0;
+            //         this._PassDB["weightLower"] = 0;
+            //         this._PassDB["weightHigher"] = 0;
+            //       }
+
+
+
+            //     }
+
+
+            //   } else {
+
+            //     if (matCodeBom.BaseUnit === "KG") {
+            //       weightPerUnit = parseFloat(getConvertQty);
+            //       this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+            //     } else {
+            //       if (parseFloat(getDen) > 0) {
+
+            //         weightPerUnit = parseFloat(getConvertQty) * (parseFloat(getDen) - 0.0011);
+            //         weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
+            //         this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+            //       } else {
+
+            //         this._PassDB["weightPerUnit"] = 0;
+            //         this._PassDB["weightLower"] = 0;
+            //         this._PassDB["weightHigher"] = 0;
+            //       }
+
+            //     }
+            //   }
+
+
+            // }
 
           }
         } catch (error) {
@@ -550,12 +585,12 @@ sap.ui.define(
         if (sProductList.ProdSchProfile === "FL01") {
           decimalLenght = 100;
           setFixed = 2;
-        }else if(sProductList.ProdSchProfile === "FL02"){
+        } else if (sProductList.ProdSchProfile === "FL02") {
           decimalLenght = 1000;
           setFixed = 3;
 
         }
-       
+
         // this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
         // 
 
@@ -563,15 +598,15 @@ sap.ui.define(
         // this._PassDB["DA"] = (parseFloat(getDen) - 0.0011).toFixed(4);
         //ถ้าไม่มี Den ยังไม่มี ฺBatch I* R* ให้เป็น 0 ได้เลยตามนี้ 
 
-       
-        if (matCodeBom.MRPController.startsWith('I') || matCodeBom.MRPController.startsWith('R')|| matCodeBom.MRPController.startsWith('F')) {
+
+        if (matCodeBom.MRPController.startsWith('I') || matCodeBom.MRPController.startsWith('R') || matCodeBom.MRPController.startsWith('F')) {
 
           var foundCal = [], foundCustomer, NofoundCustomer, foundPrdType;
           if (this._PassDB.Division.length > 0) {
             foundCal = CalWeightSet.results.filter(sVal => sVal.Division === this._PassDB.Division);
-                        console.log(foundCal)
+            console.log(foundCal)
 
-            if ( foundCal && foundCal.length > 0) {
+            if (foundCal && foundCal.length > 0) {
 
               if (this._PassDB.Family.length > 0) {
                 foundPrdType = foundCal.filter(sVal => sVal.FamilyPSP === this._PassDB.Family);
@@ -579,25 +614,25 @@ sap.ui.define(
                 if (foundPrdType.length > 0) {
                   foundCal = foundPrdType;
                   if (this._PassDB.OwnerShip.length > 0) {
-                    foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                    foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
                   } else {
                     foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 } else {
-                   foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
+                  foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
                   if (this._PassDB.OwnerShip.length > 0) {
-                    foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
-           
+                    foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
+
                   } else {
                     // foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 }
 
               } else {
-                 foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
+                foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
                 if (this._PassDB.OwnerShip.length > 0) {
 
-                  foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                  foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
                   console.log(foundCal)
 
                 } else {
@@ -607,42 +642,42 @@ sap.ui.define(
               }
 
             } else {
-            
+
               foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "");
-                console.log(foundCal)
-                console.log(this._PassDB.Family)
+              console.log(foundCal)
+              console.log(this._PassDB.Family)
               if (this._PassDB.Family.length > 0) {
                 foundPrdType = foundCal.filter(sVal => sVal.FamilyPSP === this._PassDB.Family);
                 console.log(foundPrdType)
                 if (foundPrdType.length > 0) {
                   foundCal = foundPrdType;
                   if (this._PassDB.OwnerShip.length > 0) {
-                    foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                    foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
                     console.log(foundCal)
                   } else {
                     foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 } else {
-                    foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
+                  foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
                   if (this._PassDB.OwnerShip.length > 0) {
-                    foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
-          
+                    foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
+
                   } else {
                     foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 }
               } else {
-                 foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
+                foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
                 if (this._PassDB.OwnerShip.length > 0) {
-                  foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                  foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
 
-      
+
                 } else {
                   foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                 }
               }
 
-           
+
             }
 
           } else {
@@ -654,25 +689,25 @@ sap.ui.define(
                 if (foundPrdType.length > 0) {
                   foundCal = foundPrdType;
                   if (this._PassDB.OwnerShip.length > 0) {
-                    foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
+                    foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
                   } else {
                     foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 } else {
-                   foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
+                  foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
                   if (this._PassDB.OwnerShip.length > 0) {
-                    foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
-        
+                    foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
+
                   } else {
                     foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 }
 
               } else {
-                 foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
+                foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
                 if (this._PassDB.OwnerShip.length > 0) {
-                  foundCal = this.foundOwnerShip(foundCal,this._PassDB.OwnerShip);
-        
+                  foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
+
                 } else {
                   foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                 }
@@ -680,34 +715,34 @@ sap.ui.define(
 
             }
           }
-         
-          
+
+
 
           let weightRange = null;
           if (foundCal && foundCal.length === 1) {
             weightRange = foundCal[0];
           } else {
-            if(foundCal){
+            if (foundCal) {
               for (let i = 0; i < foundCal.length; i++) {
                 let range = foundCal[i];
                 let weightFrom = parseFloat(range.WeightFrom);
                 let weightTo = parseFloat(range.WeightTo);
-  
+
                 if (weightPerUnit >= weightFrom && weightPerUnit <= weightTo) {
                   weightRange = range;
                   // 
                 } else {
                   // 
                 }
-              } 
+              }
             }
-      
+
           }
           console.log(weightRange)
           if (weightRange) {
-           
+
             if (parseFloat(weightRange.SpecialCon) > 0) {
-             
+
               weightPerUnit = parseFloat(weightRange.SpecialCon) * parseFloat(weightPerUnit);
               //  
               //  weightPerUnit = weightPerUnit
@@ -723,33 +758,27 @@ sap.ui.define(
               }
 
               weightHigher = parseFloat(weightPerUnit) + ((parseFloat(weightPerUnit) * parseFloat(weightRange.Over)) / 100);
-            
-            } else if (weightRange.CalType == "2") {
-            
-              // if (parseFloat(weightRange.Under) < 0) {
 
-              //   weightLower = parseFloat(weightPerUnit) + (parseFloat(weightPerUnit) * parseFloat(weightRange.Under));
-              // } else {
-              //   weightLower = parseFloat(weightPerUnit) - (parseFloat(weightPerUnit) * parseFloat(weightRange.Under));
-              // }
+            } else if (weightRange.CalType == "2") {
+
               weightLower = parseFloat(weightPerUnit) - parseFloat(weightRange.Under);
               weightHigher = parseFloat(weightPerUnit) + parseFloat(weightRange.Over);
 
             }
-           
+
             // if (this._PassDB.Family === "FAMILY-10" || this._PassDB.Family === "FAMILY-13") {
-           
+
             //   weightLower = weightPerUnit - (weightPerUnit * (0 / 100)) ;
             // }
             // var decimalWeight =
             // this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
-            
-            let DisplayWeightPerUnit =   Math.round((weightPerUnit + Number.EPSILON) * decimalLenght) / decimalLenght;
-              // let DisplayWeightPerUnit =  Math.round(weightPerUnit * decimalLenght) / decimalLenght;
 
-            this._PassDB["weightPerUnit"] =  DisplayWeightPerUnit;
-            this._PassDB["weightLower"] =  Math.round((weightLower + Number.EPSILON) * decimalLenght) / decimalLenght;
-            this._PassDB["weightHigher"] =  Math.round((weightHigher + Number.EPSILON) * decimalLenght) / decimalLenght;
+            let DisplayWeightPerUnit = Math.round((weightPerUnit + Number.EPSILON) * decimalLenght) / decimalLenght;
+            // let DisplayWeightPerUnit =  Math.round(weightPerUnit * decimalLenght) / decimalLenght;
+
+            this._PassDB["weightPerUnit"] = DisplayWeightPerUnit;
+            this._PassDB["weightLower"] = Math.round((weightLower + Number.EPSILON) * decimalLenght) / decimalLenght;
+            this._PassDB["weightHigher"] = Math.round((weightHigher + Number.EPSILON) * decimalLenght) / decimalLenght;
             // this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);
             // this._PassDB["weightHigher"] = weightHigher.toFixed(decimalLenght);
           }
@@ -763,13 +792,13 @@ sap.ui.define(
 
 
       },
-      foundOwnerShip: function(sCalWeight,sOwnwerShip){
+      foundOwnerShip: function (sCalWeight, sOwnwerShip) {
         var foundCustomer = sCalWeight.filter(sVal => sVal.Customer === sOwnwerShip.replace(/^0+/, ''));
         if (foundCustomer.length > 0) {
           // foundCal = foundCustomer
           return foundCustomer;
         } else {
-         var NofoundCustomer = sCalWeight.filter(sVal => sVal.Customer === "");
+          var NofoundCustomer = sCalWeight.filter(sVal => sVal.Customer === "");
           if (NofoundCustomer.length > 0) {
             return NofoundCustomer;
             // foundCal = NofoundCustomer;
@@ -786,7 +815,7 @@ sap.ui.define(
 
       // },
       formatDateLabel: function (sOrderType, sLabel, sText) {
-       
+
         if (sOrderType === "FL01") {
           if (sLabel) {
             return sLabel;
@@ -853,18 +882,51 @@ sap.ui.define(
               resolve(oData);
             },
             error: (oError) => {
-              reject(oError);
+              console.log(oError)
+              reject({ results: [] });
             },
           });
         });
       },
+
+      findUpdateStatus: async function (sPO) {
+        try {
+          var getUpdateStatus = new Promise((resolve, reject) => {
+            var setPath =
+              "/UpdateStatusSet(ProductionOrder='" +
+              String(sPO) +
+              "')";
+            this._oModel.read(setPath, {
+              method: "GET",
+              success: (oData) => {
+                console.log(oData)
+                resolve(oData);
+              },
+              error: (oError) => {
+                console.log(oError)
+                reject({
+                  CONT: false,
+                  SUBM: false,
+                  TECO: false,
+                });
+              },
+            });
+          });
+          return getUpdateStatus
+        } catch (error) {
+          MessageBox.Error(error);
+          return "";
+        }
+
+      },
+
       SpecePress: async function (oEvent) {
         var getQCSpec = await this.fetchOdata("QCSpecSet", [
           // new Filter("Plant", "EQ", this._Plant),
           new Filter("ProductionOrder", "EQ", this._POId),
         ]);
 
-       
+
         var oModel = this.getView().getModel("DetailPo");
         oModel.set
 
@@ -915,7 +977,7 @@ sap.ui.define(
             if (sAction === "OK") {
               that._oModel.create("/OrderDataUpdateSet", object, {
                 success: (oData, res) => {
-                 
+
                   if (res.statusText === "Created") {
                     MessageBox.success("อัพเดทสำเร็จ");
                   } else {
@@ -961,7 +1023,7 @@ sap.ui.define(
 
               that._oModel.create("/UpdateStatusSet", object, {
                 success: (oData, res) => {
-                
+
                   if (oData.Return.Type === "S") {
                     MessageBox.success("อัพเดทสำเร็จ");
                   } else {
@@ -986,11 +1048,11 @@ sap.ui.define(
 
       },
       handleLiveChange: function (oEvent) {
-      
+
         var textAreaDisplay = Fragment.byId(this.createId("NoteDetail"), "textAreaDisplay");
         var sValue = oEvent.getParameter("value");
         var setText;
-       
+
         setText = this._PassDB.LongText + '\r\n' + sValue;
         textAreaDisplay.setValue(setText);
         // if(sValue !== ""){
@@ -1028,47 +1090,87 @@ sap.ui.define(
         });
 
       },
-      _onSaveEdit: function (sEvent) {
-        var totalQty = Fragment.byId(this.createId("editOrder"), "totalQty");
-
-        var object = {
-          Order: this._PassDB.ProductionOrder,
-          OrderItem: '',
-          OriginOrder: '',
-          OrderQty: parseFloat(totalQty.getValue()).toString(),
-          LongText: '',
-          Sloc: '',
-          Batch: ''
-        }
-       
+      onEditFillBatch: async function (oEvent) {
+        var oModel = this.getView().getModel("DetailPo");
         var that = this;
-        MessageBox.confirm("คุณแน่ใจที่จะแก้ไข Total Qty.", {
-          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
-          emphasizedAction: MessageBox.Action.OK,
-          onClose: function (sAction) {
-            if (sAction === "OK") {
-              that._oModel.create("/OrderDataUpdateSet", object, {
-                success: (oData, res) => {
-                 
-                  if (res.statusText === "Created") {
-                    MessageBox.success("อัพเดทสำเร็จ");
-                  } else {
-                    MessageBox.success(res.statusText);
-                  }
-                  that._onCancelButtonPress();
-                  // MessageBox.success("อัพเดทสำเร็จ");
-                  that._refresOdata();
-                },
-                error: (oError) => {
-                  MessageBox.error("อัพเดทไม่สำเร็จ");
-                  that._onCancelButtonPress();
-                  console.error(oError);
-                },
-              });
-            } else {
-            }
-          }
+        var oView = this.getView();
+
+        var copieDb = { ...this._PassDB }
+        var oDialogModel = new JSONModel(
+          copieDb
+        );
+
+
+        this._editFillBatch.then(async function (oDialog) {
+          that._editOrderDialgo = oDialog;
+          oView.addDependent(oDialog);
+          oDialog.setModel(oDialogModel, "Order");
+
+          oDialog.open();
         });
+
+      },
+      _onSaveEdit: function (sEvent, sType) {
+          let object = {
+            Order: this._PassDB.ProductionOrder,
+          } 
+          let Message ;
+
+        if (sType === "TotalQty") {
+          var totalQty = Fragment.byId(this.createId("editOrder"), "totalQty");
+
+          object = {
+            Order: this._PassDB.ProductionOrder,
+            OrderItem: '',
+            OriginOrder: '',
+            OrderQty: parseFloat(totalQty.getValue()).toString(),
+            LongText: '',
+            Sloc: '',
+            Batch: ''
+          }
+          Message = "คุณแน่ใจที่จะแก้ไข Total Qty."
+    
+        } else if (sType === "FillBatch") {
+          var FillBatchText = Fragment.byId(this.createId("editFillBatch"), "FillBatch");
+           object = {
+            Order: this._PassDB.ProductionOrder,
+            FillBatch: FillBatchText.getValue(),
+         
+          }
+
+            Message = "คุณแน่ใจที่จะแก้ไข Fill Batch."
+
+        }
+
+        var that = this;
+          MessageBox.confirm(Message, {
+            actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+            emphasizedAction: MessageBox.Action.OK,
+            onClose: function (sAction) {
+              if (sAction === "OK") {
+                that._oModel.create("/OrderDataUpdateSet", object, {
+                  success: (oData, res) => {
+
+                    if (res.statusText === "Created") {
+                      MessageBox.success("อัพเดทสำเร็จ");
+                    } else {
+                      MessageBox.success(res.statusText);
+                    }
+                    that._onCancelButtonPress();
+                    // MessageBox.success("อัพเดทสำเร็จ");
+                    that._refresOdata();
+                  },
+                  error: (oError) => {
+                    MessageBox.error("อัพเดทไม่สำเร็จ");
+                    that._onCancelButtonPress();
+                    console.error(oError);
+                  },
+                });
+              } else {
+              }
+            }
+          });
+
 
 
       },
@@ -1097,7 +1199,7 @@ sap.ui.define(
         };
         var that = this;
         this._AttachModel = this.getOwnerComponent().getModel("API_CV_ATTACHMENT_SRV1");
-        var  getAttach = await new Promise((resolve, reject) => {
+        var getAttach = await new Promise((resolve, reject) => {
           that._AttachModel.callFunction("/GetAllOriginals", {
             method: "GET",
             urlParameters: urlParameter,
@@ -1127,7 +1229,7 @@ sap.ui.define(
                 }
               });
             });
-        
+
             if (getStatus === "10") {
               listAttach.push(sAttach);
             }
@@ -1135,16 +1237,16 @@ sap.ui.define(
             console.error('Error fetching status:', error);
           }
         }));
-        
-  
-        
 
-        oModel.setProperty("/attachList",  listAttach);
+
+
+
+        oModel.setProperty("/attachList", listAttach);
 
         this._attachFile.then(async function (oDialog) {
           that._attachFileDialgo = oDialog;
           var oDialogModel = new JSONModel({
-            attachList:  listAttach,
+            attachList: listAttach,
           });
           oDialog.setModel(oDialogModel, "dialog");
           oDialog.open();
@@ -1152,7 +1254,7 @@ sap.ui.define(
 
       },
       fileAttachPress: function (oEvent) {
-       
+
         var getObject = oEvent.getParameters("object")
 
       },
@@ -1192,6 +1294,62 @@ sap.ui.define(
           oPopover.setModel(oModel);
           oPopover.openBy(oButton);
         });
+
+      },
+      onSwitchChange: async function (oEvent) {
+        const oModel = this.getView().getModel("DetailPo");
+        const getCONT = oModel.getProperty("/UpdateStatusTemp/CONT");
+        const getState = oEvent.getParameter("state");
+        // var getState = oEvent.getSource().getState();
+        var that = this;
+        var setOrder = this._PassDB.ProductionOrder;
+        if (this._Combine === " ") {
+        } else {
+          setOrder = this._Combine;
+
+        }
+
+        var object = {
+          ProductionOrder: setOrder,
+          CONT: getState,
+        }
+
+        MessageBox.warning("คุณแน่ใจที่จะส่ง Filling  Status หรือไม่", {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if (sAction === "OK") {
+
+              that._oModel.create("/UpdateStatusSet", object, {
+                success: (oData, res) => {
+                  console.log(oData)
+                  if (oData.Return.Type === "S") {
+                    MessageBox.success("อัพเดทสำเร็จ");
+                  } else {
+                    MessageBox.error(oData.Return.Message);
+                  }
+
+                  that._refresOdata();
+                },
+                error: (oError) => {
+                  MessageBox.error("อัพเดทไม่สำเร็จ");
+                  console.error(oError);
+                  oModel.setProperty("/UpdateStatus/CONT", getCONT);
+                  oModel.refresh(true);
+                },
+              });
+            } else {
+              console.log(getCONT)
+              oModel.setProperty("/UpdateStatus/CONT", getCONT);
+              oModel.refresh(true);
+              // getState.getSource().setState(getCONT)
+
+
+            }
+          },
+          dependentOn: this.getView()
+        });
+
 
       },
 
@@ -1248,7 +1406,7 @@ sap.ui.define(
               new Filter("ProductionOrder", "EQ", getCombined),
             ]);
             var that = this;
-           
+
             if (getCombineOrder.results.length > 0) {
               jQuery.sap.storage(jQuery.sap.storage.Type.local).put("ListCombineModel", getCombineOrder.results[0]);
               passPO = getCombineOrder.results[0].ProductionOrder
@@ -1280,7 +1438,7 @@ sap.ui.define(
         }
         //ถ้ามี combinoRder
         //ถ้า damage มี combinOrder
-      
+
         var oRouter = this.getOwnerComponent().getRouter();
         oRouter.navTo(routeName, {
           PO: this._POId,

@@ -284,9 +284,10 @@ sap.ui.define(
         if(this._PlantId === "R002"){
           switch (this._POModel.OrderType) {
             case 'DT01':
-              if( this._PassDB.MRPController === "R09"){
-                setDefualtScreenType = "03";
-              }
+              setDefualtScreenType = "03";
+              // if( this._PassDB.MRPController === "R09"){
+              //   setDefualtScreenType = "03";
+              // }
             break;
             case 'DT03':
               if( this._PassDB.MRPController === "I04"){
@@ -298,7 +299,7 @@ sap.ui.define(
               setDefualtScreenType = "03";
               break;
             case 'FL01':
-              if( this._PassDB.MRPController === "I04"){
+              if( this._PassDB.MRPController === "I04" || this._PassDB.MRPController === "F70"){
                 setDefualtScreenType = "01";
               }
             break;
@@ -791,9 +792,10 @@ sap.ui.define(
           if(this._PlantId === "R002"){
             switch (this._POModel.OrderType) {
               case 'DT01':
-                if( this._PassDB.MRPController === "R09"){
-                  setScreenType = "03";
-                }
+                 setScreenType = "03"
+                // if( this._PassDB.MRPController === "R09"){
+                //   setScreenType = "03";
+                // }
               break;
               case 'DT03':
                 if( this._PassDB.MRPController === "I04"){
@@ -805,7 +807,7 @@ sap.ui.define(
                 setScreenType = "03";
                 break;
               case 'FL01':
-                if( this._PassDB.MRPController === "I04"){
+                if( this._PassDB.MRPController === "I04" || this._PassDB.MRPController === "F70"){
                   setScreenType = "01";
                 }
               break;
@@ -1300,7 +1302,7 @@ sap.ui.define(
       
             if(this._PlantId === "R002"){
               console.log(this._POModel)
-              if(this._POModel.OrderType === "DT03" || this._POModel.OrderType ===  "PC01"){
+              if(this._POModel.OrderType === "DT03" || this._POModel.OrderType ===  "PC01" || this._POModel.OrderType ===  "DP01" || this._POModel.OrderType ===  "FL01"){
                 BatchNo.setValueState("None");
                 checkValidate.push(true);
                 that._createBatch(checkValidate, BatchObj, oModel, sType);
@@ -3796,7 +3798,7 @@ sap.ui.define(
         if(sCWM === true && parseFloat(setDen) === 0){
           if(sPlant === "R002"){
             console.log(this._POModel.OrderType)
-            if(this._POModel.OrderType === "DT01" || this._POModel.OrderType === "DT03" || this._POModel.OrderType === "BL01"  || this._POModel.OrderType === "PC01"){
+            if(this._POModel.OrderType === "DT01" || this._POModel.OrderType === "DT03" || this._POModel.OrderType === "BL01"  || this._POModel.OrderType === "PC01" ){
               let getDen = await this.findDensity(sMat, sPlant, sBatch);
               console.log(getDen)
               if(parseFloat(getDen) === 0){

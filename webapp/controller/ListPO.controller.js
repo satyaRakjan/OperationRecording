@@ -169,6 +169,7 @@ sap.ui.define(
               var getBatchNo = [];
               var getProdSup = [];
               var getProductCode = [];
+              var getITMDBatch = [];
               var conpieObj = [...data.results];
              
               console.log(conpieObj)
@@ -188,6 +189,8 @@ sap.ui.define(
                 getBatchNo.push(value.BatchNo);
                 getProdSup.push(value.ProdSup);
                 getProductCode.push(value.ProductCode);
+                getITMDBatch.push(value.ITMDBatch);
+
               });
               var uniqueArray = getCombine.filter(function (item, pos) {
                 return getCombine.indexOf(item) == pos;
@@ -208,6 +211,7 @@ sap.ui.define(
               var uniqueBatchNo = [...new Set(getBatchNo)];
               var uniqueProdSup = [...new Set(getProdSup)];
               var uniqueProductCode = [...new Set(getProductCode)];
+              var uniqueITMDBatch = [...new Set(getITMDBatch)];
               oModel.setProperty("/TempOrderListSet", data.results);
               oModel.setProperty("/ProductionOrderListSet", filteredArray);
               oModel.setProperty("/OrderStatus", uniqueOrderStatus);
@@ -222,6 +226,7 @@ sap.ui.define(
               oModel.setProperty("/BatchNo", uniqueBatchNo);
               oModel.setProperty("/ProdSup", uniqueProdSup);
               oModel.setProperty("/ProductCode", uniqueProductCode);
+              oModel.setProperty("/ITMDBatch", uniqueITMDBatch);
 
               
               oModel.setSizeLimit(conpieObj.length)

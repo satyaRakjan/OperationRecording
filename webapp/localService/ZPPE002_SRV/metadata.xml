@@ -60,7 +60,8 @@
                 <Property Name="UDCode" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="UD Code" sap:creatable="false" sap:updatable="false" sap:sortable="false"/>
                 <Property Name="UDDesc" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="UD Description" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Inkjet" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="Inkjet" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="ITMDBatch" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ITMDBatch" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="ITMD Batch" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="FillBatch" Type="Edm.String" Nullable="false" sap:unicode="false" sap:label="" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="WorkCenterInit" sap:content-version="1">
                 <Key>
@@ -1086,6 +1087,7 @@
                 <Property Name="LongText" Type="Edm.String" sap:unicode="false" sap:label="" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Sloc" Type="Edm.String" sap:unicode="false" sap:label="" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Batch" Type="Edm.String" sap:unicode="false" sap:label="" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="FillBatch" Type="Edm.String" sap:unicode="false" sap:label="" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="ProductList" sap:content-version="1">
                 <Key>

@@ -325,6 +325,29 @@
                             </fb:control>
                         </fb:FilterGroupItem>
 
+
+                        <fb:FilterGroupItem
+                            id="_IDGenFilterITMDBatch"
+                            name="ITMDBatch"
+                            label="ITMDBatch"
+                            groupName="Group1"
+                            visibleInFilterBar="true"
+                        >
+                            <fb:control>
+                                <MultiComboBox
+                                    id="ITMDBatch"
+                                    name="ITMDBatch"
+                                    items="{path: 'ListPO>/ITMDBatch'}"
+                                >
+                                    <core:Item
+                                        id="_IDGenItemITMDBatch"
+                                        key="{ListPO>}"
+                                        text="{ListPO>}"
+                                    />
+                                </MultiComboBox>
+                            </fb:control>
+                        </fb:FilterGroupItem>
+
                         </fb:filterGroupItems>
 
                     </fb:FilterBar>
@@ -476,7 +499,7 @@
                             text="Batch"
                         />
                     </Column>
-                    <!-- <Column
+                    <Column
                         id="_IDGenColumnITMDBatch"
                         popinDisplay="Inline"
                         minScreenWidth="Desktop"
@@ -486,7 +509,7 @@
                             id="_IDGenTextITMDBatch"
                             text="ITMDBatch"
                         />
-                    </Column> -->
+                    </Column>
 
                     
                     <Column
@@ -723,10 +746,10 @@
                                 id="_IDGenTextDisplay6"
                                 text="{ListPO>BatchNo}"
                             />
-                            <!-- <Text
+                            <Text
                                 id="_IDGenTextITMDBatch2"
                                 text="{ListPO>ITMDBatch}"
-                            /> -->
+                            />
                             <Text
                                 id="_IDGenTextDisplayLocation"
                                 text="{ListPO>Location}"

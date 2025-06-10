@@ -800,6 +800,7 @@ sap.ui.define(
       },
       _onItemPress: function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GIBatch");
+        console.log(oCell.getObject())
         var batchForm = Fragment.byId(
           this.createId("BatchDialog"),
           "batchForm"
@@ -910,10 +911,17 @@ sap.ui.define(
             }
           }
         } else {
+          if(this._detectScreenType() === "03" && this._PassDB.BaseUnit === "KG") {
+                  setConvertUnit =  this._PassDB.BaseUnit;
+          }else{
           if (getConvertList) {
             setConvertUnit = getConvertList.UoM
           }
+          }
+     
         }
+
+        console.log(setConvertUnit)
 
         var newBatch = {
           Actual: "0.000",
@@ -1551,51 +1559,10 @@ sap.ui.define(
 
 
           }
-          // upDateAll.push({obj:val,index:index,Type:sType});
         });
 
         var that = this;
-        // this._PassValueToCalConvert(getObj, sIndex, sType)
-        // await this.calculateConvert(BatchObj.ConvertUnit,
-        //   BatchObj.ParallelUoM,
-        //   BatchObj.Qty,
-        //   BatchObj.Actual,
-        //   BatchObj.ParallelQty,
-        //   BatchObj.ConvertQty,
-        //   BatchObj.CWM,
-        //   BatchObj.OnHand,
-        //   BatchObj.UseQty,
-        //   BatchObj.EmptyTank,
-        //   BatchObj.FullTank,
-        //   BatchObj.Unit,
-        //   BatchObj.BaseUnit,
-        //   BatchObj.Material,
-        //   BatchObj.Plant,
-        //   BatchObj.Batch,
-        //   BatchObj.Location,
-        //   BatchObj.Density,
-        //   BatchObj.Temperature,
-        //   BatchObj.ScreenType,
-        //   BatchObj.SelectUnit,
-        //   BatchObj.RefItem,
-        //   BatchObj.RemainStock,
-        //   BatchObj.RemainStockParrallel,
-        //   BatchObj.NetQty,
-        //   sIndex,
-        //   sType)
-
-        // MessageBox.warning("Percent Tolerance"+ " " +checkUnder, {
-        //   actions: ["Add", MessageBox.Action.CANCEL],
-        //   emphasizedAction: "Add",
-        //   onClose: function (sAction) {
-        //     if(sAction === "Add"){
-        //       that._checkValidate(sForm, sType,true);
-
-        //     }else{
-        //       checkValidate.push(false);
-        //     }
-        //   }
-        // });
+      
         var Tolerance = checkTolerance.find(obj => obj.check === true);
 
         if (Tolerance) {
@@ -2648,6 +2615,7 @@ sap.ui.define(
               callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", result);
               callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Actual", result);
             } else {
+              console.log(result)
               callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", result);
               callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Actual", result);
 
@@ -2921,7 +2889,6 @@ sap.ui.define(
         let setDen = 0;
         if (sScreenType === "03") {
           if (sTank === true && sUnitBase !== "L30") {
-
             setQty = sUse;
             setUnitIn = sUnitBase;
             setUnitOut = sUnitBase
@@ -2931,8 +2898,16 @@ sap.ui.define(
               setQty = sParallelQty;
               setUnitIn = sParallelUoM
             } else {
-              setQty = sConvertQty;
-              setUnitIn = sConvertUnit
+              if(sUnit === "KG"){
+                console.log(true)
+                setQty = sActual;
+                setUnitIn = sUnit;
+                callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", "KG");
+              }else{
+                setQty = sConvertQty;
+                setUnitIn = sConvertUnit;
+              }
+      
             }
             setUnitOut = sUnitBase
           }
@@ -2961,10 +2936,19 @@ sap.ui.define(
           console.log(this._ListPO.OrderType)
           if(sCWM === true && parseFloat(sDen) === 0){
             if(sPlant === "R002"){
+              let denSTD = 0.000;
               if(this._ListPO.OrderType === "DT01" || this._ListPO.OrderType === "DT03"){
-                let denSTD = await this.findDenStd(sMat);
+                 denSTD = await this.findDenStd(sMat);
 
                 setDen = denSTD;
+              }else{
+                if(parseFloat(sDen) === 0){
+                  denSTD = await this.findDenStd(sMat);
+
+                  setDen = denSTD;
+                }
+                  
+
               }
              
             }
@@ -3499,6 +3483,28 @@ sap.ui.define(
             Density = await getDensity;
 
 
+
+          }
+
+          if(Plant === "R002"){
+            if(parseFloat(Density) === 0){
+             getDensity = await new Promise((resolve, reject) => {
+                var setPath =
+                  "/GetStdDensitySet(Material='" + encodeURIComponent(Material) + "')";
+                this._oModel.read(setPath, {
+                  method: "GET",
+                  success: (oData) => {
+                  
+                    resolve(oData.Density);
+                  },
+                  error: (oError) => {
+                    console.error(oError);
+                    reject("0.000");
+                  },
+                });
+              });
+             Density = await getDensity;
+            }
 
           }
 
@@ -5956,12 +5962,20 @@ sap.ui.define(
       _setUnitUom: function (sType, sConvertUnit, sParallelUoM, sCWM, sScreenType, sUnit, sBaseUnit) {
         var result;
         if (sScreenType === "03") {
+          console.log(sScreenType)
+
           if (sType === "Actual") {
+   
+     
             if (sCWM === true && sParallelUoM === "KG") {
               result = sParallelUoM
 
             } else {
-              result = sConvertUnit
+                result = sConvertUnit;
+              // if(sUnit === "KG"){
+              //    result = sUnit;
+              // }else{
+              // }
 
             }
           } else if (sType === "ConvertQty") {
@@ -6526,7 +6540,6 @@ sap.ui.define(
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
-                    console.log(oData)
                     resolve(oData.QuantityOut);
                   },
                   error: (oError) => {

@@ -51,15 +51,32 @@
   background: green;
   border: 0.0625rem solid green;
 }
-/* .sapMObjStatusNone > .sapMObjStatusText {
-  color: gray !important;
+
+
+/* div[id*="SwitchDetail"].sapMSwt.sapMSwtOff:not(.sapMSwtAcceptReject) {
+  background: red;
+  border: 0.0625rem solid #788fa6;
+}
+
+div[id*="SwitchDetail"].sapMSwt.sapMSwtOff.sapMSwtHoverable:not(.sapMSwtAcceptReject):hover {
+  background: red;
+  border: 0.0625rem solid red;
+}
+
+div[id*="SwitchDetail"].sapMSwt.sapMSwtOn:not(.sapMSwtAcceptReject) {
+  background: green;
+  border: 0.0625rem solid green;
+}
+
+div[id*="SwitchDetail"].sapMSwt.sapMSwtOn.sapMSwtHoverable:not(.sapMSwtAcceptReject):hover {
+  background: green;
+  border: 0.0625rem solid green;
 } */
+
+
 .sapMLIBHighlightInformation {
   background: gray;
 }
 .sapMObjStatusInformation .sapMObjStatusText {
   color: gray;
 }
-/* .sapMListTblHighlightCell > {
-  background-color: grey !important;
-} */

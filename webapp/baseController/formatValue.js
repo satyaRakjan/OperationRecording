@@ -64,6 +64,19 @@ sap.ui.define(["sap/ui/core/format/NumberFormat", "sap/ui/core/format/DateFormat
                 }
             }
         },
+        formatFillbatch:function(sTECO,sState){
+            if(sTECO === "TECO" || sTECO === "CLSD"){
+              return false
+            }else{
+                return sState;
+                // if(sState === false){
+                //     return true
+                // }else if(sState === true){
+                //     return false
+                // }
+            }
+
+        },
         formatBtnType:function(sTECO){
             if(sTECO){
             var setTableType = (sTECO !== 'TECO' && sTECO !== 'CLSD') ? "DetailAndActive" : "Inactive";
