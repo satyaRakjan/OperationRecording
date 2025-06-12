@@ -411,7 +411,7 @@ sap.ui.define(
           if (FoundUnit) {
             getConvertUnit = FoundUnit.UoM
           }
-          var getConvertQty = await this._ConvertUom(this._PassDB.ProductCode, "", this._PassDB.Unit, getConvertUnit, 1, 0);
+          // var getConvertQty = await this._ConvertUom(this._PassDB.ProductCode, "", this._PassDB.Unit, getConvertUnit, 1, 0);
 
 
 
@@ -460,7 +460,16 @@ sap.ui.define(
             }
             if (foundProduct) {
               weightPerUnit = parseFloat(foundProduct.L_KG);
-              this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+
+              if (this._PassDB.ProductCode.charAt(8) === 'L' || this._PassDB.ProductCode.charAt(8) === '0') {
+                  weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
+                  weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
+                  console.log(true)
+              } else {
+                  // console.log("It is not L");
+              }
+             this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
+
 
             } else {
               this._PassDB["weightPerUnit"] = 0;
@@ -773,12 +782,12 @@ sap.ui.define(
             // var decimalWeight =
             // this._PassDB["weightPerUnit"] = weightPerUnit.toFixed(decimalLenght);
 
-            let DisplayWeightPerUnit = Math.round((weightPerUnit + Number.EPSILON) * decimalLenght) / decimalLenght;
-            // let DisplayWeightPerUnit =  Math.round(weightPerUnit * decimalLenght) / decimalLenght;
-
-            this._PassDB["weightPerUnit"] = DisplayWeightPerUnit;
-            this._PassDB["weightLower"] = Math.round((weightLower + Number.EPSILON) * decimalLenght) / decimalLenght;
-            this._PassDB["weightHigher"] = Math.round((weightHigher + Number.EPSILON) * decimalLenght) / decimalLenght;
+            const DisplayWeightPerUnit = Math.round((weightPerUnit + Number.EPSILON) * decimalLenght) / decimalLenght;
+            const CalWeightLower = Math.round((weightLower + Number.EPSILON) * decimalLenght) / decimalLenght;
+            const CalWeightHigher =  Math.round((weightHigher + Number.EPSILON) * decimalLenght) / decimalLenght;
+            this._PassDB["weightPerUnit"] = DisplayWeightPerUnit.toFixed(setFixed);
+            this._PassDB["weightLower"] = CalWeightLower.toFixed(setFixed);
+            this._PassDB["weightHigher"] =  CalWeightHigher.toFixed(setFixed);
             // this._PassDB["weightLower"] = weightLower.toFixed(decimalLenght);
             // this._PassDB["weightHigher"] = weightHigher.toFixed(decimalLenght);
           }

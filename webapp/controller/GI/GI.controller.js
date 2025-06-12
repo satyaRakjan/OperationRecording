@@ -405,8 +405,10 @@ sap.ui.define(
                 return awaitaccumulator;
               }, Promise.resolve([]));
               var ToleranceArray = await sumWithdrawalQty;
-
+              console.log(ToleranceArray)
               oModel.setProperty("/ToleranceList", ToleranceArray);
+            }else{
+                  oModel.setProperty("/ToleranceList", []);
             }
             var copieSort = [...sortbom];
             copieSort = copieSort.filter(obj => 

@@ -45,7 +45,7 @@
                                 text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
                         </FlexBox>
 
-                        <HBox id="_IDGenHBox4" alignItems="Center" justifyContent="Start">
+                        <!-- <HBox id="_IDGenHBox4" alignItems="Center" justifyContent="Start">
                             <Text id="_IDGenTitle" class="sapThemeFontSize HeadetTextSize" text="Filling Status:"/>
                             <Switch id="SwitchDetail"   customTextOn=" " customTextOff=" " state="{DetailPo>/UpdateStatus/CONT}" change="onSwitchChange" />
                 
@@ -69,7 +69,7 @@
                                 <ObjectStatus id="_IDGenObjectStatus8" title="L/G" text="{DetailPo>/EstimateList/LGPercent} %"  class="sapMObjectStatusSmall"/>
                             </VBox>
 
-                        </FlexBox>
+                        </FlexBox> -->
                     </VBox>
                 </uxap:expandedHeading>
 
@@ -110,7 +110,7 @@
                                 text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
                         </FlexBox>
         
-                        <HBox id="_IDGenHBox6" alignItems="Center" justifyContent="Start">
+                        <!-- <HBox id="_IDGenHBox6" alignItems="Center" justifyContent="Start">
                             <Text id="_IDGenText19" class="sapThemeFontSize HeadetTextSize" text="Filling Status:"/>
                             <Switch id="_IDGenSwitch2"  customTextOn=" " customTextOff=" " state="{DetailPo>/UpdateStatus/CONT}" change="onSwitchChange"  />
                             <Text id="_IDGenText20" text="{= ${DetailPo>/UpdateStatus/CONT} === true ? 'Continue' : 'Final' }" class="sapUiTinyMarginBegin" />
@@ -127,7 +127,7 @@
                             <ObjectStatus id="_IDGenObjectStatus15" title="L/G" text="{DetailPo>/EstimateList/LGPercent} %"  class="sapMObjectStatusSmall"/>
                         </VBox>
 
-                     </FlexBox>
+                     </FlexBox> -->
                     </VBox>
                 </uxap:snappedHeading>
 
