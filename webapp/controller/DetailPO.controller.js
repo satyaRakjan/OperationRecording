@@ -737,7 +737,7 @@ sap.ui.define(
                 let weightFrom = parseFloat(range.WeightFrom);
                 let weightTo = parseFloat(range.WeightTo);
 
-                if (weightPerUnit >= weightFrom && weightPerUnit <= weightTo) {
+                if (sProductList.L_KG >= weightFrom && sProductList.L_KG <= weightTo) {
                   weightRange = range;
                   // 
                 } else {
@@ -747,7 +747,9 @@ sap.ui.define(
             }
 
           }
-          console.log(weightRange)
+          console.log(sProductList.L_KG)
+          console.log(foundCal);
+          console.log(weightRange);
           if (weightRange) {
 
             if (parseFloat(weightRange.SpecialCon) > 0) {

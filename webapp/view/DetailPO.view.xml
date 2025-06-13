@@ -45,7 +45,7 @@
                                 text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
                         </FlexBox>
 
-                        <!-- <HBox id="_IDGenHBox4" alignItems="Center" justifyContent="Start">
+                        <HBox id="_IDGenHBox4" alignItems="Center" justifyContent="Start"  visible="{= ${DetailPo>/ProductionOrder/OrderType} ===  'FL01'}">
                             <Text id="_IDGenTitle" class="sapThemeFontSize HeadetTextSize" text="Filling Status:"/>
                             <Switch id="SwitchDetail"   customTextOn=" " customTextOff=" " state="{DetailPo>/UpdateStatus/CONT}" change="onSwitchChange" />
                 
@@ -59,7 +59,7 @@
                             
                         </HBox>
 
-                        <FlexBox id="_IDGenFlexBox5" alignItems="Center" justifyContent="SpaceBetween">
+                        <FlexBox id="_IDGenFlexBox5" alignItems="Center" justifyContent="SpaceBetween"  visible="{= ${DetailPo>/ProductionOrder/OrderType} ===  'FL01'}">
 
                             <VBox id="_IDGenVBox6" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
                                 <ObjectStatus id="_IDGenObjectStatus" title="Est. L/G Qty" text="{DetailPo>/EstimateList/LGQty}" class="sapMObjectStatusSmall"/>
@@ -69,7 +69,7 @@
                                 <ObjectStatus id="_IDGenObjectStatus8" title="L/G" text="{DetailPo>/EstimateList/LGPercent} %"  class="sapMObjectStatusSmall"/>
                             </VBox>
 
-                        </FlexBox> -->
+                        </FlexBox>
                     </VBox>
                 </uxap:expandedHeading>
 
@@ -110,14 +110,19 @@
                                 text="{DetailPo>/ProductionOrder/DeliveryQty} {DetailPo>/ProductionOrder/Unit}" />
                         </FlexBox>
         
-                        <!-- <HBox id="_IDGenHBox6" alignItems="Center" justifyContent="Start">
+                        <HBox id="_IDGenHBox6" alignItems="Center" justifyContent="Start"  visible="{= ${DetailPo>/ProductionOrder/OrderType} ===  'FL01'}">
                             <Text id="_IDGenText19" class="sapThemeFontSize HeadetTextSize" text="Filling Status:"/>
                             <Switch id="_IDGenSwitch2"  customTextOn=" " customTextOff=" " state="{DetailPo>/UpdateStatus/CONT}" change="onSwitchChange"  />
                             <Text id="_IDGenText20" text="{= ${DetailPo>/UpdateStatus/CONT} === true ? 'Continue' : 'Final' }" class="sapUiTinyMarginBegin" />
+                            <ObjectStatus id="fillBatchSnap" title="" class="sapUiTinyMarginBegin" inverted="true"
+                                icon="sap-icon://edit"
+                                active="{parts:[{path: 'DetailPo>/ProductionOrder/OrderStatus'},{path: 'DetailPo>/UpdateStatus/CONT'}],formatter:'.formatter.formatFillbatch' }"
+                                text="{DetailPo>/ProductionOrder/FillBatch}"
+                                press="onEditFillBatch" />
 
                         </HBox>
 
-                        <FlexBox id="_IDGenFlexBox6" alignItems="Center" justifyContent="SpaceBetween">
+                        <FlexBox id="_IDGenFlexBox6" alignItems="Center" justifyContent="SpaceBetween"  visible="{= ${DetailPo>/ProductionOrder/OrderType} ===  'FL01'}">
 
                             <VBox id="_IDGenVBox10" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
                             <ObjectStatus id="_IDGenObjectStatus14" title="Est. L/G Qty" text="{DetailPo>/EstimateList/LGQty}" class="sapMObjectStatusSmall"/>
@@ -127,7 +132,7 @@
                             <ObjectStatus id="_IDGenObjectStatus15" title="L/G" text="{DetailPo>/EstimateList/LGPercent} %"  class="sapMObjectStatusSmall"/>
                         </VBox>
 
-                     </FlexBox> -->
+                     </FlexBox>
                     </VBox>
                 </uxap:snappedHeading>
 
