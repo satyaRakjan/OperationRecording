@@ -276,10 +276,11 @@ sap.ui.define(
 
 
 
-
+        // this._PassDB.MRPController  === "R02";
         var selectMrp = GIForm.findFormName(this._PassDB.MRPController)[0];
         let setDefault = "04" ;
         var getSelectedIcontab = this.getView().byId("ScreenType");
+        console.log(this._PlantId)
         if (sType === "Init") {
           if(this._PlantId === "R002"){
             getSelectedIcontab.setSelectedKey("04");
@@ -527,7 +528,16 @@ sap.ui.define(
             oModel.setProperty("/ComponentList", addTempToDataCopie);
             if (sType === "Init") {
               if (selectMrp) {
-                that._setBidingForm(selectMrp);
+                  // if(this._PlantId === "R002"){
+                  //   getSelectedIcontab.setSelectedKey("04");
+                  //   setDefault = "04";
+                  // }else{
+                  //   if (selectMrp) {
+                  //     getSelectedIcontab.setSelectedKey(selectMrp.default);
+                  //     setDefault =selectMrp.default;
+                  //   }
+                  // }
+                that._setBidingForm(getSelectedIcontab.getSelectedKey());
                 that.BtnAdd.setBusy(false);
               }
             } else {
@@ -3019,11 +3029,18 @@ sap.ui.define(
                     parseFloat(sTemp).toFixed(2),
                     parseFloat(setDen),
                   );
-                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", conVertQty);
-                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", sConvertUnit);
+                  if(conVertQty){
+                   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", conVertQty);
+                   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", sConvertUnit);
+                  }else{
+                    callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", 0.000);
+                   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", "");
+                  }
+             
 
                 }
               } else if (sConvertUnit === sSelectUnit) {
+
                 callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Qty", conVertUnit);
                 if (sConvertUnit === "KG") {
                   callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", "0.000");
@@ -3042,8 +3059,14 @@ sap.ui.define(
                     parseFloat(sTemp).toFixed(2),
                     parseFloat(setDen),
                   );
-                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", conVertQty);
-                  callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
+                  if(conVertQty){
+                    callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", conVertQty);
+                    callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
+                  }else{
+                    callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", 0.000);
+                    callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelUoM", "KG");
+                  }
+              
                 }
 
               } else if (sUnit === sSelectUnit) {
@@ -6300,10 +6323,10 @@ sap.ui.define(
 
           } else if (sProperty === "ConvertQty") {
             callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", setQty);
-            this._PassValueToCalConvert(getObject, sIndex, sType)
+            this._PassValueToCalConvert(getObject, sIndex, sType);
           } else if (sProperty === "ParallelQty") {
             callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", setQty);
-            this._PassValueToCalConvert(getObject, sIndex, sType)
+            this._PassValueToCalConvert(getObject, sIndex, sType);
           }
         } else if (getObject.ScreenType === "01") {
           if (sProperty === "MeterBefore") {
