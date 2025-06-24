@@ -176,6 +176,7 @@ sap.ui.define(
         this._TempModel = oLocalStorage.get("TempModel").GI;
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
 
+
         console.log(this._PassDB.MRPController)
         if (this._Combine !== " " && this._PassDB.MRPController.startsWith("I")) {
           this._currentPO = oEvent.getParameter("arguments").Combine;
@@ -188,13 +189,55 @@ sap.ui.define(
         }
 
 
-        
+
 
         this._reFetchOrder("Init");
 
         this._onClearMsg();
 
         // this._refreshView("Init");
+      },
+      getDefaultQty: async function (sComponetGI) {
+        var oFilter = [
+            new Filter("ProductionOrder", "EQ", this._currentPO),
+            new Filter("TransType", "EQ", "02"),
+
+            new Filter("ProductCode", "EQ", this._ListPO.ProductCode),
+            // new Filter("OrderItem", "EQ", this._PassDB.OrderItem),
+          ];
+        let GRComponent , DamageComponent , sumGRPlan , DefaultQty = 0 , RequirementQty = 0 , GRPlan = 0, result=0 ;
+          RequirementQty = parseFloat(sComponetGI.RequirementQty);
+            // RequirementQty = 120;
+          console.log( this._ListPO.ProductCode)
+        const ComponentListGR = await this.fetchOdata("ComponentListGRSet", oFilter);
+        const ComponentListDamage = await this.fetchOdata("ComponentListDamageSet", [
+            new Filter("ProductionOrder", "EQ", this._currentPO),
+            new Filter("ProductCode", "EQ", this._ListPO.ProductCode),
+        ]);
+        console.log(ComponentListGR)
+          console.log(ComponentListDamage)
+        if(ComponentListGR.results.length >0){
+          
+          GRComponent = ComponentListGR.results[0];
+            GRPlan = parseFloat(GRComponent.RequirementQty);
+            // GRPlan = 10;
+          if( parseFloat(GRComponent.WithdrawalQty) > 0){
+              sumGRPlan = GRPlan - parseFloat(GRComponent.WithdrawalQty);
+          }else{
+          }
+        }
+        if(ComponentListDamage.results.length >0){
+          DamageComponent = ComponentListDamage.results[0];
+          RequirementQty = RequirementQty + parseFloat(DamageComponent.WithdrawalQty);
+        }
+        // if(ComponentListGR.results.length >0 && ComponentListDamage.results.length >0){}
+        
+        result = Math.round( (RequirementQty * sumGRPlan) / GRPlan);
+        console.log(result)
+        return Number.isNaN(result) ? "0.000" : result;;
+      
+
+
       },
       _reFetchOrder: async function (sType) {
         var oModel = this.getView().getModel("GIBatch");
@@ -280,7 +323,6 @@ sap.ui.define(
         var selectMrp = GIForm.findFormName(this._PassDB.MRPController)[0];
         let setDefault = "04" ;
         var getSelectedIcontab = this.getView().byId("ScreenType");
-        console.log(this._PlantId)
         if (sType === "Init") {
           if(this._PlantId === "R002"){
             getSelectedIcontab.setSelectedKey("04");
@@ -323,35 +365,27 @@ sap.ui.define(
             var foundObject = oDataCopie.find(obj => obj.RequirementQty === this._PassDB.RequirementQty && obj.Unit === this._PassDB.Unit);
             if (foundObject) {
               oModel.setProperty("/GI", foundObject);
-
+               that._PassDB = foundObject;
+         
             } else {
               oModel.setProperty("/GI", that._PassDB)
+              //  if(that._ListPO.OrderType === "FL01" || that._ListPO.OrderType === "RW01"){
+              //    that.getDefaultQty(that._PassDB);
+              //  }
             }
+
+
           }
         } else {
           oModel.setProperty("/GI", that._PassDB)
         }
-        // 
-        // getComponent
-        //   .then(
-        //     function (data) {
-        //       var oDataCopie = [...data.results];
-        //       
-        //       var foundObject = oDataCopie.find(obj => obj.RequirementQty === this._PassDB.RequirementQty && obj.Unit === this._PassDB.Unit);
-        //       if (foundObject) {
-        //         oModel.setProperty("/GI", foundObject);
-
-        //       } else {
-        //         oModel.setProperty("/GI", that._PassDB)
-        //       }
-        //     }.bind(this)
-        //   )
-        //   .catch(function (oError) {
-        //     oModel.setProperty("/GI", that._PassDB);
-        //     console.error(oError);
-        //   });
 
 
+             if( that._ListPO.OrderType === "FL01" ||  that._ListPO.OrderType === "RW01"){
+                if(that._PassDB.MRPController === "P01" || that._PassDB.MRPController === "S01"){
+                      that.getDefaultQty(that._PassDB);
+                  }
+              }
 
 
 
@@ -496,7 +530,7 @@ sap.ui.define(
               if (getBatch.length > 0) {
 
               } else {
-                defaultBatch = that._getNewStructure(false, that._PCId);
+                defaultBatch = await that._getNewStructure(false, that._PCId);
                 defaultBatch["Batch"] = that._PassDB.Batch;
                 // var DefualtMrp = GIForm.findFormName(that._PassDB.MRPController)[0].default;
                 if (selectMrp) {
@@ -725,9 +759,8 @@ sap.ui.define(
               resolve(oData);
             },
             error: (oError) => {
-              // MessageBox.error(oError);
               console.error(oError);
-              reject(oError);
+              reject({results:[]});
             },
           });
         });
@@ -884,7 +917,7 @@ sap.ui.define(
         return feildElement;
       },
 
-      _getNewStructure: function (sModel, sMat) {
+      _getNewStructure:async function (sModel, sMat) {
         var oModel = this.getView().getModel("GIBatch");
         // var productCodeList = oModel.getProperty("/ProductCodeList");
         var getListItem = oModel.getProperty("/ComponentList");
@@ -894,7 +927,7 @@ sap.ui.define(
         //     product.ProductCode === sMat
         // );
 
-        var setMatGrp, setProdnSup, setUnitCon, setUnitUoM, setUnitConvert, setDL = "";
+        var setMatGrp, setProdnSup, setUnitCon, setUnitUoM, setUnitConvert, setDQty  = "0.000" ,setDL = "";
         // if (filteredProducts) {
         //   setMatGrp = filteredProducts.MatGrp
         //   setProdnSup = filteredProducts.ProdnSup
@@ -903,9 +936,20 @@ sap.ui.define(
         //   setProdnSup = "";
         // }
         if (this._detectScreenType() === "01") {
-          setDL = "D/L"
-        }
+          setDL = "D/L";
+         
 
+        }
+         if (this._detectScreenType() === "04") {
+          if(this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01"){
+            if(this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01"){
+               setDQty =  await this.getDefaultQty(this._PassDB);
+            }
+           }
+         }
+   
+
+        console.log(setDQty)
         var getConvertList = UnitList.find((obj) => obj.UoM !== this._PassDB.BaseUnit);
         var setParallelUoM = "";
         var setConvertUnit = "";
@@ -957,7 +1001,7 @@ sap.ui.define(
           PartFull: "0.000",
           Plant: this._PlantId,
           PostingDate: "00000000",
-          Qty: "0.000",
+          Qty:setDQty,
           OnHand: "0",
           Size: "0.000",
           Temperature: "0.00",
@@ -1012,7 +1056,7 @@ sap.ui.define(
         return newBatch;
       },
       _onAddBatch: async function (oEvent) {
-        var newBatch = this._getNewStructure(false, this._PCId);
+        var newBatch = await this._getNewStructure(false, this._PCId);
         if (this._detectScreenType() === "01") {
           var getDen = await this.findDensity(newBatch);
           
@@ -1115,7 +1159,7 @@ sap.ui.define(
           }.bind(this)
         );
       },
-      _AddMoreInOut: function (oEvent) {
+      _AddMoreInOut: async function (oEvent) {
         var oModel = this.getView().getModel("GIBatch");
         var getListItem = oModel.getProperty("/ComponentList");
         this._addManyBatchDialog.then(
@@ -1124,7 +1168,7 @@ sap.ui.define(
             var getDialogModel = oDialog.getModel("dialog");
             var batchModel = getDialogModel.getContext("/listItem").getObject();
 
-            var newBatch = this._getNewStructure(
+            var newBatch = await this._getNewStructure(
               batchModel,
               getDialogModel.getProperty("/Material")
             );

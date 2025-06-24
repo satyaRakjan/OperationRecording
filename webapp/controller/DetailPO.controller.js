@@ -129,7 +129,7 @@ sap.ui.define(
             function (data) {
               if (data.results.length > 0) {
                 that._PassDB = data.results[0];
-
+                console.log(that._PassDB)
               }
               that._refreshView();
 
@@ -381,7 +381,7 @@ sap.ui.define(
 
           var foundProduct = getProductList.find(sVal => sVal.ProductCode === this._PassDB.ProductCode);
           var weightPerUnit = 0.000;
-
+          console.log(foundProduct)
           // var foundCal = CalWeightSet.results.find(sVal => sVal.Customer === this._PassDB.Customer.replace(/^0+/, ''));
           var getComponent = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", passPO)]);
           var matCodeBom = getComponent.results.filter(val => parseFloat(val.RequirementQty) > 0);
@@ -461,7 +461,7 @@ sap.ui.define(
             if (foundProduct) {
               weightPerUnit = parseFloat(foundProduct.L_KG);
 
-              if (this._PassDB.ProductCode.charAt(8) === 'L' || this._PassDB.ProductCode.charAt(8) === '0') {
+              if (this._PassDB.ProductCode.charAt(8) === 'L' || this._PassDB.ProductCode.charAt(8) === '0' || this._PassDB.ProductCode.charAt(8) === '-') {
                   weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
                   weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
                   console.log(true)
