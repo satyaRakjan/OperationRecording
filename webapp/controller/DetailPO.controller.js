@@ -463,7 +463,9 @@ sap.ui.define(
 
               if (this._PassDB.ProductCode.charAt(8) === 'L' || this._PassDB.ProductCode.charAt(8) === '0' || this._PassDB.ProductCode.charAt(8) === '-') {
                   weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
-                  weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
+                  // console.log(weightPerUnit)
+                  // weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
+                    // console.log(weightPerUnit)
                   console.log(true)
               } else {
                   // console.log("It is not L");

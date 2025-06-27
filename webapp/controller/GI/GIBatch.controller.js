@@ -204,6 +204,9 @@ sap.ui.define(
           new Filter("ProductCode", "EQ", this._ListPO.ProductCode),
 
         ];
+        const oModel = this.getView().getModel("GIBatch");
+        const ComponentList = oModel.getProperty("/ComponentList");
+
         let GRComponent, DamageComponent, GIWithdra = 0, GRWithdra = 0, DamageWithdra = 0, SumWithdra = 0, DefaultQty = 0, RequirementQty = 0, GRPlan = 0, result = 0;
         RequirementQty = parseFloat(sComponetGI.RequirementQty);
         const ComponentListGR = await this.fetchOdata("ComponentListGRSet", oFilter);
@@ -227,7 +230,9 @@ sap.ui.define(
 
 
         result = Math.round((RequirementQty / GRPlan) * GRWithdra);
-        SumWithdra = parseFloat(sComponetGI.WithdrawalQty);
+        const sumQty = ComponentList.filter(item => item.temp === true && item.ScreenType === "04").reduce((total, item) => total + (item.Qty || 0), 0);
+
+        SumWithdra = parseFloat(sComponetGI.WithdrawalQty) + parseFloat(sumQty);
         console.log(SumWithdra)
         if (ComponentListDamage.results.length > 0) {
           DamageComponent = ComponentListDamage.results[0];
@@ -950,7 +955,7 @@ sap.ui.define(
         if (this._detectScreenType() === "04") {
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
             if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01") {
-              setDQty = await this.getDefaultQty(this._PassDB);
+              // setDQty = await this.getDefaultQty(this._PassDB);
             }
           }
         }
@@ -1342,7 +1347,6 @@ sap.ui.define(
         var addBatchModel, BatchObj, getContent, UpdateIndex;
 
         var oModel = this.getView().getModel("GIBatch");
-
         var BatchHelpList = oModel.getProperty("/BatchHelpList");
         var MatList = oModel.getProperty("/ProductCodeList");
         var StroageList = oModel.getProperty("/StorageList");
