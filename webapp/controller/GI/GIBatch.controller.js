@@ -197,7 +197,9 @@ sap.ui.define(
 
         // this._refreshView("Init");
       },
-      getDefaultQty: async function (sComponetGI) {
+      getDefaultQty: async function (sComponetGI,sType) {
+        // Package
+        // Blend
         var oFilter = [
           new Filter("ProductionOrder", "EQ", this._currentPO),
           new Filter("TransType", "EQ", "02"),
@@ -215,10 +217,8 @@ sap.ui.define(
           new Filter("ProductionOrder", "EQ", this._currentPO),
           new Filter("ProductCode", "EQ", this._PCId),
         ]);
-        console.log(this._PCId)
-        console.log(ComponentListGR)
-        console.log(ComponentListDamage)
-        if (ComponentListGR.results.length > 0) {
+
+          if (ComponentListGR.results.length > 0) {
 
           GRComponent = ComponentListGR.results[0];
           GRPlan = parseFloat(GRComponent.RequirementQty);
@@ -227,20 +227,27 @@ sap.ui.define(
             GRWithdra = parseFloat(GRComponent.WithdrawalQty);
           }
         }
-
-
-        result = Math.round((RequirementQty / GRPlan) * GRWithdra);
-        const sumQty = ComponentList.filter(item => item.temp === true && item.ScreenType === "04").reduce((total, item) => total + (item.Qty || 0), 0);
+         result = Math.round((RequirementQty / GRPlan) * GRWithdra);
+         const sumQty = ComponentList.filter(item => item.temp === true && item.ScreenType === "04").reduce((total, item) => total + (item.Qty || 0), 0);
 
         SumWithdra = parseFloat(sComponetGI.WithdrawalQty) + parseFloat(sumQty);
-        console.log(SumWithdra)
-        if (ComponentListDamage.results.length > 0) {
-          DamageComponent = ComponentListDamage.results[0];
+        if(sType === "Package"){
+    
 
-          DamageWithdra = parseFloat(DamageComponent.WithdrawalQty);
-          // SumWithdra = SumWithdra + DamageWithdra;
+
+      
+          if (ComponentListDamage.results.length > 0) {
+            DamageComponent = ComponentListDamage.results[0];
+
+            DamageWithdra = parseFloat(DamageComponent.WithdrawalQty);
+          }
+          result = result - parseFloat(SumWithdra) + parseFloat(DamageWithdra);
+
+        }else if(sType === "Blend"){
+          
         }
-        result = result - parseFloat(SumWithdra) + parseFloat(DamageWithdra);
+
+
         // return Number.isNaN(result) ? "0.000" : result;
 
         return Number.isNaN(result)
@@ -954,8 +961,12 @@ sap.ui.define(
         }
         if (this._detectScreenType() === "04") {
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
-            if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01") {
-              // setDQty = await this.getDefaultQty(this._PassDB);
+            //F*
+            if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01" || this._PassDB.MRPController.startsWith("F")) {
+              setDQty = await this.getDefaultQty(this._PassDB,"Package");
+            }else if(this._PassDB.MRPController.startsWith("I") || this._PassDB.MRPController.startsWith("R")){
+              setDQty = await this.getDefaultQty(this._PassDB,"Blend");
+
             }
           }
         }

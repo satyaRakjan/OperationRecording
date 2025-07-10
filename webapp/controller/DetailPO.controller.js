@@ -627,7 +627,7 @@ sap.ui.define(
                   if (this._PassDB.OwnerShip.length > 0) {
                     foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
                   } else {
-                    foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
+                    foundCal = foundCal.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 } else {
                   foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
@@ -664,9 +664,8 @@ sap.ui.define(
                   foundCal = foundPrdType;
                   if (this._PassDB.OwnerShip.length > 0) {
                     foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
-                    console.log(foundCal)
                   } else {
-                    foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
+                    foundCal = foundCal.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 } else {
                   foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
@@ -674,7 +673,7 @@ sap.ui.define(
                     foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
 
                   } else {
-                    foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
+                    foundCal = foundCal.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 }
               } else {
@@ -684,7 +683,7 @@ sap.ui.define(
 
 
                 } else {
-                  foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
+                  foundCal = foundCal.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                 }
               }
 
@@ -702,7 +701,7 @@ sap.ui.define(
                   if (this._PassDB.OwnerShip.length > 0) {
                     foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
                   } else {
-                    foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
+                    foundCal = foundCal.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 } else {
                   foundCal = foundCal.filter(sVal => sVal.FamilyPSP === "");
@@ -710,7 +709,7 @@ sap.ui.define(
                     foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
 
                   } else {
-                    foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
+                    foundCal = foundCal.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                   }
                 }
 
@@ -720,7 +719,7 @@ sap.ui.define(
                   foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
 
                 } else {
-                  foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "" && sVal.Customer === "");
+                  foundCal = foundCal.filter(sVal => sVal.Division === "" && sVal.Customer === "");
                 }
               }
 
