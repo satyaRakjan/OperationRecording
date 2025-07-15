@@ -197,13 +197,13 @@ sap.ui.define(
 
         // this._refreshView("Init");
       },
-      getDefaultQty: async function (sComponetGI,sType) {
+      getDefaultQty: async function (sComponetGI, sType) {
         // Package
         // Blend
         var oFilter = [
           new Filter("ProductionOrder", "EQ", this._currentPO),
           new Filter("TransType", "EQ", "02"),
-          new Filter("ProductCode", "EQ", this._ListPO.ProductCode),
+          // new Filter("ProductCode", "EQ", this._ListPO.ProductCode),
 
         ];
         const oModel = this.getView().getModel("GIBatch");
@@ -213,29 +213,35 @@ sap.ui.define(
         RequirementQty = parseFloat(sComponetGI.RequirementQty);
         const ComponentListGR = await this.fetchOdata("ComponentListGRSet", oFilter);
 
-        const ComponentListDamage = await this.fetchOdata("ComponentListDamageSet", [
-          new Filter("ProductionOrder", "EQ", this._currentPO),
-          new Filter("ProductCode", "EQ", this._PCId),
-        ]);
 
-          if (ComponentListGR.results.length > 0) {
 
-          GRComponent = ComponentListGR.results[0];
-          GRPlan = parseFloat(GRComponent.RequirementQty);
-          if (parseFloat(GRComponent.WithdrawalQty) > 0) {
+        // if (ComponentListGR.results.length > 0) {
+        //    }
+        const foundGRComponet = ComponentListGR.results.find(item => item.ProductCode === this._ListPO.ProductCode && parseFloat(item.RequirementQty) > 0);
 
-            GRWithdra = parseFloat(GRComponent.WithdrawalQty);
+        if (sType === "Package") {
+
+          if (foundGRComponet) {
+            GRComponent = foundGRComponet;
+            GRPlan = parseFloat(GRComponent.RequirementQty);
+            if (parseFloat(GRComponent.WithdrawalQty) > 0) {
+
+              GRWithdra = parseFloat(GRComponent.WithdrawalQty);
+            }
           }
-        }
-         result = Math.round((RequirementQty / GRPlan) * GRWithdra);
-         const sumQty = ComponentList.filter(item => item.temp === true && item.ScreenType === "04").reduce((total, item) => total + (item.Qty || 0), 0);
-
-        SumWithdra = parseFloat(sComponetGI.WithdrawalQty) + parseFloat(sumQty);
-        if(sType === "Package"){
-    
 
 
-      
+          result = Math.round((RequirementQty / GRPlan) * GRWithdra);
+          const sumQty = ComponentList.filter(item => item.temp === true && item.ScreenType === "04").reduce((total, item) => parseFloat(total) + (parseFloat(item.Qty) || 0), 0);
+          SumWithdra = parseFloat(sComponetGI.WithdrawalQty) + parseFloat(sumQty);
+
+
+          const ComponentListDamage = await this.fetchOdata("ComponentListDamageSet", [
+            new Filter("ProductionOrder", "EQ", this._currentPO),
+            new Filter("ProductCode", "EQ", this._PCId),
+          ]);
+
+
           if (ComponentListDamage.results.length > 0) {
             DamageComponent = ComponentListDamage.results[0];
 
@@ -243,8 +249,82 @@ sap.ui.define(
           }
           result = result - parseFloat(SumWithdra) + parseFloat(DamageWithdra);
 
-        }else if(sType === "Blend"){
-          
+        } else if (sType === "Blend") {
+          if (foundGRComponet) {
+            GRComponent = foundGRComponet;
+            GRPlan = parseFloat(GRComponent.RequirementQty);
+            if (parseFloat(GRComponent.WithdrawalQty) > 0) {
+
+              GRWithdra = parseFloat(GRComponent.WithdrawalQty);
+            }
+          }
+
+          result = Math.round((RequirementQty / GRPlan) * GRWithdra);
+          SumWithdra = parseFloat(sComponetGI.WithdrawalQty);
+          // console.log(ComponentListGR)
+          let slopQty = 0;
+          let PartFullGR = 0;
+
+          const foundGRBlen = ComponentListGR.results.find(item => item.ProductCode === this._PCId);
+
+          const foundGRSlop = ComponentListGR.results.find(item => item.ProductCode.startsWith("J"));
+          if (foundGRSlop) {
+            if (foundGRSlop.Unit === "L30") {
+              slopQty = parseFloat(foundGRSlop.WithdrawalQty);
+
+            } else {
+              const oFilterSlop = [
+                new Filter("Order", "EQ", foundGRSlop.ProductionOrder),
+                new Filter("TransType", "EQ", "02"),
+                new Filter("Material", "EQ", foundGRSlop.ProductCode),
+              ];
+              const GRSlopList = await this.fetchOdata("ZPPE002LogSet", oFilterSlop);
+              // const foundGRSlopList = GRSlopList.results.find(item => item.ConvertUnit === "L30" && item.DeleteFlag === false && item.CancelConfirm === false);
+              const sumGRSlopQty = GRSlopList.results.filter(item => item.ConvertUnit === "L30" && item.DeleteFlag === false && item.CancelConfirm === false).reduce((total, item) => parseFloat(total) + (parseFloat(item.ConvertQty) || 0), 0);
+              slopQty = sumGRSlopQty;
+
+
+            }
+
+            if (foundGRBlen) {
+              const oFilterGR = [
+                new Filter("Order", "EQ", this._currentPO),
+                new Filter("TransType", "EQ", "02"),
+                new Filter("Material", "EQ", foundGRBlen.ProductCode),
+              ];
+
+              const GRBatchList = await this.fetchOdata("ZPPE002LogSet", oFilterGR);
+              const sumQtyGR = GRBatchList.results.filter(item => item.DeleteFlag === false && item.CancelConfirm === false).reduce((total, item) => parseFloat(total) + (parseFloat(item.Qty) || 0), 0);
+
+              PartFullGR = sumQtyGR;
+            }
+            console.log(result + " " +PartFullGR +" " + slopQty + " " + SumWithdra);
+            result = result + parseFloat(PartFullGR) + parseFloat(slopQty) - parseFloat(SumWithdra);
+
+          } else {
+            if (foundGRBlen) {
+              const oFilterGR = [
+                new Filter("Order", "EQ", this._currentPO),
+                new Filter("TransType", "EQ", "02"),
+                new Filter("Material", "EQ", foundGRBlen.ProductCode),
+              ];
+
+              const GRBatchList = await this.fetchOdata("ZPPE002LogSet", oFilterGR);
+              const sumQtyGR = GRBatchList.results.filter(item => item.DeleteFlag === false && item.CancelConfirm === false).reduce((total, item) => parseFloat(total) + (parseFloat(item.Qty) || 0), 0);
+              PartFullGR = sumQtyGR;
+
+               result = result + parseFloat(PartFullGR) - parseFloat(SumWithdra);
+
+            }else{
+                    
+              result = result - parseFloat(SumWithdra);
+            }
+
+
+          }
+
+
+
         }
 
 
@@ -963,9 +1043,9 @@ sap.ui.define(
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
             //F*
             if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01" || this._PassDB.MRPController.startsWith("F")) {
-              setDQty = await this.getDefaultQty(this._PassDB,"Package");
-            }else if(this._PassDB.MRPController.startsWith("I") || this._PassDB.MRPController.startsWith("R")){
-              setDQty = await this.getDefaultQty(this._PassDB,"Blend");
+              setDQty = await this.getDefaultQty(this._PassDB, "Package");
+            } else if (this._PassDB.MRPController.startsWith("I") || this._PassDB.MRPController.startsWith("R")) {
+              setDQty = await this.getDefaultQty(this._PassDB, "Blend");
 
             }
           }

@@ -488,9 +488,9 @@ sap.ui.define(
             //DB
             var oDataDB = results[5].results;
      
+                          console.log(oDataDB)
 
             if (that.haveReqQty === true && that._POModel.BatchNo !== "" && that._PassDB.BatchFlag === true) {
-              console.log(oDataDB)
               var getBatch = [...oDataDB].filter(function (obj) {
                 return (
                   obj.DeleteFlag === false && obj.Batch === that._POModel.BatchNo
