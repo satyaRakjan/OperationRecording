@@ -425,9 +425,7 @@ sap.ui.define(
             var sLocDB;
             var mapSLoc = [...results[0].results];
             if (mapSLoc.length > 0) {
-              // mapSLoc.forEach(item => {
-              //   item.StorageLocation = item.Location;
-              // });
+  
               sLocDB = mapSLoc;
             } else {
               sLocDB = results[1].results;

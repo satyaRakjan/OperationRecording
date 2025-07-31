@@ -298,7 +298,7 @@ sap.ui.define(
 
               PartFullGR = sumQtyGR;
             }
-            console.log(result + " " +PartFullGR +" " + slopQty + " " + SumWithdra);
+            console.log(result + " " + PartFullGR + " " + slopQty + " " + SumWithdra);
             result = result + parseFloat(PartFullGR) + parseFloat(slopQty) - parseFloat(SumWithdra);
 
           } else {
@@ -313,10 +313,10 @@ sap.ui.define(
               const sumQtyGR = GRBatchList.results.filter(item => item.DeleteFlag === false && item.CancelConfirm === false).reduce((total, item) => parseFloat(total) + (parseFloat(item.Qty) || 0), 0);
               PartFullGR = sumQtyGR;
 
-               result = result + parseFloat(PartFullGR) - parseFloat(SumWithdra);
+              result = result + parseFloat(PartFullGR) - parseFloat(SumWithdra);
 
-            }else{
-                    
+            } else {
+
               result = result - parseFloat(SumWithdra);
             }
 
@@ -436,23 +436,34 @@ sap.ui.define(
 
 
         this._parts = this._PCId.split("-");
-        var oFilter = [
+        let oFilter = [
           new Filter("Order", "EQ", this._currentPO),
           new Filter("TransType", "EQ", "01"),
           new Filter("Material", "EQ", this._PCId),
           new Filter("OrderItem", "EQ", this._PassDB.OrderItem),
         ];
-        var filterHelpBatch = [
+        let filterHelpBatch = [
           new Filter("Plant", "EQ", this._PlantId),
           new Filter("ProductCode", "EQ", this._PCId),
           new Filter("URStock", "NE", "0.000"),
           new Filter("ProductCode", "StartsWith", this._parts[0]),
         ];
-        var filterComponent = [
+        let filterComponent = [
           new Filter("ProductionOrder", "EQ", this._POId),
           new Filter("OrderItem", "EQ", this._PassDB.OrderItem),
           new Filter("ProductCode", "EQ", this._PCId)
         ];
+
+        let filterMapPerson = [
+          new Filter("Plant", "EQ", this._PlantId),
+          new Filter("Person", "EQ", this._ListPO.Responsible),
+          new Filter("TransType", "EQ", "01"),
+        ];
+        // console.log(this._ListPO.GETSLOC)
+
+
+
+
 
         var getComponent = await this.fetchOdata("ComponentListReserSet", filterComponent);
         var that = this;
@@ -480,12 +491,6 @@ sap.ui.define(
         }
 
 
-        // if (that._ListPO.OrderType === "FL01" || that._ListPO.OrderType === "RW01") {
-        //   if (that._PassDB.MRPController === "P01" || that._PassDB.MRPController === "S01") {
-        //     that.getDefaultQty(that._PassDB);
-        //   }
-        // }
-
 
 
         var getOdata = this.fetchOdata("ZPPE002LogSet", oFilter);
@@ -510,6 +515,12 @@ sap.ui.define(
           new Filter("TransType", "EQ", "01"),
         ]);
 
+        var setMapPersonHelp = await this.fetchOdata("MapPersonLocationSet", filterMapPerson);
+
+        // const filtersMapSloc = setMapPersonHelp.results.map(item => {
+        //   return item.StorageLocation;
+        // });
+
 
         var setSlocHelp;
         if (this._PassDB.BatchFlag === true) {
@@ -524,6 +535,7 @@ sap.ui.define(
           getProductList,
           getUnit,
           getOdata,
+          setMapPersonHelp
         ];
 
 
@@ -532,10 +544,30 @@ sap.ui.define(
         Promise.all(oDataPromises)
           .then(async function (results) {
             //Sloc
+            const slocMap = results[5].results;
+            const sLocDB = results[0].results;
+            const batchDB = results[1].results;
 
-            var sLocDB = results[0].results;
+        
+            let setLocDB,setBatchDB;
+            console.log(that._ListPO)
+            if (that._ListPO.GetSloc === true) {
+              const referenceSet = new Set(slocMap.map(item => item.StorageLocation));
+              const filteredResults = sLocDB.filter(item =>
+                referenceSet.has(item.StorageLocation)
+              );
 
-            oModel.setProperty("/StorageList", sLocDB);
+              const filteredBatch = batchDB.filter(item =>
+                referenceSet.has(item.StorageLocation)
+              );
+              setLocDB = filteredResults;
+              setBatchDB = filteredBatch;
+            } else {
+              setBatchDB = batchDB;
+              setLocDB = sLocDB;
+            }
+
+            oModel.setProperty("/StorageList", setLocDB);
             var TableFilterStroage = Fragment.byId(
               that.createId("filterStroage"),
               "StorageLocationDialog"
@@ -544,9 +576,8 @@ sap.ui.define(
 
             //Batch
 
-            var batchDB = results[1].results;
 
-            oModel.setProperty("/BatchHelpList", [...batchDB]);
+            oModel.setProperty("/BatchHelpList", [...setBatchDB]);
 
             var TableFilterBatch = Fragment.byId(
               that.createId("filterBatch"),
@@ -554,16 +585,12 @@ sap.ui.define(
             );
             TableFilterBatch.setModel(oModel);
             //ProduCode
-            var ProductCodeDB = results[2].results;
-            var chekSplitPC = that._PCId.split("-").length;
+            const ProductCodeDB = results[2].results;
+            const chekSplitPC = that._PCId.split("-").length;
             var setPODB = [];
-            console.log(ProductCodeDB)
-            console.log(chekSplitPC)
             if (chekSplitPC === 2) {
               setPODB = ProductCodeDB.filter(item => (item.ProductCode.match(/-/g) || []).length === 1);
-              // setPODB = ProductCodeDB.filter(product => {
-              //   return product.ProductCode.split("-").length === 2;
-              // });
+
             } else if (chekSplitPC === 3) {
               // setPODB = ProductCodeDB.filter(item => (item.ProductCode.match(/-/g) || []).length === 2);
 
@@ -607,7 +634,7 @@ sap.ui.define(
             TableFilterProduct.setModel(oModel);
 
             //Unit
-            var oDataUnit = results[3].results;
+            const oDataUnit = results[3].results;
             // var setDefaultUnit = [{ UoM: "", UoMText: "" }];
             const uniqueArray = that.removeDuplicateObjects(oDataUnit);
             // var merageArr = setDefaultUnit.concat(oDataUnit);
@@ -616,7 +643,7 @@ sap.ui.define(
             oModel.setProperty("/unitList", uniqueArray);
 
             ///getData
-            var oDataDB = results[4].results;
+            const oDataDB = results[4].results;
 
             that.getTable.setBusy(false);
             var defaultBatch;
@@ -661,15 +688,7 @@ sap.ui.define(
             oModel.setProperty("/ComponentList", addTempToDataCopie);
             if (sType === "Init") {
               if (selectMrp) {
-                // if(this._PlantId === "R002"){
-                //   getSelectedIcontab.setSelectedKey("04");
-                //   setDefault = "04";
-                // }else{
-                //   if (selectMrp) {
-                //     getSelectedIcontab.setSelectedKey(selectMrp.default);
-                //     setDefault =selectMrp.default;
-                //   }
-                // }
+
                 that._setBidingForm(getSelectedIcontab.getSelectedKey());
                 that.BtnAdd.setBusy(false);
               }
@@ -1043,9 +1062,9 @@ sap.ui.define(
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
             //F*
             if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01" || this._PassDB.MRPController.startsWith("F")) {
-              setDQty = await this.getDefaultQty(this._PassDB, "Package");
+              // setDQty = await this.getDefaultQty(this._PassDB, "Package");
             } else if (this._PassDB.MRPController.startsWith("I") || this._PassDB.MRPController.startsWith("R")) {
-              setDQty = await this.getDefaultQty(this._PassDB, "Blend");
+              // setDQty = await this.getDefaultQty(this._PassDB, "Blend");
 
             }
           }
@@ -6738,7 +6757,7 @@ sap.ui.define(
       },
 
       onValueHelpStorage: function (oEvent, sType) {
-
+        //mapperson
         var Material;
         if (sType === "addMany") {
           this.HelpAddNew = oEvent
@@ -6756,10 +6775,17 @@ sap.ui.define(
         }
         // this.setStroageLocate = oEvent.getSource();
         var oFilter = [];
-        oFilter.push(
-          new Filter("ProductCode", FilterOperator.Contains, Material)
-        );
-        oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
+        // if (this.CheckMapSloc === true) {
+
+        // } else {
+ 
+        // }
+
+           oFilter.push(
+            new Filter("ProductCode", FilterOperator.Contains, Material)
+          );
+          oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
+
         var sInputValue = oEvent.getSource().getValue();
         this._StroageDialog.then(function (oDialog) {
           oDialog.getBinding("items").filter(oFilter);
