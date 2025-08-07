@@ -441,6 +441,10 @@ sap.ui.define(
           new Filter("TransType", "EQ", "01"),
           new Filter("Material", "EQ", this._PCId),
           new Filter("OrderItem", "EQ", this._PassDB.OrderItem),
+          // new Filter("ScreenType", "EQ", "03"),
+          
+          // new Filter("ItemNo", "EQ", "00001"),
+          	
         ];
         let filterHelpBatch = [
           new Filter("Plant", "EQ", this._PlantId),
@@ -644,7 +648,7 @@ sap.ui.define(
 
             ///getData
             const oDataDB = results[4].results;
-
+            console.log(oDataDB)
             that.getTable.setBusy(false);
             var defaultBatch;
             if (that.haveReqQty === true && that._PassDB.Batch !== "") {
@@ -721,48 +725,35 @@ sap.ui.define(
             console.error(oError);
           });
       },
+
+      getBatchStatus: async function (sScreenType,sItemNo,sType) {
+         const oFilter = [
+          new Filter("Order", "EQ", this._currentPO),
+          new Filter("TransType", "EQ", "01"),
+          new Filter("Material", "EQ", this._PCId),
+          new Filter("OrderItem", "EQ", this._PassDB.OrderItem),
+      
+          	
+        ];
+        if(sType === true){
+
+        }else{
+          oFilter.push( new Filter("ScreenType", "EQ", sScreenType));
+          oFilter.push( new Filter("ItemNo", "EQ", sItemNo));
+        }
+     
+        //110000003794
+          try {
+            const getItemBatch = await this.fetchOdata("ZPPE002LogSet", oFilter);
+            return getItemBatch;
+          } catch (err) {
+            console.error('Error:', err);
+            return { results: [] }; // Return an empty array if there's an error
+          }
+
+      },
       setPlanBiding: async function (sModel) {
 
-        // var PlanMeter = await this.convertUom(
-        //   this._PCId,
-        //   this._PlantId,
-        //   "",
-        //   this._PassDB.Unit,
-        //   "L30",
-        //   parseFloat(this._PassDB.RequirementQty),
-        //   parseFloat(0),
-        //   parseFloat(0),
-        // );
-
-
-        // sModel.setProperty("/planMeter", PlanMeter);
-
-
-        // var WithDrawMeter = await this.convertUom(
-        //   this._PCId,
-        //   this._PlantId,
-        //   "",
-        //   this._PassDB.Unit,
-        //   "L30",
-        //   parseFloat(this._PassDB.WithdrawalQty),
-        //   parseFloat(0),
-        //   parseFloat(0),
-        // );
-
-        // sModel.setProperty("/withDrawMeter", WithDrawMeter);
-
-        // var PlanMassFlow = await this.convertUom(
-        //   this._PCId,
-        //   this._PlantId,
-        //   "",
-        //   this._PassDB.Unit,
-        //   "KG",
-        //   parseFloat(this._PassDB.RequirementQty),
-        //   parseFloat(0),
-        //   parseFloat(0),
-        // );
-        // sModel.setProperty("/planMassFlow", PlanMassFlow);
-        // sModel.setProperty("/planMassFlowUnit", "KG");
 
 
 
@@ -947,21 +938,47 @@ sap.ui.define(
         });
       },
 
-      onSelectionChange: function (oEvent) {
-        var oTable = oEvent.getSource();
+      onSelectionChange:async function (oEvent) {
+        let  oTable;
+        if(oEvent.getSource &&  oEvent.getSource()){
+          oTable = oEvent.getSource();
+        }else{
+          oTable = oEvent;
+        }
         var aSelectedItems = oTable.getSelectedItems();
-        aSelectedItems.forEach(function (oSelectedItem) {
+        let getObject,BatchStatus;
+        let that = this;
+        // if(oEvent.getParameters("selectAll").selectAll === true){
+        //       BatchStatus = await taht.getBatchStatus(false,false,true);
+        //       console.log(BatchStatus)
+        // }else{       }
+         aSelectedItems.forEach(async function (oSelectedItem) {
           var oContext = oSelectedItem.getBindingContext("GIBatch");
-          var getApprove = oContext.getProperty("GI");
-          var getCanncel = oContext.getProperty("GI_CANCEL");
-          if (getApprove === true || getCanncel === true) {
+           getObject =  oContext.getObject();
+           if(getObject.temp === true){
+             getObject = getObject;
+           }else{
+              BatchStatus = await that.getBatchStatus(getObject.ScreenType,getObject.ItemNo,false);
+            if(BatchStatus.results.length > 0){
+              getObject = BatchStatus.results[0];
+            }else{
+              getObject = getObject;
+            }
+           }
+         
+
+
+ 
+          if (getObject.GI === true || getObject.GI_CANCEL === true) {
             oSelectedItem.setSelected(false);
+          }else{
           }
         });
+ 
+ 
       },
-      _onItemPress: function (oEvent) {
+      _onItemPress:async function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GIBatch");
-        console.log(oCell.getObject())
         var batchForm = Fragment.byId(
           this.createId("BatchDialog"),
           "batchForm"
@@ -973,12 +990,27 @@ sap.ui.define(
           setTitle = "ItemNo:" + oCell.getProperty("ItemNo")
         }
 
-        var getApprove = oCell.getProperty("GI");
-        var getCanncel = oCell.getProperty("GI_CANCEL");
-        if (getApprove === true || getCanncel === true) {
+        // var getApprove = oCell.getProperty("GI");
+        // var getCanncel = oCell.getProperty("GI_CANCEL"); 
+        let getObject =  oCell.getObject();
+        if(getObject.temp === true){
+           getObject = getObject;
+
+        }else{
+        const BatchStatus = await this.getBatchStatus(getObject.ScreenType,getObject.ItemNo,false);
+          if(BatchStatus.results.length > 0){
+            getObject = BatchStatus.results[0];
+          }
+        }
+   
+
+
+
+        if (getObject.GI === true || getObject.GI_CANCEL  === true) {
           MessageBox.warning(
             "รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถแก้ไขได้"
           );
+          this._reFetchOrder("Refresh");
         } else {
           var getFormat = this._setFormatForm(oCell.getObject(), "Edit");
 
@@ -1062,9 +1094,9 @@ sap.ui.define(
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
             //F*
             if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01" || this._PassDB.MRPController.startsWith("F")) {
-              // setDQty = await this.getDefaultQty(this._PassDB, "Package");
+              setDQty = await this.getDefaultQty(this._PassDB, "Package");
             } else if (this._PassDB.MRPController.startsWith("I") || this._PassDB.MRPController.startsWith("R")) {
-              // setDQty = await this.getDefaultQty(this._PassDB, "Blend");
+              setDQty = await this.getDefaultQty(this._PassDB, "Blend");
 
             }
           }
@@ -7299,7 +7331,7 @@ sap.ui.define(
         tableGIBatch.setMode("Delete");
 
       },
-      onDelete: function (oEvent) {
+      onDelete:async function (oEvent) {
         var oModel = this.getView().getModel("GIBatch");
         var getNotis = oModel.getProperty("/messageNoti");
         var getDelete = oEvent.getParameters("listItem").listItem;
@@ -7307,8 +7339,25 @@ sap.ui.define(
         var tempModel = this._TempModel;
 
         var that = this;
+
+        if(getObject.temp === true){
+           getObject = getObject;
+          
+        }else{
+         const BatchStatus = await that.getBatchStatus(getObject.ScreenType,getObject.ItemNo,false);
+          if(BatchStatus.results.length > 0){
+            getObject = BatchStatus.results[0];
+          }
+        }
+
+        
+
+    
+
+
         if (getObject.GI === true || getObject.GI_CANCEL === true) {
           MessageBox.warning("รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถลบได้");
+          that._reFetchOrder("Refresh");
         } else {
           MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getObject.ItemNo, {
             actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
@@ -7468,7 +7517,14 @@ sap.ui.define(
       },
 
       _handleUpdateOdata: async function (oType) {
+
+
+
         var getList = this.getView().byId("tableGIBatch");
+        await this.onSelectionChange(getList);
+
+
+
         var aSelectedItems = getList.getSelectedItems();
         var oModel = this.getView().getModel("GIBatch");
         oModel.setProperty("/messageNoti", []);
@@ -7480,8 +7536,7 @@ sap.ui.define(
           this.createId("PostingDateDialog"),
           "PostingDate"
         ).getDateValue();
-        var ComponentTemp = oModel.getProperty("/ComponentTemp");
-        var ComponentList = oModel.getProperty("/ComponentList");
+
         aSelectedItems.forEach(function (oSelectedItem, index) {
           var oContext = oSelectedItem.getBindingContext("GIBatch");
           var oSelectedObject = oContext.getObject();
