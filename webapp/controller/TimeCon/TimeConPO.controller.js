@@ -1297,7 +1297,60 @@ sap.ui.define(
         }
         console.log(getObject)
         if (getObject.Confirmation.length === 0) {
-          MessageBox.warning("รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถลบได้");
+         MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getObject.ItemNo, {
+              actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+              emphasizedAction: MessageBox.Action.OK,
+              onClose: async function (sAction) {
+                if (sAction === "OK") {
+                  var copieObject = {
+                    ...getObject,
+                  };
+
+                  if (copieObject.temp === true) {
+                    var tempKey = copieObject.Order + copieObject.Operation + copieObject.ItemNo;
+                    var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Operation + obj.ItemNo) === tempKey)
+                    tempModel.splice(foudObject, 1);
+                    that._UpdateTemp(tempModel);
+                    getNotis.push({
+                      title: "รายการ: " + getObject.ItemNo,
+                      subtitle: "",
+                      type: MessageType.Success,
+                      message: "ลบสำเร็จ",
+                      description:
+                        "รายการ: " + getObject.ItemNo + "ลบสำเร็จ",
+                    });
+                    // oModel.refresh(true)
+                    that._handleRefresh(oModel);
+
+                  } else {
+                    var iIndexToRemove = ComponentList.findIndex(function (item) {
+                      return item === getObject;
+                    });
+                    if (iIndexToRemove !== -1) {
+                      ComponentList.splice(iIndexToRemove, 1);
+                      oModel.setProperty("/ComponentList", ComponentList);
+                      var setPathDelete = "ConfirmationListSet(Order='" + getObject.Order +
+                        "',Operation='" + getObject.Operation +
+                        "',ItemNo='" + getObject.ItemNo + "')";
+                      var result = await that.createOdata(
+                        setPathDelete,
+                        getObject,
+                        "Delete"
+                      );
+
+                      getNotis.push(result[0])
+                      that._handleRefresh(oModel);
+                      // that._handleUpdateOdata("Delete");
+
+                    }
+
+
+                  }
+
+
+                }
+              },
+            });
         } else {
           if (getObject.Confirmation !== "0000000000" || getObject.Cancelled === true) {
             MessageBox.warning("รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถลบได้");

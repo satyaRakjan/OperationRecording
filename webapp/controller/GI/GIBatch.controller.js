@@ -948,10 +948,7 @@ sap.ui.define(
         var aSelectedItems = oTable.getSelectedItems();
         let getObject,BatchStatus;
         let that = this;
-        // if(oEvent.getParameters("selectAll").selectAll === true){
-        //       BatchStatus = await taht.getBatchStatus(false,false,true);
-        //       console.log(BatchStatus)
-        // }else{       }
+
          aSelectedItems.forEach(async function (oSelectedItem) {
           var oContext = oSelectedItem.getBindingContext("GIBatch");
            getObject =  oContext.getObject();
@@ -966,9 +963,6 @@ sap.ui.define(
             }
            }
          
-
-
- 
           if (getObject.GI === true || getObject.GI_CANCEL === true) {
             oSelectedItem.setSelected(false);
           }else{
