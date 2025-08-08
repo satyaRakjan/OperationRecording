@@ -1243,7 +1243,12 @@ sap.ui.define(
         );
       },
       onSelectionChange: async function (oEvent) {
-        var oTable = oEvent.getSource();
+        let  oTable;
+        if(oEvent.getSource &&  oEvent.getSource()){
+          oTable = oEvent.getSource();
+        }else{
+          oTable = oEvent;
+        }
         var aSelectedItems = oTable.getSelectedItems();
          let getObject,BatchStatus;
         let that = this;
@@ -2868,6 +2873,7 @@ sap.ui.define(
       },
       _handleUpdateOdata: async function (oType) {
         var oTable = this.getView().byId("tableFlushing");
+         await this.onSelectionChange(oTable);
         var aSelectedItems = oTable.getSelectedItems();
         var oModel = this.getView().getModel("Flushing");
         var ComponentTemp = oModel.getProperty("/ComponentTemp");

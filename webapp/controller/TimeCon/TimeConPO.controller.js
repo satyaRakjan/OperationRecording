@@ -60,7 +60,7 @@ sap.ui.define(
           ProductCodeList: [],
           messageNoti: [],
           WorkCenterList: [],
-          FractionList:[],
+          FractionList: [],
         });
         this.getView().setModel(oModel, "TimeConPO");
         this.oRouter
@@ -113,7 +113,7 @@ sap.ui.define(
           return oDialog;
         });
 
-               
+
         this._FractionDialog = Fragment.load({
           id: this.createId("FractionDialog"),
           name: "zppe0021.view.fragment.FractionHelp",
@@ -166,7 +166,7 @@ sap.ui.define(
         getOdata
           .then(
             function (data) {
-              
+
               var getData = data.Data.results;
               if (getData.length > 0) {
                 var curentOrderObject = getData.find(item => item.ProductionOrder === that._currentPO);
@@ -186,7 +186,7 @@ sap.ui.define(
           .catch(function (oError) {
 
             that._refreshView();
-            
+
           });
 
 
@@ -220,7 +220,7 @@ sap.ui.define(
         oModel.setProperty("/POInfo", this._ListPO);
         oModel.setProperty("/TimeCon", this._PassDB);
         var getOdata = this.fetchOdata("ConfirmationListSet", oFilter);
-        
+
         var getFraction = this.fetchOdata("FractionHelpSet", [
         ]);
 
@@ -231,12 +231,12 @@ sap.ui.define(
         ]);
 
         var that = this;
-        
+
         getOdata
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-              
+
 
               this.getTable.setBusy(false);
               var ComponentTemp = oModel.getProperty("/ComponentTemp");
@@ -263,7 +263,7 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-              
+
               oModel.setProperty("/FractionList", oDataCopie);
               var TableFilterStroage = Fragment.byId(
                 this.createId("FractionDialog"),
@@ -274,16 +274,16 @@ sap.ui.define(
           )
           .catch(function (oError) {
             MessageBox.error(oError);
-            
+
           });
-        
-    
+
+
 
         getWorkCenterList
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
-              
+
               oModel.setProperty("/WorkCenterList", oDataCopie);
               var TableFilterStroage = Fragment.byId(
                 this.createId("filterWorkCenter"),
@@ -294,8 +294,33 @@ sap.ui.define(
           )
           .catch(function (oError) {
             MessageBox.error(oError);
-            
+
           });
+      },
+
+      getBatchStatus: async function (sItemNo, sType) {
+        const oFilter = [
+          new Filter("Order", "EQ", this._currentPO),
+          new Filter("Operation", "EQ", this._PassDB.Operation),
+
+
+        ];
+        if (sType === true) {
+
+        } else {
+          oFilter.push(new Filter("ItemNo", "EQ", sItemNo));
+        }
+
+        //110000003794
+        try {
+          const getItemBatch = await this.fetchOdata("ConfirmationListSet", oFilter);
+          console.log(getItemBatch.Data)
+          return getItemBatch.Data;
+        } catch (err) {
+          console.error('Error:', err);
+          return { results: [] }; // Return an empty array if there's an error
+        }
+
       },
       fetchOdata: function (EntityName, oFilter) {
         var that = this;
@@ -320,18 +345,18 @@ sap.ui.define(
         var msgList = [];
         var msg;
 
-        
+
         if (oType === "Post") {
           oVal["ConfirmationItem"].forEach(function (sObj, index) {
             delete sObj.EditState;
             delete sObj.temp;
           })
           msg = "โพสต์";
-          
+
           return new Promise(function (resolve, reject) {
             that._oModel.create("/" + EntityName, oVal, {
               success: (oData, respon) => {
-                
+
                 oData.ConfirmationItem.results.forEach((item) => {
                   var message = {
                     title: "ItemNo: " + item.ItemNo,
@@ -346,7 +371,7 @@ sap.ui.define(
                 resolve(msgList);
               },
               error: (oError) => {
-                
+
                 reject(
                   new Message({
                     message: "Error ",
@@ -359,7 +384,7 @@ sap.ui.define(
           });
         } else if (oType === "Delete") {
           msg = "ลบ";
-          
+
           // var getObj = oVal["ConfirmationItem"][0];
           // 
           // var key = {
@@ -367,8 +392,8 @@ sap.ui.define(
           //     Operation: oVal.ItemNo,
           //   ItemNo: oVal.ItemNo
           // }
-          
-          
+
+
           return new Promise(function (resolve, reject) {
             that._oModel.remove("/" + EntityName, {
               method: "DELETE",
@@ -383,13 +408,13 @@ sap.ui.define(
                   description: " ItemNo: " + oVal.ItemNo + msg + " สำเร็จ",
                   // key: oVal.Order + oVal.Operation + oVal.ItemNo
                 };
-                
+
                 msgList.push(message);
                 // });
                 resolve(msgList);
               },
               error: (oError) => {
-                
+
                 reject(
                   new Message({
                     message: "Error ",
@@ -438,13 +463,13 @@ sap.ui.define(
           EmpPSP: 0,
           EmpOut: 0,
           temp: true,
-          ProductQty:0,
-          ResidueQty:0,
-          SolventTemp:0,
-          LowerTemp:0,
-          UpperTemp:0,
-          Pressure:0,
-          Fraction:""
+          ProductQty: 0,
+          ResidueQty: 0,
+          SolventTemp: 0,
+          LowerTemp: 0,
+          UpperTemp: 0,
+          Pressure: 0,
+          Fraction: ""
         };
         var batchForm = Fragment.byId(
           this.createId("addBatchDialog"),
@@ -553,7 +578,7 @@ sap.ui.define(
 
 
 
-       
+
 
         var allTrue = checkValidate.every(function (value) {
           return value === true;
@@ -577,7 +602,7 @@ sap.ui.define(
         }
       },
       _FormElement: function (SForm, sIndex1, sIndex2) {
-        
+
         // 
         var feildElement = SForm.getAggregation("formContainers")
         [sIndex1].getAggregation("formElements")
@@ -612,7 +637,7 @@ sap.ui.define(
         });
 
         var runningItemNo = (highestItemNo + 1).toString().padStart(5, "0");
-        
+
         // this.oBatchDialog.getModel().setProperty("/ItemNo", runningItemNo);
         return runningItemNo;
       },
@@ -656,9 +681,9 @@ sap.ui.define(
           // return true;
         }
       },
-      
+
       statusFormatter: function (sGI, GI_CANCEL, CancelConfirm, sTemp, sEdit) {
-        
+
         if (sTemp === true) {
           return "New";
         } else {
@@ -686,9 +711,9 @@ sap.ui.define(
           }
         }
       },
-     
+
       _formatTime: function (sEvent) {
-        
+
         // Split the time string into hours, minutes, and seconds
         const [hours, minutes, seconds] = sEvent.split(":").map(Number);
 
@@ -700,7 +725,7 @@ sap.ui.define(
           ms: numericValue,
           __edmType: "Edm.Time",
         };
-        
+
         return edmTime;
       },
       _formatProcessTime: function (
@@ -710,8 +735,8 @@ sap.ui.define(
         sEndTime,
         BreakTime
       ) {
-        
-        
+
+
         if (sStartDate && sEndDate && sStartTime && sEndTime) {
           var getStartDate = this._convertDate(sStartDate);
           var getStarTime = this._convertTime(sStartTime);
@@ -725,8 +750,8 @@ sap.ui.define(
             getStarTime.minutes,
             getStarTime.seconds
           );
-          
-          
+
+
           var fullEDate = new Date(
             getEndDate.year,
             getEndDate.month,
@@ -739,8 +764,8 @@ sap.ui.define(
             BreakTime = 0;
           }
           var getBreak = BreakTime * 60000;
-          
-          
+
+
           if (sEndDate === "0000-00-00") {
             return "No enter End Date";
           } else {
@@ -807,23 +832,42 @@ sap.ui.define(
         const count = event.getParameter("total");
         getPageTitle.setText("Processing Time(" + count + ")");
       },
-      onSelectionChange: function (oEvent) {
-        var oTable = oEvent.getSource();
+      onSelectionChange: async function (oEvent) {
+        let oTable;
+        if (oEvent.getSource && oEvent.getSource()) {
+          oTable = oEvent.getSource();
+        } else {
+          oTable = oEvent;
+        }
         var aSelectedItems = oTable.getSelectedItems();
+        let getObject, BatchStatus;
+        let that = this;
         // copieObject.Confirmation === "0000000000" ||
         // copieObject.Confirmation.length === 0
 
-        aSelectedItems.forEach(function (oSelectedItem) {
+        aSelectedItems.forEach(async function (oSelectedItem) {
           var oContext = oSelectedItem.getBindingContext("TimeConPO");
-          var getApprove = oContext.getProperty("Confirmation");
-          var getCancel = oContext.getProperty("Cancelled");
-          if (getApprove === "0000000000" || getApprove.length === 0) {
-            if(getCancel === true){
+          getObject = oContext.getObject();
+          if (getObject.temp === true) {
+            getObject = getObject;
+          } else {
+            BatchStatus = await that.getBatchStatus(getObject.ItemNo, false);
+            if (BatchStatus.results.length > 0) {
+              getObject = BatchStatus.results[0];
+              console.log(BatchStatus.results[0])
+            } else {
+              getObject = getObject;
+            }
+          }
+          // var getApprove = oContext.getProperty("Confirmation");
+          // var getCancel = oContext.getProperty("Cancelled");
+          if (getObject.Confirmation === "0000000000" || getObject.Confirmation.length === 0) {
+            if (getObject.Cancelled === true) {
               oSelectedItem.setSelected(false);
             }
           } else {
             oSelectedItem.setSelected(false);
-           
+
 
           }
         });
@@ -832,12 +876,12 @@ sap.ui.define(
         var oModel = this.getView().getModel("TimeConPO");
         var tableTimeConPO = this.getView().byId("tableTimeConPO");
         var getProductDate = oModel.getProperty("/PoModel/ScheduledDate");
- 
+
         // var getDate = tableTimeConPO.getItems()[0].getBindingContext("TimeConPO").getObject().ExeStartDate;
         const year = parseInt(getProductDate.substring(0, 4), 10);
         const month = parseInt(getProductDate.substring(4, 6), 10) - 1; // Month is 0-indexed
         const day = parseInt(getProductDate.substring(6, 8), 10);
-        
+
         // Create a new Date object
         const getDate = new Date(year, month, day);
 
@@ -877,9 +921,10 @@ sap.ui.define(
       },
       _handleUpdateOdata: async function (sType) {
         var tableTimeConPO = this.getView().byId("tableTimeConPO");
+        await this.onSelectionChange(tableTimeConPO);
         // var aSelectedItems = tableTimeConPO.getItems();
         var aSelectedItems = tableTimeConPO.getSelectedItems();
-        
+
         if (sType === "Cancel") {
           var getCancel = tableTimeConPO.getSelectedItems();
           getCancel.forEach(function (oSelectedItem, index) {
@@ -921,7 +966,7 @@ sap.ui.define(
           copieObject.LowerTemp = copieObject.LowerTemp.toString();
           copieObject.UpperTemp = copieObject.UpperTemp.toString();
           copieObject.Pressure = copieObject.Pressure.toString();
-         
+
           if (sType === "Post") {
             if (
               copieObject.Confirmation === "0000000000" ||
@@ -936,7 +981,7 @@ sap.ui.define(
 
             var setEndDate = new Date(copieObject.ExeEndDate + "T00:00:00");
             var EnddateTime = new Date(setEndDate.getTime() + copieObject.ExeEndTime.ms);
-            
+
             if (StartdateTime.getTime() == EnddateTime.getTime()) {
               oMessage = {
                 title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
@@ -948,7 +993,7 @@ sap.ui.define(
               getNotis.push(oMessage);
 
             } else if (EnddateTime.getTime() < StartdateTime.getTime()) {
-              
+
               oMessage = {
                 title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
                 subtitle: "",
@@ -990,7 +1035,7 @@ sap.ui.define(
                   that.doMessageboxAction("ExeStartDate", copieObject, oSelectedObject)
                 );
               } else {
-                
+
                 if (parseInt(...copieObject.EmpOut).length > 3) {
                   oMessage = {
                     title: "รายการ: ItemNo " + oSelectedObject.ItemNo,
@@ -1038,41 +1083,41 @@ sap.ui.define(
 
 
         Promise.all(postlist)
-        .then(async function (aData) {
-          var postArray = aData.filter((element) => element !== null);
-          
-          if (postArray.length > 0) {
-            var result = await that.createOdata(
-              "ConfirmationListSet",
-              {
-                ConfirmationItem: postArray,
-              },
-              sType
-            );
-            result.forEach((msg, index) => {
-              var tempModel = that._TempModel;
-              
-              var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Operation + obj.ItemNo) === msg.key)
-              if (foudObject !== -1) {
-                tempModel.splice(foudObject, 1);
-                that._UpdateTemp(tempModel);
-              }
+          .then(async function (aData) {
+            var postArray = aData.filter((element) => element !== null);
 
-              getNotis.push(msg);
-              if (postArray.length == index + 1) {
-                that._handleRefresh(oModel);
-              }
-            });
-          } else {
-            that._handleRefresh(oModel);
-          }
-        })
-        .catch(function (err) {
-          
-        });
+            if (postArray.length > 0) {
+              var result = await that.createOdata(
+                "ConfirmationListSet",
+                {
+                  ConfirmationItem: postArray,
+                },
+                sType
+              );
+              result.forEach((msg, index) => {
+                var tempModel = that._TempModel;
+
+                var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Operation + obj.ItemNo) === msg.key)
+                if (foudObject !== -1) {
+                  tempModel.splice(foudObject, 1);
+                  that._UpdateTemp(tempModel);
+                }
+
+                getNotis.push(msg);
+                if (postArray.length == index + 1) {
+                  that._handleRefresh(oModel);
+                }
+              });
+            } else {
+              that._handleRefresh(oModel);
+            }
+          })
+          .catch(function (err) {
+
+          });
 
 
-    
+
       },
       doMessageboxAction: function (sType, item, oSelectedObject) {
 
@@ -1162,7 +1207,7 @@ sap.ui.define(
         var oContext = oButton.getBindingContext("TimeConPO");
         var oData = oContext.getObject();
 
-        
+
         var that = this;
         MessageBox.warning(
           "คุณแน่ใจที่จะ Cancel รายการ ItemNo:" + oData.ItemNo,
@@ -1179,9 +1224,9 @@ sap.ui.define(
                   OperationActivityNo: oData.Operation,
                   ItemNo: oData.ItemNo,
                   Cancelled: true,
-                  ClrCancelled:false,
+                  ClrCancelled: false,
                 };
-                
+
 
                 that._oModel.create(
                   "/CancelDocumentSet",
@@ -1190,7 +1235,7 @@ sap.ui.define(
                   },
                   {
                     success: function (data) {
-                      
+
                       Object.entries(data.ItemSet.results).forEach(
                         ([key, val]) => {
                           var type, msg, description;
@@ -1229,7 +1274,7 @@ sap.ui.define(
           }
         );
       },
-      onDelete: function (oEvent) {
+      onDelete: async function (oEvent) {
 
         var oModel = this.getView().getModel("TimeConPO");
         var getNotis = oModel.getProperty("/messageNoti");
@@ -1240,68 +1285,84 @@ sap.ui.define(
         // var getApprove = oCell.getProperty("Confirmation");
         // if (getApprove == "0000000000" || getApprove == "") {
         var that = this;
-        
-        if (getObject.Confirmation === "0000000000" || getObject.Confirmation.length === 0 || getObject.Cancelled === false) {
-          MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getObject.ItemNo, {
-            actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
-            emphasizedAction: MessageBox.Action.OK,
-            onClose: async function (sAction) {
-              if (sAction === "OK") {
-                var copieObject = {
-                  ...getObject,
-                };
 
-                // copieObject.DeleteFlag = true;
-                if (copieObject.temp === true) {
-                  var tempKey = copieObject.Order + copieObject.Operation + copieObject.ItemNo;
-                  var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Operation + obj.ItemNo) === tempKey)
-                  tempModel.splice(foudObject, 1);
-                  that._UpdateTemp(tempModel);
-                  getNotis.push({
-                    title: "รายการ: " + getObject.ItemNo,
-                    subtitle: "",
-                    type: MessageType.Success,
-                    message: "ลบสำเร็จ",
-                    description:
-                      "รายการ: " + getObject.ItemNo + "ลบสำเร็จ",
-                  });
-                  // oModel.refresh(true)
-                  that._handleRefresh(oModel);
+        if (getObject.temp === true) {
+          getObject = getObject;
 
-                } else {
-                  var iIndexToRemove = ComponentList.findIndex(function (item) {
-                    return item === getObject;
-                  });
-                  if (iIndexToRemove !== -1) {
-                    ComponentList.splice(iIndexToRemove, 1);
-                    oModel.setProperty("/ComponentList", ComponentList);
-                    var setPathDelete = "ConfirmationListSet(Order='" + getObject.Order +
-                      "',Operation='" + getObject.Operation +
-                      "',ItemNo='" + getObject.ItemNo + "')";
-                    var result = await that.createOdata(
-                      setPathDelete,
-                      getObject,
-                      "Delete"
-                    );
+        } else {
+          const BatchStatus = await that.getBatchStatus(getObject.ItemNo, false);
+          if (BatchStatus.results.length > 0) {
+            getObject = BatchStatus.results[0];
+          }
+        }
+        console.log(getObject)
+        if (getObject.Confirmation.length === 0) {
+          MessageBox.warning("รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถลบได้");
+        } else {
+          if (getObject.Confirmation !== "0000000000" || getObject.Cancelled === true) {
+            MessageBox.warning("รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถลบได้");
 
-                    getNotis.push(result[0])
+          } else {
+
+            MessageBox.warning("คุณแน่ใจที่จะลบรายการ" + getObject.ItemNo, {
+              actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+              emphasizedAction: MessageBox.Action.OK,
+              onClose: async function (sAction) {
+                if (sAction === "OK") {
+                  var copieObject = {
+                    ...getObject,
+                  };
+
+                  if (copieObject.temp === true) {
+                    var tempKey = copieObject.Order + copieObject.Operation + copieObject.ItemNo;
+                    var foudObject = tempModel.findIndex(obj => (obj.Order + obj.Operation + obj.ItemNo) === tempKey)
+                    tempModel.splice(foudObject, 1);
+                    that._UpdateTemp(tempModel);
+                    getNotis.push({
+                      title: "รายการ: " + getObject.ItemNo,
+                      subtitle: "",
+                      type: MessageType.Success,
+                      message: "ลบสำเร็จ",
+                      description:
+                        "รายการ: " + getObject.ItemNo + "ลบสำเร็จ",
+                    });
+                    // oModel.refresh(true)
                     that._handleRefresh(oModel);
-                    // that._handleUpdateOdata("Delete");
+
+                  } else {
+                    var iIndexToRemove = ComponentList.findIndex(function (item) {
+                      return item === getObject;
+                    });
+                    if (iIndexToRemove !== -1) {
+                      ComponentList.splice(iIndexToRemove, 1);
+                      oModel.setProperty("/ComponentList", ComponentList);
+                      var setPathDelete = "ConfirmationListSet(Order='" + getObject.Order +
+                        "',Operation='" + getObject.Operation +
+                        "',ItemNo='" + getObject.ItemNo + "')";
+                      var result = await that.createOdata(
+                        setPathDelete,
+                        getObject,
+                        "Delete"
+                      );
+
+                      getNotis.push(result[0])
+                      that._handleRefresh(oModel);
+                      // that._handleUpdateOdata("Delete");
+
+                    }
+
 
                   }
 
 
                 }
+              },
+            });
 
 
-              }
-            },
-          });
-        } else {
-          MessageBox.warning("รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถลบได้");
-
-
+          }
         }
+
 
         // var getDelete = oEvent.getParameters("listItem").listItem;
         // var getpath = getDelete.getBindingContext("TimeConPO").getObject();
@@ -1364,7 +1425,7 @@ sap.ui.define(
             new Filter("Description", FilterOperator.Contains, sValue)
           );
           oFilter = new sap.ui.model.Filter(oFilter, false);
-        }else if(oDailogName == "Fraction"){
+        } else if (oDailogName == "Fraction") {
           oFilter.push(new Filter("Fraction", FilterOperator.Contains, sValue))
         }
 
@@ -1379,7 +1440,7 @@ sap.ui.define(
         // var oBinding = oEvent.getParameter("itemsBinding");
         // oBinding.filter(oFilter);
       },
-      onLiveChange: function(oEvent){
+      onLiveChange: function (oEvent) {
         var input = oEvent.getSource();
 
         input.setValue(input.getValue().toUpperCase());
@@ -1394,7 +1455,7 @@ sap.ui.define(
           getInputValue = oEvent.getParameter("value");
           oInput.setValue(getInputValue);
         }
-        batchDialogModel.setProperty("/ActWorkCenter",getInputValue);
+        batchDialogModel.setProperty("/ActWorkCenter", getInputValue);
       },
       onChangeFraction: function (oEvent) {
         var oInput = oEvent.getSource();
@@ -1406,7 +1467,7 @@ sap.ui.define(
           getInputValue = oEvent.getParameter("value");
           oInput.setValue(getInputValue);
         }
-        batchDialogModel.setProperty("/Fraction",getInputValue);
+        batchDialogModel.setProperty("/Fraction", getInputValue);
       },
       _onFilterConfirm: function (oEvent, oDailogName) {
         var oSelectedItem = oEvent.getParameter("selectedContexts");
@@ -1416,14 +1477,14 @@ sap.ui.define(
           return;
         }
         var getBatchObj = oSelectedItem[0].getObject();
-        if(oDailogName === "Fraction"){
+        if (oDailogName === "Fraction") {
           batchDialogModel.setProperty("/Fraction", getBatchObj.Fraction);
 
-        }else if (oDailogName === "WC"){
+        } else if (oDailogName === "WC") {
           batchDialogModel.setProperty("/ActWorkCenter", getBatchObj.WorkCenter);
 
         }
-        
+
       },
       _handleRefresh: function (oModel) {
         oModel.refresh(true);
@@ -1472,27 +1533,36 @@ sap.ui.define(
           batchDialogModel.setProperty("/ExeStartDate", fullDate);
         }
       },
-      _onItemPress: function (oEvent) {
+      _onItemPress: async function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("TimeConPO");
         var batchForm = Fragment.byId(
           this.createId("BatchDialog"),
           "batchForm"
         );
-        var getApprove = oCell.getProperty("Confirmation");
-        // console.log(getApprove)
+        let getObject = oCell.getObject();
+        if (getObject.temp === true) {
+          getObject = getObject;
 
-        var getCancel = oCell.getProperty("Cancelled");
+        } else {
+          const BatchStatus = await this.getBatchStatus(getObject.ScreenType, getObject.ItemNo, false);
+          if (BatchStatus.results.length > 0) {
+            getObject = BatchStatus.results[0];
+          }
+        }
+
+        // var getApprove = oCell.getProperty("Confirmation");
+        // var getCancel = oCell.getProperty("Cancelled");
         var checkEdit = false;
-        if(getApprove === "0000000000" || getApprove === ""){
+        if (getObject.Confirmation === "0000000000" || getObject.Confirmation === "") {
           checkEdit = true;
-        }else{
-          if(getCancel === false){
+        } else {
+          if (getObject.Cancelled === false) {
             checkEdit = false;
-          }else if(getCancel === true){
+          } else if (getObject.Cancelled === true) {
             checkEdit = true;
           }
         }
-       
+
         if (checkEdit === true) {
           var getFormat = this._setFormatForm(oCell, "Edit");
 
@@ -1795,7 +1865,7 @@ sap.ui.define(
               }),
               fields: [
                 new Input({
-                  name:oValForm.valueID,
+                  name: oValForm.valueID,
                   value: {
                     path: "/EmpPSP", type: 'sap.ui.model.type.Integer'
                   },
@@ -1833,7 +1903,7 @@ sap.ui.define(
               }),
               fields: [
                 new Input({
-                  name:oValForm.valueID,
+                  name: oValForm.valueID,
                   value: {
                     path: "/EmpOut", type: 'sap.ui.model.type.Integer'
                   },
@@ -1877,190 +1947,190 @@ sap.ui.define(
               ],
             });
             break;
-            case "ProductQty":
-              result = new FormElement({
-                label: new Label({
-                  text: oValForm.label,
+          case "ProductQty":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  name: oValForm.valueID,
+                  value: {
+                    path: "/ProductQty",
+                    type: 'sap.ui.model.type.Float',
+                    formatOptions: customFormat.formatComma(),
+                  },
+                  change: this.ChageTemp.bind(this),
+                  description: "L",
+                  fieldWidth: "60%",
+                  editable: true,
                 }),
-                fields: [
-                  new Input({
-                    name:oValForm.valueID,
-                    value: {
-                      path: "/ProductQty",
-                      type: 'sap.ui.model.type.Float',
-                      formatOptions: customFormat.formatComma(),
-                    },
-                    change: this.ChageTemp.bind(this),
-                    description: "L",
-                    fieldWidth: "60%",
-                    editable: true,
-                  }),
-                ],
-              });
-              break;
-              case "ResidueQty":
-                result = new FormElement({
-                  label: new Label({
-                    text: oValForm.label,
-                  }),
-                  fields: [
-                    new Input({
-                      name:oValForm.valueID,
-                      value: {
-                        path: "/ResidueQty",
-                       type: 'sap.ui.model.type.Float',
-                       formatOptions: customFormat.formatComma(),
-                      },
-                      change: this.ChageTemp.bind(this),
-                      description: "L",
-                      fieldWidth: "60%",
-                      editable: true,
-                    }),
-                  ],
-                });
-                break;
-                case "SolventTemp":
-                  result = new FormElement({
-                    label: new Label({
-                      text: oValForm.label,
-                    }),
-                    fields: [
-                      new Input({
-                        name:oValForm.valueID,
-                        value: {
-                          path: "/SolventTemp",
-                          type: 'sap.ui.model.type.Float',
-                          formatOptions: customFormat.formatComma1Digit(),
-                        },
-                        // type :"Number",
-                        change: this.ChageTemp.bind(this),
-                        description: "C",
-                        fieldWidth: "60%",
-                        editable: true,
-                      }),
-                    ],
-                  });
-                  break;
-                  case "LowerTemp":
-                    result = new FormElement({
-                      label: new Label({
-                        text: oValForm.label,
-                      }),
-                      fields: [
-                        new Input({
-                          name:oValForm.valueID,
-                          value: {
-                            path: "/LowerTemp",
-                            type: 'sap.ui.model.type.Float',
-                            formatOptions: customFormat.formatComma1Digit(),
-                          },
-                          // type :"Number",
-                          change: this.ChageTemp.bind(this),
-                          description: "C",
-                          fieldWidth: "60%",
-                          editable: true,
-                        }),
-                      ],
-                    });
-                    break;
-                    case "UpperTemp":
-                      result = new FormElement({
-                        label: new Label({
-                          text: oValForm.label,
-                        }),
-                        fields: [
-                          new Input({
-                            name:oValForm.valueID,
-                            value: {
-                              path: "/UpperTemp",
-                              type: 'sap.ui.model.type.Float',
-                              formatOptions: customFormat.formatComma1Digit(),
-                            },
-                            // type :"Number",
-                            change: this.ChageTemp.bind(this),
-                            description: "C",
-                            fieldWidth: "60%",
-                            editable: true,
-                          }),
-                        ],
-                      });
-                      break;
-                      case "Pressure":
-                        result = new FormElement({
-                          label: new Label({
-                            text: oValForm.label,
-                          }),
-                          fields: [
-                            new Input({
-                              name:oValForm.valueID,
-                              value: {
-                                path: "/Pressure",
-                                type: 'sap.ui.model.type.Float',
-                                formatOptions: customFormat.formatComma2Digit(),
-                                // formatter: function (sValue) {
-                                //   return parseInt(sValue);
-                                // },
-                              },
-                              // type :"Number",
-                              change: this.ChageTemp.bind(this),
-                              description: "Barg",
-                              fieldWidth: "60%",
-                              editable: true,
-                            }),
-                          ],
-                        });
-                        break;
-                        case "Fraction":
-                          oInputHelp = new Input({
-                            showValueHelp: true,
-                            showSuggestion: true,
-                            suggestionItems: {
-                              path: "TimeConPO>/FractionList",
-                              template: new sap.ui.core.Item({
-                                text: "{TimeConPO>Fraction}",
-                              }),
-                            },
-                            valueHelpRequest: this.onValueHelpFraction.bind(this),
-                            value: {
-                              path: "/Fraction",
-                            },
-                            valueLiveUpdate: true,
-                            showClearIcon: true,
-                            suggestionItemSelected: function (oEvent) {
-                              this.onChangeFraction(oEvent);
-                            }.bind(this),
-                            liveChange: function (oEvent) {
-                              this.onChangeFraction(oEvent);
-                            }.bind(this),
-                            change: function (oEvent) {
-                              this.onChangeFraction(oEvent);
-                            }.bind(this),
-                          });
-                          result = new FormElement({
-                            label: new Label({
-                              text: oValForm.label,
-                            }),
-                            fields: [oInputHelp],
-                          });
-              
-                          break;
+              ],
+            });
+            break;
+          case "ResidueQty":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  name: oValForm.valueID,
+                  value: {
+                    path: "/ResidueQty",
+                    type: 'sap.ui.model.type.Float',
+                    formatOptions: customFormat.formatComma(),
+                  },
+                  change: this.ChageTemp.bind(this),
+                  description: "L",
+                  fieldWidth: "60%",
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "SolventTemp":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  name: oValForm.valueID,
+                  value: {
+                    path: "/SolventTemp",
+                    type: 'sap.ui.model.type.Float',
+                    formatOptions: customFormat.formatComma1Digit(),
+                  },
+                  // type :"Number",
+                  change: this.ChageTemp.bind(this),
+                  description: "C",
+                  fieldWidth: "60%",
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "LowerTemp":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  name: oValForm.valueID,
+                  value: {
+                    path: "/LowerTemp",
+                    type: 'sap.ui.model.type.Float',
+                    formatOptions: customFormat.formatComma1Digit(),
+                  },
+                  // type :"Number",
+                  change: this.ChageTemp.bind(this),
+                  description: "C",
+                  fieldWidth: "60%",
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "UpperTemp":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  name: oValForm.valueID,
+                  value: {
+                    path: "/UpperTemp",
+                    type: 'sap.ui.model.type.Float',
+                    formatOptions: customFormat.formatComma1Digit(),
+                  },
+                  // type :"Number",
+                  change: this.ChageTemp.bind(this),
+                  description: "C",
+                  fieldWidth: "60%",
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "Pressure":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  name: oValForm.valueID,
+                  value: {
+                    path: "/Pressure",
+                    type: 'sap.ui.model.type.Float',
+                    formatOptions: customFormat.formatComma2Digit(),
+                    // formatter: function (sValue) {
+                    //   return parseInt(sValue);
+                    // },
+                  },
+                  // type :"Number",
+                  change: this.ChageTemp.bind(this),
+                  description: "Barg",
+                  fieldWidth: "60%",
+                  editable: true,
+                }),
+              ],
+            });
+            break;
+          case "Fraction":
+            oInputHelp = new Input({
+              showValueHelp: true,
+              showSuggestion: true,
+              suggestionItems: {
+                path: "TimeConPO>/FractionList",
+                template: new sap.ui.core.Item({
+                  text: "{TimeConPO>Fraction}",
+                }),
+              },
+              valueHelpRequest: this.onValueHelpFraction.bind(this),
+              value: {
+                path: "/Fraction",
+              },
+              valueLiveUpdate: true,
+              showClearIcon: true,
+              suggestionItemSelected: function (oEvent) {
+                this.onChangeFraction(oEvent);
+              }.bind(this),
+              liveChange: function (oEvent) {
+                this.onChangeFraction(oEvent);
+              }.bind(this),
+              change: function (oEvent) {
+                this.onChangeFraction(oEvent);
+              }.bind(this),
+            });
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [oInputHelp],
+            });
+
+            break;
         }
         return result;
       },
-      ChageTemp:function (oEvent) {
+      ChageTemp: function (oEvent) {
         var input = oEvent.getSource();
         var getName = input.getName();
         var getValue = oEvent.getParameter("value");
         var sNewValue;
         console.log(getName)
-        if(getName === "ProductQty" || getName === "ResidueQty"){
+        if (getName === "ProductQty" || getName === "ResidueQty") {
           sNewValue = oEvent.getParameter("value").replace(/[^0-9.]/g, '');
           // getValue.replace(/[^0-9.]/g, '');
-        }else{
-          if(getName === "Pressure"){
+        } else {
+          if (getName === "Pressure") {
             sNewValue = parseFloat(getValue).toFixed(2);
 
-          }else{
+          } else {
             sNewValue = parseFloat(getValue).toFixed(1);
 
           }
@@ -2075,7 +2145,7 @@ sap.ui.define(
         }
         input.setValue(sNewValue);
       },
-      
+
       liveChangeEmp: function (oEvent) {
         var input = oEvent.getSource();
         var value = input.getValue();

@@ -415,7 +415,12 @@ sap.ui.define(
       },
 
       onSelectionChange: async function (oEvent) {
-        var oTable = oEvent.getSource();
+        let  oTable;
+        if(oEvent.getSource &&  oEvent.getSource()){
+          oTable = oEvent.getSource();
+        }else{
+          oTable = oEvent;
+        }
         var aSelectedItems = oTable.getSelectedItems();
         let getObject, BatchStatus;
         let that = this;
@@ -2549,6 +2554,7 @@ sap.ui.define(
 
       _handleUpdateOdata: async function (oType) {
         var getList = this.getView().byId("tableGRBatchUsed");
+         await this.onSelectionChange(getList);
         var aSelectedItems = getList.getSelectedItems();
         var oModel = this.getView().getModel("GRBatchUsed");
         oModel.setProperty("/messageNoti", []);
