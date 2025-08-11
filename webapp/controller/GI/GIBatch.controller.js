@@ -1088,9 +1088,9 @@ sap.ui.define(
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
             //F*
             if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01" || this._PassDB.MRPController.startsWith("F")) {
-              setDQty = await this.getDefaultQty(this._PassDB, "Package");
+              // setDQty = await this.getDefaultQty(this._PassDB, "Package");
             } else if (this._PassDB.MRPController.startsWith("I") || this._PassDB.MRPController.startsWith("R")) {
-              setDQty = await this.getDefaultQty(this._PassDB, "Blend");
+              // setDQty = await this.getDefaultQty(this._PassDB, "Blend");
 
             }
           }
