@@ -442,9 +442,9 @@ sap.ui.define(
           new Filter("Material", "EQ", this._PCId),
           new Filter("OrderItem", "EQ", this._PassDB.OrderItem),
           // new Filter("ScreenType", "EQ", "03"),
-          
+
           // new Filter("ItemNo", "EQ", "00001"),
-          	
+
         ];
         let filterHelpBatch = [
           new Filter("Plant", "EQ", this._PlantId),
@@ -552,8 +552,8 @@ sap.ui.define(
             const sLocDB = results[0].results;
             const batchDB = results[1].results;
 
-        
-            let setLocDB,setBatchDB;
+
+            let setLocDB, setBatchDB;
             console.log(that._ListPO)
             if (that._ListPO.GetSloc === true) {
               const referenceSet = new Set(slocMap.map(item => item.StorageLocation));
@@ -726,30 +726,30 @@ sap.ui.define(
           });
       },
 
-      getBatchStatus: async function (sScreenType,sItemNo,sType) {
-         const oFilter = [
+      getBatchStatus: async function (sScreenType, sItemNo, sType) {
+        const oFilter = [
           new Filter("Order", "EQ", this._currentPO),
           new Filter("TransType", "EQ", "01"),
           new Filter("Material", "EQ", this._PCId),
           new Filter("OrderItem", "EQ", this._PassDB.OrderItem),
-      
-          	
-        ];
-        if(sType === true){
 
-        }else{
-          oFilter.push( new Filter("ScreenType", "EQ", sScreenType));
-          oFilter.push( new Filter("ItemNo", "EQ", sItemNo));
+
+        ];
+        if (sType === true) {
+
+        } else {
+          oFilter.push(new Filter("ScreenType", "EQ", sScreenType));
+          oFilter.push(new Filter("ItemNo", "EQ", sItemNo));
         }
-     
+
         //110000003794
-          try {
-            const getItemBatch = await this.fetchOdata("ZPPE002LogSet", oFilter);
-            return getItemBatch;
-          } catch (err) {
-            console.error('Error:', err);
-            return { results: [] }; // Return an empty array if there's an error
-          }
+        try {
+          const getItemBatch = await this.fetchOdata("ZPPE002LogSet", oFilter);
+          return getItemBatch;
+        } catch (err) {
+          console.error('Error:', err);
+          return { results: [] }; // Return an empty array if there's an error
+        }
 
       },
       setPlanBiding: async function (sModel) {
@@ -938,40 +938,40 @@ sap.ui.define(
         });
       },
 
-      onSelectionChange:async function (oEvent) {
-        let  oTable;
-        if(oEvent.getSource &&  oEvent.getSource()){
+      onSelectionChange: async function (oEvent) {
+        let oTable;
+        if (oEvent.getSource && oEvent.getSource()) {
           oTable = oEvent.getSource();
-        }else{
+        } else {
           oTable = oEvent;
         }
         var aSelectedItems = oTable.getSelectedItems();
-        let getObject,BatchStatus;
+        let getObject, BatchStatus;
         let that = this;
 
-         aSelectedItems.forEach(async function (oSelectedItem) {
+        aSelectedItems.forEach(async function (oSelectedItem) {
           var oContext = oSelectedItem.getBindingContext("GIBatch");
-           getObject =  oContext.getObject();
-           if(getObject.temp === true){
-             getObject = getObject;
-           }else{
-              BatchStatus = await that.getBatchStatus(getObject.ScreenType,getObject.ItemNo,false);
-            if(BatchStatus.results.length > 0){
+          getObject = oContext.getObject();
+          if (getObject.temp === true) {
+            getObject = getObject;
+          } else {
+            BatchStatus = await that.getBatchStatus(getObject.ScreenType, getObject.ItemNo, false);
+            if (BatchStatus.results.length > 0) {
               getObject = BatchStatus.results[0];
-            }else{
+            } else {
               getObject = getObject;
             }
-           }
-         
+          }
+
           if (getObject.GI === true || getObject.GI_CANCEL === true) {
             oSelectedItem.setSelected(false);
-          }else{
+          } else {
           }
         });
- 
- 
+
+
       },
-      _onItemPress:async function (oEvent) {
+      _onItemPress: async function (oEvent) {
         var oCell = oEvent.getSource().getBindingContext("GIBatch");
         var batchForm = Fragment.byId(
           this.createId("BatchDialog"),
@@ -986,21 +986,21 @@ sap.ui.define(
 
         // var getApprove = oCell.getProperty("GI");
         // var getCanncel = oCell.getProperty("GI_CANCEL"); 
-        let getObject =  oCell.getObject();
-        if(getObject.temp === true){
-           getObject = getObject;
+        let getObject = oCell.getObject();
+        if (getObject.temp === true) {
+          getObject = getObject;
 
-        }else{
-        const BatchStatus = await this.getBatchStatus(getObject.ScreenType,getObject.ItemNo,false);
-          if(BatchStatus.results.length > 0){
+        } else {
+          const BatchStatus = await this.getBatchStatus(getObject.ScreenType, getObject.ItemNo, false);
+          if (BatchStatus.results.length > 0) {
             getObject = BatchStatus.results[0];
           }
         }
-   
 
 
 
-        if (getObject.GI === true || getObject.GI_CANCEL  === true) {
+
+        if (getObject.GI === true || getObject.GI_CANCEL === true) {
           MessageBox.warning(
             "รายการนี้มีการนำไปออกเอกสารแล้วไม่สามารถแก้ไขได้"
           );
@@ -1501,6 +1501,7 @@ sap.ui.define(
 
         var checkValidate = [];
         var checkTolerance = [];
+        let checkSlocPackge = true;
         // var upDateAll = [];
         Object.entries(BatchObj).forEach(async ([key, val], index) => {
           val.MeterBefore = parseFloat(val.MeterBefore);
@@ -1565,16 +1566,27 @@ sap.ui.define(
               StroageLocation.setValueState("None");
               checkValidate.push(true);
             } else {
-              StroageLocation.setValueState("Error");
-              StroageLocation.setValueStateText("ไม่มี Location. นี้ในรายการ");
-              checkValidate.push(false);
+              if (val.Material.startsWith("P") || val.Material.startsWith("Q") || val.Material.startsWith("U")) {
+                // StroageLocation.setValueState("Error");
+                // StroageLocation.setValueStateText("โปรดระบุ Sloc");
+                checkSlocPackge = false;
+                // checkValidate.push(false);
+              } else {
+                StroageLocation.setValueState("Error");
+                StroageLocation.setValueStateText("ไม่มี Location. นี้ในรายการ");
+                checkValidate.push(false);
+              }
+
             }
 
           } else {
+
+            //แก้ให้ สามารถส่งได้ถึงแม้จะไม่กรอก sloc แต่ต้อขึ้น warning เตือน
             if (val.Material.startsWith("P") || val.Material.startsWith("Q") || val.Material.startsWith("U")) {
-              StroageLocation.setValueState("Error");
-              StroageLocation.setValueStateText("โปรดระบุ Sloc");
-              checkValidate.push(false);
+              // StroageLocation.setValueState("Error");
+              // StroageLocation.setValueStateText("โปรดระบุ Sloc");
+              checkSlocPackge = false;
+              // checkValidate.push(false);
             }
           }
 
@@ -1765,7 +1777,8 @@ sap.ui.define(
         var that = this;
 
         var Tolerance = checkTolerance.find(obj => obj.check === true);
-
+        console.log(Tolerance);
+        // checkSlocPackge
         if (Tolerance) {
 
           let formatText = "<ul>";
@@ -1786,7 +1799,23 @@ sap.ui.define(
             }
           });
         } else {
-          that._createBatch(checkValidate, BatchObj, oModel, sType);
+          if (checkSlocPackge === false) {
+            MessageBox.warning("ยืนยันที่จะส่งรายการนี้โดยไม่ระบุ Sloc หรือไม่", {
+              actions: ["Add", MessageBox.Action.CANCEL],
+              emphasizedAction: "Add",
+              // details: "ยืนยันที่จะส่งรายการนี้โดยไม่ระบุ Sloc หรือไม่",
+              onClose: function (sAction) {
+                if (sAction === "Add") {
+                  that._createBatch(checkValidate, BatchObj, oModel, sType);
+
+                } else {
+                }
+              }
+            });
+
+          } else {
+            that._createBatch(checkValidate, BatchObj, oModel, sType);
+          }
         }
 
 
@@ -6804,13 +6833,13 @@ sap.ui.define(
         // if (this.CheckMapSloc === true) {
 
         // } else {
- 
+
         // }
 
-           oFilter.push(
-            new Filter("ProductCode", FilterOperator.Contains, Material)
-          );
-          oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
+        oFilter.push(
+          new Filter("ProductCode", FilterOperator.Contains, Material)
+        );
+        oFilter.push(new Filter("URStock", FilterOperator.NE, "0.000"));
 
         var sInputValue = oEvent.getSource().getValue();
         this._StroageDialog.then(function (oDialog) {
@@ -7325,7 +7354,7 @@ sap.ui.define(
         tableGIBatch.setMode("Delete");
 
       },
-      onDelete:async function (oEvent) {
+      onDelete: async function (oEvent) {
         var oModel = this.getView().getModel("GIBatch");
         var getNotis = oModel.getProperty("/messageNoti");
         var getDelete = oEvent.getParameters("listItem").listItem;
@@ -7334,19 +7363,19 @@ sap.ui.define(
 
         var that = this;
 
-        if(getObject.temp === true){
-           getObject = getObject;
-          
-        }else{
-         const BatchStatus = await that.getBatchStatus(getObject.ScreenType,getObject.ItemNo,false);
-          if(BatchStatus.results.length > 0){
+        if (getObject.temp === true) {
+          getObject = getObject;
+
+        } else {
+          const BatchStatus = await that.getBatchStatus(getObject.ScreenType, getObject.ItemNo, false);
+          if (BatchStatus.results.length > 0) {
             getObject = BatchStatus.results[0];
           }
         }
 
-        
 
-    
+
+
 
 
         if (getObject.GI === true || getObject.GI_CANCEL === true) {
