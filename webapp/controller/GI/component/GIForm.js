@@ -85,6 +85,27 @@ sap.ui.define([], function () {
       headerText: false,
       visibleTable: false,
     },
+    {
+      label: "Requirement Qty",
+      valueID: "RequirementQty",
+      unit: true,
+      headerText: false,
+      visibleTable: false,
+    },
+    {
+      label: "Plan from GR",
+      valueID: "PlanGR",
+      unit: true,
+      headerText: false,
+      visibleTable: false,
+    },
+    {
+      label: "Plan from Damage,Other",
+      valueID: "PlanDamage",
+      unit: true,
+      headerText: false,
+      visibleTable: false,
+    },
     // {
     //   label: "Requirement Qty",
     //   valueID: "RequirementQty",
@@ -142,8 +163,8 @@ sap.ui.define([], function () {
       headerText: false,
       visibleTable: true,
     },
-  
-    
+
+
     {
       label: "CreateBy",
       valueID: "CreateBy",
@@ -212,7 +233,7 @@ sap.ui.define([], function () {
       headerText: false,
       visibleTable: true,
     },
-    
+
     {
       label: "Density @30",
       valueID: "Density30",
@@ -349,7 +370,7 @@ sap.ui.define([], function () {
       headerText: "Net Weight",
       visibleTable: false,
     },
- 
+
     {
       label: "L/G",
       valueID: "GainLoss",
@@ -379,7 +400,7 @@ sap.ui.define([], function () {
       headerText: "Net Weight",
       visibleTable: true,
     },
-  
+
 
     {
       label: "CreateBy",
@@ -573,7 +594,7 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
 
-    
+
     {
       label: "CreateBy",
       valueID: "CreateBy",
@@ -669,7 +690,7 @@ sap.ui.define([], function () {
       headerText: false,
       visibleTable: false,
     },
-    
+
     {
       label: "Before Used",
       valueID: "MeterBefore",
@@ -728,7 +749,7 @@ sap.ui.define([], function () {
       visibleTable: true,
     },
 
-    
+
     {
       label: "CreateBy",
       valueID: "CreateBy",
@@ -761,19 +782,19 @@ sap.ui.define([], function () {
       } else {
         setDefault = MRP;
       }
-      
+
       var Form = [];
       switch (setDefault) {
         case "R01":
         case "01":
           Form.push({ form: BaseOil, default: "01" });
           break;
-      
+
         case "R02":
         case "03":
           Form.push({ form: Additive, default: "03" });
           break;
-      
+
         case "P01":
         case "S01":
         case "I01":
@@ -781,11 +802,11 @@ sap.ui.define([], function () {
         case "04":
           Form.push({ form: Packaging, default: "04" });
           break;
-      
+
         case "02":
           Form.push({ form: Mass, default: "02" });
           break;
-      
+
         default:
           if (setDefault.startsWith("F")) {
             Form.push({ form: Packaging, default: "04" });
