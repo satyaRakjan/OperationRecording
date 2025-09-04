@@ -1351,7 +1351,6 @@ sap.ui.define(
                 },
               });
             } else {
-              console.log(getCONT)
               oModel.setProperty("/UpdateStatus/CONT", getCONT);
               oModel.refresh(true);
               // getState.getSource().setState(getCONT)
@@ -1364,7 +1363,61 @@ sap.ui.define(
 
 
       },
+      onFinalFlage : async function (oEvent) {
+         const oModel = this.getView().getModel("DetailPo");
+        const getCONT = oModel.getProperty("/UpdateStatusTemp/CONT");
+        const getState = oEvent.getParameter("state");
+        // var getState = oEvent.getSource().getState();
+        var that = this;
+        var setOrder = this._PassDB.ProductionOrder;
+        if (this._Combine === " ") {
+        } else {
+          setOrder = this._Combine;
 
+        }
+
+        var object = {
+          ProductionOrder: setOrder,
+          CONT: getState,
+        }
+
+        MessageBox.warning("คุณแน่ใจที่จะส่ง Filling  Status หรือไม่", {
+          actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
+          emphasizedAction: MessageBox.Action.OK,
+          onClose: function (sAction) {
+            if (sAction === "OK") {
+
+              that._oModel.create("/UpdateStatusSet", object, {
+                success: (oData, res) => {
+                  console.log(oData)
+                  if (oData.Return.Type === "S") {
+                    MessageBox.success("อัพเดทสำเร็จ");
+                  } else {
+                    MessageBox.error(oData.Return.Message);
+                  }
+
+                  that._refresOdata();
+                },
+                error: (oError) => {
+                  MessageBox.error("อัพเดทไม่สำเร็จ");
+                  console.error(oError);
+                  oModel.setProperty("/UpdateStatus/CONT", getCONT);
+                  oModel.refresh(true);
+                },
+              });
+            } else {
+              // oModel.setProperty("/UpdateStatus/CONT", getCONT);
+              // oModel.refresh(true);
+              // getState.getSource().setState(getCONT)
+
+
+            }
+          },
+          dependentOn: this.getView()
+        });
+
+
+      },
       onListPress: async function (oEvent) {
         const label = oEvent.getSource().getLabel();
         var getID = oEvent.getSource().getId();
