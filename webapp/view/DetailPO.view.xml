@@ -64,8 +64,8 @@
                         <HBox id="_IDGenHBox5" alignItems="Center" justifyContent="Start"  visible="{= ${DetailPo>/ProductionOrder/OrderType} ===  'FL01'}">
                             <Text id="_IDGenTitle2" class="sapThemeFontSize HeadetTextSize" text="Final:"/>
                             <!-- <Text id="_IDGenText16" text="{= ${DetailPo>/UpdateStatus/CONT} === true ? 'Continue' : 'First' }" class="sapUiTinyMarginBegin" />             -->
-                            <CheckBox id="CheckBoxDetail" selected="{= ${DetailPo>/ProductionOrder/FinalFlag} === true ? true : false }" select="onFinalFlage"/>
-                        
+                            <CheckBox id="CheckBoxDetail" selected="{DetailPo>/UpdateStatus/FinalFlag}" select="onFinalFlag"/>
+                         <!-- change="onSwitchChange" -->
                         </HBox>
 
                         <FlexBox id="_IDGenFlexBox5" alignItems="Center" justifyContent="SpaceBetween"  visible="{= ${DetailPo>/ProductionOrder/OrderType} ===  'FL01'}">
@@ -135,7 +135,7 @@
                         <HBox id="_IDGenHBox76" alignItems="Center" justifyContent="Start"  visible="{= ${DetailPo>/ProductionOrder/OrderType} ===  'FL01'}">
                             <Text id="_IDGenTitle23" class="sapThemeFontSize HeadetTextSize" text="Final:"/>
                             <!-- <Text id="_IDGenText16" text="{= ${DetailPo>/UpdateStatus/CONT} === true ? 'Continue' : 'First' }" class="sapUiTinyMarginBegin" />             -->
-                            <CheckBox id="CheckBoxDetail2" selected="{= ${DetailPo>/ProductionOrder/FinalFlag} === true ? true : false }" select="onFilnalFlage" />
+                            <CheckBox id="CheckBoxDetail2" selected="{DetailPo>/UpdateStatus/FinalFlag}" select="onFinalFlag" />
                         
                         </HBox>
 

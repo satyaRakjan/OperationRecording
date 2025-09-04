@@ -1092,7 +1092,6 @@
                 <Property Name="Sloc" Type="Edm.String" sap:unicode="false" sap:label="Storage Location" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="Batch" Type="Edm.String" sap:unicode="false" sap:label="Batch" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="FillBatch" Type="Edm.String" sap:unicode="false" sap:label="Filling Batch (Cont.)" sap:sortable="false" sap:filterable="false"/>
-                <Property Name="FinalFlag" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="Final Indicator" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="ProductList" sap:content-version="1">
                 <Key>
@@ -1496,6 +1495,7 @@
                 <Property Name="TECO" Type="Edm.Boolean" sap:unicode="false" sap:label="" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="SUBM" Type="Edm.Boolean" sap:unicode="false" sap:label="" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
                 <Property Name="CONT" Type="Edm.Boolean" sap:unicode="false" sap:label="" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="FinalFlag" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
             </EntityType>
             <EntityType Name="OrderOriginal" sap:content-version="1">
                 <Key>

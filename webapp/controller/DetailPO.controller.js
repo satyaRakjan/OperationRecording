@@ -32,6 +32,7 @@ sap.ui.define(
             CONT: false,
             SUBM: false,
             TECO: false,
+            FinalFlag:false,
           }
         });
         this.getView().setModel(oModel, "DetailPo");
@@ -920,6 +921,7 @@ sap.ui.define(
                   CONT: false,
                   SUBM: false,
                   TECO: false,
+                  FinalFlag:false
                 });
               },
             });
@@ -1363,11 +1365,11 @@ sap.ui.define(
 
 
       },
-      onFinalFlage : async function (oEvent) {
+      onFinalFlag : async function (oEvent) {
          const oModel = this.getView().getModel("DetailPo");
-        const getCONT = oModel.getProperty("/UpdateStatusTemp/CONT");
-        const getState = oEvent.getParameter("state");
-        // var getState = oEvent.getSource().getState();
+        const getCONT = oModel.getProperty("/UpdateStatusTemp/FinalFlag");
+        // const getState = oEvent.getParameter("selected");
+        var getState = oEvent.getSource().getSelected();
         var that = this;
         var setOrder = this._PassDB.ProductionOrder;
         if (this._Combine === " ") {
@@ -1378,10 +1380,11 @@ sap.ui.define(
 
         var object = {
           ProductionOrder: setOrder,
-          CONT: getState,
+          FinalFlag: getState,
         }
+        console.log(object)
 
-        MessageBox.warning("คุณแน่ใจที่จะส่ง Filling  Status หรือไม่", {
+        MessageBox.warning("คุณแน่ใจที่จะส่ง FinalFlag Status หรือไม่", {
           actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
           emphasizedAction: MessageBox.Action.OK,
           onClose: function (sAction) {
@@ -1401,13 +1404,13 @@ sap.ui.define(
                 error: (oError) => {
                   MessageBox.error("อัพเดทไม่สำเร็จ");
                   console.error(oError);
-                  oModel.setProperty("/UpdateStatus/CONT", getCONT);
+                  oModel.setProperty("/UpdateStatus/FinalFlag", getCONT);
                   oModel.refresh(true);
                 },
               });
             } else {
-              // oModel.setProperty("/UpdateStatus/CONT", getCONT);
-              // oModel.refresh(true);
+              oModel.setProperty("/UpdateStatus/FinalFlag", getCONT);
+              oModel.refresh(true);
               // getState.getSource().setState(getCONT)
 
 
@@ -1415,6 +1418,7 @@ sap.ui.define(
           },
           dependentOn: this.getView()
         });
+
 
 
       },
