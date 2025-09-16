@@ -93,6 +93,13 @@ sap.ui.define([], function () {
       visibleTable: false,
     },
     {
+      label: "Withdrawal Qty",
+      valueID: "WithdrawalQty",
+      unit: true,
+      headerText: false,
+      visibleTable: false,
+    },
+    {
       label: "Plan from GR",
       valueID: "PlanGR",
       unit: true,
@@ -113,13 +120,15 @@ sap.ui.define([], function () {
     //   headerText: false,
     //   visibleTable: true,
     // },
+
     {
-      label: "Withdrawal Qty",
-      valueID: "WithdrawalQty",
+      label: "Withdrawal Qty in Entry Unit",
+      valueID: "WithdrawalEntry",
       unit: true,
       headerText: false,
       visibleTable: false,
     },
+    //Withdrawal Qty in Entry Unit
     {
       label: "Entry Unit",
       valueID: "SelectUnit",

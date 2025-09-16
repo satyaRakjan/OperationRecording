@@ -1027,6 +1027,7 @@ sap.ui.define(
         var object = {
           ProductionOrder: setOrder,
           SUBM: true,
+          SUBM_X: true
         }
 
         MessageBox.warning("คุณแน่ใจที่จะส่ง Submit Status หรือไม่", {
@@ -1313,6 +1314,7 @@ sap.ui.define(
       onSwitchChange: async function (oEvent) {
         const oModel = this.getView().getModel("DetailPo");
         const getCONT = oModel.getProperty("/UpdateStatusTemp/CONT");
+        const getFinal= oModel.getProperty("/UpdateStatusTemp/FinalFlag");
         const getState = oEvent.getParameter("state");
         // var getState = oEvent.getSource().getState();
         var that = this;
@@ -1326,6 +1328,7 @@ sap.ui.define(
         var object = {
           ProductionOrder: setOrder,
           CONT: getState,
+          CONT_X:true
         }
 
         MessageBox.warning("คุณแน่ใจที่จะส่ง Filling  Status หรือไม่", {
@@ -1366,8 +1369,9 @@ sap.ui.define(
 
       },
       onFinalFlag : async function (oEvent) {
-         const oModel = this.getView().getModel("DetailPo");
-        const getCONT = oModel.getProperty("/UpdateStatusTemp/FinalFlag");
+        const oModel = this.getView().getModel("DetailPo");
+        const getCONT = oModel.getProperty("/UpdateStatusTemp/CONT");
+        const getFinal= oModel.getProperty("/UpdateStatusTemp/FinalFlag");
         // const getState = oEvent.getParameter("selected");
         var getState = oEvent.getSource().getSelected();
         var that = this;
@@ -1381,6 +1385,7 @@ sap.ui.define(
         var object = {
           ProductionOrder: setOrder,
           FinalFlag: getState,
+          FinalFlag_X:true
         }
         console.log(object)
 
@@ -1404,12 +1409,12 @@ sap.ui.define(
                 error: (oError) => {
                   MessageBox.error("อัพเดทไม่สำเร็จ");
                   console.error(oError);
-                  oModel.setProperty("/UpdateStatus/FinalFlag", getCONT);
+                  oModel.setProperty("/UpdateStatus/FinalFlag", getFinal);
                   oModel.refresh(true);
                 },
               });
             } else {
-              oModel.setProperty("/UpdateStatus/FinalFlag", getCONT);
+              oModel.setProperty("/UpdateStatus/FinalFlag", getFinal);
               oModel.refresh(true);
               // getState.getSource().setState(getCONT)
 

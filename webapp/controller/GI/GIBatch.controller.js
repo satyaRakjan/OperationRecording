@@ -255,9 +255,9 @@ sap.ui.define(
           }
           // console.log((RequirementQty / GRPlan) * GRWithdra)
           // console.log( Math.round((RequirementQty / GRPlan) * GRWithdra))
-          oModel.setProperty("/planGR",(RequirementQty / GRPlan) * GRWithdra);
-            // result = Math.round((RequirementQty / GRPlan) * GRWithdra);
-          result =(RequirementQty / GRPlan) * GRWithdra;
+          oModel.setProperty("/planGR", Math.round((RequirementQty / GRPlan) * GRWithdra));
+          // result = Math.round((RequirementQty / GRPlan) * GRWithdra);
+          result = (RequirementQty / GRPlan) * GRWithdra;
           let sumQty = ComponentList.filter(item => item.temp === true && item.ScreenType === "04").reduce((total, item) => parseFloat(total) + (parseFloat(item.Qty) || 0), 0);
           sumQty = await this.convertUom(
             sComponetGI.ProductCode,
@@ -282,10 +282,12 @@ sap.ui.define(
             DamageComponent = ComponentListDamage.results[0];
 
             DamageWithdra = parseFloat(DamageComponent.WithdrawalQty);
+            // DamageWithdra = Math.round(DamageWithdra);
           }
+          console.log(DamageWithdra)
           oModel.setProperty("/planDamage", DamageWithdra);
           result = result - parseFloat(SumWithdra) + parseFloat(DamageWithdra);
-
+          result = Math.round(result);
         } else if (sType === "Blend") {
           if (foundGRComponet) {
             GRComponent = foundGRComponet;
@@ -298,7 +300,7 @@ sap.ui.define(
           // Math.round((RequirementQty / GRPlan) * GRWithdra)
           oModel.setProperty("/planGR", (RequirementQty / GRPlan) * GRWithdra);
           //  result = Math.round((RequirementQty / GRPlan) * GRWithdra);
-          result =(RequirementQty / GRPlan) * GRWithdra;
+          result = (RequirementQty / GRPlan) * GRWithdra;
           SumWithdra = GIWithdra;
           // console.log(ComponentListGR)
           let slopQty = 0;
@@ -368,12 +370,14 @@ sap.ui.define(
 
 
         // return Number.isNaN(result) ? "0.000" : result;
+        console.log(result)
+        result = Number(result);
 
         return Number.isNaN(result)
           ? "0.000"
-          : result < 0
-            ? 0
-            : result;
+          // : result < 0
+          //   ? 0
+          : result;
 
 
       },
@@ -1019,10 +1023,10 @@ sap.ui.define(
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
             //F*
             if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01" || this._PassDB.MRPController.startsWith("F")) {
-              await this.getDefaultQty(this._PassDB, "Package",oCell.getProperty("SelectUnit"));
+              await this.getDefaultQty(this._PassDB, "Package", oCell.getProperty("SelectUnit"));
               this._checkFilling = true;
             } else if (this._PassDB.MRPController.startsWith("I") || this._PassDB.MRPController.startsWith("R")) {
-              await this.getDefaultQty(this._PassDB, "Blend",oCell.getProperty("SelectUnit"));
+              await this.getDefaultQty(this._PassDB, "Blend", oCell.getProperty("SelectUnit"));
               this._checkFilling = true;
 
             }
@@ -1143,6 +1147,7 @@ sap.ui.define(
         if (this._detectScreenType() === "04") {
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
             //F*
+            console.log(this._PassDB.MRPController)
             if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01" || this._PassDB.MRPController.startsWith("F")) {
               setDQty = await this.getDefaultQty(this._PassDB, "Package", this._PassDB.BaseUnit);
               this._checkFilling = true;
@@ -1828,12 +1833,11 @@ sap.ui.define(
             Qty.onChange();
 
           } else if (detectScreen === "04") {
-            let setIndexQty = 12;
-            console.log(this._checkFilling)
+            let setIndexQty = 13;
             if (this._checkFilling === true) {
-              setIndexQty = 15;
+              setIndexQty = 16;
             } else {
-              setIndexQty = 12;
+              setIndexQty = 13;
             }
             // this._checkFilling 
             Qty = this._FormElement(getContent, 0, setIndexQty, 0);
@@ -1845,9 +1849,16 @@ sap.ui.define(
               Qty.setValueStateText("โปรดระบุ Entry Qty");
               checkValidate.push(false);
             } else {
-              Qty.setValueState("None");
-              Qty.setEnabled(false);
-              checkValidate.push(true);
+              if (parseFloat(val.Qty) < 0) {
+                Qty.setValueState("Error");
+                Qty.setValueStateText("Entry Qty ติดลบไม่ได้");
+                checkValidate.push(false);
+              } else {
+                Qty.setValueState("None");
+                Qty.setEnabled(false);
+                checkValidate.push(true);
+              }
+
             }
 
 
@@ -4463,6 +4474,57 @@ sap.ui.define(
                   enabled: false,
                   editable: true,
                   description: this._PassDB.Unit,
+                  fieldWidth: "60%",
+                }),
+              ],
+            });
+            break;
+          case "WithdrawalEntry":
+            result = new FormElement({
+              label: new Label({
+                text: oValForm.label,
+              }),
+              fields: [
+                new Input({
+                  value: {
+                    parts: [
+                      {
+                        path: callFunction.formatPath("01", sType, "Material"),
+                      },
+                      {
+                       value: this._PlantId,
+                      },
+                      {
+                        path:"GIBatch>/GI/WithdrawalQty",
+                      },
+                      {
+                        value: this._PassDB.Unit,
+                      },
+                      {
+                        path: callFunction.formatPath("01", sType, "SelectUnit"),
+                      },
+
+                    ],
+                    formatter: async function (sMaterial,sPlant,sWithdrawal,sUnit,sSelectUnit) {
+
+                       let setWitdraw = await this.convertUom(
+                          sMaterial,
+                          sPlant,
+                          "",
+                          sUnit,
+                          sSelectUnit,
+                          parseFloat(sWithdrawal),
+                          parseFloat(0),
+                          parseFloat(0),
+                        );
+                        console.log(setWitdraw)
+                        return setWitdraw
+
+                    }.bind(this),
+                  },
+                  enabled: false,
+                  editable: true,
+                  description: { path: callFunction.formatPath("01", sType, "SelectUnit") },
                   fieldWidth: "60%",
                 }),
               ],
