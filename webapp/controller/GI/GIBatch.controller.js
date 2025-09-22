@@ -179,7 +179,6 @@ sap.ui.define(
         this._oModel = this.getOwnerComponent().getModel("ZPPE002_Product");
 
 
-        console.log(this._PassDB.MRPController)
         if (this._Combine !== " " && this._PassDB.MRPController.startsWith("I")) {
           this._currentPO = oEvent.getParameter("arguments").Combine;
         } else if (this._Combine !== " " && this._PassDB.MRPController.startsWith("F")) {
@@ -199,7 +198,7 @@ sap.ui.define(
 
         // this._refreshView("Init");
       },
-      getDefaultQty: async function (sComponetGI, sType, sUnit) {
+      getDefaultQty: async function (sComponetGI, sType, sUnit, sBaseUnit) {
         // Package
         // Blend
         var oFilter = [
@@ -241,7 +240,7 @@ sap.ui.define(
         const ComponentListGR = await this.fetchOdata("ComponentListGRSet", oFilter);
 
         const foundGRComponet = ComponentListGR.results.find(item => item.ProductCode === this._ListPO.ProductCode && parseFloat(item.RequirementQty) > 0);
-
+        console.log(sType)
         if (sType === "Package") {
 
           if (foundGRComponet) {
@@ -253,23 +252,23 @@ sap.ui.define(
               GRWithdra = parseFloat(GRComponent.WithdrawalQty);
             }
           }
-          // console.log((RequirementQty / GRPlan) * GRWithdra)
-          // console.log( Math.round((RequirementQty / GRPlan) * GRWithdra))
-          oModel.setProperty("/planGR", Math.round((RequirementQty / GRPlan) * GRWithdra));
+         
+          oModel.setProperty("/planGR", Math.ceil((RequirementQty / GRPlan) * GRWithdra));
           // result = Math.round((RequirementQty / GRPlan) * GRWithdra);
           result = (RequirementQty / GRPlan) * GRWithdra;
-          let sumQty = ComponentList.filter(item => item.temp === true && item.ScreenType === "04").reduce((total, item) => parseFloat(total) + (parseFloat(item.Qty) || 0), 0);
-          sumQty = await this.convertUom(
-            sComponetGI.ProductCode,
-            sComponetGI.Plant,
-            "",
-            sComponetGI.Unit,
-            sUnit,
-            parseFloat(sumQty),
-            parseFloat(0),
-            parseFloat(0),
-          );
-          SumWithdra = GIWithdra + parseFloat(sumQty);
+          // let sumQty = ComponentList.filter(item => item.temp === true && item.ScreenType === "04").reduce((total, item) => parseFloat(total) + (parseFloat(item.Qty) || 0), 0);
+          // sumQty = await this.convertUom(
+          //   sComponetGI.ProductCode,
+          //   sComponetGI.Plant,
+          //   "",
+          //   sComponetGI.Unit,
+          //   sUnit,
+          //   parseFloat(sumQty),
+          //   parseFloat(0),
+          //   parseFloat(0),
+          // );
+          // + parseFloat(sumQty)
+          let SumWithdra = GIWithdra ;
 
 
           const ComponentListDamage = await this.fetchOdata("ComponentListDamageSet", [
@@ -282,12 +281,18 @@ sap.ui.define(
             DamageComponent = ComponentListDamage.results[0];
 
             DamageWithdra = parseFloat(DamageComponent.WithdrawalQty);
+            if(sBaseUnit === "PC"){
+              DamageWithdra = Math.ceil(DamageWithdra);
+            }
             // DamageWithdra = Math.round(DamageWithdra);
           }
-          console.log(DamageWithdra)
           oModel.setProperty("/planDamage", DamageWithdra);
           result = result - parseFloat(SumWithdra) + parseFloat(DamageWithdra);
-          result = Math.round(result);
+          if(sBaseUnit === "PC"){
+                result = Math.ceil(result);
+          }
+       
+      
         } else if (sType === "Blend") {
           if (foundGRComponet) {
             GRComponent = foundGRComponet;
@@ -302,7 +307,6 @@ sap.ui.define(
           //  result = Math.round((RequirementQty / GRPlan) * GRWithdra);
           result = (RequirementQty / GRPlan) * GRWithdra;
           SumWithdra = GIWithdra;
-          // console.log(ComponentListGR)
           let slopQty = 0;
           let PartFullGR = 0;
 
@@ -370,7 +374,6 @@ sap.ui.define(
 
 
         // return Number.isNaN(result) ? "0.000" : result;
-        console.log(result)
         result = Number(result);
 
         return Number.isNaN(result)
@@ -507,7 +510,6 @@ sap.ui.define(
           new Filter("Person", "EQ", this._ListPO.Responsible),
           new Filter("TransType", "EQ", "01"),
         ];
-        // console.log(this._ListPO.GETSLOC)
 
 
 
@@ -527,9 +529,7 @@ sap.ui.define(
 
             } else {
               oModel.setProperty("/GI", that._PassDB)
-              //  if(that._ListPO.OrderType === "FL01" || that._ListPO.OrderType === "RW01"){
-              //    that.getDefaultQty(that._PassDB);
-              //  }
+            
             }
 
 
@@ -598,7 +598,6 @@ sap.ui.define(
 
 
             let setLocDB, setBatchDB;
-            console.log(that._ListPO)
             if (that._ListPO.GetSloc === true) {
               const referenceSet = new Set(slocMap.map(item => item.StorageLocation));
               const filteredResults = sLocDB.filter(item =>
@@ -692,7 +691,6 @@ sap.ui.define(
 
             ///getData
             const oDataDB = results[4].results;
-            console.log(oDataDB)
             that.getTable.setBusy(false);
             var defaultBatch;
             if (that.haveReqQty === true && that._PassDB.Batch !== "") {
@@ -809,7 +807,6 @@ sap.ui.define(
         // var componentGI = oLocalStorage.get("ComponentGI");
         // && parseFloat(val.RequirementQty) > 0
         var getWitdraw = componentGI.results.filter(val => val.ProductCode.substring(0, 7) === prefix);
-        console.log(getWitdraw)
         var summedResult = getWitdraw.reduce((acc, item) => {
           if (this.haveReqQty === true) {
             if (this._PassDB.OrderItem === item.OrderItem) {
@@ -1023,10 +1020,10 @@ sap.ui.define(
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
             //F*
             if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01" || this._PassDB.MRPController.startsWith("F")) {
-              await this.getDefaultQty(this._PassDB, "Package", oCell.getProperty("SelectUnit"));
+              await this.getDefaultQty(this._PassDB, "Package", oCell.getProperty("SelectUnit"), oCell.getProperty("Unit"));
               this._checkFilling = true;
             } else if (this._PassDB.MRPController.startsWith("I") || this._PassDB.MRPController.startsWith("R")) {
-              await this.getDefaultQty(this._PassDB, "Blend", oCell.getProperty("SelectUnit"));
+              await this.getDefaultQty(this._PassDB, "Blend", oCell.getProperty("SelectUnit"), oCell.getProperty("Unit"));
               this._checkFilling = true;
 
             }
@@ -1147,12 +1144,12 @@ sap.ui.define(
         if (this._detectScreenType() === "04") {
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
             //F*
-            console.log(this._PassDB.MRPController)
+             console.log(this._PassDB.MRPController)
             if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01" || this._PassDB.MRPController.startsWith("F")) {
-              setDQty = await this.getDefaultQty(this._PassDB, "Package", this._PassDB.BaseUnit);
+              setDQty = await this.getDefaultQty(this._PassDB, "Package", this._PassDB.BaseUnit, this._PassDB.BaseUnit);
               this._checkFilling = true;
             } else if (this._PassDB.MRPController.startsWith("I") || this._PassDB.MRPController.startsWith("R")) {
-              setDQty = await this.getDefaultQty(this._PassDB, "Blend", this._PassDB.BaseUnit);
+              setDQty = await this.getDefaultQty(this._PassDB, "Blend", this._PassDB.BaseUnit, this._PassDB.BaseUnit);
               this._checkFilling = true;
 
             }
@@ -1324,7 +1321,6 @@ sap.ui.define(
           //     }
           //   }
           // }
-          console.log(this._checkFilling)
           var getFormat = this._setFormatForm(newBatch, "addNew");
           var oDialogModel = new JSONModel(newBatch);
           batchForm.removeAllFormContainers();
@@ -1869,7 +1865,6 @@ sap.ui.define(
         var that = this;
 
         var Tolerance = checkTolerance.find(obj => obj.check === true);
-        console.log(Tolerance);
         // checkSlocPackge
         if (Tolerance) {
 
@@ -2937,7 +2932,6 @@ sap.ui.define(
               callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ParallelQty", result);
               callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Actual", result);
             } else {
-              console.log(result)
               callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertQty", result);
               callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "Actual", result);
 
@@ -3221,7 +3215,6 @@ sap.ui.define(
               setUnitIn = sParallelUoM
             } else {
               if (sUnit === "KG") {
-                console.log(true)
                 setQty = sActual;
                 setUnitIn = sUnit;
                 callFunction.upDateModel(this.oBatchDialog, sType, sIndex, "ConvertUnit", "KG");
@@ -3255,7 +3248,6 @@ sap.ui.define(
             setQty = sQty;
             setUnitIn = sUnit;
           }
-          console.log(this._ListPO.OrderType)
           if (sCWM === true && parseFloat(sDen) === 0) {
             if (sPlant === "R002") {
               let denSTD = 0.000;
@@ -3302,7 +3294,6 @@ sap.ui.define(
           setQty = sQty;
           setUnitIn = "L30";
         }
-        console.log(setDen)
 
         var conVertUnit = await this.convertUom(
           sMat,
@@ -4517,7 +4508,6 @@ sap.ui.define(
                           parseFloat(0),
                           parseFloat(0),
                         );
-                        console.log(setWitdraw)
                         return setWitdraw
 
                     }.bind(this),
@@ -6349,11 +6339,12 @@ sap.ui.define(
         if (sType === "addNew" && this._detectScreenType() === "04") {
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
             //F*
+           
             if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01" || this._PassDB.MRPController.startsWith("F")) {
-              setDQty = await this.getDefaultQty(this._PassDB, "Package", batchDialogModel.getProperty("/SelectUnit"));
+              setDQty = await this.getDefaultQty(this._PassDB, "Package", batchDialogModel.getProperty("/SelectUnit"), batchDialogModel.getProperty("/Unit"));
               this._checkFilling = true;
             } else if (this._PassDB.MRPController.startsWith("I") || this._PassDB.MRPController.startsWith("R")) {
-              setDQty = await this.getDefaultQty(this._PassDB, "Blend", batchDialogModel.getProperty("/SelectUnit"));
+              setDQty = await this.getDefaultQty(this._PassDB, "Blend", batchDialogModel.getProperty("/SelectUnit"), batchDialogModel.getProperty("/Unit"));
               this._checkFilling = true;
 
             }
@@ -6404,7 +6395,6 @@ sap.ui.define(
       _setUnitUom: function (sType, sConvertUnit, sParallelUoM, sCWM, sScreenType, sUnit, sBaseUnit) {
         var result;
         if (sScreenType === "03") {
-          console.log(sScreenType)
 
           if (sType === "Actual") {
 
@@ -6982,7 +6972,6 @@ sap.ui.define(
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
-                    console.log(oData);
                     resolve(oData.QuantityOut);
                   },
                   error: (oError) => {
@@ -7927,7 +7916,6 @@ sap.ui.define(
             }
           })
           .catch(function (err) {
-            console.log(err)
             console.error(err);
           });
       },

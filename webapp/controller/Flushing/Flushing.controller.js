@@ -313,7 +313,6 @@ sap.ui.define(
 
       },
       helpFetchMat: async function (sObj) {
-        console.log(sObj)
 
         this.TableFilterProduct = Fragment.byId(
           this.createId("ProductCode"),
@@ -327,7 +326,6 @@ sap.ui.define(
         if (getMatPerson.length > 0) {
           if (sObj.InOut === true) {
             filteredIn = getMatPerson.filter(item => item.InOut === "1");
-            console.log(filteredIn)
             if (!filteredIn || filteredIn.length === 0) {
               ProductCodeGI = await this.fetchProductListSet();
               ProductCodeGR = [];
@@ -349,7 +347,6 @@ sap.ui.define(
               let gatDefault = FetchProductCode.find(component =>
                 component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom
               );
-              console.log(gatDefault)
               if (gatDefault) {
                 gatDefault["InOut"] = "2";
                 getMatPerson.unshift(gatDefault);
@@ -383,7 +380,6 @@ sap.ui.define(
               let gatDefault = FetchProductCode.find(component =>
                 component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom
               );
-              console.log(gatDefault)
               if (gatDefault) {
                 gatDefault["InOut"] = "2";
                 getMatPerson.push(gatDefault);
@@ -412,132 +408,7 @@ sap.ui.define(
         that.TableFilterProduct.setModel(that.oModel);
         that.TableFilterProduct.setBusy(false);
 
-        // console.log(that._PassDB.OrderType)
-        // if(sObj.InOut === true){
-
-        // }else if(sObj.InOut === false){
-
-        // }
-        // try {
-        //     let getMatPerson = await this.fetchOdata("FluhsingCodeSet",
-        //       [new Filter("Plant", "EQ", this._Plant),
-        //       new Filter("Order", "EQ", this._currentPO),
-        //       new Filter("Person", "EQ", this._POModel.Responsible),
-        //       new Filter("TransType", "EQ", "03"),
-        //     ]);
-        //     let ProductMatPerson = getMatPerson.results;
-        //     console.log(ProductMatPerson)
-        //     if (ProductMatPerson.length > 0) {
-        //       ProductMatPerson.sort((a, b) => a.Seq - b.Seq);
-
-        //       that.oModel.setProperty("/ProductCodeGR", ProductMatPerson);
-        //       that.oModel.setProperty("/ProductCodeList", ProductMatPerson);
-        //       that.TableFilterProduct.setModel(that.oModel);
-        //       that.TableFilterProduct.setBusy(false);
-        //     } else {
-        //       let getProductList = await this.fetchOdata("ProductListSet", this.filterPlant);
-        //       let ProductCodeList = getProductList.results;
-
-        //       if (that._PassDB.OrderType === "FL01") {
-        //         ProductCodeList.sort((a, b) => {
-        //           return b.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom ? 1 : -1;
-        //         });
-
-        //         let gatDefault = ProductCodeList.find(component => 
-        //           component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom
-        //         );
-        //         console.log(gatDefault)
-        //         if (gatDefault) {
-        //           gatDefault["InOut"] = "2";
-        //           ProductMatPerson.unshift(gatDefault);
-        //         }
-        //       }
-
-        //       that.oModel.setProperty("/ProductCodeGI", ProductCodeList);
-        //       that.oModel.setProperty("/ProductCodeList", ProductCodeList);
-        //       that.TableFilterProduct.setModel(that.oModel);
-        //       that.TableFilterProduct.setBusy(false);
-        //     } 
-
-        // } catch (error) {
-        //   that.TableFilterProduct.setBusy(false);
-        //   console.error(error);
-        // }
-
-
-
-        // var oDataPromises = [
-        //   getMatPerson,
-        //   getProductList,
-        //   // getBatchMCH1,
-        // ]
-
-
-
-        // await Promise.all(oDataPromises)
-        //   .then(function (results) {
-        //     console.log(results)
-
-        //     var ProductMatPerson = results[0].results;
-        //     var ProductCodeList = results[1].results;
-
-        //     if (ProductMatPerson.length > 0) {
-        //       ProductMatPerson = ProductMatPerson.sort(function (a, b) {
-        //         return a.Seq - b.Seq;
-        //       });
-        //     }
-
-        //     if (that._PassDB.OrderType === "FL01") {
-        //       ProductCodeList.sort((a, b) => {
-        //         if (b.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom) {
-
-        //           return 1; // Move b to first
-        //         } else {
-        //           return -1;
-        //         }
-
-        //       });
-
-        //       var gatDefault = ProductCodeList.find((component) => {
-        //         return component.ProductCode === oLocalStorage.get("ListPOModel").matCodeBom;
-        //       });
-
-
-        //       if (gatDefault) {
-        //         gatDefault["InOut"] = "2";
-        //         ProductMatPerson.unshift(gatDefault)
-        //       }
-
-
-        //     }
-        //     that.oModel.setProperty("/ProductCodeGR", ProductMatPerson);
-        //     that.oModel.setProperty("/ProductCodeGI", ProductCodeList);
-        //     var setMode;
-        //     if(ProductMatPerson.length > 0){
-        //       setMode = that.oModel.getProperty("/ProductCodeGR");
-        //     }else{
-        //       setMode = that.oModel.getProperty("/ProductCodeGI");
-        //     }
-        //     that.oModel.setProperty("/ProductCodeList", setMode);
-
-
-        //     that.TableFilterProduct.setModel(that.oModel);
-        //     that.TableFilterProduct.setBusy(false);
-        //     // var MCH1 = results[2].results;
-        //     // that.oModel.setProperty("/BatchHelpMCH1", MCH1);
-        //     // var TableFilterBatchMCH1 = Fragment.byId(
-        //     //   that.createId("filterBatchMCH1"),
-        //     //   "BatchpMCHDialog"
-        //     // );
-        //     // TableFilterBatchMCH1.setModel(that.oModel);
-
-        //   })
-        //   .catch(function (error) {
-        //     that.TableFilterProduct.setBusy(false);
-        //     console.error(error)
-
-        //   });
-
+       
 
       },
       fetchFluhsingCodeSet: async function () {
@@ -627,7 +498,7 @@ sap.ui.define(
 
 
         } catch (error) {
-          console.log(error)
+          console.error(error)
           that.locationIN.setBusy(false);
           that.locationOut.setBusy(false);
         }
@@ -732,7 +603,7 @@ sap.ui.define(
             that.inBatch.setBusy(false);
           }
         } catch (error) {
-          console.log(error)
+          console.error(error)
           that.outBatch.setBusy(false);
           that.inBatch.setBusy(false);
         }
@@ -1255,14 +1126,12 @@ sap.ui.define(
         aSelectedItems.forEach(async function (oSelectedItem) {
           var oContext = oSelectedItem.getBindingContext("Flushing");
           getObject = oContext.getObject();
-          console.log(getObject)
           if (getObject.temp === true) {
             getObject = getObject;
           } else {
             BatchStatus = await that.getBatchStatus(getObject.Material,getObject.ScreenType, getObject.ItemNo, false);
             if (BatchStatus.results.length > 0) {
               getObject = BatchStatus.results[0];
-              console.log( BatchStatus.results[0])
             } else {
               getObject = getObject;
             }
@@ -1414,7 +1283,6 @@ sap.ui.define(
         } else {
           addBatchModel = this.oBatchDialog.getModel();
           BatchObj = [addBatchModel.getObject("/")];
-          console.log(BatchObj)
         }
         Object.entries(BatchObj).forEach(([key, val], index) => {
           if (sType === "addNew") {
@@ -1863,7 +1731,6 @@ sap.ui.define(
         var getDelete = oEvent.getParameters("listItem").listItem;
         var getObject = getDelete.getBindingContext("Flushing").getObject();
         var tempModel = this._TempModel;
-        console.log(getObject)
         var that = this;
         if (getObject.temp === true) {
           getObject = getObject;

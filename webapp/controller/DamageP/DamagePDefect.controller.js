@@ -149,7 +149,6 @@ sap.ui.define(
         var oModel = this.getView().getModel("Defect");
         // oModel.setProperty("/PO", this._POModel);
         oModel.setProperty("/Defect", this._PassDB);
-        console.log(this._PassDB)
         oModel.setProperty("/ComponentTemp", this._TempModel.filter(obj => obj.Order === this._POId && obj.Material === this._PCId));
         var componentTemp = oModel.getProperty("/ComponentTemp");
         var oDataPromises = [];
@@ -250,7 +249,6 @@ sap.ui.define(
             }
 
             var oDataMasterHelp = results[1].results;
-            console.log(oDataMasterHelp)
             var merageData = oDataMasterHelp.concat(oDataLog);
             oModel.setProperty("/masterHelpList", oDataMasterHelp);
             var resultMap = {};
@@ -396,7 +394,6 @@ sap.ui.define(
             // }else
             // 
 
-            console.log(resultArray)
             oModel.setProperty("/ComponentList", resultArray);
           })
           .catch(function (error) {
@@ -837,7 +834,6 @@ sap.ui.define(
             oVal.Actual = oVal.Qty;
 
             if (oVal.NotPost === true && oVal.NotPostApp === true) {
-              console.log(oVal);
               return null;
             }
 
@@ -846,38 +842,8 @@ sap.ui.define(
 
           PostDB = results.filter(o => o !== null);
 
-          // getAllDefectList.forEach(async function (oVal, index) {
-          //   if (oVal.ItemNo === "") {
-          //     oVal.ItemNo = that.generateRunningItemNo(getAllDefectList);
-          //   }
-          //   if(oVal.DocDate === ""){
-          //     oVal.DocDate = that._PassDB.RequirementDate.replace(/-/g, "")
-          //   }
-          //   oVal.PostingDate = formatDateInput.DateFormat(PostDate);
-
-
-          //   if (oVal.GI === true || oVal.GI_CANCEL === true ) {
-          //   }else{
-
-          //     oVal.Qty = oVal.Qty.toString();
-          //     oVal.Actual = oVal.Qty;
-          //     if(oVal.duplicate === true){
-
-          //     }
-          //     if(oVal.NotPost === true && oVal.NotPostApp === true){
-          //       console.log(oVal)
-          //     }else{
-          //       PostDB.push(oVal)
-
-          //     }
-
-          //   }
-
-          // });
-
 
           if (PostDB.length > 0) {
-            console.log(PostDB)
             var result = await that.createOdata(
               "ZPPE002LogSet",
               {
@@ -960,7 +926,6 @@ sap.ui.define(
         if (sNew === true) {
           return false;
         } else {
-          console.log(sGI)
           if (sGI === true) {
             if (GI_CANCEL === false && CancelConfirm === false) {
               return false;

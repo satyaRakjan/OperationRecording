@@ -105,11 +105,10 @@ sap.ui.define([], function () {
                         sModel.read(setPath, {
                             method: "GET",
                             success: (oData) => {
-                                console.log(oData)
                                 resolve(oData.QuantityOut);
                             },
                             error: (oError) => {
-                                console.log(oError);
+                                console.error(oError);
                                 reject(0.000);
                             },
                         });

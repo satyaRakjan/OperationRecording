@@ -130,7 +130,6 @@ sap.ui.define(
             function (data) {
               if (data.results.length > 0) {
                 that._PassDB = data.results[0];
-                console.log(that._PassDB)
               }
               that._refreshView();
 
@@ -162,7 +161,6 @@ sap.ui.define(
         oModel.setProperty("/UpdateStatus", UpdateStatus);
         oModel.setProperty("/UpdateStatusTemp", { ...UpdateStatus });
 
-        console.log( this._PassDB)
         oModel.setProperty("/ProductionOrder", this._PassDB);
         this._HeaderPage = this.getView().byId("DetailPO");
         this._HeaderPage.setBusy(true);
@@ -242,7 +240,6 @@ sap.ui.define(
             // MessageBox.error(error);
             console.error(error);
           });
-        console.log(that._PassDB)
         let getEstimateList = that.fetchOdata("GainLossSet", [
           new Filter("ProductionOrder", "EQ", that._PassDB.ProductionOrder),
           new Filter("OrderType", "EQ", that._PassDB.OrderType),
@@ -252,13 +249,11 @@ sap.ui.define(
 
         getEstimateList.then(
           function (data) {
-            console.log(data)
             // let getLossG = data.results.filter(function (sVal) { return sVal.Estimate != "X" });
             let getEstimate = data.results.filter(function (sVal) { return sVal.Estimate === "X" });
             // oModel.setProperty("/LossGainList", getLossG);
             if (getEstimate && getEstimate.length > 0) {
               oModel.setProperty("/EstimateList", getEstimate[0]);
-              console.log(getEstimate[0])
 
             }
 
@@ -361,7 +356,6 @@ sap.ui.define(
             new Filter("Plant", "EQ", this._Plant),
             new Filter("OrderType", "EQ", this._PassDB.OrderType),
           ]);
-          console.log(CalWeightSet)
 
           var oModel = this.getView().getModel("DetailPo");
           var getProductList = oModel.getProperty("/ProductList");
@@ -382,7 +376,6 @@ sap.ui.define(
 
           var foundProduct = getProductList.find(sVal => sVal.ProductCode === this._PassDB.ProductCode);
           var weightPerUnit = 0.000;
-          console.log(foundProduct)
           // var foundCal = CalWeightSet.results.find(sVal => sVal.Customer === this._PassDB.Customer.replace(/^0+/, ''));
           var getComponent = await this.fetchOdata("ComponentListReserSet", [new Filter("ProductionOrder", "EQ", passPO)]);
           var matCodeBom = getComponent.results.filter(val => parseFloat(val.RequirementQty) > 0);
@@ -397,7 +390,6 @@ sap.ui.define(
           });
 
           matCodeBom = matCodeBom.find(sVal => sVal.ProductCode.startsWith("F") || sVal.ProductCode.startsWith("I") || sVal.ProductCode.startsWith("S") || sVal.ProductCode.startsWith("R"));
-          console.log(matCodeBom)
           var getDen = "0.000";
 
           var getUnit = await this.fetchOdata("MatAddUoMSet", [
@@ -407,8 +399,7 @@ sap.ui.define(
           var getConvertUnit = "";
 
           var FoundUnit = getUnit.results.find(sVal => sVal.UoM !== this._PassDB.Unit);
-          console.log(getUnit)
-          console.log(FoundUnit)
+      
           if (FoundUnit) {
             getConvertUnit = FoundUnit.UoM
           }
@@ -437,7 +428,6 @@ sap.ui.define(
                 this._oModel.read(setPath, {
                   method: "GET",
                   success: (oData) => {
-                    console.log(oData)
                     resolve(oData.Density30);
                   },
                   error: (oError) => {
@@ -464,12 +454,8 @@ sap.ui.define(
 
               if (this._PassDB.ProductCode.charAt(8) === 'L' || this._PassDB.ProductCode.charAt(8) === '0' || this._PassDB.ProductCode.charAt(8) === '-') {
                   weightPerUnit = parseFloat(weightPerUnit) * (parseFloat(getDen) - 0.0011);
-                  // console.log(weightPerUnit)
-                  // weightPerUnit = Math.round(weightPerUnit * 10000) / 10000;
-                    // console.log(weightPerUnit)
-                  console.log(true)
+               
               } else {
-                  // console.log("It is not L");
               }
              this.findWeightRange(weightPerUnit, CalWeightSet, matCodeBom, foundProduct);
 
@@ -616,13 +602,11 @@ sap.ui.define(
           var foundCal = [], foundCustomer, NofoundCustomer, foundPrdType;
           if (this._PassDB.Division.length > 0) {
             foundCal = CalWeightSet.results.filter(sVal => sVal.Division === this._PassDB.Division);
-            console.log(foundCal)
 
             if (foundCal && foundCal.length > 0) {
 
               if (this._PassDB.Family.length > 0) {
                 foundPrdType = foundCal.filter(sVal => sVal.FamilyPSP === this._PassDB.Family);
-                console.log(foundPrdType)
                 if (foundPrdType.length > 0) {
                   foundCal = foundPrdType;
                   if (this._PassDB.OwnerShip.length > 0) {
@@ -645,10 +629,8 @@ sap.ui.define(
                 if (this._PassDB.OwnerShip.length > 0) {
 
                   foundCal = this.foundOwnerShip(foundCal, this._PassDB.OwnerShip);
-                  console.log(foundCal)
 
                 } else {
-                  console.log(foundCal)
 
                 }
               }
@@ -656,11 +638,9 @@ sap.ui.define(
             } else {
 
               foundCal = CalWeightSet.results.filter(sVal => sVal.Division === "");
-              console.log(foundCal)
-              console.log(this._PassDB.Family)
+             
               if (this._PassDB.Family.length > 0) {
                 foundPrdType = foundCal.filter(sVal => sVal.FamilyPSP === this._PassDB.Family);
-                console.log(foundPrdType)
                 if (foundPrdType.length > 0) {
                   foundCal = foundPrdType;
                   if (this._PassDB.OwnerShip.length > 0) {
@@ -749,9 +729,7 @@ sap.ui.define(
             }
 
           }
-          console.log(sProductList.L_KG)
-          console.log(foundCal);
-          console.log(weightRange);
+     
           if (weightRange) {
 
             if (parseFloat(weightRange.SpecialCon) > 0) {
@@ -760,8 +738,7 @@ sap.ui.define(
               //  
               //  weightPerUnit = weightPerUnit
             }
-            console.log(weightPerUnit)
-            console.log(weightPerUnit)
+      
             if (weightRange.CalType == "1") {
               if (parseFloat(weightRange.Under) < 0) {
 
@@ -895,7 +872,7 @@ sap.ui.define(
               resolve(oData);
             },
             error: (oError) => {
-              console.log(oError)
+              console.error(oError)
               reject({ results: [] });
             },
           });
@@ -912,11 +889,10 @@ sap.ui.define(
             this._oModel.read(setPath, {
               method: "GET",
               success: (oData) => {
-                console.log(oData)
                 resolve(oData);
               },
               error: (oError) => {
-                console.log(oError)
+                console.error(oError)
                 reject({
                   CONT: false,
                   SUBM: false,
@@ -1339,7 +1315,6 @@ sap.ui.define(
 
               that._oModel.create("/UpdateStatusSet", object, {
                 success: (oData, res) => {
-                  console.log(oData)
                   if (oData.Return.Type === "S") {
                     MessageBox.success("อัพเดทสำเร็จ");
                   } else {
@@ -1387,7 +1362,6 @@ sap.ui.define(
           FinalFlag: getState,
           FinalFlag_X:true
         }
-        console.log(object)
 
         MessageBox.warning("คุณแน่ใจที่จะส่ง FinalFlag Status หรือไม่", {
           actions: [MessageBox.Action.OK, MessageBox.Action.CANCEL],
@@ -1397,7 +1371,6 @@ sap.ui.define(
 
               that._oModel.create("/UpdateStatusSet", object, {
                 success: (oData, res) => {
-                  console.log(oData)
                   if (oData.Return.Type === "S") {
                     MessageBox.success("อัพเดทสำเร็จ");
                   } else {
