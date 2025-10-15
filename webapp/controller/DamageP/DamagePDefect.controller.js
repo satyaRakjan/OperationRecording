@@ -149,6 +149,7 @@ sap.ui.define(
         var oModel = this.getView().getModel("Defect");
         // oModel.setProperty("/PO", this._POModel);
         oModel.setProperty("/Defect", this._PassDB);
+        console.log(this._PassDB)
         oModel.setProperty("/ComponentTemp", this._TempModel.filter(obj => obj.Order === this._POId && obj.Material === this._PCId));
         var componentTemp = oModel.getProperty("/ComponentTemp");
         var oDataPromises = [];
@@ -1202,7 +1203,7 @@ sap.ui.define(
 
       },
       currencyFormatter: function (sVal) {
-        var result = Math.round(sVal);
+        var result = sVal;
         if (isNaN(result)) {
           result = 0;
         }

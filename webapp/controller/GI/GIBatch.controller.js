@@ -252,8 +252,15 @@ sap.ui.define(
               GRWithdra = parseFloat(GRComponent.WithdrawalQty);
             }
           }
-         
-          oModel.setProperty("/planGR", Math.ceil((RequirementQty / GRPlan) * GRWithdra));
+
+          if (sBaseUnit === "PC") {
+            oModel.setProperty("/planGR", Math.ceil((RequirementQty / GRPlan) * GRWithdra));
+
+          } else {
+            oModel.setProperty("/planGR", (Math.floor((RequirementQty / GRPlan) * GRWithdra * 100) / 100).toFixed(3));
+
+          }
+
           // result = Math.round((RequirementQty / GRPlan) * GRWithdra);
           result = (RequirementQty / GRPlan) * GRWithdra;
           // let sumQty = ComponentList.filter(item => item.temp === true && item.ScreenType === "04").reduce((total, item) => parseFloat(total) + (parseFloat(item.Qty) || 0), 0);
@@ -268,7 +275,7 @@ sap.ui.define(
           //   parseFloat(0),
           // );
           // + parseFloat(sumQty)
-          let SumWithdra = GIWithdra ;
+          let SumWithdra = GIWithdra;
 
 
           const ComponentListDamage = await this.fetchOdata("ComponentListDamageSet", [
@@ -281,18 +288,18 @@ sap.ui.define(
             DamageComponent = ComponentListDamage.results[0];
 
             DamageWithdra = parseFloat(DamageComponent.WithdrawalQty);
-            if(sBaseUnit === "PC"){
+            if (sBaseUnit === "PC") {
               DamageWithdra = Math.ceil(DamageWithdra);
             }
             // DamageWithdra = Math.round(DamageWithdra);
           }
           oModel.setProperty("/planDamage", DamageWithdra);
           result = result - parseFloat(SumWithdra) + parseFloat(DamageWithdra);
-          if(sBaseUnit === "PC"){
-                result = Math.ceil(result);
+          if (sBaseUnit === "PC") {
+            result = Math.ceil(result);
           }
-       
-      
+
+
         } else if (sType === "Blend") {
           if (foundGRComponet) {
             GRComponent = foundGRComponet;
@@ -529,7 +536,7 @@ sap.ui.define(
 
             } else {
               oModel.setProperty("/GI", that._PassDB)
-            
+
             }
 
 
@@ -1144,7 +1151,7 @@ sap.ui.define(
         if (this._detectScreenType() === "04") {
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
             //F*
-             console.log(this._PassDB.MRPController)
+            console.log(this._PassDB.MRPController)
             if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01" || this._PassDB.MRPController.startsWith("F")) {
               setDQty = await this.getDefaultQty(this._PassDB, "Package", this._PassDB.BaseUnit, this._PassDB.BaseUnit);
               this._checkFilling = true;
@@ -4483,10 +4490,10 @@ sap.ui.define(
                         path: callFunction.formatPath("01", sType, "Material"),
                       },
                       {
-                       value: this._PlantId,
+                        value: this._PlantId,
                       },
                       {
-                        path:"GIBatch>/GI/WithdrawalQty",
+                        path: "GIBatch>/GI/WithdrawalQty",
                       },
                       {
                         value: this._PassDB.Unit,
@@ -4496,19 +4503,19 @@ sap.ui.define(
                       },
 
                     ],
-                    formatter: async function (sMaterial,sPlant,sWithdrawal,sUnit,sSelectUnit) {
+                    formatter: async function (sMaterial, sPlant, sWithdrawal, sUnit, sSelectUnit) {
 
-                       let setWitdraw = await this.convertUom(
-                          sMaterial,
-                          sPlant,
-                          "",
-                          sUnit,
-                          sSelectUnit,
-                          parseFloat(sWithdrawal),
-                          parseFloat(0),
-                          parseFloat(0),
-                        );
-                        return setWitdraw
+                      let setWitdraw = await this.convertUom(
+                        sMaterial,
+                        sPlant,
+                        "",
+                        sUnit,
+                        sSelectUnit,
+                        parseFloat(sWithdrawal),
+                        parseFloat(0),
+                        parseFloat(0),
+                      );
+                      return setWitdraw
 
                     }.bind(this),
                   },
@@ -6339,7 +6346,7 @@ sap.ui.define(
         if (sType === "addNew" && this._detectScreenType() === "04") {
           if (this._ListPO.OrderType === "FL01" || this._ListPO.OrderType === "RW01") {
             //F*
-           
+
             if (this._PassDB.MRPController === "P01" || this._PassDB.MRPController === "S01" || this._PassDB.MRPController.startsWith("F")) {
               setDQty = await this.getDefaultQty(this._PassDB, "Package", batchDialogModel.getProperty("/SelectUnit"), batchDialogModel.getProperty("/Unit"));
               this._checkFilling = true;

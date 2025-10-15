@@ -172,6 +172,7 @@ sap.ui.define(
           .then(
             function (data) {
               var oDataCopie = [...data.Data.results];
+              console.log(oDataCopie)
               var filteredArray = ComponentTemp.filter(obj1 => !oDataCopie.some(obj2 => obj1.Material === obj2.ProductCode));
               var setObjetArray = "";
               if (filteredArray.length > 0) {
